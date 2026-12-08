@@ -69,9 +69,9 @@ An **area** is one kind of thing the app tracks or shows. It has a block colour,
 - **Text on a block is ink or muted**, never the mark colour.
 - **One accent colour.** An area colour never stands in for it.
 - **Blocks are for things you tap or glance at.** Charts stay on a `Card` with a `MarkBadge`.
-- **Corners**: cards and blocks 28, sheets 34, buttons and chips pills; an inner corner is the outer radius minus the gap.
+- **Corners and shadows come from the theme**: `useTheme().radius` and `useTheme().elevation`, inside the component, never the `radius` table, because a theme may change them. In Soft Blocks, cards and blocks are 28, sheets 34, buttons and chips pills; an inner corner is the outer radius minus the gap.
 - **Dark mode is dim, never black.** Check every change in both schemes.
-- **Weights are font files.** Use `Text weight`; never `fontWeight`.
+- **Weights are font files.** Use `Text weight`; never `fontWeight`. A theme whose face is `'system'` gets its weights from `textStyle`, not from a screen.
 
 ## Accessibility (WCAG 2.2 AA)
 

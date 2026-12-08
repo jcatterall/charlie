@@ -67,7 +67,7 @@ describe('Block', () => {
     expect(styleOf(block)).toMatchObject({ backgroundColor: color.milk, overflow: 'hidden', borderColor: 'transparent', borderRadius: 28 });
     const marks = screen.getAllByTestId('mark-drop');
     expect(marks).toHaveLength(2);
-    expect(marks[0].props.tintColor).toBe(areaLook(defaultTheme, 'light', 'milk').shape);
+    expect(marks[0]!.props.tintColor).toBe(areaLook(defaultTheme, 'light', 'milk').shape);
     await fireEvent.press(block);
     expect(onPress).toHaveBeenCalled();
   });

@@ -1,8 +1,8 @@
 import { SymbolView } from 'expo-symbols';
-import { useContext, type ReactNode } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, Switch, Text as RNText, TextInput, View, type StyleProp, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
+import { useContext, type ReactNode, type Ref } from 'react';
+import { ActivityIndicator, Platform, Pressable, ScrollView, Switch, Text as RNText, TextInput, View, type StyleProp, type TextInputProps, type TextProps, type ViewInstance, type ViewProps, type ViewStyle } from 'react-native';
 
-import { controlSize, OnBlock, pressFade, radius, rowHeight, SheetArea, space, textStyle, touch, useColors, useOptionalArea, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant } from '../theme';
+import { controlSize, OnBlock, pressFade, rowHeight, SheetArea, space, textStyle, touch, useColors, useOptionalArea, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
 
 /**
  * Spread onto a line of text on a card of fixed height: it stays on one line and shrinks to fit, so the card never grows and
@@ -15,9 +15,9 @@ export function Text({ variant = 'body', tone = 'ink', weight, align, style, ...
   variant?: TypeVariant; tone?: Tone; weight?: TextWeight; align?: 'left' | 'center' | 'right';
 }) {
   const color = useColors();
-  const { fonts } = useTheme();
+  const { fonts, type } = useTheme();
   const onBlock = useContext(OnBlock);
-  return <RNText {...rest} style={[textStyle(variant, weight, fonts), { color: color[tone === 'muted' && onBlock ? 'onBlockMuted' : tone] }, align && { textAlign: align }, style]} />;
+  return <RNText {...rest} style={[textStyle(variant, weight, fonts, type), { color: color[tone === 'muted' && onBlock ? 'onBlockMuted' : tone] }, align && { textAlign: align }, style]} />;
 }
 
 /** A vertical stack with even gaps. `grow` fills the height it is given, so a `Grow` inside can push what follows to the bottom. */
@@ -35,19 +35,35 @@ export function Grow({ children }: { children: ReactNode }) {
   return <View style={{ flex: 1 }}>{children}</View>;
 }
 
-/** A plain surface for mixed content. Tappable when `onPress` is given, and then it needs a `label`. */
-export function Card({ children, onPress, style, label, hint, center, fill }: {
-  children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; label?: string; hint?: string;
+/**
+ * A plain surface for mixed content. Tappable when `onPress` is given, and then it needs a `label`. Other view props, such as
+ * `testID`, `onLayout` or accessibility props, and a `ref` pass through to its view.
+ */
+export function Card({ children, onPress, style, label, hint, center, fill, padded = true, tone = 'surface', outlined, elevation: step = 'card', ref, ...rest }: Omit<ViewProps, 'style' | 'children'> & {
+  children?: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; label?: string; hint?: string;
   /** Fill the space its parent gives it, as a card in a grid does. */
   fill?: boolean;
   /** Centre the content, for a single standout value. */
   center?: boolean;
+  /** The space inside the edge. Turn it off for a card whose content runs to its edges, such as a photo or a list. */
+  padded?: boolean;
+  /** `surface` stands apart from the page; `fill` is a quieter panel in the page's own tones. */
+  tone?: 'surface' | 'fill';
+  /** A hairline round the edge, for something set aside or already dealt with. */
+  outlined?: boolean;
+  /** How far the card stands off the page: the theme's `card` step unless told otherwise. */
+  elevation?: ElevationName;
+  ref?: Ref<ViewInstance>;
 }) {
   const color = useColors();
-  const body = [{ backgroundColor: color.surface, borderRadius: radius.lg, padding: space.lg }, fill && { flex: 1 }, center && { alignItems: 'center' as const, gap: space.xs }, style];
-  if (!onPress) return <View style={body}>{children}</View>;
+  const { radius, elevation } = useTheme();
+  const body = [
+    { backgroundColor: color[tone], borderRadius: radius.lg }, padded && { padding: space.lg }, outlined && { borderWidth: 1, borderColor: color.line },
+    elevation[step], fill && { flex: 1 }, center && { alignItems: 'center' as const, gap: space.xs }, style,
+  ];
+  if (!onPress) return <View {...rest} ref={ref} style={body}>{children}</View>;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} style={({ pressed }) => [body, pressed && { opacity: pressFade.light }]}>
+    <Pressable {...rest} ref={ref} onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} style={({ pressed }) => [body, pressed && { opacity: pressFade.light }]}>
       {children}
     </Pressable>
   );
@@ -72,6 +88,7 @@ const buttonColors = (color: Palette): Record<ButtonKind, { bg: string; fg: stri
 export function Button({ label, onPress, onLongPress, kind = 'primary', size = 'md', disabled, accessibilityLabel }: {
   label: string; onPress: () => void; onLongPress?: () => void; kind?: ButtonKind; size?: 'md' | 'sm'; disabled?: boolean; accessibilityLabel?: string;
 }) {
+  const { radius } = useTheme();
   const color = useColors();
   const { bg, fg } = buttonColors(color)[kind];
   const small = size === 'sm';
@@ -167,6 +184,7 @@ export function Icon({ name, size = 18, tint }: { name: IconName; size?: number;
 
 /** A round button that shows only a picture, so its `label` is what a screen reader says: "Close", never "X". */
 export function IconButton({ icon, onPress, label }: { icon: IconName | Exclude<ReactNode, string>; onPress: () => void; label: string }) {
+  const { radius } = useTheme();
   const color = useColors();
   const onBlock = useContext(OnBlock);
   return (
@@ -182,6 +200,7 @@ export function IconButton({ icon, onPress, label }: { icon: IconName | Exclude<
  * outlined in ink and set bolder, so the choice is never shown by colour alone.
  */
 export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress: () => void }) {
+  const { radius } = useTheme();
   const color = useColors();
   const look = useOptionalArea(useContext(SheetArea));
   const chosen = look ? { fill: look.block, line: color.ink, text: color.ink } : { fill: color.primary, line: color.primary, text: color.onPrimary };
@@ -210,6 +229,7 @@ export function ChipGroup({ children, scroll }: { children: ReactNode; scroll?: 
 
 /** Two to four views of one thing, side by side. The chosen one is filled and bolder, well past 3:1 against the track. */
 export function Segmented<T extends string>({ options, value, onChange }: { options: [T, string][]; value: T; onChange: (v: T) => void }) {
+  const { radius } = useTheme();
   const color = useColors();
   return (
     <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: color.fill, borderRadius: radius.pill, padding: 4 }}>
@@ -225,6 +245,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
 
 /** One large number with minus and plus at each end of a track. On a sheet with an area, the track takes the area's wash. */
 export function Stepper({ value, unit, label, onMinus, onPlus }: { value: string; unit?: string; label?: string; onMinus: () => void; onPlus: () => void }) {
+  const { radius } = useTheme();
   const color = useColors();
   const look = useOptionalArea(useContext(SheetArea));
   const btn = (icon: 'minus' | 'plus', onPress: () => void, a11y: string) => (
@@ -245,6 +266,7 @@ export function Stepper({ value, unit, label, onMinus, onPlus }: { value: string
 
 /** A 44pt minus or plus button with a 48pt tap area. It draws the phone's own symbol, never a typed "−". */
 export function StepButton({ icon, onPress, label }: { icon: 'minus' | 'plus'; onPress: () => void; label: string }) {
+  const { radius } = useTheme();
   const color = useColors();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
@@ -256,6 +278,7 @@ export function StepButton({ icon, onPress, label }: { icon: 'minus' | 'plus'; o
 
 /** A label with minus and plus beside its value, on one row. For several small numbers in one form. */
 export function StepperRow({ label, value, unit, onMinus, onPlus }: { label: string; value: string; unit?: string; onMinus: () => void; onPlus: () => void }) {
+  const { radius } = useTheme();
   const color = useColors();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: touch + 12, paddingHorizontal: space.lg, paddingVertical: space.sm, backgroundColor: color.surface, borderRadius: radius.md }}>
@@ -295,7 +318,7 @@ export function TextField({ value, onChange, placeholder, multiline, onBlur, aut
   kind?: FieldKind; onSubmit?: () => void;
 }) {
   const color = useColors();
-  const { fonts } = useTheme();
+  const { fonts, type, radius } = useTheme();
   const fill = kind ? FIELD_KINDS[kind] : null;
   const frame = { backgroundColor: color.surface, borderRadius: radius.md, borderWidth: 1, borderColor: color.line, paddingHorizontal: space.lg, minHeight: rowHeight };
   const input = (
@@ -303,7 +326,7 @@ export function TextField({ value, onChange, placeholder, multiline, onBlur, aut
       multiline={multiline} autoCapitalize={fill?.autoCapitalize ?? autoCapitalize} maxLength={maxLength} keyboardType={fill?.keyboardType ?? keyboardType} accessibilityLabel={label ?? title ?? placeholder}
       autoComplete={fill?.autoComplete} textContentType={fill?.textContentType} secureTextEntry={fill?.secureTextEntry} autoCorrect={fill ? false : undefined} onSubmitEditing={onSubmit}
       returnKeyType={fill?.returnKeyType ?? (onSubmit ? 'go' : undefined)}
-      style={[textStyle('body', undefined, fonts), { color: color.ink, paddingVertical: space.md, textAlign: center ? 'center' : 'left' },
+      style={[textStyle('body', undefined, fonts, type), { color: color.ink, paddingVertical: space.md, textAlign: center ? 'center' : 'left' },
         unit ? { flex: 1, paddingHorizontal: 0 } : frame]} />
   );
   const box = unit ? (
@@ -348,6 +371,7 @@ export function SwitchRow({ label, detail, value, onChange, disabled }: { label:
 
 /** A small label that marks something, such as "New". Words, never a coloured dot alone. With `area` it takes that area's block. */
 export function Tag({ label, area }: { label: string; area?: Area }) {
+  const { radius } = useTheme();
   const color = useColors();
   const look = useOptionalArea(area);
   return (

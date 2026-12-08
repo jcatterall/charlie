@@ -10,6 +10,22 @@ While the version is 0.x, a minor release may break things; each break is listed
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
+### Added
+
+- `createTheme({ type, radius, elevation })`: a theme can change any step of the type scale, any corner radius and the shadows, for an app whose look is not Soft Blocks. Each one left out keeps the Soft Blocks value, so existing themes look exactly as before.
+- The theme carries the resolved `type`, `radius` and `elevation`, and every component reads its corners and shadows from it.
+- `textStyle(variant, weight, fonts, type)` takes the theme's scale as a fourth argument; left out, it is the Soft Blocks scale.
+- A typeface can be `'system'`, the phone's own face, whose weights are set with `fontWeight` because it has no files to name.
+- `elevation` steps `none`, `card` and `float`. Soft Blocks cards stay flat; `float` is the toast's existing shadow.
+- `Card` takes `padded`, `tone` (`surface` or `fill`), `outlined` and `elevation`, and passes other view props and a `ref` to its view.
+- Types `TypeSpec`, `TypeScale`, `TypeOverrides`, `Radii`, `Elevation`, `ElevationName` and `Face`, and the values `defaultType` and `elevation`.
+
+### Fixed
+
+- The source type-checks in an app that turns on `noUncheckedIndexedAccess`. Metro and TypeScript read charlie's `src` directly, so an app's stricter settings applied to it, and `skipLibCheck` does not cover `.ts` files. charlie now checks itself with that setting on.
+
 ## [0.1.0] - 2026-12-07
 
 ### Added

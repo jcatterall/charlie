@@ -27,11 +27,12 @@ describe('the path parser', () => {
 
   it('flattens a half-circle arc through the point opposite its chord', () => {
     const polys = inNode<number[][][]>(`return marks.parsePath('M0 24 A24 24 0 0 1 48 24 Z');`);
-    const points = polys[0];
-    expect(points[points.length - 1][0]).toBeCloseTo(48);
-    expect(points[points.length - 1][1]).toBeCloseTo(24);
+    const points = polys[0]!;
+    const end = points[points.length - 1]!;
+    expect(end[0]).toBeCloseTo(48);
+    expect(end[1]).toBeCloseTo(24);
     // Sweeping clockwise from the left end on screen passes over the top of the circle, at y = 0.
-    expect(Math.min(...points.map(([, y]) => y))).toBeCloseTo(0, 1);
+    expect(Math.min(...points.map(([, y]) => y!))).toBeCloseTo(0, 1);
   });
 
   it('reads arc flags written run together', () => {
@@ -42,7 +43,7 @@ describe('the path parser', () => {
   it('reads relative curves and their smooth continuations', () => {
     const polys = inNode<number[][][]>(`return marks.parsePath('M8 29c0-11 7-20 17-20s16 8 16 18-8 14-18 14S8 37 8 29z');`);
     expect(polys).toHaveLength(1);
-    expect(polys[0].length).toBeGreaterThan(100);
+    expect(polys[0]!.length).toBeGreaterThan(100);
   });
 
   it('rejects a path that does not start with a move', () => {
@@ -71,8 +72,8 @@ describe('the built-in shapes', () => {
   });
 
   it.each(Object.keys(report))('%s draws something, and stays clear of the edge of its box', (name) => {
-    expect(report[name].filled).toBeGreaterThan(128 * 128 * 0.15);
-    expect(report[name].border).toBe(0);
+    expect(report[name]!.filled).toBeGreaterThan(128 * 128 * 0.15);
+    expect(report[name]!.border).toBe(0);
   });
 });
 

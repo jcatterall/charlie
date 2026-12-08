@@ -1,4 +1,4 @@
-import type { TextStyle } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
 /** Spacing, smallest to largest. Refer to them by name; the values may change. */
 export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
@@ -9,6 +9,23 @@ export type Space = keyof typeof space;
  * An inner corner is the outer radius minus the gap between them: a 28 card with 12 padding holds 16 corners.
  */
 export const radius = { xs: 4, sm: 12, md: 20, lg: 28, sheet: 34, pill: 999 } as const;
+
+/** A theme's corner radii, by the same names as `radius`. A theme that leaves one out keeps the default. */
+export type Radii = { [K in keyof typeof radius]: number };
+
+/**
+ * How far a surface stands off the page. `card` is a surface in the page, such as a `Card`; `float` is something over the
+ * page, such as a toast. Soft Blocks cards are flat, and only a toast casts a shadow. A theme can give each step its own,
+ * for example `{ card: { boxShadow: '0 1px 2px rgb(0 0 0 / 0.06)' } }`. The shadow's colour, where a step needs one, is the
+ * palette's `shadow`, so leave `shadowColor` out to keep it.
+ */
+export type ElevationName = 'none' | 'card' | 'float';
+export type Elevation = Record<ElevationName, ViewStyle>;
+export const elevation: Elevation = {
+  none: {},
+  card: {},
+  float: { shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
+};
 
 /** The least size a finger can reliably hit, following Apple (44pt) and Material (48dp). */
 export const touch = 48;
@@ -43,14 +60,20 @@ export type Weight = '400' | '500' | '600' | '700' | '800';
 export type TextWeight = Exclude<Weight, '800'>;
 
 /**
- * The two typefaces, one font file for each weight. A weight is chosen by naming its file, never with `fontWeight`, which
- * would have Android draw a fake bold on top of a bold file.
+ * One typeface: a font file for each weight it has, or `'system'` for the phone's own face (San Francisco on iPhone, Roboto
+ * on Android), whose weights are chosen with `fontWeight` because it has no files to name.
+ */
+export type Face = Partial<Record<Weight, string>> | 'system';
+
+/**
+ * The two typefaces. A file face's weight is chosen by naming its file, never with `fontWeight`, which would have Android
+ * draw a fake bold on top of a bold file.
  */
 export type Fonts = {
   /** Titles, headings and large figures. */
-  display: Partial<Record<Weight, string>>;
+  display: Face;
   /** Everything else. Body text is never under 17 points. */
-  text: Partial<Record<Weight, string>>;
+  text: Face;
 };
 
 /** Bricolage Grotesque for display, Figtree for text. Load them with `fontFiles` from `@jcatterall/charlie/fonts`. */
@@ -59,7 +82,8 @@ export const defaultFonts: Fonts = {
   text: { '400': 'Figtree_400Regular', '500': 'Figtree_500Medium', '600': 'Figtree_600SemiBold', '700': 'Figtree_700Bold' },
 };
 
-type Scale = { family: keyof Fonts; weight: Weight; fontSize: number; lineHeight: number; letterSpacing?: number; tabular?: boolean };
+/** One step of the type scale: which face, its weight, its size and line height in points, and optional tracking. */
+export type TypeSpec = { family: keyof Fonts; weight: Weight; fontSize: number; lineHeight: number; letterSpacing?: number; tabular?: boolean };
 
 const scale = {
   title: { family: 'display', weight: '800', fontSize: 32, lineHeight: 36, letterSpacing: -1 },
@@ -77,10 +101,14 @@ const scale = {
   timer: { family: 'display', weight: '800', fontSize: 46, lineHeight: 50, letterSpacing: -1.5, tabular: true },
   /** One figure that fills the screen, such as a celebration. May be capped at large text sizes. */
   display: { family: 'display', weight: '800', fontSize: 88, lineHeight: 88, letterSpacing: -4, tabular: true },
-} satisfies Record<string, Scale>;
+} satisfies Record<string, TypeSpec>;
 
 export type TypeVariant = keyof typeof scale;
 export const TYPE_VARIANTS = Object.keys(scale) as TypeVariant[];
+
+/** The Soft Blocks type scale. A theme can change any step with `createTheme({ type })`. */
+export type TypeScale = Record<TypeVariant, TypeSpec>;
+export const defaultType: TypeScale = scale;
 
 /** The variants that may stop growing at large text sizes. Everything else scales with the phone's text size. */
 export const CAPPED_VARIANTS: readonly TypeVariant[] = ['timer', 'display'];
@@ -98,13 +126,18 @@ function file(face: Partial<Record<Weight, string>>, weight: Weight, own: Weight
 
 /**
  * The text style for a variant. `weight` swaps the weight within the variant's own typeface, as for a chosen tab. A face
- * without that weight keeps the variant's own (the display face has no light weights).
+ * without that weight keeps the variant's own (the display face has no light weights). `type` is the theme's scale, which
+ * `Text` passes; left out, it is the Soft Blocks scale.
  */
-export function textStyle(variant: TypeVariant, weight?: Weight, fonts: Fonts = defaultFonts): TextStyle & { fontSize: number; lineHeight: number } {
-  const { family, weight: own, fontSize, lineHeight, letterSpacing, tabular }: Scale = scale[variant];
+export function textStyle(
+  variant: TypeVariant, weight?: Weight, fonts: Fonts = defaultFonts, type: TypeScale = defaultType,
+): TextStyle & { fontSize: number; lineHeight: number } {
+  const { family, weight: own, fontSize, lineHeight, letterSpacing, tabular }: TypeSpec = type[variant];
   const face = fonts[family];
+  const figures = tabular ? { fontVariant: ['tabular-nums'] as TextStyle['fontVariant'] } : {};
+  if (face === 'system') return { fontWeight: weight ?? own, fontSize, lineHeight, letterSpacing, ...figures };
   const fontFamily = weight && family === 'display' && !face[weight] ? file(face, own, own) : file(face, weight ?? own, own);
-  return { fontFamily, fontSize, lineHeight, letterSpacing, ...(tabular ? { fontVariant: ['tabular-nums'] } : {}) };
+  return { fontFamily, fontSize, lineHeight, letterSpacing, ...figures };
 }
 
 export type Tone = 'ink' | 'muted' | 'subtle' | 'ok' | 'warn' | 'accent' | 'danger' | 'onPrimary';

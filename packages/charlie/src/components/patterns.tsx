@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { pressFade, radius, rowHeight, space, touch, useArea, useColors, useTheme, type Area } from '../theme';
+import { pressFade, rowHeight, space, touch, useArea, useColors, useTheme, type Area } from '../theme';
 import { ListGroup } from './lists';
 import { Mark } from './Mark';
 import { Card, Chevron, Icon, oneLine, Text, type IconName } from './primitives';
@@ -81,7 +81,8 @@ export function Tile({ title, subtitle, area, onPress, height = 104, center, fil
 }) {
   const color = useColors();
   const theme = useTheme();
-  const { block } = useArea(area ?? theme.areaNames[0]);
+  const { radius } = theme;
+  const { block } = useArea(area ?? theme.areaNames[0]!);
   const tint = area ? block : color.surface;
   const choice = selected !== undefined;
   const fillColor = choice && !selected ? color.surface : tint;

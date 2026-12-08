@@ -12,7 +12,7 @@ import { styleOf } from './helpers';
 /** A theme with every swatch as an area, so the contrast check covers every ready-made colour. */
 const everySwatch = createTheme({
   name: 'Every swatch',
-  areas: Object.fromEntries(Object.entries(swatches).map(([name, s], i) => [name, { shape: SHAPE_NAMES[i % SHAPE_NAMES.length], ...s }])),
+  areas: Object.fromEntries(Object.entries(swatches).map(([name, s], i) => [name, { shape: SHAPE_NAMES[i % SHAPE_NAMES.length]!, ...s }])),
 });
 
 describe('contrast (WCAG AA)', () => {
@@ -98,7 +98,7 @@ describe('ThemeProvider', () => {
     await render(<ThemeProvider theme={weak}><Text>a</Text></ThemeProvider>);
     await render(<ThemeProvider theme={weak}><Text>b</Text></ThemeProvider>);
     expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn.mock.calls[0][0]).toMatch(/"Weak" has \d+ colour pairs below WCAG AA/);
+    expect(warn.mock.calls[0]![0]).toMatch(/"Weak" has \d+ colour pairs below WCAG AA/);
     warn.mockRestore();
   });
 

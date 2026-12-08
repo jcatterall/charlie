@@ -137,7 +137,7 @@ describe('ChoiceSheet and useConfirm', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Delete note' }));
     await expect(answer).resolves.toBe(true);
     await act(async () => { answer = ask({ title: 'Delete this note?', confirm: 'Delete note' }); });
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Cancel' })[0]);
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Cancel' })[0]!);
     await expect(answer).resolves.toBe(false);
   });
 });

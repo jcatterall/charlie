@@ -53,6 +53,17 @@ A plain surface for mixed content. With `onPress` it is a button and needs a `la
 
 **Do** use a `Card` for charts and mixed content. **Don't** fill a card with an area colour: that is a `Block`.
 
+| Prop | Default | Use |
+|---|---|---|
+| `padded` | `true` | Turn off for content that runs to the edges, such as a photo or a list. |
+| `tone` | `surface` | `fill` is a quieter panel in the page's own tones, for a block of text set apart. |
+| `outlined` | `false` | A hairline round the edge, for something set aside or already dealt with. |
+| `elevation` | `card` | The theme's shadow step; `none` keeps a card flat in a theme whose cards have shadows. |
+
+Other view props, such as `testID`, `onLayout` and accessibility props, and a `ref` pass through to the card's view.
+
+<!-- example: card-options -->
+
 ## Divider
 
 A thin rule, optionally with a short word in the middle, such as "or" between two ways to do one thing.

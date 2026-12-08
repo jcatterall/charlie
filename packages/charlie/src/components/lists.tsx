@@ -2,12 +2,13 @@ import { Children, useRef, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 
-import { pressFade, radius, rowHeight, space, useColors, type Area, type Shape } from '../theme';
+import { pressFade, rowHeight, space, useColors, type Area, type Shape, useTheme } from '../theme';
 import { MarkBadge } from './Mark';
 import { Chevron, Icon, Text } from './primitives';
 
 /** A label on the left and a value on the right, tappable when `onPress` is given. `detail` is a grey line under the label. */
 export function ListRow({ label, value, detail, onPress, children }: { label: string; value?: string; detail?: string; onPress?: () => void; children?: ReactNode }) {
+  const { radius } = useTheme();
   const color = useColors();
   return (
     <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined}
@@ -29,6 +30,7 @@ export function ListRow({ label, value, detail, onPress, children }: { label: st
  * content; a list of like rows is one group.
  */
 export function ListGroup({ children }: { children: ReactNode }) {
+  const { radius } = useTheme();
   const color = useColors();
   return (
     <View style={{ backgroundColor: color.surface, borderRadius: radius.lg, overflow: 'hidden' }}>

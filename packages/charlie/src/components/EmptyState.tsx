@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { areaLook, mix, radius, space, useColors, useScheme, useTheme, type Area, type Palette, type Scheme, type Shape, type Theme } from '../theme';
+import { areaLook, mix, space, useColors, useScheme, useTheme, type Area, type Palette, type Scheme, type Shape, type Theme } from '../theme';
 import { Mark } from './Mark';
 import { Button, Card, Text } from './primitives';
 
@@ -13,7 +13,7 @@ type Inks = { block: string; mark: string; ink: string; ghost: string; faint: st
 function inks(theme: Theme, scheme: Scheme, color: Palette, area: Area): Inks {
   const { block, mark, shape } = areaLook(theme, scheme, area);
   // The theme's first three areas' shapes, for drawings of "a day" or "things arriving".
-  const shapes = [0, 1, 2].map((i) => theme.areas[theme.areaNames[i % theme.areaNames.length]].shape as Shape);
+  const shapes = [0, 1, 2].map((i) => theme.areas[theme.areaNames[i % theme.areaNames.length]!]!.shape as Shape);
   return { block, mark, ink: color.ink, ghost: shape, faint: mix(block, color.ink, 0.13), dashed: mix(block, color.ink, 0.45), paper: color.surface, shapes };
 }
 
@@ -89,6 +89,7 @@ function Move({ c }: { c: Inks }) {
 
 /** A small stack of blank sheets, the top one with a cursor waiting on it. */
 function Sheets({ c }: { c: Inks }) {
+  const { radius } = useTheme();
   const rule = mix(c.paper, c.ink, 0.16);
   const sheet = (turn: number, shift: number, lines: ReactNode) => (
     <View style={{ position: 'absolute', top: 22, width: 92, height: 104, borderRadius: radius.sm, backgroundColor: c.paper, padding: 14, gap: space.sm,
@@ -143,6 +144,7 @@ export function EmptyState({ art, area, title, line, action }: {
 }) {
   const color = useColors();
   const theme = useTheme();
+  const { radius } = theme;
   const scheme = useScheme();
   const c = inks(theme, scheme, color, area);
   const Art = art ? ARTS[art] : null;

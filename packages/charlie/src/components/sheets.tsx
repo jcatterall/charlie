@@ -3,7 +3,7 @@ import { Modal, Pressable, View } from 'react-native';
 import Animated, { Easing, SlideInDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { duration, radius, space, useColors, type Area } from '../theme';
+import { duration, space, useColors, type Area, useTheme } from '../theme';
 import { Block } from './Block';
 import { Button, Text } from './primitives';
 
@@ -26,6 +26,7 @@ export function ChoiceSheet({ title, message, area, choices, cancelLabel = 'Canc
   /** Called after onClose when the sheet is left without a choice: Cancel, a tap above the sheet, or Android's back. */
   onCancel?: () => void;
 }) {
+  const { radius } = useTheme();
   const color = useColors();
   const insets = useSafeAreaInsets();
   const still = useReducedMotion();

@@ -3,9 +3,12 @@
 A theme is your app's areas plus, optionally, its own brand. You make one with `createTheme` and give it to the app with `ThemeProvider`.
 
 ```text
-createTheme({ name, areas, brand? })
-   ├─ areas   your kinds of thing: block colour, mark colour, shape (required)
-   └─ brand   neutrals, accent and typefaces (optional; left out = Soft Blocks)
+createTheme({ name, areas, brand?, type?, radius?, elevation? })
+   ├─ areas      your kinds of thing: block colour, mark colour, shape (required)
+   ├─ brand      neutrals, accent and typefaces (optional; left out = Soft Blocks)
+   ├─ type       steps of the type scale to change (optional)
+   ├─ radius     corner radii to change (optional)
+   └─ elevation  shadows for cards and floating things (optional)
         │
 ThemeProvider theme={theme} scheme="system" | "light" | "dark"
         │
@@ -72,6 +75,34 @@ createTheme({
 The neutral names are listed in [Tokens](tokens.md). Every override is still checked by `checkThemeContrast`, and in development `ThemeProvider` warns once in the console if any pair fails.
 
 Fonts are named by file: each weight is its own font file, and `Text` picks the file for the weight. Never set `fontWeight`, because Android then draws a fake bold over a bold file. If a face lacks a weight, the nearest one it has is used. Load your own files with `useFonts` in place of charlie's `fontFiles`.
+
+A face can also be `'system'`, the phone's own (San Francisco on iPhone, Roboto on Android). It has no files to name, so `textStyle` sets `fontWeight` for it, and only for it:
+
+```ts
+brand: { fonts: { display: { '600': 'Fraunces_600SemiBold' }, text: 'system' } }
+```
+
+## Type scale, corners and shadows
+
+An app whose look is not Soft Blocks can change the sizes as well as the colours. Each is optional, and anything left out keeps the Soft Blocks value:
+
+```ts
+createTheme({
+  areas,
+  // Any step, and any part of a step: here a larger body and a semibold title.
+  type: { body: { fontSize: 18, lineHeight: 26 }, title: { weight: '600', fontSize: 30, lineHeight: 36 } },
+  // By the names in Tokens: `lg` is a card or block, `sheet` the top of a sheet.
+  radius: { lg: 20, sheet: 30 },
+  // React Native styles; `boxShadow` takes a CSS shadow.
+  elevation: { card: { boxShadow: '0 1px 3px rgb(0 0 0 / 0.08)' }, float: { boxShadow: '0 8px 24px rgb(0 0 0 / 0.18)' } },
+});
+```
+
+- **`type`** steps are the `Text` variants. `Text` and `textStyle(variant, weight, theme.fonts, theme.type)` read the theme's scale. Keep body text at 17 points or more.
+- **`radius`** reaches every component that draws a corner, so a theme's `pill: 12` squares off every button and chip.
+- **`elevation`** has three steps. `none` is flat. `card` is a surface in the page: a `Card` uses it unless given `elevation="none"`, and Soft Blocks leaves it empty. `float` is something over the page, such as the toast; Soft Blocks gives it a soft shadow. Leave `shadowColor` out of a step: components take the palette's `shadow`, so it follows the scheme.
+
+`createTheme` throws on a variant or radius that does not exist and on a size that is not a number of points, naming the one that is wrong.
 
 ## Light and dark
 

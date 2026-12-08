@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, View, type DimensionValue } from 'react-native';
 
-import { OnBlock, pressFade, radius, space, useArea, useColors, type Area, type Shape } from '../theme';
+import { OnBlock, pressFade, space, useArea, useColors, type Area, type Shape, useTheme } from '../theme';
 import { Mark } from './Mark';
 import { Text } from './primitives';
 
@@ -29,6 +29,7 @@ export function Block({ area, shape, soft, outlined, corner = true, row, fill, w
   label?: string; hint?: string;
   children: ReactNode;
 }) {
+  const { radius } = useTheme();
   const color = useColors();
   const { block, shape: shapeColor } = useArea(area, soft);
   return (

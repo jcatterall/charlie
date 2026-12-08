@@ -3,7 +3,7 @@ import { Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View } fro
 import Animated, { useAnimatedRef, type AnimatedRef } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { controlSize, pressFade, radius, SheetArea, space, useColors, type Area, type Shape } from '../theme';
+import { controlSize, pressFade, SheetArea, space, useColors, type Area, type Shape, useTheme } from '../theme';
 import { Block } from './Block';
 import { Chevron, Icon, IconButton, Row, Text, type IconName } from './primitives';
 
@@ -116,6 +116,7 @@ function Page({ children, scroll = true, tabs, modal, sheet, onRefresh, banner, 
  * words so it fits on one line. `onPress` makes it a button that leads to where the state can be dealt with.
  */
 export function WarningBanner({ message, icon = 'offline', onPress, hint }: { message: string; icon?: IconName; onPress?: () => void; hint?: string }) {
+  const { radius } = useTheme();
   const color = useColors();
   return (
     // A solid strip with a hairline under it, so scrolled content passes under the pill rather than meeting it at its edge.

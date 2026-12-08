@@ -3,7 +3,7 @@ import {
   ListGroup, ListRow, Mark, MarkBadge, Row, Segmented, SHAPE_NAMES, SheetArea, SheetHeader, Skeleton, Stack, StepList, Stepper, StepperRow, SwitchRow,
   swatches, Tag, Text, TextField, ThemeProvider, Tile, ToastBar, useToast, radius, space, useColors, type IconName, type SwatchName, type TypeVariant,
 } from '@jcatterall/charlie';
-import { useState, type ComponentType, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ComponentType, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { Verdict } from './docs-ui/Markdown';
@@ -85,6 +85,38 @@ function CardExample() {
       <Text variant="heading">This week</Text>
       <FactRow><Fact label="Entries" value="24" detail="Was 19" /><Fact label="Longest gap" value="2 days" /></FactRow>
     </Card>
+  );
+}
+
+/** The same card in Soft Blocks and in a theme with other corners and a card shadow, with each of Card's options. */
+const shadowed = createTheme({
+  name: 'Shadowed',
+  areas: { milk: { shape: 'drop', ...swatches.milk } },
+  radius: { lg: 18 },
+  elevation: { card: { boxShadow: '0 1px 3px rgb(0 0 0 / 0.08), 0 4px 12px rgb(0 0 0 / 0.08)' } },
+});
+
+function CardOptions() {
+  const sample = (title: string, props: Partial<ComponentProps<typeof Card>>) => (
+    <Card {...props} style={{ gap: space.xs, minWidth: 150 }}>
+      <Text variant="bodyStrong">{title}</Text>
+      <Text variant="secondary" tone="muted">Kitchen window</Text>
+    </Card>
+  );
+  return (
+    <Stack gap="lg">
+      <Wrap gap={space.md}>
+        {sample('Default', {})}
+        {sample('tone="fill"', { tone: 'fill' })}
+        {sample('outlined', { outlined: true, tone: 'fill' })}
+      </Wrap>
+      <ThemeProvider theme={shadowed}>
+        <Wrap gap={space.md}>
+          {sample('A card shadow', {})}
+          {sample('elevation="none"', { elevation: 'none' })}
+        </Wrap>
+      </ThemeProvider>
+    </Stack>
   );
 }
 
@@ -297,6 +329,7 @@ export const examples: Record<string, ComponentType> = {
   segmented: SegmentedExample,
   'text-variants': TextVariants,
   card: CardExample,
+  'card-options': CardOptions,
   blocks: Blocks,
   marks: Marks,
   swatches: Swatches,

@@ -38,7 +38,7 @@ describe('npx charlie skill', () => {
   it('every reference the skill names exists in the docs', () => {
     const skill = readFileSync(resolve(__dirname, '../../skill/SKILL.md'), 'utf8');
     for (const [, path] of skill.matchAll(/`references\/([\w/-]+\.md)`/g)) {
-      expect(existsSync(resolve(__dirname, '../../docs', path))).toBe(true);
+      expect(existsSync(resolve(__dirname, '../../docs', path!))).toBe(true);
     }
   });
 });

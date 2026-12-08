@@ -2,7 +2,10 @@ import type { ImageSourcePropType } from 'react-native';
 
 import { darkNeutrals, lightNeutrals, mix, type Neutrals, type NeutralName } from './palette';
 import type { AreaColours, Swatch } from './swatches';
-import { defaultFonts, type Fonts } from './tokens';
+import {
+  defaultFonts, defaultType, elevation as defaultElevation, radius as defaultRadius,
+  type Elevation, type Fonts, type Radii, type TypeScale, type TypeSpec, type TypeVariant,
+} from './tokens';
 
 /** The shapes that ship with the package. An app can add its own as PNG masks drawn by `npx charlie marks`. */
 export const SHAPE_NAMES = ['pebble', 'capsule', 'drop', 'moon', 'scallop', 'arch', 'squircle', 'leaf'] as const;
@@ -52,13 +55,45 @@ export type Theme<A extends string = string, S extends string = string> = {
   /** The neutrals for each scheme, without the area colours. */
   neutrals: Record<Scheme, Neutrals>;
   fonts: Fonts;
+  /** The type scale: the Soft Blocks scale with the theme's own steps over it. */
+  type: TypeScale;
+  /** Corner radii: the defaults with the theme's own over them. */
+  radius: Radii;
+  /** Shadows for each step: none by default. */
+  elevation: Elevation;
 };
+
+/** What a theme may change about the type scale: any step, and any part of a step. */
+export type TypeOverrides = Partial<Record<TypeVariant, Partial<TypeSpec>>>;
 
 const NEUTRAL_NAMES = Object.keys(lightNeutrals) as NeutralName[];
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 
 function checkHex(where: string, value: string | undefined) {
   if (value !== undefined && !HEX.test(value)) throw new Error(`charlie: ${where} must be a "#RRGGBB" colour, got "${value}".`);
+}
+
+function checkSize(where: string, value: number | undefined) {
+  if (value !== undefined && !(Number.isFinite(value) && value >= 0)) throw new Error(`charlie: ${where} must be a number of points, got "${value}".`);
+}
+
+function resolveType(overrides: TypeOverrides | undefined): TypeScale {
+  const type = { ...defaultType };
+  for (const [variant, step] of Object.entries(overrides ?? {}) as [TypeVariant, Partial<TypeSpec>][]) {
+    if (!(variant in defaultType)) throw new Error(`charlie: the type scale has no variant "${variant}". Its variants are: ${Object.keys(defaultType).join(', ')}.`);
+    checkSize(`type.${variant}.fontSize`, step.fontSize);
+    checkSize(`type.${variant}.lineHeight`, step.lineHeight);
+    type[variant] = { ...defaultType[variant], ...step };
+  }
+  return type;
+}
+
+function resolveRadius(overrides: Partial<Radii> | undefined): Radii {
+  for (const [name, value] of Object.entries(overrides ?? {})) {
+    if (!(name in defaultRadius)) throw new Error(`charlie: there is no radius "${name}". The radii are: ${Object.keys(defaultRadius).join(', ')}.`);
+    checkSize(`radius.${name}`, value);
+  }
+  return { ...defaultRadius, ...overrides };
 }
 
 /**
@@ -73,14 +108,26 @@ function checkHex(where: string, value: string | undefined) {
  *
  * `shapes` names the app's own PNG shapes once, so areas and `shape` props can use them by name: `<Mark shape="kettle" />`.
  * A shape with a built-in shape's name replaces the built-in one for this app.
+ *
+ * `type`, `radius` and `elevation` change the type scale, the corners and the shadows, for an app whose look is not Soft
+ * Blocks. Each one left out keeps the Soft Blocks value.
  */
 export function createTheme<
   const Shapes extends Record<string, ImageSourcePropType> = Record<never, never>,
   const Areas extends Record<string, AreaSpec<Extract<keyof Shapes, string>>> = Record<string, AreaSpec<Extract<keyof Shapes, string>>>,
->(spec: { name?: string; shapes?: Shapes; areas: Areas; brand?: Brand }): Theme<Extract<keyof Areas, string>, Extract<keyof Shapes, string>> {
+>(spec: {
+  name?: string; shapes?: Shapes; areas: Areas; brand?: Brand;
+  /** Steps of the type scale to change, as `{ body: { fontSize: 18, lineHeight: 28 } }`. */
+  type?: TypeOverrides;
+  /** Corner radii to change, as `{ lg: 24 }`. */
+  radius?: Partial<Radii>;
+  /** Shadows for `card` and `float`, as React Native styles. */
+  elevation?: Partial<Elevation>;
+}): Theme<Extract<keyof Areas, string>, Extract<keyof Shapes, string>> {
   type A = Extract<keyof Areas, string>;
   type S = Extract<keyof Shapes, string>;
   const areaNames = Object.keys(spec.areas) as A[];
+  const areas = spec.areas as Record<A, AreaSpec<S>>;
   if (!areaNames.length) throw new Error('charlie: a theme needs at least one area.');
   const shapes = (spec.shapes ?? {}) as Record<S, ImageSourcePropType>;
   for (const name of areaNames) {
@@ -88,13 +135,13 @@ export function createTheme<
       throw new Error(`charlie: "${name}" cannot be an area name, because it clashes with a colour token. Choose another name.`);
     }
     for (const scheme of ['light', 'dark'] as const) {
-      const colours: AreaColours | undefined = spec.areas[name][scheme];
+      const colours: AreaColours | undefined = areas[name][scheme];
       if (!colours) throw new Error(`charlie: area "${name}" needs ${scheme} colours.`);
       checkHex(`${name}.${scheme}.block`, colours.block);
       checkHex(`${name}.${scheme}.mark`, colours.mark);
       checkHex(`${name}.${scheme}.soft`, colours.soft);
     }
-    const shape = spec.areas[name].shape;
+    const shape = areas[name].shape;
     if (typeof shape === 'string' && !(shape in shapes) && !isShapeName(shape)) {
       throw new Error(`charlie: area "${name}" uses the shape "${shape}", which is neither built in nor in the theme's shapes.`);
     }
@@ -106,19 +153,22 @@ export function createTheme<
   const palette = (scheme: Scheme) => {
     const out: Record<string, string> = { ...neutrals[scheme] };
     for (const name of areaNames) {
-      out[name] = spec.areas[name][scheme].block;
-      out[`${name}Mark`] = spec.areas[name][scheme].mark;
+      out[name] = areas[name][scheme].block;
+      out[`${name}Mark`] = areas[name][scheme].mark;
     }
     return out as Palette<A>;
   };
   return {
     name: spec.name ?? 'Untitled',
-    areas: spec.areas as Record<A, AreaSpec<S>>,
+    areas,
     shapes,
     areaNames,
     palettes: { light: palette('light'), dark: palette('dark') },
     neutrals,
     fonts: spec.brand?.fonts ?? defaultFonts,
+    type: resolveType(spec.type),
+    radius: resolveRadius(spec.radius),
+    elevation: { ...defaultElevation, ...spec.elevation },
   };
 }
 

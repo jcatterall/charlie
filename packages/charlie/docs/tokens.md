@@ -52,9 +52,15 @@ Pages have `lg` side padding and `lg` gaps between items.
 | `radius.sheet` | 34 | The top of a sheet |
 | `radius.pill` | 999 | Buttons, chips, steppers |
 
+These are the Soft Blocks values. A theme can change any of them (`createTheme({ radius })`, see [Theming](theming.md)), so a component reads them from `useTheme().radius`, not from this table.
+
+## Shadows
+
+`elevation` has three steps: `none`, `card` (a surface in the page) and `float` (something over the page, such as the toast). Soft Blocks cards are flat and only `float` has a shadow. A theme can give each step its own (`createTheme({ elevation })`), and a component reads them from `useTheme().elevation`.
+
 ## Type
 
-Use `Text` with a `variant`; never set a font size or weight in a screen.
+Use `Text` with a `variant`; never set a font size or weight in a screen. The sizes below are the Soft Blocks scale; a theme can change any step (`createTheme({ type })`).
 
 <!-- example: text-variants -->
 

@@ -3,7 +3,7 @@ import { AccessibilityInfo, Pressable, View } from 'react-native';
 import Animated, { Easing, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { mix, pressFade, radius, SETTLE, space, touch, useColors, type Area, type Shape } from '../theme';
+import { mix, pressFade, SETTLE, space, touch, useColors, type Area, type Shape, useTheme } from '../theme';
 import { MarkBadge } from './Mark';
 import { Text } from './primitives';
 
@@ -22,6 +22,7 @@ export type ToastAction = { label: string; onPress: () => void };
 export function ToastBar({ message, detail, area, shape, actions, bottom, lifeMs }: {
   message: string; detail?: string; area?: Area; shape?: Shape; actions: ToastAction[]; bottom?: number; lifeMs?: number;
 }) {
+  const { radius, elevation } = useTheme();
   const color = useColors();
   const still = useReducedMotion();
   const left = useSharedValue(1);
@@ -32,7 +33,7 @@ export function ToastBar({ message, detail, area, shape, actions, bottom, lifeMs
   const bar = (
     <Animated.View entering={still ? undefined : FadeInDown.springify(450).dampingRatio(SETTLE)} accessibilityLiveRegion="polite"
       style={{ backgroundColor: color.primary, borderRadius: radius.lg, padding: space.sm, paddingRight: space.md, minHeight: TOAST_BADGE + space.sm * 2, overflow: 'hidden',
-        flexDirection: 'row', alignItems: 'center', gap: space.md, shadowColor: color.shadow, shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 8 }}>
+        flexDirection: 'row', alignItems: 'center', gap: space.md, shadowColor: color.shadow, ...elevation.float }}>
       {area ? <Animated.View entering={still ? undefined : ZoomIn.springify(450).dampingRatio(SETTLE).delay(80)}><MarkBadge area={area} shape={shape} size={TOAST_BADGE} /></Animated.View> : <View style={{ width: space.xs }} />}
       <View style={{ flex: 1 }}>
         <Text variant="secondary" weight="700" tone="onPrimary">{message}</Text>
