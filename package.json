@@ -7,9 +7,10 @@
   ],
   "scripts": {
     "test": "jest",
-    "typecheck": "tsc -p packages/charlie --noEmit && tsc -p packages/charlie/type-tests && tsc -p apps/docs --noEmit",
+    "typecheck": "node apps/docs/scripts/content.mjs && tsc -p packages/charlie --noEmit && tsc -p packages/charlie/type-tests && tsc -p apps/docs --noEmit",
     "lint": "eslint .",
     "build": "npm run build -w @jcatterall/charlie",
+    "prepare": "npm run build",
     "docs": "npm run web -w charlie-docs",
     "docs:export": "npm run export -w charlie-docs",
     "marks": "node packages/charlie/bin/charlie.mjs marks --builtin"
