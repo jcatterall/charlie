@@ -39,7 +39,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "charlie": "./bin/charlie.mjs"
+    "charlie": "bin/charlie.mjs"
   },
   "files": [
     "src",
