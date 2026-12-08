@@ -1,0 +1,118 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+
+import { Block, BlockTitle } from '../components/Block';
+import { EmptyState } from '../components/EmptyState';
+import { Mark, MarkBadge, shapeImage } from '../components/Mark';
+import { Text } from '../components/primitives';
+import { areaLook, createTheme, defaultTheme, swatches, ThemeProvider } from '../theme';
+import { styleOf } from './helpers';
+
+const color = defaultTheme.palettes.light;
+
+describe('Mark', () => {
+  it('draws an area\'s shape in the colour that reads on its block, and is hidden from a screen reader', async () => {
+    await render(<Mark area="marmalade" />);
+    const mark = screen.getByTestId('mark-scallop');
+    expect(mark.props.tintColor).toBe(color.marmaladeMark);
+    expect(mark.props.accessible).toBe(false);
+  });
+  it('takes another shape, colour, size and turn', async () => {
+    await render(<Mark shape="capsule" tint="#3C6FD1" size={30} turn={20} />);
+    const mark = screen.getByTestId('mark-capsule');
+    expect(mark.props.tintColor).toBe('#3C6FD1');
+    expect(styleOf(mark)).toMatchObject({ width: 30, height: 30, transform: [{ rotate: '20deg' }] });
+  });
+  it('draws an app\'s own PNG shape', async () => {
+    const kettle = createTheme({ areas: { tea: { shape: 4242, ...swatches.sand } } });
+    await render(<ThemeProvider theme={kettle}><Mark area={'tea' as never} /></ThemeProvider>);
+    expect(screen.getByTestId('mark-custom').props.source).toBe(4242);
+  });
+  it('draws a shape the theme names, by that name', async () => {
+    const kettle = createTheme({ shapes: { kettle: 4242 }, areas: { tea: { shape: 'kettle', ...swatches.sand } } });
+    await render(<ThemeProvider theme={kettle}><Mark area={'tea' as never} /><Mark shape={'kettle' as never} /></ThemeProvider>);
+    const marks = screen.getAllByTestId('mark-kettle');
+    expect(marks.map((m) => m.props.source)).toEqual([4242, 4242]);
+  });
+  it('draws a pebble and warns for a shape it does not know, rather than crashing', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    await render(<Mark shape={'kettle' as never} />);
+    expect(screen.getByTestId('mark-kettle').props.source).toBe(shapeImage('pebble'));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('no shape "kettle"'));
+    warn.mockRestore();
+  });
+  it('refuses a shape name the theme does not have', () => {
+    expect(() => createTheme({ areas: { tea: { shape: 'kettle' as never, ...swatches.sand } } })).toThrow('neither built in nor in the theme');
+  });
+  it('lets a theme\'s own shape replace a built-in one of the same name', async () => {
+    const own = createTheme({ shapes: { leaf: 777 }, areas: { tea: { shape: 'leaf', ...swatches.sand } } });
+    await render(<ThemeProvider theme={own}><Mark area={'tea' as never} /><Mark shape="leaf" /></ThemeProvider>);
+    expect(screen.getAllByTestId('mark-leaf').map((m) => m.props.source)).toEqual([777, 777]);
+  });
+  it('a badge is the shape on a small square of its block colour', async () => {
+    await render(<MarkBadge area="lilac" size={44} />);
+    expect(styleOf(screen.getByTestId('badge-lilac'))).toMatchObject({ width: 44, height: 44, backgroundColor: color.lilac });
+    expect(screen.getByTestId('mark-moon').props.tintColor).toBe(color.lilacMark);
+  });
+  it('gives every default area a different shape, so no two are told apart by colour alone', () => {
+    const shapes = defaultTheme.areaNames.map((a) => defaultTheme.areas[a].shape);
+    expect(new Set(shapes).size).toBe(shapes.length);
+  });
+});
+
+describe('Block', () => {
+  it('is a button in its area\'s colour with the shape large in its corner, in the deeper corner tone', async () => {
+    const onPress = jest.fn();
+    await render(<Block area="milk" onPress={onPress} label="Milk" hint="Opens milk"><BlockTitle area="milk" title="Milk" /></Block>);
+    const block = screen.getByRole('button', { name: 'Milk' });
+    expect(styleOf(block)).toMatchObject({ backgroundColor: color.milk, overflow: 'hidden', borderColor: 'transparent', borderRadius: 28 });
+    const marks = screen.getAllByTestId('mark-drop');
+    expect(marks).toHaveLength(2);
+    expect(marks[0].props.tintColor).toBe(areaLook(defaultTheme, 'light', 'milk').shape);
+    await fireEvent.press(block);
+    expect(onPress).toHaveBeenCalled();
+  });
+  it('is not a button without a handler, can leave the corner shape out, and uses the soft block', async () => {
+    await render(<Block area="lilac" soft corner={false}><Text>Strip</Text></Block>);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByTestId('mark-moon')).toBeNull();
+    expect(styleOf(screen.getByText('Strip').parent!)).toMatchObject({ backgroundColor: swatches.lilac.light.soft });
+  });
+  it('an outline marks a state, so it is not shown by colour alone', async () => {
+    await render(<Block area="pea" outlined><Text>Running</Text></Block>);
+    expect(styleOf(screen.getByText('Running').parent!)).toMatchObject({ borderColor: color.ink });
+  });
+  it('secondary text inside a block takes the colour made for blocks', async () => {
+    await render(<><Block area="milk"><Text tone="muted">Inside</Text></Block><Text tone="muted">Outside</Text></>);
+    expect(screen.getByText('Inside')).toHaveStyle({ color: color.onBlockMuted });
+    expect(screen.getByText('Outside')).toHaveStyle({ color: color.muted });
+  });
+});
+
+describe('EmptyState', () => {
+  it('says what is missing with a short line, and its button adds the thing', async () => {
+    const onPress = jest.fn();
+    await render(<EmptyState art="round" area="apricot" title="No routines yet" line="Anything that comes round again." action={{ label: 'Add routine', onPress }} />);
+    expect(screen.getByRole('header', { name: 'No routines yet' })).toBeTruthy();
+    expect(styleOf(screen.getByTestId('empty-round', { includeHiddenElements: true }))).toMatchObject({ backgroundColor: color.apricot });
+    await fireEvent.press(screen.getByRole('button', { name: 'Add routine' }));
+    expect(onPress).toHaveBeenCalled();
+  });
+  it('has no button when there is nothing to do, and hides its drawing from a screen reader', async () => {
+    await render(<EmptyState art="trend" area="lilac" title="Not enough yet to compare" />);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByTestId('empty-trend', { includeHiddenElements: true }).props.importantForAccessibility).toBe('no-hide-descendants');
+    expect(screen.getAllByTestId('empty-bar-drawn', { includeHiddenElements: true })).toHaveLength(2);
+  });
+  it.each(['day', 'trend', 'round', 'month', 'sheets', 'wait', 'move'] as const)('draws the %s picture on the area it is given', async (art) => {
+    await render(<EmptyState art={art} area="pea" title="Nothing here" />);
+    expect(styleOf(screen.getByTestId(`empty-${art}`, { includeHiddenElements: true }))).toMatchObject({ backgroundColor: color.pea });
+  });
+  it('draws the theme\'s own shapes in the day and move pictures', async () => {
+    await render(<EmptyState art="day" area="milk" title="Nothing today" />);
+    for (const shape of ['drop', 'moon', 'scallop']) expect(screen.getByTestId(`mark-${shape}`, { includeHiddenElements: true })).toBeTruthy();
+  });
+  it('draws an area\'s own shape three times when given only the area', async () => {
+    await render(<EmptyState area="pea" title="No pea entries" />);
+    expect(screen.getAllByTestId('mark-leaf', { includeHiddenElements: true })).toHaveLength(3);
+  });
+});

@@ -1,0 +1,38 @@
+# Accessibility
+
+Charlie aims at WCAG 2.2 level AA and the accessibility guidance of Apple and Google. The components do most of it; these rules cover what a screen must still do.
+
+## What is built in
+
+| Rule | How charlie keeps it |
+|---|---|
+| Text reaches 4.5:1, shapes and chosen controls 3:1 | `checkThemeContrast(theme)` checks every pair a theme can produce, in light and dark |
+| Touch targets are at least 48 points | Every control is 48 or larger, or uses `hitSlop` to reach 48; tests check each one |
+| Colour is never the only signal | Areas have shapes; chosen chips and tiles are outlined and ticked; outlined blocks mark a state |
+| Every control has a role and a label | Buttons, tabs, radios, switches and alerts set `accessibilityRole` and state |
+| Titles are headings | `Header`, `SheetHeader`, `Section` and `EmptyState` set `accessibilityRole="header"` |
+| Text scales with the phone's text size | `Text` never caps scaling; only the `timer` and `display` figures may be capped |
+| Nothing is cut off with an ellipsis | Text wraps and containers grow; `oneLine` shrinks a short line instead of cutting it |
+| Changes are announced | Toasts are announced, `FormError` is an alert, `WarningBanner` is an alert |
+| Time limits can be met | Toasts stay three times as long while a screen reader is on |
+| Motion can be turned off | Every animation has a complete still version (see [Motion](motion.md)) |
+| Decorative pictures are hidden | `Mark`, `Icon` and `EmptyState`'s drawing are hidden from screen readers |
+
+## What a screen must do
+
+- **Give every tappable thing a label that makes sense read alone.** "More water", not "+". "Edit Basil", not "Edit".
+- **Set `hint` where the result is not obvious**: a block's hint "Opens watering".
+- **Say states in words too**: "Due 10:30", "Was due 08:00", never a red dot alone.
+- **Let layouts grow.** Do not fix heights around text. Check the largest text size.
+- **Give a chart a spoken sentence for each bar** and a list of the same figures nearby.
+- **Keep the reading order the visual order.** Put things in the tree in the order they appear.
+
+## Checking a screen
+
+Tests cannot see a clipped label or a button under the keyboard. Before calling a screen done:
+
+1. Run it on an iPhone simulator and an Android emulator.
+2. Turn on VoiceOver and TalkBack, and move through every control. Each should read sensibly on its own.
+3. Set the largest text size. Nothing is cut off and everything is still reachable.
+4. Turn on Reduce Motion. Every animated thing appears complete.
+5. Check light and dark.

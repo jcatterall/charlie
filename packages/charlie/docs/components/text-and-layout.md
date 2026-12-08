@@ -1,0 +1,62 @@
+# Text and layout
+
+## Text
+
+All text. `variant` sets the size and typeface, `tone` the colour, `weight` a bolder or lighter file within the same typeface.
+
+<!-- example: text-variants -->
+
+```tsx
+<Text variant="heading">Basil</Text>
+<Text tone="muted">Watered 2 days ago</Text>
+<Text variant="number">14</Text>
+```
+
+**Do**
+- Use `tone="muted"` for secondary text. Inside a `Block` it picks the colour made for blocks by itself.
+- Let text wrap. Its container grows.
+- Use `variant="number"` for figures that change, so digits do not shift sideways.
+
+**Don't**
+- Set `fontSize`, `fontWeight` or a colour in a style.
+- Cut text off with `numberOfLines` and an ellipsis. For a line on a fixed-height card, spread `oneLine` instead: it shrinks a little to fit and is never cut.
+- Use `subtle` for reading text. It does not reach 4.5:1.
+
+## Stack, Row and Grow
+
+Even gaps between children, vertical or horizontal. `Grow` takes the rest of a row's width.
+
+```tsx
+<Stack gap="sm">
+  <Text variant="heading">Today</Text>
+  <Row>
+    <Grow><TextField title="Name" value={name} onChange={setName} /></Grow>
+    <Button label="Add" size="sm" onPress={add} />
+  </Row>
+</Stack>
+```
+
+`Stack grow` fills the height it is given, so a `Grow` inside it pushes what follows to the bottom of the screen.
+
+## Card
+
+A plain surface for mixed content. With `onPress` it is a button and needs a `label`.
+
+<!-- example: card -->
+
+```tsx
+<Card onPress={open} label="Open Basil">
+  <Text variant="bodyStrong">Basil</Text>
+  <Text tone="muted">Kitchen window</Text>
+</Card>
+```
+
+**Do** use a `Card` for charts and mixed content. **Don't** fill a card with an area colour: that is a `Block`.
+
+## Divider
+
+A thin rule, optionally with a short word in the middle, such as "or" between two ways to do one thing.
+
+```tsx
+<Divider label="or" />
+```

@@ -1,0 +1,68 @@
+/**
+ * The neutral colours every theme starts from, in a light and a dim dark set with the same names.
+ * `ink` and `muted` are for reading and meet 4.5:1 on `bg`, `surface` and `fill`; `subtle` is for placeholders and rules only.
+ */
+export const lightNeutrals = {
+  /** The page. */
+  bg: '#F4F3EE',
+  /** Cards and list groups. */
+  surface: '#FFFFFF',
+  /** Quiet controls: a secondary button, a segmented track, an icon button. */
+  fill: '#E9E7DF',
+  /** Hairlines and outlines. */
+  line: '#DDDACF',
+  ink: '#1E1A2E',
+  muted: '#4E4963',
+  /** Secondary text on a block of colour: darker than `muted` in light mode, so it still reads over the block's corner shape. */
+  onBlockMuted: '#38344B',
+  /** Placeholders and decorative rules. Never body text: it does not reach 4.5:1. */
+  subtle: '#9793A6',
+  /** The main button. */
+  primary: '#1E1A2E',
+  onPrimary: '#FFFFFF',
+  shadow: '#000000',
+  /** The dimmed page behind a sheet. */
+  scrim: '#00000059',
+  /** Soft press feedback, such as an Android ripple. */
+  press: '#1E1A2E14',
+  /** The one accent: links, quiet buttons and "now" markers. An area colour never stands in for it. */
+  accent: '#4B3FE4',
+  ok: '#1B6E46',
+  /** A confirming button: solid green in light mode, a tonal green in dark so several do not glare. */
+  okButton: '#1B6E46',
+  onOkButton: '#FFFFFF',
+  warn: '#9A4F0A',
+  danger: '#B42318',
+};
+
+export type Neutrals = { [K in keyof typeof lightNeutrals]: string };
+export type NeutralName = keyof Neutrals;
+
+/** Dim rather than black, so the screen does not glare in a dark room. */
+export const darkNeutrals: Neutrals = {
+  bg: '#15121F',
+  surface: '#1F1B2C',
+  fill: '#2C2740',
+  line: '#3A3450',
+  ink: '#F3EEE6',
+  muted: '#B9B3CA',
+  onBlockMuted: '#B9B3CA',
+  subtle: '#77718A',
+  primary: '#F3EEE6',
+  onPrimary: '#15121F',
+  shadow: '#000000',
+  scrim: '#00000099',
+  press: '#F3EEE61F',
+  accent: '#A99BFF',
+  ok: '#86E0B4',
+  okButton: '#1E4634',
+  onOkButton: '#86E0B4',
+  warn: '#F0A45D',
+  danger: '#FF8A7A',
+};
+
+/** `share` of the way from colour `a` to colour `b`, both "#RRGGBB". Use it for steps of one hue that must each stay visible. */
+export function mix(a: string, b: string, share: number): string {
+  const channel = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+  return `#${[0, 1, 2].map((i) => Math.round(channel(a, i) * (1 - share) + channel(b, i) * share).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+}

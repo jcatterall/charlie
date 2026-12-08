@@ -1,0 +1,7 @@
+dist/
+.expo/
+public/docs/
+public/llms.txt
+public/llms-full.txt
+src/content.generated.ts
+expo-env.d.ts

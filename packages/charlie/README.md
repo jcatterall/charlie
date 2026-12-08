@@ -1,0 +1,62 @@
+# charlie
+
+**Soft Blocks**: a mobile-first, themeable, accessible design system for Expo and React Native apps.
+
+Soft coloured blocks, one shape per kind of thing, two typefaces, pill buttons and a dim dark mode. Every app gives it its own **areas** (the kinds of thing it tracks), and every component follows WCAG 2.2 AA and both platforms' guidelines by default.
+
+- **Docs**: https://jamescatterall.dev/charlie
+- **For agents**: every docs page ships in `docs/`, and `npx charlie skill` installs a Claude skill matched to your version.
+
+## Install
+
+```bash
+npm install @jcatterall/charlie
+npx expo install react-native-reanimated react-native-worklets react-native-gesture-handler react-native-safe-area-context expo-symbols expo-font @expo-google-fonts/bricolage-grotesque @expo-google-fonts/figtree
+```
+
+Needs Expo SDK 58 or later.
+
+## Use
+
+```tsx
+import { Block, BlockTitle, createTheme, Screen, swatches, Text, ThemeProvider } from '@jcatterall/charlie';
+
+export const theme = createTheme({
+  areas: {
+    water: { shape: 'drop', ...swatches.milk },
+    prune: { shape: 'leaf', ...swatches.pea },
+  },
+});
+
+declare module '@jcatterall/charlie' {
+  interface Register { theme: typeof theme }
+}
+
+export function Today() {
+  return (
+    <ThemeProvider theme={theme}>
+      <Screen tabs>
+        <Block area="water" label="Watering" onPress={() => {}}>
+          <BlockTitle area="water" title="Watering" />
+          <Text variant="number">3</Text>
+        </Block>
+      </Screen>
+    </ThemeProvider>
+  );
+}
+```
+
+Read [Getting started](docs/getting-started.md) for fonts, toasts, the lint config and the contrast test.
+
+## What is in it
+
+| | |
+|---|---|
+| Theming | `createTheme`, `ThemeProvider`, typed areas, 17 swatches, brand overrides |
+| Components | Text, layout, cards, blocks, buttons, chips, segmented, tiles, fields, steppers, switches, lists, screens, sheets, toasts, skeletons, empty states |
+| Checks | `checkThemeContrast`, `@jcatterall/charlie/eslint` |
+| Tools | `npx charlie marks` (shape PNGs), `npx charlie skill` (Claude skill) |
+
+## Licence
+
+MIT. The default typefaces, Bricolage Grotesque and Figtree, come from `@expo-google-fonts` under the SIL Open Font Licence.

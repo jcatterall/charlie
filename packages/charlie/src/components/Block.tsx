@@ -1,0 +1,58 @@
+import type { ReactNode } from 'react';
+import { Pressable, View, type DimensionValue } from 'react-native';
+
+import { OnBlock, pressFade, radius, space, useArea, useColors, type Area, type Shape } from '../theme';
+import { Mark } from './Mark';
+import { Text } from './primitives';
+
+/**
+ * A card filled with its area's block colour, with the area's shape large in the bottom-right corner, cut off by the edge.
+ * Blocks are for things you tap or glance at. Charts stay on a plain `Card`, with a `MarkBadge` beside the title.
+ */
+export function Block({ area, shape, soft, outlined, corner = true, row, fill, width, minHeight, onPress, onLongPress, delayLongPress, label, hint, children }: {
+  area: Area;
+  /** The corner picture when it is not the area's own shape. */
+  shape?: Shape;
+  /** Draw the large shape in the corner. Leave it out (`corner={false}`) for a block that carries a chart or a photo. */
+  corner?: boolean;
+  /** The paler block, for a guess or a suggestion rather than a fact. */
+  soft?: boolean;
+  /** An ink outline, so a state such as "running" is not shown by colour alone. */
+  outlined?: boolean;
+  /** Lay the children side by side. */
+  row?: boolean;
+  /** Fill the space its parent gives it, as a card in a grid does. */
+  fill?: boolean;
+  width?: DimensionValue; minHeight?: number;
+  onPress?: () => void; onLongPress?: () => void; delayLongPress?: number;
+  /** What a screen reader says for a tappable block. Needed whenever `onPress` is given. */
+  label?: string; hint?: string;
+  children: ReactNode;
+}) {
+  const color = useColors();
+  const { block, shape: shapeColor } = useArea(area, soft);
+  return (
+    <Pressable onPress={onPress} onLongPress={onLongPress} delayLongPress={delayLongPress} disabled={!onPress && !onLongPress}
+      accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={label} accessibilityHint={hint}
+      style={({ pressed }) => ({ flex: fill ? 1 : undefined, width, minHeight, backgroundColor: block, borderRadius: radius.lg, borderWidth: 2, borderColor: outlined ? color.ink : 'transparent',
+        paddingVertical: space.md, paddingHorizontal: space.lg, flexDirection: row ? 'row' : 'column', gap: row ? space.lg : space.xs, overflow: 'hidden', opacity: pressed ? pressFade.slight : 1 })}>
+      {corner ? (
+        <View pointerEvents="none" style={{ position: 'absolute', right: -14, bottom: -18 }}>
+          <Mark area={area} shape={shape} size={92} tint={shapeColor} turn={-8} />
+        </View>
+      ) : null}
+      <OnBlock.Provider value>{children}</OnBlock.Provider>
+    </Pressable>
+  );
+}
+
+/** A block's first row: the area's shape, the block's name, and room on the right for a small button or an arrow. */
+export function BlockTitle({ area, shape, title, right }: { area: Area; shape?: Shape; title: string; right?: ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+      <Mark area={area} shape={shape} size={18} />
+      <Text variant="section" tone="muted" style={{ flex: 1 }}>{title}</Text>
+      {right}
+    </View>
+  );
+}

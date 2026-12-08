@@ -1,0 +1,29 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  # Lets npm publish through a trusted publisher, with a provenance record, and no stored token.
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm install -g npm@latest
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Check the tag matches the package version
+        run: test "v$(node -p "require('./packages/charlie/package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm publish -w @jcatterall/charlie

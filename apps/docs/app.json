@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Charlie",
+    "slug": "charlie-docs",
+    "scheme": "charlie-docs",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "web": {
+      "output": "static",
+      "bundler": "metro"
+    },
+    "experiments": {
+      "baseUrl": "/charlie",
+      "typedRoutes": false
+    },
+    "plugins": ["expo-router", "expo-font"]
+  }
+}

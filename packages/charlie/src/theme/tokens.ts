@@ -1,0 +1,110 @@
+import type { TextStyle } from 'react-native';
+
+/** Spacing, smallest to largest. Refer to them by name; the values may change. */
+export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
+export type Space = keyof typeof space;
+
+/**
+ * Corner radii. `lg` is a card or block, `sheet` the top of a panel that slides up, `pill` a button or chip.
+ * An inner corner is the outer radius minus the gap between them: a 28 card with 12 padding holds 16 corners.
+ */
+export const radius = { xs: 4, sm: 12, md: 20, lg: 28, sheet: 34, pill: 999 } as const;
+
+/** The least size a finger can reliably hit, following Apple (44pt) and Material (48dp). */
+export const touch = 48;
+
+/** A small round control such as `IconButton` or a chip. `hitSlop` brings its tappable area up to `touch`. */
+export const controlSize = 40;
+
+/** The least height of a tappable list row or wide button. */
+export const rowHeight = touch + 4;
+
+/** How far a control fades while pressed: large surfaces least, text links most. */
+export const pressFade = { slight: 0.85, light: 0.8, medium: 0.7, strong: 0.6, strongest: 0.5 } as const;
+
+/**
+ * The one spring, as a damping ratio: one small overshoot, never a bounce. 1 would not overshoot at all; Reanimated's bare
+ * `.damping()` values near 12 bounce several times.
+ */
+export const SETTLE = 0.78;
+
+/** How long movements take. The more often something happens, the smaller and quicker its movement. */
+export const duration = {
+  /** A save, a press, a chip being chosen. */
+  quick: 180,
+  /** A sheet sliding up, a tab change. */
+  sheet: 280,
+  /** A once-a-day change such as a colour shift: a fade with no movement. */
+  fade: 700,
+} as const;
+
+/** The weights a typeface file can be named for. */
+export type Weight = '400' | '500' | '600' | '700' | '800';
+export type TextWeight = Exclude<Weight, '800'>;
+
+/**
+ * The two typefaces, one font file for each weight. A weight is chosen by naming its file, never with `fontWeight`, which
+ * would have Android draw a fake bold on top of a bold file.
+ */
+export type Fonts = {
+  /** Titles, headings and large figures. */
+  display: Partial<Record<Weight, string>>;
+  /** Everything else. Body text is never under 17 points. */
+  text: Partial<Record<Weight, string>>;
+};
+
+/** Bricolage Grotesque for display, Figtree for text. Load them with `fontFiles` from `@jcatterall/charlie/fonts`. */
+export const defaultFonts: Fonts = {
+  display: { '700': 'BricolageGrotesque_700Bold', '800': 'BricolageGrotesque_800ExtraBold' },
+  text: { '400': 'Figtree_400Regular', '500': 'Figtree_500Medium', '600': 'Figtree_600SemiBold', '700': 'Figtree_700Bold' },
+};
+
+type Scale = { family: keyof Fonts; weight: Weight; fontSize: number; lineHeight: number; letterSpacing?: number; tabular?: boolean };
+
+const scale = {
+  title: { family: 'display', weight: '800', fontSize: 32, lineHeight: 36, letterSpacing: -1 },
+  heading: { family: 'display', weight: '700', fontSize: 21, lineHeight: 26, letterSpacing: -0.4 },
+  body: { family: 'text', weight: '400', fontSize: 17, lineHeight: 23 },
+  bodyStrong: { family: 'text', weight: '600', fontSize: 17, lineHeight: 23 },
+  secondary: { family: 'text', weight: '500', fontSize: 15, lineHeight: 20 },
+  section: { family: 'text', weight: '600', fontSize: 15, lineHeight: 20 },
+  caption: { family: 'text', weight: '500', fontSize: 13, lineHeight: 18 },
+  /** Chart axis labels and scale figures only. */
+  axis: { family: 'text', weight: '500', fontSize: 11, lineHeight: 18 },
+  /** A figure that changes, with fixed-width digits so it does not shift sideways. */
+  number: { family: 'display', weight: '800', fontSize: 32, lineHeight: 36, letterSpacing: -1, tabular: true },
+  /** A running timer: large, fixed-width digits. */
+  timer: { family: 'display', weight: '800', fontSize: 46, lineHeight: 50, letterSpacing: -1.5, tabular: true },
+  /** One figure that fills the screen, such as a celebration. May be capped at large text sizes. */
+  display: { family: 'display', weight: '800', fontSize: 88, lineHeight: 88, letterSpacing: -4, tabular: true },
+} satisfies Record<string, Scale>;
+
+export type TypeVariant = keyof typeof scale;
+export const TYPE_VARIANTS = Object.keys(scale) as TypeVariant[];
+
+/** The variants that may stop growing at large text sizes. Everything else scales with the phone's text size. */
+export const CAPPED_VARIANTS: readonly TypeVariant[] = ['timer', 'display'];
+
+const ORDER: Weight[] = ['400', '500', '600', '700', '800'];
+
+/** The file for `weight` in a face, or the nearest weight it has. */
+function file(face: Partial<Record<Weight, string>>, weight: Weight, own: Weight): string | undefined {
+  if (face[weight]) return face[weight];
+  if (face[own]) return face[own];
+  const at = ORDER.indexOf(weight);
+  const byDistance = [...ORDER].sort((a, b) => Math.abs(ORDER.indexOf(a) - at) - Math.abs(ORDER.indexOf(b) - at));
+  return byDistance.map((w) => face[w]).find(Boolean);
+}
+
+/**
+ * The text style for a variant. `weight` swaps the weight within the variant's own typeface, as for a chosen tab. A face
+ * without that weight keeps the variant's own (the display face has no light weights).
+ */
+export function textStyle(variant: TypeVariant, weight?: Weight, fonts: Fonts = defaultFonts): TextStyle & { fontSize: number; lineHeight: number } {
+  const { family, weight: own, fontSize, lineHeight, letterSpacing, tabular }: Scale = scale[variant];
+  const face = fonts[family];
+  const fontFamily = weight && family === 'display' && !face[weight] ? file(face, own, own) : file(face, weight ?? own, own);
+  return { fontFamily, fontSize, lineHeight, letterSpacing, ...(tabular ? { fontVariant: ['tabular-nums'] } : {}) };
+}
+
+export type Tone = 'ink' | 'muted' | 'subtle' | 'ok' | 'warn' | 'accent' | 'danger' | 'onPrimary';

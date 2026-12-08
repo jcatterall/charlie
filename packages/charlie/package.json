@@ -1,0 +1,99 @@
+{
+  "name": "@jcatterall/charlie",
+  "version": "0.1.0",
+  "description": "Soft Blocks: a mobile-first, themeable, accessible React Native design system for Expo apps.",
+  "license": "MIT",
+  "author": "jcatterall",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jcatterall/charlie.git",
+    "directory": "packages/charlie"
+  },
+  "homepage": "https://jamescatterall.dev/charlie",
+  "bugs": "https://github.com/jcatterall/charlie/issues",
+  "keywords": [
+    "react-native",
+    "expo",
+    "design-system",
+    "accessibility",
+    "ui"
+  ],
+  "source": "./src/index.ts",
+  "main": "./lib/module/index.js",
+  "types": "./lib/typescript/index.d.ts",
+  "react-native": "./src/index.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "react-native": "./src/index.ts",
+      "types": "./lib/typescript/index.d.ts",
+      "default": "./lib/module/index.js"
+    },
+    "./fonts": {
+      "source": "./src/fonts.ts",
+      "react-native": "./src/fonts.ts",
+      "types": "./lib/typescript/fonts.d.ts",
+      "default": "./lib/module/fonts.js"
+    },
+    "./eslint": "./eslint/index.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "charlie": "./bin/charlie.mjs"
+  },
+  "files": [
+    "src",
+    "lib",
+    "eslint",
+    "bin",
+    "skill",
+    "docs",
+    "CHANGELOG.md",
+    "!**/__tests__"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "bob build",
+    "prepack": "bob build",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@expo-google-fonts/bricolage-grotesque": ">=0.4.0",
+    "@expo-google-fonts/figtree": ">=0.4.0",
+    "expo-symbols": ">=58.0.0",
+    "react": ">=19.2.0",
+    "react-native": ">=0.88.0",
+    "react-native-gesture-handler": ">=3.3.0",
+    "react-native-reanimated": ">=4.7.0",
+    "react-native-safe-area-context": ">=5.11.0"
+  },
+  "peerDependenciesMeta": {
+    "@expo-google-fonts/bricolage-grotesque": {
+      "optional": true
+    },
+    "@expo-google-fonts/figtree": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "react-native-builder-bob": {
+    "source": "src",
+    "output": "lib",
+    "exclude": "**/__tests__/**",
+    "targets": [
+      "module",
+      [
+        "typescript",
+        {
+          "project": "tsconfig.build.json"
+        }
+      ]
+    ]
+  }
+}

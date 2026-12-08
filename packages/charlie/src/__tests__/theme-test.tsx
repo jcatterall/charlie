@@ -1,0 +1,139 @@
+import { render, screen } from '@testing-library/react-native';
+import * as ReactNative from 'react-native';
+
+import { MarkBadge } from '../components/Mark';
+import { Text } from '../components/primitives';
+import {
+  areaLook, checkThemeContrast, contrast, createTheme, defaultTheme, mix, space, swatches, SHAPE_NAMES, textStyle, ThemeProvider, touch, TYPE_VARIANTS,
+  type Theme,
+} from '../theme';
+import { styleOf } from './helpers';
+
+/** A theme with every swatch as an area, so the contrast check covers every ready-made colour. */
+const everySwatch = createTheme({
+  name: 'Every swatch',
+  areas: Object.fromEntries(Object.entries(swatches).map(([name, s], i) => [name, { shape: SHAPE_NAMES[i % SHAPE_NAMES.length], ...s }])),
+});
+
+describe('contrast (WCAG AA)', () => {
+  it.each([['the default theme', defaultTheme], ['a theme of every swatch', everySwatch]] as [string, Theme][])('%s passes in light and dark', (_name, theme) => {
+    expect(checkThemeContrast(theme)).toEqual([]);
+  });
+
+  it('names each failing pair, its ratio and the scheme', () => {
+    const weak = createTheme({ areas: { haze: { shape: 'pebble', light: { block: '#6E6A80', mark: '#76728A' }, dark: swatches.milk.dark } } });
+    const failures = checkThemeContrast(weak);
+    expect(failures.some((f) => f.startsWith('light: ink text on area "haze" block'))).toBe(true);
+    expect(failures.some((f) => f.startsWith('light: the mark on area "haze" block'))).toBe(true);
+    expect(failures.every((f) => f.startsWith('light'))).toBe(true);
+  });
+
+  it('checks a brand\'s own neutrals too', () => {
+    const pale = createTheme({ areas: { a: { shape: 'pebble', ...swatches.milk } }, brand: { light: { muted: '#B0B0B0' } } });
+    expect(checkThemeContrast(pale).some((f) => f.includes('muted text on bg'))).toBe(true);
+  });
+
+  it('measures black on white as 21:1', () => {
+    expect(contrast('#000000', '#FFFFFF')).toBeCloseTo(21);
+  });
+});
+
+describe('createTheme', () => {
+  it('puts each area\'s block and mark in both palettes under its own name', () => {
+    const theme = createTheme({ areas: { water: { shape: 'drop', ...swatches.milk } } });
+    expect(theme.palettes.light.water).toBe(swatches.milk.light.block);
+    expect(theme.palettes.dark.waterMark).toBe(swatches.milk.dark.mark);
+    expect(theme.areaNames).toEqual(['water']);
+  });
+
+  it('keeps the default brand unless it is overridden', () => {
+    const theme = createTheme({ areas: { a: { shape: 'pebble', ...swatches.pea } }, brand: { light: { accent: '#0B57D0' } } });
+    expect(theme.palettes.light.accent).toBe('#0B57D0');
+    expect(theme.palettes.dark.accent).toBe(defaultTheme.palettes.dark.accent);
+  });
+
+  it('refuses an area name that would hide a colour token, and a colour that is not #RRGGBB', () => {
+    expect(() => createTheme({ areas: { ink: { shape: 'pebble', ...swatches.pea } } })).toThrow(/clashes/);
+    expect(() => createTheme({ areas: { leafMark: { shape: 'pebble', ...swatches.pea } } })).toThrow(/clashes/);
+    expect(() => createTheme({ areas: { a: { shape: 'pebble', light: { block: 'red', mark: '#000000' }, dark: swatches.pea.dark } } })).toThrow(/#RRGGBB/);
+    expect(() => createTheme({ areas: {} })).toThrow(/at least one area/);
+  });
+
+  it('works out a soft block when an area gives none, and says which area is missing', () => {
+    const theme = createTheme({ areas: { a: { shape: 'pebble', ...swatches.pea } } });
+    expect(areaLook(theme, 'light', 'a', true).block).toBe(mix(swatches.pea.light.block, theme.neutrals.light.bg, 0.5));
+    expect(areaLook(defaultTheme, 'light', 'lilac', true).block).toBe(swatches.lilac.light.soft);
+    expect(() => areaLook(theme, 'light', 'nope' as never)).toThrow(/has no area "nope"/);
+  });
+
+  it('gives every block two visible tones: the corner shape is deeper than the block', () => {
+    for (const scheme of ['light', 'dark'] as const) {
+      for (const area of everySwatch.areaNames) {
+        const { block, shape } = areaLook(everySwatch, scheme, area);
+        expect(contrast(shape, block)).toBeGreaterThan(1.05);
+      }
+    }
+  });
+});
+
+describe('ThemeProvider', () => {
+  const garden = createTheme({ name: 'Garden', areas: { water: { shape: 'drop', ...swatches.sky } } });
+
+  it('gives components the app\'s areas and colours', async () => {
+    await render(<ThemeProvider theme={garden}><MarkBadge area={'water' as never} /></ThemeProvider>);
+    expect(styleOf(screen.getByTestId('badge-water'))).toMatchObject({ backgroundColor: swatches.sky.light.block });
+  });
+
+  it('follows the phone\'s scheme, and can force one', async () => {
+    const scheme = jest.spyOn(ReactNative, 'useColorScheme').mockReturnValue('dark');
+    await render(<><Text>Phone</Text><ThemeProvider theme={garden} scheme="light"><Text>Forced</Text></ThemeProvider></>);
+    scheme.mockRestore();
+    expect(styleOf(screen.getByText('Phone'))).toMatchObject({ color: defaultTheme.palettes.dark.ink });
+    expect(styleOf(screen.getByText('Forced'))).toMatchObject({ color: garden.palettes.light.ink });
+  });
+
+  it('warns once in development about a theme that fails contrast', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const weak = createTheme({ name: 'Weak', areas: { haze: { shape: 'pebble', light: { block: '#6E6A80', mark: '#76728A' }, dark: swatches.milk.dark } } });
+    await render(<ThemeProvider theme={weak}><Text>a</Text></ThemeProvider>);
+    await render(<ThemeProvider theme={weak}><Text>b</Text></ThemeProvider>);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toMatch(/"Weak" has \d+ colour pairs below WCAG AA/);
+    warn.mockRestore();
+  });
+
+  it('uses the brand\'s own fonts', async () => {
+    const serif = createTheme({ areas: { a: { shape: 'pebble', ...swatches.pea } }, brand: { fonts: { display: { '700': 'Lora_700Bold' }, text: { '400': 'Lora_400Regular', '700': 'Lora_700Bold' } } } });
+    await render(<ThemeProvider theme={serif}><Text>Body</Text><Text variant="title">Title</Text><Text weight="500">Medium</Text></ThemeProvider>);
+    expect(styleOf(screen.getByText('Body'))).toMatchObject({ fontFamily: 'Lora_400Regular' });
+    // The face has no 800, so a title falls back to its nearest weight.
+    expect(styleOf(screen.getByText('Title'))).toMatchObject({ fontFamily: 'Lora_700Bold' });
+    expect(styleOf(screen.getByText('Medium'))).toMatchObject({ fontFamily: 'Lora_400Regular' });
+  });
+});
+
+describe('scales', () => {
+  it('spacing grows in order', () => {
+    const values = Object.values(space);
+    expect([...values].sort((a, b) => a - b)).toEqual(values);
+  });
+  it('every text style has a line height at least as tall as its size', () => {
+    for (const v of TYPE_VARIANTS) expect(textStyle(v).lineHeight).toBeGreaterThanOrEqual(textStyle(v).fontSize);
+  });
+  it('body text is at least 17pt and the touch target at least 48', () => {
+    expect(textStyle('body').fontSize).toBeGreaterThanOrEqual(17);
+    expect(touch).toBeGreaterThanOrEqual(48);
+  });
+  it('a weight is a typeface file, never a font weight, so Android does not thicken a bold face', () => {
+    expect(textStyle('body').fontFamily).toBe('Figtree_400Regular');
+    expect(textStyle('body', '700').fontFamily).toBe('Figtree_700Bold');
+    expect(textStyle('title').fontFamily).toBe('BricolageGrotesque_800ExtraBold');
+    for (const v of TYPE_VARIANTS) expect(textStyle(v).fontWeight).toBeUndefined();
+  });
+  it('a weight the display face lacks keeps the variant\'s own', () => {
+    expect(textStyle('heading', '400').fontFamily).toBe('BricolageGrotesque_700Bold');
+  });
+  it('figures that change keep fixed-width digits', () => {
+    for (const v of ['number', 'timer', 'display'] as const) expect(textStyle(v).fontVariant).toEqual(['tabular-nums']);
+  });
+});

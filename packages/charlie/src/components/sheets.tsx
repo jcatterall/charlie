@@ -1,0 +1,72 @@
+import { useMemo, useState, type ReactNode } from 'react';
+import { Modal, Pressable, View } from 'react-native';
+import Animated, { Easing, SlideInDown, useReducedMotion } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { duration, radius, space, useColors, type Area } from '../theme';
+import { Block } from './Block';
+import { Button, Text } from './primitives';
+
+export type Choice = { label: string; onPress: () => void; danger?: boolean };
+
+/**
+ * A short question with a full-width button for each answer and Cancel last, in a panel that slides up from the bottom, drawn
+ * the same on both phones instead of the system dialog. For a choice of scope ("Change which dates?") or an action Undo cannot
+ * put right, such as a permanent delete. Everyday actions never ask: they save, then offer Undo on a toast.
+ */
+export function ChoiceSheet({ title, message, area, choices, cancelLabel = 'Cancel', visible, onClose, onCancel }: {
+  title: string;
+  /** What the choice does, in a sentence or two under the title. */
+  message?: string;
+  /** Puts the title and message on that area's block. */
+  area?: Area;
+  choices: Choice[]; cancelLabel?: string; visible: boolean;
+  /** Hides the sheet. Called first whichever way it closes, before a choice acts. */
+  onClose: () => void;
+  /** Called after onClose when the sheet is left without a choice: Cancel, a tap above the sheet, or Android's back. */
+  onCancel?: () => void;
+}) {
+  const color = useColors();
+  const insets = useSafeAreaInsets();
+  const still = useReducedMotion();
+  const cancel = () => { onClose(); onCancel?.(); };
+  const heading = (
+    <View style={{ gap: space.xs }}>
+      <Text variant="heading" accessibilityRole="header">{title}</Text>
+      {message ? <Text tone="muted">{message}</Text> : null}
+    </View>
+  );
+  return (
+    <Modal visible={visible} transparent animationType={still ? 'none' : 'fade'} statusBarTranslucent navigationBarTranslucent onRequestClose={cancel}>
+      <Pressable accessibilityLabel={cancelLabel} onPress={cancel} style={{ flex: 1, backgroundColor: color.scrim }} />
+      <Animated.View entering={still ? undefined : SlideInDown.duration(duration.sheet).easing(Easing.out(Easing.cubic))} accessibilityViewIsModal
+        style={{ backgroundColor: color.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.lg, gap: space.sm, paddingBottom: insets.bottom + space.lg }}>
+        <View style={{ marginBottom: space.sm }}>{area ? <Block area={area}>{heading}</Block> : heading}</View>
+        {choices.map((c) => (
+          <Button key={c.label} label={c.label} kind={c.danger ? 'destructive' : 'secondary'} onPress={() => { onClose(); c.onPress(); }} />
+        ))}
+        <Button label={cancelLabel} kind="quiet" onPress={cancel} />
+      </Animated.View>
+    </Modal>
+  );
+}
+
+export type Question = { title: string; message?: string; area?: Area; confirm: string; cancelLabel?: string };
+
+/**
+ * Asks before something is deleted for good. `ask` opens a `ChoiceSheet` with one red answer and resolves true for it, false
+ * for Cancel. Render `sheet` once anywhere in the screen. The sheet keeps its words while it fades out.
+ *
+ *   const [ask, sheet] = useConfirm();
+ *   if (!(await ask({ title: 'Delete this entry?', message: 'It cannot be undone.', confirm: 'Delete entry' }))) return;
+ */
+export function useConfirm(): [(question: Question) => Promise<boolean>, ReactNode] {
+  const [shown, setShown] = useState<Question & { visible: boolean; answer: (yes: boolean) => void } | null>(null);
+  const ask = useMemo(() => (question: Question) => new Promise<boolean>((answer) => setShown({ ...question, visible: true, answer })), []);
+  const sheet = shown ? (
+    <ChoiceSheet visible={shown.visible} title={shown.title} message={shown.message} area={shown.area} cancelLabel={shown.cancelLabel}
+      choices={[{ label: shown.confirm, danger: true, onPress: () => shown.answer(true) }]}
+      onClose={() => setShown({ ...shown, visible: false })} onCancel={() => shown.answer(false)} />
+  ) : null;
+  return [ask, sheet];
+}
