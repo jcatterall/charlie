@@ -25,6 +25,9 @@ While the version is 0.x, a minor release may break things; each break is listed
 ### Fixed
 
 - The source type-checks in an app that turns on `noUncheckedIndexedAccess`. Metro and TypeScript read charlie's `src` directly, so an app's stricter settings applied to it, and `skipLibCheck` does not cover `.ts` files. charlie now checks itself with that setting on.
+- A `Block` with no `onPress` or `onLongPress` is a plain view, not a disabled pressable. A screen reader called it "dimmed", and on the web it blocked clicks and keyboard focus on the buttons and links inside it.
+- `Chip` sets `aria-pressed` on the web, where browsers ignore the `aria-selected` it set before on a button.
+- `SwitchRow` passes `activeThumbColor` on the web, where react-native-web otherwise paints its own teal thumb while the switch is on.
 
 ## [0.1.0] - 2026-12-07
 
