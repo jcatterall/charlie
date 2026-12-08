@@ -10,6 +10,12 @@ While the version is 0.x, a minor release may break things; each break is listed
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-08
+
+### Fixed
+
+- A `Block` with no `onPress` or `onLongPress` keeps its `label` and `hint`. Since 0.2.0 it dropped them, so a screen reader read only the text on screen, missing any figures a narrow block leaves out. It is read as one item by its label again, and is still not marked disabled.
+
 ## [0.2.0] - 2026-12-08
 
 ### Added

@@ -45,8 +45,11 @@ export function Block({ area, shape, soft, outlined, corner = true, row, fill, w
     </>
   );
   // A block nothing happens on is a plain view: a disabled pressable is read as "dimmed", and on the web it also blocks
-  // clicks and keyboard focus on any button or link inside it.
-  if (!onPress && !onLongPress) return <View style={look}>{content}</View>;
+  // clicks and keyboard focus on any button or link inside it. With a label it is still read as one item by that label,
+  // which can carry figures a narrow block leaves off the screen.
+  if (!onPress && !onLongPress) {
+    return <View style={look} accessible={label ? true : undefined} accessibilityLabel={label} accessibilityHint={hint}>{content}</View>;
+  }
   return (
     <Pressable onPress={onPress} onLongPress={onLongPress} delayLongPress={delayLongPress}
       accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={label} accessibilityHint={hint}

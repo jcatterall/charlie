@@ -84,6 +84,13 @@ describe('Block', () => {
     expect(block.props['aria-disabled']).toBeFalsy();
     expect(block.props.onClick).toBeUndefined();
   });
+  it('without a handler is still read as one item by its label, which can say more than the screen shows', async () => {
+    await render(<Block area="lilac" label="Steps today: 4,200, Goal 6,000" hint="Today so far"><Text>4,200</Text></Block>);
+    const block = screen.getByLabelText('Steps today: 4,200, Goal 6,000');
+    expect(block.props.accessible).toBe(true);
+    expect(block.props.accessibilityHint).toBe('Today so far');
+    expect(block.props.accessibilityState?.disabled).toBeFalsy();
+  });
   it('an outline marks a state, so it is not shown by colour alone', async () => {
     await render(<Block area="pea" outlined><Text>Running</Text></Block>);
     expect(styleOf(screen.getByText('Running').parent!)).toMatchObject({ borderColor: color.ink });
