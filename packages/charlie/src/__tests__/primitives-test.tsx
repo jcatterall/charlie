@@ -185,6 +185,14 @@ describe('SwitchRow', () => {
     expect(onChange).toHaveBeenCalledWith(true);
     expect(tapHeight(row)).toBeGreaterThanOrEqual(TOUCH);
   });
+  it('keeps its thumb the surface colour when on, on the web too', async () => {
+    jest.replaceProperty(ReactNative.Platform, 'OS', 'web');
+    const seen = jest.fn(() => null);
+    jest.spyOn(require('react-native'), 'Switch', 'get').mockReturnValue(seen as never);
+    await render(<SwitchRow label="Reminders" value onChange={() => {}} />);
+    expect(seen).toHaveBeenCalledWith(expect.objectContaining({ thumbColor: color.surface, activeThumbColor: color.surface }), undefined);
+    jest.restoreAllMocks();
+  });
 });
 
 describe('Tag, Divider and Spinner', () => {

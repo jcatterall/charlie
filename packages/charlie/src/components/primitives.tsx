@@ -353,6 +353,9 @@ export function FormError({ message }: { message?: string | null }) {
   return <Text variant="secondary" tone="danger" accessibilityRole="alert" accessibilityLiveRegion="polite">{message}</Text>;
 }
 
+// The web switch ignores thumbColor while it is on and paints its own teal thumb unless given activeThumbColor.
+const thumbOnWeb = (thumb: string) => (Platform.OS === 'web' ? { activeThumbColor: thumb } : {});
+
 /** A setting that is on or off. The whole row toggles it, and a screen reader hears its label and its state. */
 export function SwitchRow({ label, detail, value, onChange, disabled }: { label: string; detail?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   const color = useColors();
@@ -367,7 +370,8 @@ export function SwitchRow({ label, detail, value, onChange, disabled }: { label:
       </View>
       {/* Hidden from the screen reader: the row already says what it is and whether it is on. */}
       <Switch value={value} onValueChange={onChange} disabled={disabled} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
-        trackColor={{ false: color.subtle, true: color.primary }} thumbColor={color.surface} ios_backgroundColor={color.subtle} />
+        trackColor={{ false: color.subtle, true: color.primary }} thumbColor={color.surface} ios_backgroundColor={color.subtle}
+        {...thumbOnWeb(color.surface)} />
     </Pressable>
   );
 }
