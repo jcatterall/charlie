@@ -195,6 +195,9 @@ export function IconButton({ icon, onPress, label }: { icon: IconName | Exclude<
   );
 }
 
+// The web reads `selected` on a button as nothing; `aria-pressed` is how a browser says a toggle button is on.
+const pressedOnWeb = (on: boolean) => (Platform.OS === 'web' ? { 'aria-pressed': on } : {});
+
 /**
  * One choice among a few. A chosen chip is filled: in ink on a page, and on a sheet with an area in that area's colour,
  * outlined in ink and set bolder, so the choice is never shown by colour alone.
@@ -205,7 +208,7 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
   const look = useOptionalArea(useContext(SheetArea));
   const chosen = look ? { fill: look.block, line: color.ink, text: color.ink } : { fill: color.primary, line: color.primary, text: color.onPrimary };
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!selected }} hitSlop={(touch - controlSize) / 2}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!selected }} {...pressedOnWeb(!!selected)} hitSlop={(touch - controlSize) / 2}
       style={{ minHeight: controlSize, paddingHorizontal: space.lg, borderRadius: radius.pill, justifyContent: 'center',
         borderWidth: 1.5, borderColor: selected ? chosen.line : color.line, backgroundColor: selected ? chosen.fill : color.surface }}>
       <Text variant="section" weight={selected && look ? '700' : undefined} style={{ color: selected ? chosen.text : color.ink }}>{label}</Text>

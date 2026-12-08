@@ -32,17 +32,26 @@ export function Block({ area, shape, soft, outlined, corner = true, row, fill, w
   const { radius } = useTheme();
   const color = useColors();
   const { block, shape: shapeColor } = useArea(area, soft);
-  return (
-    <Pressable onPress={onPress} onLongPress={onLongPress} delayLongPress={delayLongPress} disabled={!onPress && !onLongPress}
-      accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={label} accessibilityHint={hint}
-      style={({ pressed }) => ({ flex: fill ? 1 : undefined, width, minHeight, backgroundColor: block, borderRadius: radius.lg, borderWidth: 2, borderColor: outlined ? color.ink : 'transparent',
-        paddingVertical: space.md, paddingHorizontal: space.lg, flexDirection: row ? 'row' : 'column', gap: row ? space.lg : space.xs, overflow: 'hidden', opacity: pressed ? pressFade.slight : 1 })}>
+  const look = { flex: fill ? 1 : undefined, width, minHeight, backgroundColor: block, borderRadius: radius.lg, borderWidth: 2, borderColor: outlined ? color.ink : 'transparent',
+    paddingVertical: space.md, paddingHorizontal: space.lg, flexDirection: row ? 'row' : 'column', gap: row ? space.lg : space.xs, overflow: 'hidden' } as const;
+  const content = (
+    <>
       {corner ? (
         <View pointerEvents="none" style={{ position: 'absolute', right: -14, bottom: -18 }}>
           <Mark area={area} shape={shape} size={92} tint={shapeColor} turn={-8} />
         </View>
       ) : null}
       <OnBlock.Provider value>{children}</OnBlock.Provider>
+    </>
+  );
+  // A block nothing happens on is a plain view: a disabled pressable is read as "dimmed", and on the web it also blocks
+  // clicks and keyboard focus on any button or link inside it.
+  if (!onPress && !onLongPress) return <View style={look}>{content}</View>;
+  return (
+    <Pressable onPress={onPress} onLongPress={onLongPress} delayLongPress={delayLongPress}
+      accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={label} accessibilityHint={hint}
+      style={({ pressed }) => ({ ...look, opacity: pressed ? pressFade.slight : 1 })}>
+      {content}
     </Pressable>
   );
 }

@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { aboveTabBar, BackButton, Header, Pager, Screen, Section, SheetHeader, WarningBanner } from '../components/layout';
@@ -139,5 +140,21 @@ describe('ChoiceSheet and useConfirm', () => {
     await act(async () => { answer = ask({ title: 'Delete this note?', confirm: 'Delete note' }); });
     await fireEvent.press(screen.getAllByRole('button', { name: 'Cancel' })[0]!);
     await expect(answer).resolves.toBe(false);
+  });
+});
+
+describe('Chip', () => {
+  afterEach(() => jest.restoreAllMocks());
+  it('says whether it is chosen on a phone', async () => {
+    await render(<><Chip label="On" selected onPress={() => {}} /><Chip label="Off" onPress={() => {}} /></>);
+    expect(screen.getByRole('button', { name: 'On' })).toBeSelected();
+    expect(screen.getByRole('button', { name: 'Off' })).not.toBeSelected();
+    expect(screen.getByRole('button', { name: 'On' }).props['aria-pressed']).toBeUndefined();
+  });
+  it('on the web says it with aria-pressed, which browsers read on a button', async () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    await render(<><Chip label="On" selected onPress={() => {}} /><Chip label="Off" onPress={() => {}} /></>);
+    expect(screen.getByRole('button', { name: 'On' }).props['aria-pressed']).toBe(true);
+    expect(screen.getByRole('button', { name: 'Off' }).props['aria-pressed']).toBe(false);
   });
 });

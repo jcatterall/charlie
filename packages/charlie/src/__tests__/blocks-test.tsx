@@ -77,6 +77,13 @@ describe('Block', () => {
     expect(screen.queryByTestId('mark-moon')).toBeNull();
     expect(styleOf(screen.getByText('Strip').parent!)).toMatchObject({ backgroundColor: swatches.lilac.light.soft });
   });
+  it('without a handler is never marked disabled, so a screen reader does not call it dimmed', async () => {
+    await render(<Block area="lilac"><Text>Strip</Text></Block>);
+    const block = screen.getByText('Strip').parent!;
+    expect(block.props.accessibilityState?.disabled).toBeFalsy();
+    expect(block.props['aria-disabled']).toBeFalsy();
+    expect(block.props.onClick).toBeUndefined();
+  });
   it('an outline marks a state, so it is not shown by colour alone', async () => {
     await render(<Block area="pea" outlined><Text>Running</Text></Block>);
     expect(styleOf(screen.getByText('Running').parent!)).toMatchObject({ borderColor: color.ink });
