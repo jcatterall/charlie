@@ -10,6 +10,34 @@ While the version is 0.x, a minor release may break things; each break is listed
 
 ## [Unreleased]
 
+Planned as 0.3.0: more components, and a written design language.
+
+### Added
+
+- `FigureCard`: one figure with the figure it is compared with beside it, in muted text with an optional arrow, never coloured as good or bad. `comparison` must be given; `null` says there is nothing to compare with. A block with `area`, a plain card without.
+- `Meter`: progress against a goal the person set, as a bar in one colour whatever the figure, with the figures in words.
+- `SplitBar`: a whole divided into parts, with a row for each part showing its area's shape, name and figure.
+- `BarChart`: a bar for each day, week or step, drawn with plain views. Each bar is a button with a spoken sentence, a tapped bar is named above the bars, and `average` draws a dashed line. `ChartLegend` names series by shape as well as colour.
+- `RangeBar`: spans along one stretch of time or distance, with ticks, a "now" marker and one spoken sentence in place of the picture. An expected span is a dashed outline.
+- `Timeline`, `TimelineItem` and `TimelineNow`: events in order down a rail. The node's shape says done, upcoming or overdue, so colour only says which area.
+- `Avatar` and `AvatarStack`: a person as initials on a round patch, read aloud as their name.
+- `WeekStrip`: a week of days to choose from.
+- `SearchField`: a box that filters a list as you type, with a clear button.
+- `Notice`: a message that stays in a page until it is dealt with, in four tones told apart by symbol and spoken word.
+- `Disclosure`: a row that opens more detail in place, announced as expanded or collapsed.
+- `ActionSheet`: the things that can be done to one item, from a "More" button.
+- `useStacked()` and `STACK_SCALE`: true once the phone's text is 1.6 times the usual size, when things that sit side by side should stack.
+- The `warning` icon.
+- A written design language: a new [Design language](docs/design-language.md) page, and guides for [layout and density](docs/layout.md), [colour roles](docs/colour.md), [giving feedback](docs/giving-feedback.md), [data display](docs/data-display.md), [forms](docs/forms.md) and [empty states](docs/empty-states.md). Principles, wording, motion and accessibility gain do and don't examples in code.
+- [Screen patterns](docs/screen-patterns.md): a list with add, a form sheet, a details page and a dashboard of figures, each as a whole screen file.
+- Docs pages for figures and charts, the timeline, and people and days. Every component section now has a props table.
+- The Claude skill names the new components and carries the design language's rules.
+
+### Changed
+
+- `checkThemeContrast` also checks each area's mark colour against the page, cards and quiet fills (3:1), because charts, range bars and timelines draw it there. Every built-in swatch passes. A theme with its own mark colours may see new failures in its contrast test: darken the mark in light mode, or lighten it in dark mode, until it passes.
+- `ChoiceSheet` and `ActionSheet` share one panel. `ChoiceSheet` looks and behaves as before.
+
 ## [0.2.1] - 2026-12-08
 
 ### Fixed

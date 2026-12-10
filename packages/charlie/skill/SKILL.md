@@ -11,6 +11,19 @@ This skill matches charlie {{version}}. If the app's `package.json` has a differ
 
 Charlie is a mobile-first design system for Expo apps on iPhone and Android: soft coloured blocks, one shape per kind of thing, two typefaces, pill buttons and a dim dark mode. The full docs are in `references/`, one file per topic; read the one you need rather than guessing.
 
+| Working on | Read first |
+|---|---|
+| A whole new screen | `references/screen-patterns.md` (a list with add, a form sheet, a details page, a dashboard) |
+| A form or sheet | `references/forms.md` |
+| A figure, chart or list of figures | `references/data-display.md`, `references/components/figures-and-charts.md` |
+| Any words on screen | `references/wording.md` |
+| A toast, error, banner or loading state | `references/giving-feedback.md` |
+| A page with nothing on it | `references/empty-states.md` |
+| Spacing, density, large text | `references/layout.md` |
+| A colour or an area | `references/colour.md`, `references/areas-and-shapes.md` |
+| Anything that moves | `references/motion.md` |
+| The overview | `references/design-language.md` |
+
 ## The one rule that matters most
 
 **Screens only compose charlie components. They never style anything themselves.** The app's lint config (`@jcatterall/charlie/eslint`) fails a screen that imports `View`, `Text`, `Pressable`, `ScrollView`, `StyleSheet` or another drawing primitive from `react-native`, passes a `style` prop, or writes a colour such as `'#FFAA00'`.
@@ -39,29 +52,61 @@ An **area** is one kind of thing the app tracks or shows. It has a block colour,
 | A surface for mixed content or a chart | `Card` |
 | Something to tap or glance at, in an area's colour | `Block` with `BlockTitle` |
 | An area's shape | `Mark`, or `MarkBadge` on a patch of its colour |
-| A list of like rows | `ListGroup` of `GroupRow` or `ListRow` |
-| Actions | `Button` (`primary`, `secondary`, `quiet`, `danger`, `destructive`), `IconButton` |
+| A list of like rows | `ListGroup` of `GroupRow` or `ListRow`; `Disclosure` for a row that opens detail in place |
+| Events in order, past or to come | `Timeline` of `TimelineItem`, with `TimelineNow` between |
+| Actions | `Button` (`primary`, `secondary`, `quiet`, `danger`, `destructive`), `IconButton`; `ActionSheet` for the rest, from a "More" button |
 | Pick one of a few | `Chip` in `ChipGroup`, `Segmented`, `Tile` with `selected`, `ChoiceList` |
 | On or off | `SwitchRow` |
-| Typing | `TextField` (required: `title` above; `optional`: named inside) |
+| Typing | `TextField` (required: `title` above; `optional`: named inside); `SearchField` to filter a list |
+| A day this week | `WeekStrip`, with `Pager` to change week |
 | A number | `Stepper`, `StepperRow` |
 | A form is missing something | `FormError` above the main button |
 | Something happened | `useToast()` with `area` and `undo` |
 | Ask before a permanent delete | `useConfirm()` |
 | An app-wide state | `WarningBanner` in `Screen banner` |
+| Part of a page needs dealing with | `Notice` (`info`, `ok`, `warn`, `danger`) |
 | First load | `Skeleton`; a short wait: `Spinner` |
 | Nothing to show | `EmptyState` |
-| A quiet line, steps, figures | `IconLine`, `StepList`, `Fact` in `FactRow` |
+| A quiet line, steps, small figures | `IconLine`, `StepList`, `Fact` in `FactRow` |
+| One figure | `FigureCard`, always with its `comparison` |
+| Progress against the person's own goal | `Meter` |
+| Parts of a whole | `SplitBar` |
+| Figures over time | `BarChart` on a `Card`, with `ChartLegend`, and a list of the same figures |
+| Spans along a day or other stretch | `RangeBar` |
+| A person | `Avatar`, `AvatarStack`, with the name in words nearby |
 | A small label | `Tag` |
 
 ## Behaviour
 
+- **One way to do each thing.** Before adding a control, find how the app already does that job and do it the same way: one Add at the top right, one close button, one way to ask, one noun for each thing.
 - **No "Are you sure?" for everyday actions.** Do it, then show a toast with Undo for 8 seconds. Only a permanent delete or a choice of scope asks, with `useConfirm` or `ChoiceSheet`, never `Alert`.
 - **Save is always enabled.** Tapped with something missing, the form stays open and `FormError` says what to do.
 - **The main action sits at the bottom**, within reach of a thumb. Long forms pin it in `Screen footer`.
 - **Close forms through one helper** that knows where to go when nothing is behind (a form opened from a link), never bare `router.back()`.
 - **Restyle, never rearrange.** A visual change does not move controls.
 - **Nothing draws its first frame from a guess.** A remounted screen starts from the last value read.
+
+## Forms
+
+Top to bottom: `SheetHeader`; the one choice that matters, large (`Tile` or `Stepper`); optional details as `Chip`s in `Section`s; when, then a note; `FormError`; one primary `Button` named for what it does; when editing, a quiet `danger` delete under it.
+
+- **A required field's label sits above the box; an optional one is named inside it.** Never "(optional)", never an example value.
+- **Defaults make the common case open, tap, save**: the time is "Now", a figure starts at the last one used.
+- **On save**: save, close, then a toast that says what happened, with `undo`. If it fails, stay open, keep what was typed, and say "Could not save".
+
+## Figures and charts
+
+- **A figure never stands alone.** Give `FigureCard` its `comparison`: the person's usual figure or the period before ("Was 19"), in muted text. Pass `null` only when nothing can be compared; with under three days of history say "Not enough history yet".
+- **Never colour a figure as good or bad**, and never add words such as "Low" or "Great". An arrow (`direction`) only says which way it moved.
+- **Compare like with like**: a day that is not over against earlier days up to the same time.
+- **A guess never outranks a fact**: `soft`, worded "Around…", never larger.
+- **Every chart can be read without seeing it**: a whole sentence as each bar's `detail`, a `label` sentence for a `RangeBar`, and the same figures as a `ListGroup` on the page.
+- **One scale a chart**; a period that is not over is `partial` (a dashed outline), never paler.
+- **Write each value one way**, from one helper: "2h 44m", "Today, 14:00", "4.9 a day".
+
+## Empty pages
+
+`EmptyState` with what is missing and for when ("No plants yet", "Nothing watered this week"), one short dry line, and the button that adds it. Never sample entries, an empty chart, rows of zeros, or what the person has not done. An empty section inside a full page is one muted line.
 
 ## Look
 
@@ -78,7 +123,8 @@ An **area** is one kind of thing the app tracks or shows. It has a block colour,
 - **48-point touch targets.** A smaller control uses `hitSlop` to reach 48.
 - **Colour is never the only signal.** Add an outline, a tick, a shape or a word.
 - **Every tappable thing has a role and a label that makes sense alone**: "More water", not "+".
-- **Text scales and wraps.** Never cut it off with an ellipsis or fix a height around it.
+- **Text scales and wraps.** Never cut it off with an ellipsis or fix a height around it. A short line on a fixed card uses `oneLine`; at 1.6 times the usual size, side-by-side things stack (`useStacked`).
+- **A state is a shape and words**: overdue is `TimelineItem kind="overdue"` with "Was due 08:00", never red.
 - **Contrast is tested, not judged by eye**: `checkThemeContrast(theme)`.
 
 ## Motion
@@ -89,7 +135,19 @@ An **area** is one kind of thing the app tracks or shows. It has a block colour,
 
 ## Wording
 
-British English, sentence case, 24-hour clock, no exclamation marks, no emoji. Buttons say what they do ("Save entry"); toasts say what happened ("Entry saved"); errors start "Could not". Fewer words. Never tell people they are late or behind. Details in `references/wording.md`.
+British English, sentence case, 24-hour clock, no exclamation marks, no emoji. Fewer words. Details in `references/wording.md`.
+
+| Thing | Write | Never |
+|---|---|---|
+| Button | What it does, two or three words: "Save plant" | "OK", "Submit", "Yes", "No" |
+| Toast | What happened, with the thing's name: "Basil watered" | "Success!" |
+| Error | Starts "Could not": "Could not save" | A raw error or code |
+| Form error | What to do: "Enter a name" | "Name is required" |
+| Empty page | What is missing and for when: "No plants yet" | "You haven't added any" |
+| Timing | A plain fact: "Was due 08:00" | "Overdue", "late", "missed", a growing count |
+| Question | The action, then what happens: "Delete this plant?" | "Are you sure?" |
+
+Use one noun for each thing on every screen, button and toast.
 
 ## Checking the work
 
