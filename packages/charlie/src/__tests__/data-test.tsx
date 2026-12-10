@@ -113,7 +113,7 @@ describe('BarChart', () => {
   });
   it('stacks segments in each area\'s colour', async () => {
     await render(<BarChart area="milk" bars={[{ key: 'a', label: 'Mon', detail: 'Mon, 2 watered, 1 fed', segments: [{ amount: 2, area: 'milk' }, { amount: 1, area: 'pea' }] }]} />);
-    const parts = screen.getByTestId('bar-a-fill').children as { props: { style: unknown } }[];
+    const parts = screen.getByTestId('bar-a-fill').children as never[];
     expect(parts.map((p) => styleOf(p).backgroundColor)).toEqual([color.milkMark, color.peaMark]);
   });
 });

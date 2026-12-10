@@ -5,9 +5,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { aboveTabBar, BackButton, Header, Notice, Pager, Screen, Section, SheetHeader, WarningBanner } from '../components/layout';
 import { Chip, Stepper, Text } from '../components/primitives';
 import { ActionSheet, ChoiceSheet, useConfirm } from '../components/sheets';
-import { tapHeight, TOUCH } from './helpers';
 import { areaLook, defaultTheme } from '../theme';
-import { styleOf } from './helpers';
+import { styleOf, tapHeight, TOUCH } from './helpers';
 
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
 
