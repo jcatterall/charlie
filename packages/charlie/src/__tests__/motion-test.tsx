@@ -2,8 +2,9 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { Disclosure } from '../components/lists';
 import { Text } from '../components/primitives';
-import { ChoiceSheet } from '../components/sheets';
+import { ActionSheet, ChoiceSheet } from '../components/sheets';
 import { Skeleton } from '../components/Skeleton';
 import { ToastBar, ToastProvider, useToast, type ToastInput } from '../components/toast';
 import { defaultTheme } from '../theme';
@@ -99,5 +100,20 @@ describe('Reduce Motion: every animation has a complete still version', () => {
     const group = screen.getByRole('progressbar', { name: 'Loading' });
     expect(styleOf(group).opacity).toBeUndefined();
     expect(screen.getAllByTestId('skeleton-line', { includeHiddenElements: true })).toHaveLength(3);
+  });
+  it('an action sheet appears without sliding or fading', async () => {
+    const still = stillMotion();
+    await render(<SafeAreaProvider initialMetrics={METRICS}><ActionSheet visible title="Basil" actions={[]} onClose={() => {}} /></SafeAreaProvider>);
+    still.mockRestore();
+    let node = screen.getByRole('header', { name: 'Basil' }) as { props: Record<string, unknown>; parent: unknown } | null;
+    while (node && node.props.animationType === undefined) node = node.parent as typeof node;
+    expect(node?.props.animationType).toBe('none');
+  });
+  it('a disclosure\'s detail is there at once, with no entering animation', async () => {
+    const still = stillMotion();
+    await render(<Disclosure title="More" defaultOpen><Text>Detail</Text></Disclosure>);
+    still.mockRestore();
+    expect(screen.getByText('Detail')).toBeTruthy();
+    expect(screen.getByTestId('disclosure-detail').props.entering).toBeUndefined();
   });
 });

@@ -50,6 +50,9 @@ function pairs(theme: Theme, scheme: Scheme): Pair[] {
       text(`muted text on ${block}'s corner shape`, n.onBlockMuted, look.shape);
       shape(`the mark on ${block}`, look.mark, look.block);
     }
+    // Charts and timelines draw an area's mark off its block: bars on a card, spans on a track, a node on the page.
+    const { mark } = areaLook(theme, scheme, area);
+    for (const ground of ['bg', 'surface', 'fill'] as const) shape(`area "${area}" mark on ${ground}`, mark, n[ground]);
   }
   return out;
 }

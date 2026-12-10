@@ -1,6 +1,6 @@
 import { SymbolView } from 'expo-symbols';
 import { useContext, type ReactNode, type Ref } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, Switch, Text as RNText, TextInput, View, type StyleProp, type TextInputProps, type TextProps, type ViewInstance, type ViewProps, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, Switch, Text as RNText, TextInput, useWindowDimensions, View, type StyleProp, type TextInputProps, type TextProps, type ViewInstance, type ViewProps, type ViewStyle } from 'react-native';
 
 import { controlSize, OnBlock, pressFade, rowHeight, SheetArea, space, textStyle, touch, useColors, useOptionalArea, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
 
@@ -9,6 +9,17 @@ import { controlSize, OnBlock, pressFade, rowHeight, SheetArea, space, textStyle
  * no word is cut off. Write the line short enough to fit at full size on most phones; the shrinking is for narrow ones.
  */
 export const oneLine = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.7 } as const;
+
+/** The text size, as a multiple of the usual one, from which things that sit side by side stack instead. */
+export const STACK_SCALE = 1.6;
+
+/**
+ * True once the phone's text size is 1.6 times the usual or larger. A component that puts text side by side, such as a time
+ * beside an entry or figures beside a figure, stacks them instead, so nothing is squeezed into a column too narrow to read.
+ */
+export function useStacked(): boolean {
+  return useWindowDimensions().fontScale >= STACK_SCALE;
+}
 
 /** All text. `weight` makes it bolder or lighter within the variant's own typeface; never set a font weight in a style. */
 export function Text({ variant = 'body', tone = 'ink', weight, align, style, ...rest }: TextProps & {
@@ -167,6 +178,7 @@ export const ICONS = {
   undo: { ios: 'arrow.uturn.backward', android: 'undo' },
   offline: { ios: 'wifi.slash', android: 'wifi_off' },
   cloudOff: { ios: 'icloud.slash', android: 'cloud_off' },
+  warning: { ios: 'exclamationmark.triangle', android: 'warning' },
 } as const;
 export type IconName = keyof typeof ICONS;
 
@@ -343,6 +355,32 @@ export function TextField({ value, onChange, placeholder, multiline, onBlur, aut
     <View style={{ gap: space.xs }}>
       <Text variant="secondary" tone="muted">{title}</Text>
       {box}
+    </View>
+  );
+}
+
+/**
+ * A box that filters a list as you type: a search symbol, the words, and a button that clears them once there are any.
+ * `label` says what it searches ("Search plants"); it is the box's pale text and what a screen reader says.
+ */
+export function SearchField({ value, onChange, label, onSubmit, clearLabel = 'Clear search' }: {
+  value: string; onChange: (v: string) => void; label: string; onSubmit?: () => void; clearLabel?: string;
+}) {
+  const color = useColors();
+  const { fonts, type, radius } = useTheme();
+  const CLEAR = 32;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: rowHeight, paddingLeft: space.lg, paddingRight: space.sm,
+      backgroundColor: color.surface, borderRadius: radius.pill, borderWidth: 1, borderColor: color.line }}>
+      <Icon name="search" size={18} />
+      <TextInput value={value} onChangeText={onChange} placeholder={label} placeholderTextColor={color.subtle} accessibilityLabel={label} onSubmitEditing={onSubmit}
+        {...FIELD_KINDS.search} autoCorrect={false} style={[textStyle('body', undefined, fonts, type), { flex: 1, color: color.ink, paddingVertical: space.md, paddingHorizontal: 0 }]} />
+      {value ? (
+        <Pressable onPress={() => onChange('')} accessibilityRole="button" accessibilityLabel={clearLabel} hitSlop={(touch - CLEAR) / 2}
+          style={({ pressed }) => ({ width: CLEAR, height: CLEAR, borderRadius: radius.pill, backgroundColor: color.fill, alignItems: 'center', justifyContent: 'center', opacity: pressed ? pressFade.medium : 1 })}>
+          <Icon name="close" size={14} tint={color.ink} />
+        </Pressable>
+      ) : <View style={{ width: space.sm }} />}
     </View>
   );
 }

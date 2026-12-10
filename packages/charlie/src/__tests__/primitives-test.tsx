@@ -1,9 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as ReactNative from 'react-native';
 
-import { GroupRow, ListGroup, ListRow } from '../components/lists';
+import { Disclosure, GroupRow, ListGroup, ListRow } from '../components/lists';
 import {
-  Button, Card, Chip, ChipGroup, Divider, FormError, Icon, IconButton, Segmented, Spinner, Stack, StepButton, Stepper, StepperRow, SwitchRow, Tag, Text, TextField,
+  Button, Card, Chip, ChipGroup, Divider, FormError, Icon, IconButton, SearchField, Segmented, Spinner, Stack, StepButton, Stepper, StepperRow, SwitchRow, Tag, Text, TextField,
 } from '../components/primitives';
 import { defaultTheme } from '../theme';
 import { styleOf, tapHeight, TOUCH } from './helpers';
@@ -260,5 +260,41 @@ describe('Icon with an unknown name', () => {
     expect(screen.queryByTestId('icon-sync')).toBeNull();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('no icon "sync"'));
     warn.mockRestore();
+  });
+});
+
+describe('SearchField', () => {
+  it('is labelled by what it searches, and offers a 48 point clear button only once there is text', async () => {
+    const onChange = jest.fn();
+    const { rerender } = await render(<SearchField label="Search plants" value="" onChange={onChange} />);
+    expect(screen.getByLabelText('Search plants').props.placeholder).toBe('Search plants');
+    expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('Search plants'), 'bas');
+    expect(onChange).toHaveBeenCalledWith('bas');
+    await rerender(<SearchField label="Search plants" value="bas" onChange={onChange} />);
+    const clear = screen.getByRole('button', { name: 'Clear search' });
+    expect(tapHeight(clear)).toBeGreaterThanOrEqual(TOUCH);
+    await fireEvent.press(clear);
+    expect(onChange).toHaveBeenLastCalledWith('');
+  });
+});
+
+describe('Disclosure', () => {
+  it('opens its detail in place and says whether it is expanded', async () => {
+    const onChange = jest.fn();
+    await render(<Disclosure title="How this is counted" detail="Whole days only" onChange={onChange}><Text>Today is left out.</Text></Disclosure>);
+    const row = screen.getByRole('button', { name: 'How this is counted', expanded: false });
+    expect(tapHeight(row)).toBeGreaterThanOrEqual(TOUCH);
+    expect(screen.queryByText('Today is left out.')).toBeNull();
+    expect(screen.getByTestId('chevron-down')).toBeTruthy();
+    await fireEvent.press(row);
+    expect(onChange).toHaveBeenCalledWith(true);
+    expect(screen.getByRole('button', { name: 'How this is counted', expanded: true })).toBeTruthy();
+    expect(screen.getByText('Today is left out.')).toBeTruthy();
+    expect(screen.getByTestId('chevron-up')).toBeTruthy();
+  });
+  it('follows `open` when the screen holds its state', async () => {
+    await render(<Disclosure title="More" open><Text>Shown</Text></Disclosure>);
+    expect(screen.getByText('Shown')).toBeTruthy();
   });
 });

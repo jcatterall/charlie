@@ -1,8 +1,9 @@
-import { Children, useRef, type ReactNode } from 'react';
+import { Children, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
+import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 
-import { pressFade, rowHeight, space, useColors, type Area, type Shape, useTheme } from '../theme';
+import { duration, pressFade, rowHeight, space, useColors, type Area, type Shape, useTheme } from '../theme';
 import { MarkBadge } from './Mark';
 import { Chevron, Icon, Text } from './primitives';
 
@@ -69,6 +70,44 @@ export function GroupRow({ title, subtitle, area, shape, tint, value, onPress, l
     </Pressable>
   );
   return onRemove ? <SwipeToRemove onRemove={onRemove}>{row}</SwipeToRemove> : row;
+}
+
+/**
+ * A row that opens more detail under itself, in place, for something most people will not need: the fine print of a
+ * setting, the steps behind a figure. It is announced as expanded or collapsed and its arrow turns. The detail fades in
+ * quickly; with Reduce Motion on it is simply there. Use it alone or as a row of a `ListGroup`. Leave `open` out to let
+ * it keep its own state.
+ */
+export function Disclosure({ title, detail, children, open, onChange, defaultOpen = false }: {
+  title: string;
+  /** A grey line under the title, shown open or closed. */
+  detail?: string;
+  children: ReactNode;
+  open?: boolean; onChange?: (open: boolean) => void; defaultOpen?: boolean;
+}) {
+  const color = useColors();
+  const still = useReducedMotion();
+  const [own, setOwn] = useState(defaultOpen);
+  const shown = open ?? own;
+  const toggle = () => { setOwn(!shown); onChange?.(!shown); };
+  return (
+    <View>
+      <Pressable onPress={toggle} accessibilityRole="button" accessibilityLabel={title} accessibilityHint={detail} accessibilityState={{ expanded: shown }}
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: space.sm,
+          backgroundColor: pressed ? color.fill : 'transparent' })}>
+        <View style={{ flex: 1 }}>
+          <Text variant="bodyStrong">{title}</Text>
+          {detail ? <Text variant="secondary" tone="muted">{detail}</Text> : null}
+        </View>
+        <Chevron direction={shown ? 'up' : 'down'} />
+      </Pressable>
+      {shown ? (
+        <Animated.View testID="disclosure-detail" entering={still ? undefined : FadeIn.duration(duration.quick)} style={{ paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.sm }}>
+          {children}
+        </Animated.View>
+      ) : null}
+    </View>
+  );
 }
 
 /** How far a row must be pulled before letting go removes it; short of this it slides back. */

@@ -28,6 +28,13 @@ describe('contrast (WCAG AA)', () => {
     expect(failures.every((f) => f.startsWith('light'))).toBe(true);
   });
 
+  it('checks each area\'s mark off its block, where charts and timelines draw it', () => {
+    const faint = createTheme({ areas: { haze: { shape: 'pebble', light: { block: '#3A3A4A', mark: '#E4E4EC' }, dark: swatches.milk.dark } } });
+    const failures = checkThemeContrast(faint);
+    expect(failures.some((f) => f.startsWith('light: area "haze" mark on surface'))).toBe(true);
+    expect(failures.some((f) => f.startsWith('light: area "haze" mark on fill'))).toBe(true);
+  });
+
   it('checks a brand\'s own neutrals too', () => {
     const pale = createTheme({ areas: { a: { shape: 'pebble', ...swatches.milk } }, brand: { light: { muted: '#B0B0B0' } } });
     expect(checkThemeContrast(pale).some((f) => f.includes('muted text on bg'))).toBe(true);

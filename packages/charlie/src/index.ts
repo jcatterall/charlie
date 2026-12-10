@@ -9,3 +9,8 @@ export * from './components/patterns';
 export * from './components/EmptyState';
 export * from './components/toast';
 export * from './components/Skeleton';
+export * from './components/data';
+export * from './components/charts';
+export * from './components/Timeline';
+export * from './components/people';
+export * from './components/days';

@@ -5,7 +5,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { controlSize, pressFade, SheetArea, space, useColors, type Area, type Shape, useTheme } from '../theme';
 import { Block } from './Block';
-import { Chevron, Icon, IconButton, Row, Text, type IconName } from './primitives';
+import { Button, Chevron, Icon, IconButton, Row, Text, type IconName } from './primitives';
 
 /** The height of the iPhone's floating tab bar. Android's tab bar is not drawn over the page, so a docked bar there needs no offset. */
 const TAB_BAR = 64;
@@ -127,6 +127,47 @@ export function WarningBanner({ message, icon = 'offline', onPress, hint }: { me
         <Icon name={icon} size={14} />
         <Text variant="caption" tone="muted">{message}</Text>
       </Pressable>
+    </View>
+  );
+}
+
+export type NoticeTone = 'info' | 'ok' | 'warn' | 'danger';
+const NOTICE: Record<NoticeTone, { icon: IconName; word: string }> = {
+  info: { icon: 'info', word: 'Note' },
+  ok: { icon: 'check', word: 'Done' },
+  warn: { icon: 'warning', word: 'Warning' },
+  danger: { icon: 'warning', word: 'Problem' },
+};
+
+/**
+ * A message that stays in the page until it is dealt with, about the content beside it: something that could not load, a
+ * limit that has been reached, a setting worth knowing about. It is a quiet outlined panel with a symbol and plain words;
+ * the tone changes the symbol and its colour, never the words' colour, so it reads the same without colour. One `action`
+ * at most, named for what it does. For what just happened use a toast; for a state of the whole app, `WarningBanner`.
+ */
+export function Notice({ title, message, tone = 'info', action, onDismiss, dismissLabel = 'Dismiss' }: {
+  /** A few words in bold. Leave it out when the message is one short sentence. */
+  title?: string;
+  message: string; tone?: NoticeTone;
+  action?: { label: string; onPress: () => void };
+  /** Shows a close button. Only for a notice that does not need an answer. */
+  onDismiss?: () => void; dismissLabel?: string;
+}) {
+  const { radius } = useTheme();
+  const color = useColors();
+  const { icon, word } = NOTICE[tone];
+  const urgent = tone === 'warn' || tone === 'danger';
+  return (
+    <View testID={`notice-${tone}`} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.md, padding: space.lg, borderRadius: radius.md, borderWidth: 1, borderColor: color.line, backgroundColor: color.fill }}>
+      <View style={{ paddingTop: space.xxs }}><Icon name={icon} size={20} tint={tone === 'info' ? color.muted : color[tone]} /></View>
+      <View style={{ flex: 1, gap: space.xs }}>
+        <View accessible accessibilityRole={urgent ? 'alert' : undefined} accessibilityLabel={`${word}: ${title ? `${title}. ` : ''}${message}`} style={{ gap: space.xxs }}>
+          {title ? <Text variant="bodyStrong">{title}</Text> : null}
+          <Text variant="secondary">{message}</Text>
+        </View>
+        {action ? <View style={{ alignSelf: 'flex-start' }}><Button label={action.label} kind="secondary" size="sm" onPress={action.onPress} /></View> : null}
+      </View>
+      {onDismiss ? <IconButton icon="close" label={dismissLabel} onPress={onDismiss} /> : null}
     </View>
   );
 }

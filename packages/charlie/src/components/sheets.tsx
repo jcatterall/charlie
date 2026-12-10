@@ -3,9 +3,10 @@ import { Modal, Pressable, View } from 'react-native';
 import Animated, { Easing, SlideInDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { duration, space, useColors, type Area, useTheme } from '../theme';
+import { duration, rowHeight, space, useColors, type Area, useTheme } from '../theme';
 import { Block } from './Block';
-import { Button, Text } from './primitives';
+import { ListGroup } from './lists';
+import { Button, Icon, Text, type IconName } from './primitives';
 
 export type Choice = { label: string; onPress: () => void; danger?: boolean };
 
@@ -26,10 +27,6 @@ export function ChoiceSheet({ title, message, area, choices, cancelLabel = 'Canc
   /** Called after onClose when the sheet is left without a choice: Cancel, a tap above the sheet, or Android's back. */
   onCancel?: () => void;
 }) {
-  const { radius } = useTheme();
-  const color = useColors();
-  const insets = useSafeAreaInsets();
-  const still = useReducedMotion();
   const cancel = () => { onClose(); onCancel?.(); };
   const heading = (
     <View style={{ gap: space.xs }}>
@@ -38,17 +35,65 @@ export function ChoiceSheet({ title, message, area, choices, cancelLabel = 'Canc
     </View>
   );
   return (
-    <Modal visible={visible} transparent animationType={still ? 'none' : 'fade'} statusBarTranslucent navigationBarTranslucent onRequestClose={cancel}>
-      <Pressable accessibilityLabel={cancelLabel} onPress={cancel} style={{ flex: 1, backgroundColor: color.scrim }} />
+    <SheetModal visible={visible} onCancel={cancel} cancelLabel={cancelLabel}>
+      <View style={{ marginBottom: space.sm }}>{area ? <Block area={area}>{heading}</Block> : heading}</View>
+      {choices.map((c) => (
+        <Button key={c.label} label={c.label} kind={c.danger ? 'destructive' : 'secondary'} onPress={() => { onClose(); c.onPress(); }} />
+      ))}
+    </SheetModal>
+  );
+}
+
+/** The panel both sheets share: the dimmed page, the slide up (none with Reduce Motion on), and Cancel as its last button. */
+function SheetModal({ visible, onCancel, cancelLabel, children }: { visible: boolean; onCancel: () => void; cancelLabel: string; children: ReactNode }) {
+  const { radius } = useTheme();
+  const color = useColors();
+  const insets = useSafeAreaInsets();
+  const still = useReducedMotion();
+  return (
+    <Modal visible={visible} transparent animationType={still ? 'none' : 'fade'} statusBarTranslucent navigationBarTranslucent onRequestClose={onCancel}>
+      <Pressable accessibilityLabel={cancelLabel} onPress={onCancel} style={{ flex: 1, backgroundColor: color.scrim }} />
       <Animated.View entering={still ? undefined : SlideInDown.duration(duration.sheet).easing(Easing.out(Easing.cubic))} accessibilityViewIsModal
         style={{ backgroundColor: color.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.lg, gap: space.sm, paddingBottom: insets.bottom + space.lg }}>
-        <View style={{ marginBottom: space.sm }}>{area ? <Block area={area}>{heading}</Block> : heading}</View>
-        {choices.map((c) => (
-          <Button key={c.label} label={c.label} kind={c.danger ? 'destructive' : 'secondary'} onPress={() => { onClose(); c.onPress(); }} />
-        ))}
-        <Button label={cancelLabel} kind="quiet" onPress={cancel} />
+        {children}
+        <Button label={cancelLabel} kind="quiet" onPress={onCancel} />
       </Animated.View>
     </Modal>
+  );
+}
+
+export type SheetAction = {
+  label: string; onPress: () => void;
+  icon?: IconName;
+  /** Something that deletes or removes: drawn in the danger colour. Ask first, with `useConfirm`, if Undo cannot put it back. */
+  danger?: boolean;
+};
+
+/**
+ * The things that can be done to one item, as a list that slides up from a "More" button: a symbol and two or three words
+ * each, Cancel last. Use it when a row or card has more actions than fit beside it; a page's one main action still has its
+ * own button. Each action closes the sheet, then acts.
+ */
+export function ActionSheet({ title, actions, cancelLabel = 'Cancel', visible, onClose }: {
+  /** What the actions apply to, such as the item's name. */
+  title?: string;
+  actions: SheetAction[]; cancelLabel?: string; visible: boolean; onClose: () => void;
+}) {
+  const color = useColors();
+  return (
+    <SheetModal visible={visible} onCancel={onClose} cancelLabel={cancelLabel}>
+      {title ? <Text variant="heading" accessibilityRole="header">{title}</Text> : null}
+      <ListGroup>
+        {actions.map((a) => (
+          <Pressable key={a.label} onPress={() => { onClose(); a.onPress(); }} accessibilityRole="button" accessibilityLabel={a.label}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: space.sm,
+              backgroundColor: pressed ? color.fill : 'transparent' })}>
+            {a.icon ? <Icon name={a.icon} size={20} tint={a.danger ? color.danger : color.ink} /> : null}
+            <Text variant="bodyStrong" tone={a.danger ? 'danger' : 'ink'} style={{ flex: 1 }}>{a.label}</Text>
+          </Pressable>
+        ))}
+      </ListGroup>
+    </SheetModal>
   );
 }
 
