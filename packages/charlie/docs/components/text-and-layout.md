@@ -12,6 +12,17 @@ All text. `variant` sets the size and typeface, `tone` the colour, `weight` a bo
 <Text variant="number">14</Text>
 ```
 
+### Props
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `variant` | `TypeVariant` | `'body'` | The size and typeface: `title`, `heading`, `body`, `bodyStrong`, `secondary`, `section`, `caption`, `axis`, `number`, `timer` or `display`. |
+| `tone` | `Tone` | `'ink'` | The colour: `ink`, `muted`, `subtle`, `ok`, `warn`, `accent`, `danger` or `onPrimary`. |
+| `weight` | `'400' \| '500' \| '600' \| '700'` | none | A bolder or lighter file within the variant's own typeface. |
+| `align` | `'left' \| 'center' \| 'right'` | none | Which side the text lines up on. |
+
+Other React Native `Text` props, such as `accessibilityRole`, pass through.
+
 **Do**
 - Use `tone="muted"` for secondary text. Inside a `Block` it picks the colour made for blocks by itself.
 - Let text wrap. Its container grows.
@@ -38,6 +49,36 @@ Even gaps between children, vertical or horizontal. `Grow` takes the rest of a r
 
 `Stack grow` fills the height it is given, so a `Grow` inside it pushes what follows to the bottom of the screen.
 
+### Props
+
+**Stack**
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `children` | `ReactNode` | required | What to stack. |
+| `gap` | `Space` | `'md'` | The gap between children: `xxs`, `xs`, `sm`, `md`, `lg`, `xl` or `xxl`. |
+| `align` | `ViewStyle['alignItems']` | none | How children line up across the stack. |
+| `grow` | `boolean` | none | Fills the height the stack is given. |
+| `style` | `StyleProp<ViewStyle>` | none | Extra layout styles for the container. |
+
+**Row**
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `children` | `ReactNode` | required | What to lay side by side. |
+| `gap` | `Space` | `'md'` | The gap between children, by the same names. |
+| `align` | `ViewStyle['alignItems']` | `'center'` | How children line up from top to bottom. |
+| `wrap` | `boolean` | none | Lets children wrap onto more rows. |
+| `style` | `StyleProp<ViewStyle>` | none | Extra layout styles for the container. |
+
+**Grow**
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `children` | `ReactNode` | required | What takes the rest of the row's width. |
+
+**Do** set the space between things with `gap`, by name. **Don't** space children apart with margins of your own.
+
 ## Card
 
 A plain surface for mixed content. With `onPress` it is a button and needs a `label`.
@@ -53,12 +94,22 @@ A plain surface for mixed content. With `onPress` it is a button and needs a `la
 
 **Do** use a `Card` for charts and mixed content. **Don't** fill a card with an area colour: that is a `Block`.
 
-| Prop | Default | Use |
-|---|---|---|
-| `padded` | `true` | Turn off for content that runs to the edges, such as a photo or a list. |
-| `tone` | `surface` | `fill` is a quieter panel in the page's own tones, for a block of text set apart. |
-| `outlined` | `false` | A hairline round the edge, for something set aside or already dealt with. |
-| `elevation` | `card` | The theme's shadow step; `none` keeps a card flat in a theme whose cards have shadows. |
+### Props
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `children` | `ReactNode` | none | The card's content. |
+| `onPress` | `() => void` | none | Makes the card a button. |
+| `label` | `string` | none | What a screen reader says. Needed whenever `onPress` is given. |
+| `hint` | `string` | none | A spoken line that says what a tap does. |
+| `fill` | `boolean` | none | Fills the space its parent gives it, as a card in a grid does. |
+| `center` | `boolean` | none | Centres the content, for a single standout value. |
+| `padded` | `boolean` | `true` | Turn off for content that runs to the edges, such as a photo or a list. |
+| `tone` | `'surface' \| 'fill'` | `'surface'` | `fill` is a quieter panel in the page's own tones, for a block of text set apart. |
+| `outlined` | `boolean` | none | A hairline round the edge, for something set aside or already dealt with. |
+| `elevation` | `'none' \| 'card' \| 'float'` | `'card'` | The theme's shadow step; `none` keeps a card flat in a theme whose cards have shadows. |
+| `style` | `StyleProp<ViewStyle>` | none | Extra styles for the card's view. |
+| `ref` | `Ref<ViewInstance>` | none | A ref to the card's view. |
 
 Other view props, such as `testID`, `onLayout` and accessibility props, and a `ref` pass through to the card's view.
 
@@ -71,3 +122,22 @@ A thin rule, optionally with a short word in the middle, such as "or" between tw
 ```tsx
 <Divider label="or" />
 ```
+
+### Props
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `label` | `string` | none | A short word in the middle of the rule. |
+
+**Do** keep the label to one short word, such as "or". **Don't** draw a divider between the rows of a list: a `ListGroup` draws its own lines.
+
+## useStacked
+
+True once the phone's text size is 1.6 times the usual or larger. A component that sets text side by side reads it and stacks instead, so nothing is squeezed into a column too narrow to read. `TimelineItem` and `FigureCard` do this already; use it in an app's own components for the same reason.
+
+```tsx
+const stacked = useStacked();
+return <View style={{ flexDirection: stacked ? 'column' : 'row', gap: space.sm }}>{time}{entry}</View>;
+```
+
+**Do** stack at large sizes. **Don't** cap text scaling to keep a row on one line.

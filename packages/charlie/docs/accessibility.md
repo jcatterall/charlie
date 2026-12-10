@@ -17,6 +17,9 @@ Charlie aims at WCAG 2.2 level AA and the accessibility guidance of Apple and Go
 | Time limits can be met | Toasts stay three times as long while a screen reader is on |
 | Motion can be turned off | Every animation has a complete still version (see [Motion](motion.md)) |
 | Decorative pictures are hidden | `Mark`, `Icon` and `EmptyState`'s drawing are hidden from screen readers |
+| Charts can be read without seeing them | Each `BarChart` bar is a button with its sentence; `RangeBar` is one picture with a sentence; `SplitBar` reads its rows; `FigureCard` is read as one sentence |
+| Large text stacks rather than squeezes | At 1.6 times the usual size, `TimelineItem` and `FigureCard` stack what sat side by side (`useStacked`) |
+| Open and closed are announced | `Disclosure` says expanded or collapsed |
 
 ## What a screen must do
 
@@ -26,6 +29,42 @@ Charlie aims at WCAG 2.2 level AA and the accessibility guidance of Apple and Go
 - **Let layouts grow.** Do not fix heights around text. Check the largest text size.
 - **Give a chart a spoken sentence for each bar** and a list of the same figures nearby.
 - **Keep the reading order the visual order.** Put things in the tree in the order they appear.
+
+## Do and don't, in code
+
+```tsx
+// Do: a label that makes sense read alone, and a hint where the result is not obvious.
+<IconButton icon="plus" label="Add plant" onPress={add} />
+<Block area="water" onPress={open} label="Water, 2h ago" hint="Opens watering">…</Block>
+
+// Don't: a picture with no words, or a label that needs the screen around it.
+<IconButton icon="plus" label="+" onPress={add} />
+<GroupRow title="Basil" label="Edit" onPress={edit} />
+```
+
+```tsx
+// Do: say a state in shape and words.
+<TimelineItem title="Repot the fern" subtitle="Was due 08:00" kind="overdue" area="sow" />
+<Chip label="Indoor" selected={place === 'in'} onPress={() => setPlace('in')} />
+
+// Don't: say it in colour alone.
+<Text tone="danger">Repot the fern</Text>
+```
+
+```tsx
+// Do: give a chart a sentence for each bar, and the same figures as a list.
+<BarChart area="water" bars={days.map((d) => ({ key: d.key, label: d.short, amount: d.count, detail: `${d.long}, ${d.count} waterings` }))} />
+<ListGroup>{days.map((d) => <ListRow key={d.key} label={d.long} value={String(d.count)} />)}</ListGroup>
+
+// Do: give a picture one sentence in its place.
+<RangeBar label="Sun on the bed from 07:10 to 16:40" spans={spans} />
+```
+
+```tsx
+// Do: let text wrap and rows grow. Don't: cut it off.
+<Text>{plant.notes}</Text>
+<Text numberOfLines={1}>{plant.notes}</Text>   // an ellipsis hides the rest from everyone
+```
 
 ## Checking a screen
 

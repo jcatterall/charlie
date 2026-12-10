@@ -10,8 +10,8 @@ const source = join(app, '../../packages/charlie/docs');
 const BASE = '/charlie';
 const SITE = 'https://jamescatterall.dev/charlie';
 
-const GUIDES_FIRST = ['getting-started', 'principles', 'theming', 'areas-and-shapes', 'tokens'];
-const GUIDES_AFTER = ['accessibility', 'motion', 'wording', 'linting-and-testing', 'ai-agents', 'migrating', 'roadmap'];
+const GUIDES_FIRST = ['getting-started', 'design-language', 'principles', 'theming', 'areas-and-shapes', 'tokens'];
+const GUIDES_AFTER = ['wording', 'layout', 'colour', 'motion', 'giving-feedback', 'data-display', 'forms', 'empty-states', 'accessibility', 'screen-patterns', 'linting-and-testing', 'ai-agents', 'migrating', 'roadmap'];
 
 function walk(dir) {
   let out = [];
