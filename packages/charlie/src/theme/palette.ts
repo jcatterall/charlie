@@ -1,6 +1,6 @@
 /**
  * The neutral colours every theme starts from, in a light and a dim dark set with the same names.
- * `ink` and `muted` are for reading and meet 4.5:1 on `bg`, `surface` and `fill`; `subtle` is for placeholders and rules only.
+ * `ink` and `muted` are for reading and meet 4.5:1 on `bg`, `surface` and `fill`; `subtle` is for rules only.
  */
 export const lightNeutrals = {
   /** The page. */
@@ -15,11 +15,18 @@ export const lightNeutrals = {
   muted: '#4E4963',
   /** Secondary text on a block of colour: darker than `muted` in light mode, so it still reads over the block's corner shape. */
   onBlockMuted: '#38344B',
-  /** Placeholders and decorative rules. Never body text: it does not reach 4.5:1. */
+  /** Decorative rules and quiet chevrons. Never text: it does not reach 4.5:1. */
   subtle: '#9793A6',
+  /** The name shown inside an empty optional field. It is that field's only visible label, so it reads at 4.5:1 on a card. */
+  placeholder: '#6E6A80',
+  /** The edge of a control that is not chosen (a field, chip, option tile, radio ring, switch track): 3:1 against a card and the page. */
+  outline: '#7A7689',
   /** The main button. */
   primary: '#1E1A2E',
   onPrimary: '#FFFFFF',
+  /** A bar that floats over the page, such as a toast: dark on light; on dark a dim raised surface, never the cream of `primary`, which glares in a dark room. */
+  bar: '#1E1A2E',
+  onBar: '#FFFFFF',
   shadow: '#000000',
   /** The dimmed page behind a sheet. */
   scrim: '#00000059',
@@ -48,8 +55,13 @@ export const darkNeutrals: Neutrals = {
   muted: '#B9B3CA',
   onBlockMuted: '#B9B3CA',
   subtle: '#77718A',
-  primary: '#F3EEE6',
+  placeholder: '#9690A8',
+  outline: '#807A93',
+  // A dimmer cream than `ink`: a full-width main button in full cream is the brightest thing on a night screen.
+  primary: '#CFC8BA',
   onPrimary: '#15121F',
+  bar: '#352F4D',
+  onBar: '#F3EEE6',
   shadow: '#000000',
   scrim: '#00000099',
   press: '#F3EEE61F',

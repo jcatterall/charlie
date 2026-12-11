@@ -28,7 +28,7 @@ That is all. Nothing else needs to change.
 
 ### Choosing colours
 
-Use a swatch when one suits. All 17 already pass:
+Use a swatch when one suits. All 21 already pass:
 
 <!-- example: swatches -->
 

@@ -140,4 +140,4 @@ export function textStyle(
   return { fontFamily, fontSize, lineHeight, letterSpacing, ...figures };
 }
 
-export type Tone = 'ink' | 'muted' | 'subtle' | 'ok' | 'warn' | 'accent' | 'danger' | 'onPrimary';
+export type Tone = 'ink' | 'muted' | 'subtle' | 'ok' | 'warn' | 'accent' | 'danger' | 'onPrimary' | 'onBar';

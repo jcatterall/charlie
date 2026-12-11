@@ -34,6 +34,9 @@ function pairs(theme: Theme, scheme: Scheme): Pair[] {
     text(`${tone} text on bg`, n[tone], n.bg);
     text(`${tone} text on surface`, n[tone], n.surface);
   }
+  text('placeholder text on surface', n.placeholder, n.surface);
+  for (const ground of ['bg', 'surface'] as const) shape(`a control's outline on ${ground}`, n.outline, n[ground]);
+  text('bar text on bar', n.onBar, n.bar);
   text('button text on primary', n.onPrimary, n.primary);
   text('button text on danger', n.onPrimary, n.danger);
   text('button text on warn', n.onPrimary, n.warn);

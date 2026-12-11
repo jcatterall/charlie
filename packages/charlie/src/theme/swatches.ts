@@ -32,6 +32,10 @@ export const swatches = {
   orchid: { light: { block: '#ECBDF3', mark: '#8A2E9A' }, dark: { block: '#4A2552', mark: '#E3A6EE' } },
   rose: { light: { block: '#FFC4C4', mark: '#A3302F' }, dark: { block: '#5A2426', mark: '#FFA8A8' } },
   cloudy: { light: { block: '#E2E0EA', mark: '#4E4963' }, dark: { block: '#2E2B38', mark: '#CFCADB' } },
+  sage: { light: { block: '#C9D8B6', mark: '#4B6331' }, dark: { block: '#2C3A22', mark: '#C3DB9F' } },
+  honey: { light: { block: '#FAD7AE', mark: '#B35A00' }, dark: { block: '#4D3413', mark: '#FFA94D' } },
+  berry: { light: { block: '#F8CADB', mark: '#B3246F' }, dark: { block: '#52203A', mark: '#FF8FC0' } },
+  teal: { light: { block: '#BEE8DB', mark: '#0B7A55' }, dark: { block: '#1B4539', mark: '#5FE0B0' } },
 } as const satisfies Record<string, Swatch>;
 
 export type SwatchName = keyof typeof swatches;
