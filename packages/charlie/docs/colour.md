@@ -7,9 +7,12 @@ Every colour in charlie has one job. A screen never picks a colour; it names a r
 | Role | Tokens | Job |
 |---|---|---|
 | Ground | `bg`, `surface`, `fill`, `line` | The page, cards on it, quiet controls, hairlines |
-| Text | `ink`, `muted` | Reading text and secondary text. Nothing else is for reading |
-| Decoration | `subtle` | Placeholders and rules only: it does not reach 4.5:1 |
-| The main action | `primary`, `onPrimary` | The one filled button a screen, a chosen segment or chip |
+| Text | `ink`, `muted`, `onBlockMuted` | Reading text and secondary text; `onBlockMuted` is muted text on a block, picked by `Text` itself. Nothing else is for reading |
+| A field's name | `placeholder` | The name inside an empty optional field, its only label, so it reaches 4.5:1 on a card |
+| An edge | `outline` | The edge of a control not chosen: a field, chip, option tile, radio ring or switch track. 3:1 on a card and the page |
+| Decoration | `subtle` | Rules and quiet chevrons only: it does not reach 4.5:1 |
+| The main action | `primary`, `onPrimary` | The one filled button a screen, and a chosen chip, segment or day on a page (`useChosen`). On a sheet with an area, a chosen one takes the area's block with an ink outline instead |
+| A floating bar | `bar`, `onBar` | A bar over the page, such as a toast. Dark on light; a dim raised surface on dark |
 | The accent | `accent` | Links, quiet buttons and "now" markers. One accent, and nothing else stands in for it |
 | An area | `<area>`, `<area>Mark` | Which kind of thing this is: its block and the shape drawn on it |
 | Status | `ok`, `warn`, `danger` | A confirming button, a caution, an error or delete. Always with words or a symbol |
