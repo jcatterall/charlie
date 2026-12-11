@@ -18,6 +18,8 @@ A page with nothing on it is still a page. It says what is missing, in a few wor
 )}
 ```
 
+`art` picks one of eight drawings, by what is missing: `day` (an empty day), `trend` (too little to compare), `round` (something that repeats), `month` (a calendar), `sheets` (notes or documents), `wait` (not yet), `move` (importing) and `play` (things people make for themselves). Leave it out to draw the area's own shape. `day`, `move` and `play` are made of three shapes, the theme's first three areas unless given `shapes`. The drawing is still, so it is the same with Reduce Motion on.
+
 ## What to say
 
 | Case | Title | Line |

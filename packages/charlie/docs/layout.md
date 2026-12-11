@@ -62,7 +62,7 @@ Text is never cut off with an ellipsis. Running text wraps and its container gro
 
 - **Do not fix a height around text.** Use `minHeight`, so a row grows at larger text sizes.
 - **A short line on a card shrinks to fit** with `useOneLine()`, and is written short enough to fit at full size on most phones. At the largest text sizes it wraps instead and the card grows, because shrunk to 0.7 it would still be cut off.
-- **At 1.6 times the usual text size, things that sit side by side stack.** `useStacked()` says when. `TimelineItem` and `FigureCard` do it already.
+- **At 1.6 times the usual text size, things that sit side by side stack.** `useStacked()` says when. `Segmented`, `ListRow`, `Fact inline`, `TimelineItem`, `FigureCard` and the other side-by-side components do it already.
 - **Only the largest figures may stop growing**: the `timer` and `display` variants.
 
 ```tsx
