@@ -24,6 +24,10 @@ A pill button. One `primary` button per screen, at the bottom within reach of a 
 
 `icon` sits before the label, in the label's colour. It is never read aloud: the label says it.
 
+<!-- example: button-icons -->
+
+A `md` button is at least 54 points high. A `sm` button is 40 high and at least 72 wide, and its tap area reaches 6 points past each edge, so it is still 52 points to tap. A `disabled` button is faded to 40%, takes no taps and is announced as disabled.
+
 While its action is under way, pass `loading`. A spinner in the button's text colour stands where the words were, the button keeps its size so nothing beside it moves, it takes no taps, and a screen reader hears it as busy. With Reduce Motion on, the spinner is three still dots.
 
 <!-- example: button-loading -->
@@ -39,11 +43,11 @@ While its action is under way, pass `loading`. A spinner in the button's text co
 | `label` | `string` | required | The words on the button. |
 | `onPress` | `() => void` | required | Called when the button is tapped. |
 | `onLongPress` | `() => void` | none | Called when the button is pressed and held. |
-| `kind` | `ButtonKind` | `'primary'` | Which of the kinds above the button is. |
+| `kind` | `ButtonKind` | `'primary'` | Which of the kinds above the button is: `'primary' \| 'secondary' \| 'quiet' \| 'danger' \| 'destructive' \| 'ok' \| 'warn'`. |
 | `size` | `'md' \| 'sm'` | `'md'` | `sm` is a smaller button, for a title row or the side of a card. |
-| `disabled` | `boolean` | none | Dims the button and stops taps. Not for Save. |
+| `disabled` | `boolean` | none | Fades the button, stops taps and tells a screen reader it is disabled. Not for Save. |
 | `loading` | `boolean` | none | Shows a spinner in place of the words, at the same size, and stops taps. Announced as busy. |
-| `icon` | `IconName` | none | A symbol before the label, in the label's colour. Never read aloud. |
+| `icon` | `IconName` | none | A symbol before the label, in the label's colour (18 points, or 16 on a `sm` button). Never read aloud. |
 | `accessibilityLabel` | `string` | none | What a screen reader says, when it should differ from `label`. |
 
 **Do**
@@ -87,7 +91,9 @@ A round button that shows only a picture. Its `label` is what a screen reader sa
 <IconButton icon="close" label="Close" onPress={close} />
 ```
 
-It looks 40 points wide but its tap area is 56, past the 48-point minimum. Inside a `Block` it switches to the surface colour so it stands out from the block.
+<!-- example: icon-buttons -->
+
+It looks 40 points wide (`controlSize`) but its tap area reaches 8 points past each edge, so it is 56 to tap, past the 48-point minimum. A named icon is drawn at 16 points in ink; a picture of your own is drawn as given. Inside a `Block` the button switches to the surface colour so it stands out from the block.
 
 ### Props
 
@@ -110,7 +116,15 @@ Small pictures for actions and directions, drawn with the phone's own symbols: S
 <Chevron direction="right" />
 ```
 
-`Chevron` points `left`, `right`, `up` or `down`. `play`, `pause` and `stop` are drawn solid from plain shapes rather than symbols, so they look the same on both phones: Android's symbol font only has thin outlines of them, which are faint inside a button.
+`Chevron` points `left`, `right`, `up` or `down`. On Android and the web it uses Material's `chevron_left` and `chevron_right`, and `keyboard_arrow_up` and `keyboard_arrow_down`, drawn a little larger than `size` so it matches the iPhone's. `play`, `pause` and `stop` are drawn solid from plain shapes rather than symbols, so they look the same on both phones: Android's symbol font only has thin outlines of them, which are faint inside a button. Those three are hidden from screen readers.
+
+### Icon names
+
+`ICONS` holds one symbol per idea; `IconName` is any of its names:
+
+`plus`, `close`, `check` (a tick in a circle), `tick`, `minus`, `trash`, `alert`, `edit`, `search`, `settings`, `share`, `info`, `bell`, `filter`, `more`, `camera`, `photo`, `link`, `lock`, `resize`, `profile`, `calendar`, `clock`, `timeline` (the same clock), `note`, `up`, `down`, `same`, `play`, `pause`, `stop`, `sun`, `undo`, `offline`, `cloudOff` and `warning`.
+
+A name that is not in `ICONS`, such as a typo or one from an older version, draws nothing, and in development logs a warning, rather than crashing the screen.
 
 ### Props
 

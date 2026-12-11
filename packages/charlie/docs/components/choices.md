@@ -22,11 +22,13 @@ Pick the control by how many options there are and whether they show at once.
 </ChipGroup>
 ```
 
-A chosen chip is filled and outlined. On a `Screen` with an `area`, it fills with that area's colour, outlined in ink and set bolder, so the choice never depends on colour alone. A chip that is not chosen has an `outline` edge, 3:1 on a card. `ChipGroup scroll` keeps chips on one row that scrolls sideways and runs to the screen's edges, so a chip cut off at the edge shows there are more; the row is as tall as a chip's tap area, so its edge cuts no touch off.
+A chosen chip takes the one chosen look (`useChosen`, below). On a page it is filled in `primary` with `onPrimary` words. On a `Screen` with an `area`, it fills with that area's colour, outlined in ink and set bolder, so the choice never depends on colour alone. A chip that is not chosen is the surface colour with an `outline` edge, 3:1 on a card. A screen reader hears whether it is selected; on the web it is a toggle button (`aria-pressed`). A chip is drawn 40 points high and its tap area reaches 4 points above and below, so it is 48 to tap.
 
-Give `accessibilityLabel` when a chip's word is ambiguous out of context, such as "Large" in two rows of sizes: `<Chip label="Large" accessibilityLabel="Dirty, large" … />`.
+`ChipGroup` wraps its chips onto more rows, 8 points apart. `ChipGroup scroll` keeps chips on one row that scrolls sideways and runs to the screen's edges, so a chip cut off at the edge shows there are more; the row is as tall as a chip's tap area, so its edge cuts no touch off.
 
-`useChosen()` returns this one chosen look (`fill`, `line`, `text`, `onArea`), for a control of your own that marks a choice, such as a weekday picker.
+Give `accessibilityLabel` when a chip's word is ambiguous out of context, such as "Large" in two rows of sizes: `<Chip label="Large" accessibilityLabel="Pot, large" … />`. Without it, a screen reader reads the chip's word.
+
+<!-- example: chips-spoken-name -->
 
 ### Props
 
@@ -50,6 +52,36 @@ Give `accessibilityLabel` when a chip's word is ambiguous out of context, such a
 
 <!-- example: do-dont-colour -->
 
+## useChosen
+
+The one look of a chosen chip, segment or weekday, for a control of your own that marks a choice. `Chip` and `Segmented` use it, so a control built with it matches them.
+
+<!-- example: use-chosen -->
+
+```tsx
+function Day({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+  const chosen = useChosen();
+  const color = useColors();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}
+      style={{ borderWidth: 1.5, borderColor: on ? chosen.line : color.outline, backgroundColor: on ? chosen.fill : color.surface }}>
+      <Text weight={on && chosen.onArea ? '700' : undefined} style={{ color: on ? chosen.text : color.ink }}>{label}</Text>
+    </Pressable>
+  );
+}
+```
+
+It returns four things:
+
+| Field | Type | On a page | On a `Screen` with an `area` |
+|---|---|---|---|
+| `fill` | `string` | `primary` | The area's block colour |
+| `line` | `string` | `primary` | `ink` |
+| `text` | `string` | `onPrimary` | `ink` |
+| `onArea` | `boolean` | `false` | `true`: set the words bolder too |
+
+**Do** draw the outline as well as the fill, so the choice shows without colour. **Don't** invent a second chosen look for one screen.
+
 ## Segmented
 
 <!-- example: segmented -->
@@ -58,7 +90,9 @@ Give `accessibilityLabel` when a chip's word is ambiguous out of context, such a
 <Segmented options={[['week', 'Week'], ['month', 'Month']]} value={range} onChange={setRange} />
 ```
 
-The chosen segment takes the same look as a chosen chip, and a bolder label. The track is announced as a tab list. Each segment is drawn 40 points high and tapped across the track's full 48. At the largest text sizes the segments stack, each 48 points high, so no label breaks mid-word.
+The chosen segment takes the same look as a chosen chip (`useChosen`), and a bold label; the others have muted labels. On a `Screen` with an `area` the chosen segment fills with that area's colour and an ink outline. The track is announced as a tab list, and each segment as a tab that says whether it is selected. Each segment is drawn 40 points high and tapped across the track's full 48. At the largest text sizes the segments stack, each 48 points high, so no label breaks mid-word.
+
+<!-- example: segmented-area -->
 
 ### Props
 
@@ -74,7 +108,7 @@ The chosen segment takes the same look as a chosen chip, and a bolder label. The
 
 ## Tile
 
-A large tile. Used as a choice (`selected` given), it is plain with an `outline` edge until chosen, then filled with its area's colour, outlined in ink and ticked. A screen reader reads its title and second line.
+A large tile. A tile that acts straight away is filled with its area's block colour. Used as a choice (`selected` given), it is plain with an `outline` edge until chosen, then filled with its area's colour, outlined in ink and ticked, and a screen reader hears whether it is selected. Without `area` the tile is the surface colour. A screen reader reads its title and second line ("Morning, 06:00").
 
 <!-- example: tiles -->
 
@@ -114,7 +148,7 @@ With `image`, a square photo fills the tile's top and the title sits under it, f
 
 ## ChoiceList
 
-One choice from a short list, as radio rows in one group. The empty ring is the `outline` colour. An option's third item is a muted line under its label.
+One choice from a short list, as rows of one `ListGroup`. Each row is a radio that says whether it is checked, at least 52 points high, and the chosen row's label is bold. The empty ring is the `outline` colour, 3:1 on a card; the chosen ring is a thick ink ring. An option's third item is a muted line under its label. A row has no spoken name of its own, so a screen reader reads its label and its line.
 
 <!-- example: choice-list -->
 
@@ -123,6 +157,13 @@ One choice from a short list, as radio rows in one group. The empty ring is the 
 ```
 
 `mark="tick"` is for rows whose second line is a status, such as "Done 08:53": no row has a circle, and the chosen row is filled and ticked at its end, because an empty circle beside "Done" reads as a thing not yet done.
+
+<!-- example: choice-list-tick -->
+
+```tsx
+<ChoiceList mark="tick" value={who} onChange={setWho}
+  options={[['sam', 'Sam', 'Done 08:53'], ['alex', 'Alex', 'Not yet']]} />
+```
 
 ### Props
 
@@ -139,7 +180,7 @@ One choice from a short list, as radio rows in one group. The empty ring is the 
 
 ## SwitchRow
 
-A setting that is on or off, as one filled row: its name on the left and a switch on the right. The whole row toggles it, and a screen reader hears one switch with its label and state.
+A setting that is on or off, as one filled row on its own: its name on the left and a switch on the right. It is not a row of a `ListGroup`; put it straight in the page, and take it out of any `ListGroup` it sat in before 0.3.0. The whole row toggles it, and a screen reader hears one switch with its label and state, and `detail` as the hint. The row is at least 52 points high.
 
 <!-- example: switch-row -->
 
@@ -147,7 +188,9 @@ A setting that is on or off, as one filled row: its name on the left and a switc
 <SwitchRow label="Reminders" detail="At 08:00" value={on} onChange={setOn} />
 ```
 
-The switch is drawn by charlie, the same on both phones. Off is a pale track with an `outline` edge and the knob at the left; on is a `primary` track with the knob at the right. So on and off differ by fill and by side, never by a faint colour alone. The knob moves at once, with no slide, so there is nothing to turn off for Reduce Motion.
+The switch is drawn by charlie, the same on both phones, rather than the phone's own. Off is a pale track with an `outline` edge and the knob at the left; on is a `primary` track with the knob at the right. So on and off differ by fill and by side, never by a faint colour alone. The knob moves at once, with no slide, so there is nothing to turn off for Reduce Motion. A `disabled` row is faded to 40%, takes no taps and is announced as disabled.
+
+`switchLook(color, value)` gives the colours the switch is drawn in, `{ track, edge, knob, knobEdge, side }`, from a palette (`useColors()`) and the state. `side` is `'flex-start'` off and `'flex-end'` on. Use it to draw a matching switch of your own, or to check the colours in a test.
 
 ### Props
 
@@ -159,4 +202,4 @@ The switch is drawn by charlie, the same on both phones. Off is a pale track wit
 | `detail` | `string` | none | A muted line under the label, read by a screen reader as the hint. |
 | `disabled` | `boolean` | none | Dims the row and stops taps. |
 
-**Do** make a switch act at once. **Don't** use one inside a form that needs Save; use a chip or a `ChoiceList` there.
+**Do** make a switch act at once. **Don't** use one inside a form that needs Save; use a chip or a `ChoiceList` there. **Don't** put a `SwitchRow` in a `ListGroup`: it is a filled row of its own.

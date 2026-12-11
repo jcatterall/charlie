@@ -17,12 +17,13 @@ All text. `variant` sets the size and typeface, `tone` the colour, `weight` a bo
 | Prop | Type | Default | Use |
 |---|---|---|---|
 | `variant` | `TypeVariant` | `'body'` | The size and typeface: `title`, `heading`, `body`, `bodyStrong`, `secondary`, `section`, `caption`, `axis`, `number`, `timer` or `display`. |
-| `tone` | `Tone` | `'ink'` | The colour: `ink`, `muted`, `subtle`, `ok`, `warn`, `accent`, `danger` or `onPrimary`. |
-| `weight` | `'400' \| '500' \| '600' \| '700'` | none | A bolder or lighter file within the variant's own typeface. |
+| `tone` | `Tone` | `'ink'` | The colour: `ink`, `muted`, `subtle`, `ok`, `warn`, `accent`, `danger`, `onPrimary` or `onBar`. Inside a `Block`, `muted` takes the block's own muted colour. |
+| `weight` | `TextWeight`: `'400' \| '500' \| '600' \| '700'` | the variant's own | A bolder or lighter file within the variant's own typeface. |
 | `align` | `'left' \| 'center' \| 'right'` | none | Which side the text lines up on. |
 | `children` | `ReactNode \| RichText` | none | The words. `RichText` runs set some of them in italic (below). |
+| `ref` | `Ref` to React Native's `Text` | none | A ref to the text view, for example to move a screen reader to a heading. |
 
-Other React Native `Text` props, such as `accessibilityRole`, pass through.
+Other React Native `Text` props, such as `accessibilityRole`, pass through. `Text` sets no `numberOfLines` and never limits how far the phone's text size scales it, so by default it wraps and grows with the reader's setting.
 
 ### Italic, for botanical names
 
@@ -35,7 +36,11 @@ const rosa: RichText = [{ text: 'Rosa', italic: true }, { text: " 'Compassion'" 
 <Text variant="secondary" tone="muted">{rosa}</Text>
 ```
 
+<!-- example: text-italic -->
+
 An italic run takes the italic file for the line's weight, from the theme's `fonts.italic` (Figtree Italic by default, in `fontFiles`). A theme without italic files, and a run in the display face, gets the upright file slanted. The runs are spans of one line, so they wrap together and a screen reader hears plain words; `plainText(rosa)` gives the same words for a label of your own. Italic is for botanical names and titles of works, never for emphasis.
+
+**Types**: `RichText` is `string | readonly TextRun[]`, and `TextRun` is `{ text: string; italic?: boolean }`.
 
 **Do**
 - Use `tone="muted"` for secondary text. Inside a `Block` it picks the colour made for blocks by itself.
@@ -47,14 +52,11 @@ An italic run takes the italic file for the line's weight, from the theme's `fon
 - Cut text off with `numberOfLines` and an ellipsis. For a line on a card, spread `useOneLine()` instead: it shrinks a little to fit at usual sizes, wraps at the largest, and is never cut.
 - Use `subtle` for reading text. It does not reach 4.5:1.
 
-### The largest text sizes
+### oneLine, for a line on a card of fixed height
 
-At 1.6 times the normal text size or more (`STACK_SCALE`), parts that sit side by side break mid-word, so they stack instead. `useStacked()` is true there; `Segmented` and `ListRow` already use it. `useOneLine()` is `oneLine` at usual sizes and nothing at the largest, where even shrunk text would not fit a card, so the line wraps and the card grows.
+`oneLine` is a set of props to spread onto a `Text`: `{ numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.7 }`. The line stays on one line and shrinks, down to 70% of its size, so the card never grows and no word is cut off. Write the line short enough to fit at full size on most phones; the shrinking is for narrow ones.
 
-```tsx
-const fit = useOneLine();
-<Text variant="number" {...fit}>{figure}</Text>
-```
+Prefer `useOneLine()` (below), which also lets the line wrap at the largest text sizes.
 
 ## Stack, Row and Grow
 
@@ -154,13 +156,23 @@ A thin rule, optionally with a short word in the middle, such as "or" between tw
 
 **Do** keep the label to one short word, such as "or". **Don't** draw a divider between the rows of a list: a `ListGroup` draws its own lines.
 
-## useStacked
+## useStacked, useOneLine and STACK_SCALE
 
-True once the phone's text size is 1.6 times the usual or larger. A component that sets text side by side reads it and stacks instead, so nothing is squeezed into a column too narrow to read. `TimelineItem` and `FigureCard` do this already; use it in an app's own components for the same reason.
+At 1.6 times the normal text size or more (`STACK_SCALE`, which is `1.6`), parts that sit side by side break mid-word, so they stack instead.
+
+- **`useStacked()`** is true once the phone's text size reaches `STACK_SCALE`. `Segmented`, `ListRow`, `TimelineItem` and `FigureCard` stack their parts there, and `PhotoGrid` shows one photo to a row. Use it in an app's own components for the same reason.
+- **`useOneLine()`** returns `oneLine` at usual sizes and `null` at the largest. There even a line shrunk to 70% would not fit a card and would be cut off, so it wraps and the card grows.
 
 ```tsx
 const stacked = useStacked();
 return <View style={{ flexDirection: stacked ? 'column' : 'row', gap: space.sm }}>{time}{entry}</View>;
 ```
+
+```tsx
+const fit = useOneLine();
+<Text variant="number" {...fit}>{figure}</Text>
+```
+
+Spreading `null` adds nothing, so `{...fit}` is safe at every size.
 
 **Do** stack at large sizes. **Don't** cap text scaling to keep a row on one line.
