@@ -23,8 +23,11 @@ export type Area = RegisteredTheme extends Theme<infer A, string> ? A : string;
 /** The names of the registered theme's own shapes. */
 export type CustomShape = RegisteredTheme extends Theme<string, infer S> ? S : never;
 
-/** A shape for a `shape` prop: a built-in name, one of the registered theme's `shapes`, or a white-on-clear PNG. */
-export type Shape = ShapeName | CustomShape | ImageSourcePropType;
+/**
+ * A shape for a `shape` prop: a built-in name, one of the registered theme's `shapes`, or a white-on-clear PNG.
+ * `dot` is a plain dot, for a thing given no picture of its own, such as an activity with no icon.
+ */
+export type Shape = ShapeName | CustomShape | 'dot' | ImageSourcePropType;
 
 type Value = { theme: Theme; scheme: Scheme | 'system' };
 const ThemeContext = createContext<Value>({ theme: defaultTheme as Theme, scheme: 'system' });

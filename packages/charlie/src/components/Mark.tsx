@@ -31,7 +31,8 @@ function shapeId(shape: ShapeSource): string {
 
 /**
  * An area's shape, in the colour that reads on that area's block. It is decorative: the words beside it say what it is.
- * `shape` and `tint` override the area's own, for a shape drawn off its block or in another colour.
+ * `shape` and `tint` override the area's own, for a shape drawn off its block or in another colour. `shape="dot"` draws a
+ * plain dot, three fifths of `size` across, for a thing with no picture of its own.
  */
 export function Mark({ area, shape, size = 20, tint, turn }: { area?: Area; shape?: Shape; size?: number; tint?: string; turn?: number }) {
   if (area) return <AreaMark area={area} shape={shape} size={size} tint={tint} turn={turn} />;
@@ -50,6 +51,14 @@ function Plain({ shape, size, tint, turn }: { shape: ShapeSource; size: number; 
 
 function Picture({ shape, size, tint, turn }: { shape: ShapeSource; size: number; tint: string; turn?: number }) {
   const { shapes } = useTheme();
+  if (shape === 'dot') {
+    const d = Math.round(size * 0.6);
+    return (
+      <View testID="mark-dot" accessible={false} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: tint }} />
+      </View>
+    );
+  }
   return (
     <Image testID={`mark-${shapeId(shape)}`} source={shapeImage(shape, shapes)} accessible={false} tintColor={tint}
       style={{ width: size, height: size, transform: turn ? [{ rotate: `${turn}deg` }] : undefined }} />
