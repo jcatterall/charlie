@@ -1,26 +1,42 @@
 import { Children, useRef, type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { type AccessibilityActionEvent, Pressable, View } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 
-import { pressFade, rowHeight, space, useColors, type Area, type Shape, useTheme } from '../theme';
+import { pressFade, rowHeight, space, touch, useColors, type Area, type Shape, useTheme } from '../theme';
 import { MarkBadge } from './Mark';
-import { Chevron, Icon, Text } from './primitives';
+import { Chevron, Icon, Text, useStacked } from './primitives';
 
-/** A label on the left and a value on the right, tappable when `onPress` is given. `detail` is a grey line under the label. */
+/** The parts of a row as one spoken sentence, leaving out any it lacks: "Longest gap, 3h, Tue 00:53". */
+const said = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(', ');
+
+/**
+ * A label on the left and a value on the right, tappable when `onPress` is given. `detail` is a grey line under the label, such
+ * as when. At the largest text sizes the value goes under the label, so neither breaks mid-word. A row that only tells is read
+ * as one sentence ("Units, Metric, ml and kg"), never as a button switched off.
+ */
 export function ListRow({ label, value, detail, onPress, children }: { label: string; value?: string; detail?: string; onPress?: () => void; children?: ReactNode }) {
   const { radius } = useTheme();
   const color = useColors();
-  return (
-    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md,
-        minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: space.sm, backgroundColor: color.surface, borderRadius: radius.md, opacity: pressed ? pressFade.light : 1 })}>
+  const stacked = useStacked();
+  const box = { flexDirection: stacked ? 'column' : 'row', alignItems: stacked ? 'flex-start' : 'center', justifyContent: 'space-between', gap: stacked ? space.xxs : space.md,
+    minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: space.sm, backgroundColor: color.surface, borderRadius: radius.md } as const;
+  const testID = stacked ? 'list-row-stacked' : undefined;
+  const inside = (
+    <>
       {detail ? (
         <View style={{ flexShrink: 1 }}>
           <Text tone="muted">{label}</Text>
           <Text variant="secondary" tone="muted">{detail}</Text>
         </View>
       ) : <Text tone="muted">{label}</Text>}
-      {children ?? <Text variant="bodyStrong" style={{ flexShrink: 1, textAlign: 'right' }}>{value}</Text>}
+      {children ?? <Text variant="bodyStrong" style={{ flexShrink: 1, textAlign: stacked ? 'left' : 'right' }}>{value}</Text>}
+    </>
+  );
+  // Children keep their own names.
+  if (!onPress) return <View testID={testID} accessible={!children} accessibilityLabel={children ? undefined : said(label, value, detail)} style={box}>{inside}</View>;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" testID={testID} style={({ pressed }) => ({ ...box, opacity: pressed ? pressFade.light : 1 })}>
+      {inside}
     </Pressable>
   );
 }
@@ -43,22 +59,30 @@ export function ListGroup({ children }: { children: ReactNode }) {
 
 /**
  * One row in a `ListGroup`: an area's badge (or a colour dot), a title, an optional detail line and value, and an arrow when
- * it opens something. With `onRemove` the row can be swiped left to remove it, and a screen reader gets "Remove" as an action.
+ * it opens something. A screen reader hears the row as one sentence: "Bottle, 120 ml, 09:10".
+ *
+ * With `onRemove` the row can be swiped left to remove it, and a screen reader gets "Remove" as an action. A row that opens
+ * nothing also shows "Remove" as a button at its end, so the swipe is never the only way; one that opens something has its
+ * delete inside what it opens.
  */
 export function GroupRow({ title, subtitle, area, shape, tint, value, onPress, label, onRemove }: {
-  title: string; subtitle?: string; area?: Area; tint?: string; value?: string; onPress?: () => void; label?: string;
+  title: string; subtitle?: string; area?: Area; tint?: string; value?: string; onPress?: () => void;
+  /** What a screen reader says for the row, in place of its title, detail and value. */
+  label?: string;
   /** A picture on the area's badge in place of the area's own shape. */
   shape?: Shape;
   /** Removes the row's item. Show a toast with Undo, so nothing is asked first. A promise that rejects puts the row back. */
   onRemove?: () => void | Promise<unknown>;
 }) {
   const color = useColors();
-  const row = (
-    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={label ?? title}
-      accessibilityActions={onRemove ? [{ name: 'remove', label: 'Remove' }] : undefined}
-      onAccessibilityAction={onRemove ? (e) => { if (e.nativeEvent.actionName === 'remove') Promise.resolve(onRemove()).catch(() => {}); } : undefined}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: space.sm,
-        backgroundColor: pressed ? color.fill : 'transparent' })}>
+  const shown = !!onRemove && !onPress;
+  const box = { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: space.sm } as const;
+  const actions = {
+    accessibilityActions: onRemove ? [{ name: 'remove', label: 'Remove' }] : undefined,
+    onAccessibilityAction: onRemove ? (e: AccessibilityActionEvent) => { if (e.nativeEvent.actionName === 'remove') Promise.resolve(onRemove()).catch(() => {}); } : undefined,
+  };
+  const inside = (
+    <>
       {area ? <MarkBadge area={area} shape={shape} /> : tint ? <Dot tint={tint} /> : null}
       <View style={{ flex: 1 }}>
         <Text variant="bodyStrong">{title}</Text>
@@ -66,8 +90,24 @@ export function GroupRow({ title, subtitle, area, shape, tint, value, onPress, l
       </View>
       {value ? <Text tone="muted">{value}</Text> : null}
       {onPress ? <Chevron /> : null}
-    </Pressable>
+    </>
   );
+  // A row that opens nothing is plain text read as one stop, never a button switched off.
+  const main = onPress ? (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label ?? said(title, subtitle, value)} {...actions}
+      style={({ pressed }) => ({ ...box, backgroundColor: pressed ? color.fill : 'transparent' })}>
+      {inside}
+    </Pressable>
+  ) : <View accessible accessibilityLabel={label ?? said(title, subtitle, value)} {...actions} style={shown ? { ...box, flex: 1 } : box}>{inside}</View>;
+  const row = shown ? (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      {main}
+      <Pressable onPress={() => { Promise.resolve(onRemove()).catch(() => {}); }} accessibilityRole="button" accessibilityLabel={`Remove ${title}`}
+        style={({ pressed }) => ({ minHeight: touch, minWidth: touch, justifyContent: 'center', paddingHorizontal: space.lg, opacity: pressed ? pressFade.medium : 1 })}>
+        <Text variant="bodyStrong" tone="danger">Remove</Text>
+      </Pressable>
+    </View>
+  ) : main;
   return onRemove ? <SwipeToRemove onRemove={onRemove}>{row}</SwipeToRemove> : row;
 }
 
@@ -75,8 +115,8 @@ export function GroupRow({ title, subtitle, area, shape, tint, value, onPress, l
 const SWIPE_AWAY = 120;
 
 /**
- * Lets a row be swiped left to remove it. The row follows the finger over a strip in the danger colour that names the action.
- * With Reduce Motion on it still follows the finger, and settles at once.
+ * Lets a row be swiped left to remove it. The row follows the finger over a strip in the danger colour that names the action,
+ * and let go past `SWIPE_AWAY` it slides off and is removed. With Reduce Motion on it still follows the finger, and settles at once.
  */
 function SwipeToRemove({ onRemove, children }: { onRemove: () => void | Promise<unknown>; children: ReactNode }) {
   const color = useColors();

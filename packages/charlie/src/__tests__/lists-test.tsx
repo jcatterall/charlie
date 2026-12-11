@@ -1,0 +1,89 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+
+import { GroupRow, ListGroup, ListRow } from '../components/lists';
+import { Button } from '../components/primitives';
+import { defaultTheme } from '../theme';
+import { styleOf, tapHeight, TOUCH } from './helpers';
+
+jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
+
+let mockFontScale = 1;
+jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({ __esModule: true, default: () => ({ width: 390, height: 844, scale: 3, fontScale: mockFontScale }) }));
+
+const color = defaultTheme.palettes.light;
+
+/** Plain content: one stop with its sentence, no button role, and no disabled state for a screen reader to call "dimmed". */
+const plain = (name: string) => {
+  const node = screen.getByLabelText(name);
+  expect(node.props.accessible).toBe(true);
+  expect(node.props.accessibilityRole).toBeUndefined();
+  expect(node.props.accessibilityState?.disabled).toBeUndefined();
+  return node;
+};
+
+describe('a row that only tells', () => {
+  it('is one plain stop read as a sentence, never a button switched off', async () => {
+    await render(<>
+      <ListRow label="Version" value="1.4" />
+      <ListRow label="Longest gap" value="3h" detail="Tue, 00:53" />
+      <ListGroup><GroupRow title="Alex" subtitle="Parent" value="This phone" /></ListGroup>
+    </>);
+    plain('Version, 1.4');
+    plain('Longest gap, 3h, Tue, 00:53');
+    plain('Alex, Parent, This phone');
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+  });
+  it('leaves its children their own names', async () => {
+    await render(<ListRow label="Units"><Button label="Change" size="sm" onPress={() => {}} /></ListRow>);
+    expect(screen.getByRole('button', { name: 'Change' })).toBeTruthy();
+    expect(screen.queryByLabelText('Units')).toBeNull();
+  });
+});
+
+describe('a row that does something', () => {
+  it('is a button that says what it shows, unless given a label', async () => {
+    const onPress = jest.fn();
+    await render(<ListGroup>
+      <GroupRow title="Bottle" subtitle="120 ml" value="09:10" onPress={onPress} />
+      <GroupRow title="Wet" value="08:40" label="Wet nappy at 08:40" onPress={() => {}} />
+    </ListGroup>);
+    await fireEvent.press(screen.getByRole('button', { name: 'Bottle, 120 ml, 09:10' }));
+    expect(onPress).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Wet nappy at 08:40' })).toBeTruthy();
+  });
+});
+
+describe('GroupRow onRemove', () => {
+  it('shows Remove as a named 48-point button on a row that opens nothing, and keeps the swipe and the action', async () => {
+    const onRemove = jest.fn();
+    await render(<GroupRow title="Sam" subtitle="Parent" onRemove={onRemove} />);
+    const remove = screen.getByRole('button', { name: 'Remove Sam' });
+    expect(tapHeight(remove)).toBeGreaterThanOrEqual(TOUCH);
+    expect(styleOf(remove).minWidth).toBeGreaterThanOrEqual(TOUCH);
+    expect(styleOf(screen.getByText('Remove'))).toMatchObject({ color: color.danger });
+    await fireEvent.press(remove);
+    expect(onRemove).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('swipe-to-remove')).toBeTruthy();
+    expect(plain('Sam, Parent').props.accessibilityActions).toEqual([{ name: 'remove', label: 'Remove' }]);
+  });
+  it('puts no Remove button on a row that opens something, which has its delete inside', async () => {
+    await render(<GroupRow title="Vitamin D" onPress={() => {}} onRemove={() => {}} />);
+    expect(screen.queryByRole('button', { name: 'Remove Vitamin D' })).toBeNull();
+  });
+});
+
+describe('ListRow at the largest text sizes', () => {
+  afterEach(() => { mockFontScale = 1; });
+  it('puts the value under its label, so neither breaks mid-word', async () => {
+    mockFontScale = 2;
+    await render(<ListRow label="Weight" value="4.2 kg" onPress={() => {}} />);
+    const row = screen.getByTestId('list-row-stacked');
+    expect(styleOf(row)).toMatchObject({ flexDirection: 'column', alignItems: 'flex-start' });
+    expect(styleOf(screen.getByText('4.2 kg'))).toMatchObject({ textAlign: 'left' });
+  });
+  it('keeps the value on the right at usual sizes', async () => {
+    await render(<ListRow label="Weight" value="4.2 kg" onPress={() => {}} />);
+    expect(screen.queryByTestId('list-row-stacked')).toBeNull();
+    expect(styleOf(screen.getByText('4.2 kg'))).toMatchObject({ textAlign: 'right' });
+  });
+});
