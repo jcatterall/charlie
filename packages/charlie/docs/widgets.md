@@ -11,6 +11,10 @@ A widget is drawn apart from the app: on iPhone by SwiftUI through `expo-widgets
 | `shapeSvg(shape, colour, { own, turn })` | A shape as a one-colour SVG, for Android's `SvgWidget`. `own` takes the app's shapes, from the same JSON file `npx charlie marks` draws their PNGs from. |
 | `widgetFonts(theme)` | The font file names Android's `fontFamily` takes: `display`, `text` and `textBold`. |
 | `withAlpha(hex, opacity)` | A colour with an alpha byte, for a view that cannot set its own opacity. |
+| `WidgetPalette`, `WidgetArea` | The types `widgetPalette` returns. The palette has `bg`, `surface`, `fill`, `line`, `ink`, `muted`, `onBlockMuted`, `primary`, `onPrimary`, `accent`, `ok`, `okButton`, `onOkButton` and `areas`. An area's `shape` is empty when the theme gave a picture rather than a name. |
+| `ShapePaths` | The type of `own`: each shape name with one path, or a list of paths joined together. |
+
+`widgetPalette` gives the light colours unless given `scheme`: store both, and pick by the phone's scheme in the widget. An unknown name in `shapeSvg` draws a pebble, as `Mark` does, and `turn` rotates the shape in degrees about its middle.
 
 Two apps use it: Chuckleberry's Log and History widgets, and Trowel's week widget. The code to copy from is theirs: `apps/mobile/src/widgets/` in each.
 
