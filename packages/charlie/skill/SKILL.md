@@ -104,7 +104,7 @@ An **area** is one kind of thing the app tracks or shows. It has a block colour,
 ## Behaviour
 
 - **One way to do each thing.** Before adding a control, find how the app already does that job and do it the same way: one Add at the top right, one close button, one way to ask, one noun for each thing.
-- **No "Are you sure?" for everyday actions.** Do it, then show a toast with Undo for 8 seconds. Only a permanent delete or a choice of scope asks, with `useConfirm` or `ChoiceSheet`, never `Alert`.
+- **No "Are you sure?" for everyday actions.** Do it, then show a toast with Undo for at least 8 seconds. Only a permanent delete or a choice of scope asks, with `useConfirm` or `ChoiceSheet`, never `Alert`.
 - **Save is always enabled.** Tapped with something missing, the form stays open and `FormError` says what to do.
 - **The main action sits at the bottom**, within reach of a thumb. Long forms pin it in `Screen footer`.
 - **Close forms through one helper** that knows where to go when nothing is behind (a form opened from a link), never bare `router.back()`.

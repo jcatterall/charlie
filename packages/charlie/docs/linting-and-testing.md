@@ -59,7 +59,7 @@ A failure reads like `dark: muted text on area "water" block is 4.12:1 (#B9B3CA 
 
 ## Jest setup
 
-Charlie ships modern JavaScript, so add it to `transformIgnorePatterns` (see [Getting started](getting-started.md)). Its own tests use `jest-expo` and Testing Library, and its `__tests__` folder is a good model for an app's component tests:
+Charlie ships modern JavaScript, so add it to `transformIgnorePatterns`, and list gesture handler's `jestSetup.js` and a mock of `react-native-worklets` in `setupFiles` (see [Getting started](getting-started.md)); without the mock, any test that imports charlie fails on import. Its own tests use `jest-expo` and Testing Library, and its `__tests__` folder is a good model for an app's component tests:
 
 - query by role and name (`getByRole('button', { name: 'Save entry' })`), which also checks the label;
 - check touch targets with the control's height plus its `hitSlop`;

@@ -16,7 +16,10 @@ Then install the native libraries it draws with. `npx expo install` picks the ve
 
 ```bash
 npx expo install react-native-reanimated react-native-worklets react-native-gesture-handler react-native-safe-area-context expo-symbols expo-font
+npm install react-native-sortables@^1.10
 ```
+
+`react-native-sortables` draws the card grid (`BlockGrid`). It is listed as optional, but the package's main entry exports the grid, so an app without it fails to bundle even if it never shows a grid.
 
 If you keep the default typefaces, install them too:
 
@@ -82,6 +85,8 @@ export default function Layout() {
 }
 ```
 
+`GestureHandlerRootView` must stay at the root: a toast's swipe, a row's swipe to remove and the card grid all need it.
+
 `ThemeProvider` follows the phone's light or dark setting. Pass `scheme="light"` or `scheme="dark"` to force one, for example from a setting.
 
 ## 4. Build a screen
@@ -139,6 +144,19 @@ Charlie ships modern JavaScript, so tell Jest to compile it. Add `@jcatterall/ch
   "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@jcatterall/charlie)"
 ]
 ```
+
+Charlie loads `react-native-gesture-handler` and Reanimated as soon as it is imported, so a test that imports it needs their test setup too. List gesture handler's setup file in `setupFiles`, and mock the worklets library in your own setup file:
+
+```json
+"setupFiles": ["./node_modules/react-native-gesture-handler/jestSetup.js", "./jest.setup.js"]
+```
+
+```js
+// jest.setup.js
+jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
+```
+
+Without the mock, every test that imports charlie fails on import. Charlie's own tests use Reanimated's resolver instead (`"resolver": "react-native-reanimated/jest/resolver"`), which also works.
 
 ## 6. Teach Claude the rules
 

@@ -4,7 +4,7 @@ Every action gets an answer, and the answer is in proportion: small for what hap
 
 ## Save first, offer Undo
 
-Everyday actions happen at once. A toast then says what happened and offers Undo for 8 seconds. This is the replacement for "Are you sure?": a question before every action teaches people to tap through it, and stops nobody.
+Everyday actions happen at once. A toast then says what happened and offers Undo for at least 8 seconds. This is the replacement for "Are you sure?": a question before every action teaches people to tap through it, and stops nobody.
 
 ```tsx
 async function remove(plant: Plant) {

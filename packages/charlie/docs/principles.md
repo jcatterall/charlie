@@ -19,7 +19,7 @@ Charlie is designed for phone apps on iPhone and Android, held in one hand. Ever
 
 ## Behaviour
 
-- **No "Are you sure?" for everyday actions.** Save first, then offer Undo on a toast for 8 seconds. Only an action Undo cannot reverse, such as a permanent delete, asks first, in a `ChoiceSheet` from `useConfirm`, never the system dialog.
+- **No "Are you sure?" for everyday actions.** Save first, then offer Undo on a toast for at least 8 seconds. Only an action Undo cannot reverse, such as a permanent delete, asks first, in a `ChoiceSheet` from `useConfirm`, never the system dialog.
 - **Save is always enabled.** Tapped with something missing, the form stays open and `FormError` above the button says what, in a few words.
 - **The main action sits at the bottom, within reach of one thumb.** Long forms pin it there with `Screen footer`.
 - **Choose sensible defaults.** The common case should be open, tap, save.
