@@ -48,7 +48,7 @@ ask({ title: 'Delete this plant?', message: 'Its history is deleted too. This ca
 
 // A control that shows only a picture carries its words for a screen reader.
 <IconButton icon="plus" label="Add plant" onPress={add} />
-<StepperRow label="Every" value="3" unit="days" onMinus={less} onPlus={more} />   // reads "Less every", "More every"
+<StepperRow label="Every" value="3" unit="days" onMinus={less} onPlus={more} />   // reads "Every, less" and "Every, more"
 ```
 
 ## Do and don't

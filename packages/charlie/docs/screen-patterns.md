@@ -255,10 +255,10 @@ A page about one thing that has a photo opens with the photo, then the page's ti
 </Screen>
 ```
 
-- **The title is the `Header`, under the photo**, at the size every other page's title has. `PhotoTile` needs a `title`, and it is tempting to put the page's name there and leave `Header` out. Do not: the tile's title is a heading, two sizes smaller, so the page looks as if it has no title and the "More" button has nowhere to sit. Trowel's library page did this and its plant's name read as a caption.
+- **The title is the `Header`, under the photo**, at the size every other page's title has. It is tempting to give the `PhotoTile` the page's name as its `title` and leave `Header` out. Do not: the tile's title is a heading, two sizes smaller, so the page looks as if it has no title and the "More" button has nowhere to sit. Trowel's library page did this and its plant's name read as a caption.
 - **The tile's caption says what the title does not**: the thing's other name, or the photo's credit. Never the same words as the title beneath it.
 - **The photo is 4 by 3**, so the title is still on the first screenful. `source={null}` draws the area's block in the same frame, and nothing moves when the photo arrives.
-- A hero that needs no caption is on the [roadmap](roadmap.md).
+- **A photo that needs no caption** leaves out `title` and `subtitle`. Give it a `label`, so a screen reader still hears what it shows.
 
 ### A reorder mode
 

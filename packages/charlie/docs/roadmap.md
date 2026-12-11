@@ -12,7 +12,6 @@ If an app needs one of these now, build it in charlie rather than in the app.
 | `PhotoViewer` | One photo full screen, with pinch to zoom, its credit and a close button | Opened from a `PhotoTile` or a row's `image`. Trowel has its own |
 | A sheet driven by state | A sheet opened by `open` and `onOpenChange` rather than a route, as tall as its content, that moves above the keyboard and asks "Discard changes?" when closed with something typed | `Screen sheet` is a route today. Trowel has its own `Sheet` with `fit`, `dirty` and a pinned main button |
 | `createTheme({ schemes: ['light'] })` | An app with no dark mode says so, and the contrast check and `ThemeProvider` leave the dark scheme alone | Today such an app passes its light colours as its dark ones to quiet the warnings (see [Migrating](migrating.md)) |
-| A photo across the page with no caption | The top of a details page, with the `Header` under it | `PhotoTile` needs a `title` today, so the caption has to be found something to say (see [Screen patterns](screen-patterns.md)) |
 
 ## Later
 
@@ -32,9 +31,11 @@ If an app needs one of these now, build it in charlie rather than in the app.
 
 ## Added in 0.3.0
 
-`SearchField`, `Disclosure`, `ActionSheet`, `Notice`, `FigureCard`, `Meter`, `SplitBar`, `BarChart`, `ChartLegend`, `RangeBar`, `Timeline`, `Avatar`, `AvatarStack`, `WeekStrip`, `MoreButton` and `MenuTile`.
+`SearchField`, `Disclosure`, `ActionSheet`, `Notice`, `FigureCard`, `Meter`, `SplitBar`, `BarChart`, `ChartLegend`, `MiniBars`, `RangeBar`, `Timeline`, `Avatar`, `AvatarStack`, `WeekStrip`, `MoreButton`, `MenuTile` and `RichText`.
 
-`PhotoTile` and `PhotoGrid` are done too: a photo with its caption under it, and a grid of them. They were planned on `expo-image`, and use React Native's own `Image` instead, so they need no native module. An area's block and shape wait behind the photo while it loads.
+The card grid, lifted from Chuckleberry's Today: `BlockGrid`, `BlockCard`, `EditBar` and `GestureRoot`, with its rules as plain functions in `@jcatterall/charlie/grid`. And `@jcatterall/charlie/widgets`, the plain values a home-screen widget needs.
+
+`PhotoTile` and `PhotoGrid` are done too: a photo with its caption under it, and a grid of them. They were planned on `expo-image`, and use React Native's own `Image` instead, so they need no native module. An area's block and shape wait behind the photo while it loads. `title` is optional, so a photo at the top of a page can carry only its credit, or no caption at all.
 
 ## Ideas, not planned
 
