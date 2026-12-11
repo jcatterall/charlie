@@ -126,8 +126,22 @@ function Shapes({ c, area }: { c: Inks; area: Area }) {
   );
 }
 
-const ARTS = { day: Day, trend: Trend, round: Round, month: Month, sheets: Sheets, wait: Wait, move: Move } as const;
-/** The named drawings: `day` (an empty day), `trend` (too little to compare), `round` (something that repeats), `month` (a calendar), `sheets` (notes or documents), `wait` (not yet), `move` (importing). */
+/** Things people make for themselves, none made yet: one picture large in ink, with two fainter ones turned beside it. */
+function Play({ c }: { c: Inks }) {
+  return (
+    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.md }}>
+      <Mark shape={c.shapes[0]} size={50} tint={c.ghost} turn={-10} />
+      <Mark shape={c.shapes[1]} size={86} tint={c.ink} />
+      <Mark shape={c.shapes[2]} size={50} tint={c.ghost} turn={10} />
+    </View>
+  );
+}
+
+const ARTS = { day: Day, trend: Trend, round: Round, month: Month, sheets: Sheets, wait: Wait, move: Move, play: Play } as const;
+/**
+ * The named drawings: `day` (an empty day), `trend` (too little to compare), `round` (something that repeats), `month` (a
+ * calendar), `sheets` (notes or documents), `wait` (not yet), `move` (importing), `play` (things people make for themselves).
+ */
 export type EmptyArt = keyof typeof ARTS;
 
 /**
@@ -136,17 +150,23 @@ export type EmptyArt = keyof typeof ARTS;
  * The drawing sits on `area`'s block, or the theme's first area. It is still, so it is the same with Reduce Motion on.
  * Never show sample entries, and never tell people what they have not done.
  */
-export function EmptyState({ art, area, title, line, action }: {
+export function EmptyState({ art, area, shapes, title, line, action }: {
   art?: EmptyArt;
   /** The area whose colour the drawing sits on. */
   area: Area;
+  /**
+   * The three pictures `day`, `move` and `play` draw, left to right; `play` draws the middle one large. Leave it out for the
+   * shapes of the theme's first three areas. Give a family's own activity icons to `play`, for example.
+   */
+  shapes?: [Shape, Shape, Shape];
   title: string; line?: string; action?: { label: string; onPress: () => void };
 }) {
   const color = useColors();
   const theme = useTheme();
   const { radius } = theme;
   const scheme = useScheme();
-  const c = inks(theme, scheme, color, area);
+  const base = inks(theme, scheme, color, area);
+  const c = shapes ? { ...base, shapes } : base;
   const Art = art ? ARTS[art] : null;
   return (
     <Card style={{ padding: space.md, gap: space.sm }}>

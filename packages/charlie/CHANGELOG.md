@@ -30,6 +30,12 @@ Chuckleberry's current controls become charlie's base look and behaviour (the ow
 - `UnderSheet` and `UnderSheetHidden`: while a sheet is open, every `Screen` under it (and the tab bar on Android) is hidden from screen readers.
 - `useSpokenTitle()`, a ref for a sheet's title that moves a screen reader to it once the sheet has opened. `SheetHeader` and `ChoiceSheet` use it.
 - `SheetHeader` without a `title` shows only its close button.
+- `shape="dot"`: a plain dot for a thing with no picture of its own, such as an activity with no icon. A `Block` with it leaves its corner empty.
+- `Block actions` and `spokenActions(actions)`: jobs a screen reader offers on a block, for a button inside it or its long press. Type `SpokenAction`.
+- `ChoiceList`: an option's third item is a muted line under its label, and `mark="tick"` draws no circles and a tick at the end of the chosen row, for rows whose second line is a status.
+- `EmptyState art="play"` (things people make for themselves), and `shapes`, the three pictures the `day`, `move` and `play` drawings show.
+- `ToastBar onDismiss`: the bar can be swiped away, down or to either side, and offers Dismiss to a screen reader and VoiceOver's two-finger scrub. A swipe never presses a button. With Reduce Motion on it leaves and returns with no animation.
+- `ToastProvider held`, which stops a toast's time while something covers it. `useLife(id, lifeMs, held, onEnd)` and `useScreenReader()`, the clock and the screen-reader check the provider uses.
 
 ### Changed
 
@@ -51,6 +57,13 @@ Chuckleberry's current controls become charlie's base look and behaviour (the ow
 - `ListRow` and `GroupRow` with no `onPress` are one plain stop read as a sentence ("Longest gap, 3h, Tue, 00:53"), not a disabled button. A `GroupRow` that opens something is named by its title, detail and value unless given a `label`.
 - A `GroupRow` with `onRemove` and no `onPress` shows a red "Remove" button at its end, so the swipe is never the only way.
 - At the largest text sizes `ListRow` puts its value under its label.
+- **`ToastBar` needs a `GestureHandlerRootView` above it when given `onDismiss`, as `ToastProvider` gives it**, which the getting-started guide already sets up. Tests that import charlie need `jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'))`, because the gesture library is now loaded with the package.
+- The toast is the `bar` colour with `onBar` text and a faint edge, rather than `primary`. It is announced when it appears ("Entry saved. Undo available"), queued after what the screen reader is saying, rather than as a live region, and its message offers each button as an action.
+- `ToastProvider`: a toast stays as long as the phone's own setting asks when that is longer (Android's "Time to take action"). With a screen reader on, a toast with a button stays until it is used, dismissed or replaced, rather than three times as long, and shows no countdown.
+- `ChoiceList`: the empty ring is the `outline` colour, and a row has no `accessibilityLabel` of its own, so a screen reader reads its detail line too.
+- `Tile` is read with its second line ("Morning, 06:00"), and a choice not chosen has an `outline` edge.
+- `IconLine` that goes nowhere is one plain stop rather than a disabled button, which a screen reader called "dimmed".
+- `Fact inline` starts at the left and wraps at the largest text sizes, rather than shrinking out of sight.
 
 ## [0.2.1] - 2026-12-08
 

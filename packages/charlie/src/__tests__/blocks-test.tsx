@@ -59,6 +59,20 @@ describe('Mark', () => {
   });
 });
 
+describe('Mark dot', () => {
+  it('is a plain dot for a thing with no picture, in the colour given, and a block with one has nothing in its corner', async () => {
+    await render(<Mark shape="dot" tint="#00AA88" size={20} />);
+    const dot = screen.getByTestId('mark-dot');
+    expect(styleOf(dot)).toMatchObject({ width: 20, height: 20 });
+    expect(styleOf(dot.children[0] as never)).toMatchObject({ width: 12, height: 12, borderRadius: 6, backgroundColor: '#00AA88' });
+    await render(<Block area="milk" shape="dot">{null}</Block>);
+    expect(screen.queryByTestId('mark-dot')).toBeNull();
+    expect(screen.queryByTestId('mark-pebble')).toBeNull();
+    await render(<MarkBadge area="milk" shape="dot" />);
+    expect(screen.getByTestId('mark-dot')).toBeTruthy();
+  });
+});
+
 describe('Block', () => {
   it('is a button in its area\'s colour with the shape large in its corner, in the deeper corner tone', async () => {
     const onPress = jest.fn();
@@ -91,6 +105,18 @@ describe('Block', () => {
     expect(block.props.accessibilityHint).toBe('Today so far');
     expect(block.props.accessibilityState?.disabled).toBeFalsy();
   });
+  it('offers its actions to a screen reader, for a button inside it or its long press', async () => {
+    const start = jest.fn();
+    const edit = jest.fn();
+    await render(<Block area="milk" onPress={() => {}} label="Feeds, 3" actions={[{ label: 'Start timer', onPress: start }, false, { label: 'Edit cards', onPress: edit }]}><Text>3</Text></Block>);
+    const block = screen.getByRole('button', { name: 'Feeds, 3' });
+    expect(block.props.accessibilityActions).toEqual([{ name: 'Start timer', label: 'Start timer' }, { name: 'Edit cards', label: 'Edit cards' }]);
+    await fireEvent(block, 'accessibilityAction', { nativeEvent: { actionName: 'Edit cards' } });
+    expect(edit).toHaveBeenCalled();
+    expect(start).not.toHaveBeenCalled();
+    await render(<Block area="milk" label="Sleep, 2h" actions={[{ label: 'Edit cards', onPress: edit }]}><Text>2h</Text></Block>);
+    expect(screen.getByLabelText('Sleep, 2h').props.accessibilityActions).toHaveLength(1);
+  });
   it('an outline marks a state, so it is not shown by colour alone', async () => {
     await render(<Block area="pea" outlined><Text>Running</Text></Block>);
     expect(styleOf(screen.getByText('Running').parent!)).toMatchObject({ borderColor: color.ink });
@@ -117,13 +143,21 @@ describe('EmptyState', () => {
     expect(screen.getByTestId('empty-trend', { includeHiddenElements: true }).props.importantForAccessibility).toBe('no-hide-descendants');
     expect(screen.getAllByTestId('empty-bar-drawn', { includeHiddenElements: true })).toHaveLength(2);
   });
-  it.each(['day', 'trend', 'round', 'month', 'sheets', 'wait', 'move'] as const)('draws the %s picture on the area it is given', async (art) => {
+  it.each(['day', 'trend', 'round', 'month', 'sheets', 'wait', 'move', 'play'] as const)('draws the %s picture on the area it is given', async (art) => {
     await render(<EmptyState art={art} area="pea" title="Nothing here" />);
     expect(styleOf(screen.getByTestId(`empty-${art}`, { includeHiddenElements: true }))).toMatchObject({ backgroundColor: color.pea });
   });
   it('draws the theme\'s own shapes in the day and move pictures', async () => {
     await render(<EmptyState art="day" area="milk" title="Nothing today" />);
     for (const shape of ['drop', 'moon', 'scallop']) expect(screen.getByTestId(`mark-${shape}`, { includeHiddenElements: true })).toBeTruthy();
+  });
+  it('draws the shapes it is given in the play picture, the middle one large and in ink', async () => {
+    await render(<EmptyState art="play" area="milk" shapes={['capsule', 'leaf', 'arch']} title="No activities yet" />);
+    const big = screen.getByTestId('mark-leaf', { includeHiddenElements: true });
+    expect(styleOf(big)).toMatchObject({ width: 86 });
+    expect(big.props.tintColor).toBe(color.ink);
+    for (const shape of ['capsule', 'arch']) expect(screen.getByTestId(`mark-${shape}`, { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByTestId('mark-drop', { includeHiddenElements: true })).toBeNull();
   });
   it('draws an area\'s own shape three times when given only the area', async () => {
     await render(<EmptyState area="pea" title="No pea entries" />);

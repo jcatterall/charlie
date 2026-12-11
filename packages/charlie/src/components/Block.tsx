@@ -1,17 +1,34 @@
 import type { ReactNode } from 'react';
-import { Pressable, View, type DimensionValue } from 'react-native';
+import { Pressable, View, type AccessibilityActionEvent, type DimensionValue } from 'react-native';
 
 import { OnBlock, pressFade, space, useArea, useColors, type Area, type Shape, useTheme } from '../theme';
 import { Mark } from './Mark';
 import { Text } from './primitives';
 
+/** A job a screen reader offers on a card or row, beside its tap: a button drawn inside it, or what a long press does. */
+export type SpokenAction = { label: string; onPress: () => void };
+
+/**
+ * The props that offer `actions` in VoiceOver's and TalkBack's actions menu. A button inside a pressable card cannot be reached
+ * by VoiceOver, and a long press is a gesture some people cannot make, so each is also an action named for what it does.
+ * Empty entries are skipped, so `[canEdit && { label: 'Edit', onPress }]` works.
+ */
+export function spokenActions(actions: (SpokenAction | null | undefined | false)[]) {
+  const all = actions.filter((a): a is SpokenAction => !!a);
+  if (!all.length) return null;
+  return {
+    accessibilityActions: all.map((a) => ({ name: a.label, label: a.label })),
+    onAccessibilityAction: (e: AccessibilityActionEvent) => all.find((a) => a.label === e.nativeEvent.actionName)?.onPress(),
+  };
+}
+
 /**
  * A card filled with its area's block colour, with the area's shape large in the bottom-right corner, cut off by the edge.
  * Blocks are for things you tap or glance at. Charts stay on a plain `Card`, with a `MarkBadge` beside the title.
  */
-export function Block({ area, shape, soft, outlined, corner = true, row, fill, width, minHeight, onPress, onLongPress, delayLongPress, label, hint, children }: {
+export function Block({ area, shape, soft, outlined, corner = true, row, fill, width, minHeight, onPress, onLongPress, delayLongPress, label, hint, actions, children }: {
   area: Area;
-  /** The corner picture when it is not the area's own shape. */
+  /** The corner picture when it is not the area's own shape. `dot`, a thing with no picture, leaves the corner empty. */
   shape?: Shape;
   /** Draw the large shape in the corner. Leave it out (`corner={false}`) for a block that carries a chart or a photo. */
   corner?: boolean;
@@ -27,6 +44,8 @@ export function Block({ area, shape, soft, outlined, corner = true, row, fill, w
   onPress?: () => void; onLongPress?: () => void; delayLongPress?: number;
   /** What a screen reader says for a tappable block. Needed whenever `onPress` is given. */
   label?: string; hint?: string;
+  /** Offered to a screen reader on the block, for a button inside it or its long press. */
+  actions?: (SpokenAction | null | undefined | false)[];
   children: ReactNode;
 }) {
   const { radius } = useTheme();
@@ -36,7 +55,7 @@ export function Block({ area, shape, soft, outlined, corner = true, row, fill, w
     paddingVertical: space.md, paddingHorizontal: space.lg, flexDirection: row ? 'row' : 'column', gap: row ? space.lg : space.xs, overflow: 'hidden' } as const;
   const content = (
     <>
-      {corner ? (
+      {corner && shape !== 'dot' ? (
         <View pointerEvents="none" style={{ position: 'absolute', right: -14, bottom: -18 }}>
           <Mark area={area} shape={shape} size={92} tint={shapeColor} turn={-8} />
         </View>
@@ -48,11 +67,11 @@ export function Block({ area, shape, soft, outlined, corner = true, row, fill, w
   // clicks and keyboard focus on any button or link inside it. With a label it is still read as one item by that label,
   // which can carry figures a narrow block leaves off the screen.
   if (!onPress && !onLongPress) {
-    return <View style={look} accessible={label ? true : undefined} accessibilityLabel={label} accessibilityHint={hint}>{content}</View>;
+    return <View style={look} accessible={label ? true : undefined} accessibilityLabel={label} accessibilityHint={hint} {...spokenActions(actions ?? [])}>{content}</View>;
   }
   return (
     <Pressable onPress={onPress} onLongPress={onLongPress} delayLongPress={delayLongPress}
-      accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={label} accessibilityHint={hint}
+      accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={label} accessibilityHint={hint} {...spokenActions(actions ?? [])}
       style={({ pressed }) => ({ ...look, opacity: pressed ? pressFade.slight : 1 })}>
       {content}
     </Pressable>

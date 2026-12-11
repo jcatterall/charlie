@@ -19,8 +19,9 @@ A card filled with its area's block colour, with the area's shape large in the b
 | `soft` | The paler block, for a guess or a suggestion rather than a fact |
 | `outlined` | An ink outline, so a state such as "running" is not shown by colour alone |
 | `corner={false}` | Leaves the corner shape out, for a block that carries a chart or photo |
-| `shape` | A different corner picture |
+| `shape` | A different corner picture. `dot`, for a thing with no picture, leaves the corner empty |
 | `row`, `fill`, `width`, `minHeight` | Layout inside a grid |
+| `actions` | Jobs a screen reader offers on the block, such as a button drawn inside it or what its long press does: `[{ label: 'Start timer', onPress: start }]`. A screen reader cannot reach a button inside a tappable block, and some people cannot make a long press |
 
 **Do**
 - Use `ink` and `muted` text on a block. The corner shape is a deeper tone of the block, so text over it still reaches 4.5:1.
@@ -44,6 +45,10 @@ A block's first row: the area's shape at 18 points, the name, and room on the ri
 <Mark area="water" size={18} />
 <MarkBadge area="water" />
 ```
+
+`shape="dot"` draws a plain dot, three fifths of the size across, for a thing with no picture of its own, such as an activity a family gave no icon.
+
+`spokenActions(actions)` gives any view of your own the same screen-reader actions as `Block actions`.
 
 ## Tag
 

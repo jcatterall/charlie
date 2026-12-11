@@ -6,6 +6,9 @@ import { ToastBar } from '../components/toast';
 import { createTheme, defaultTheme, defaultType, elevation, radius, swatches, textStyle, ThemeProvider, TYPE_VARIANTS } from '../theme';
 import { styleOf } from './helpers';
 
+// The toast's swipe imports the gesture library, whose worklets have no native runtime under jest.
+jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
+
 const areas = { notes: { shape: 'pebble' as const, ...swatches.milk } };
 
 /** A theme for an app whose look is not Soft Blocks: a serif heading face, the phone's own text face, other corners and shadows. */

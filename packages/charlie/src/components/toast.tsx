@@ -1,59 +1,175 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Pressable, View } from 'react-native';
-import Animated, { Easing, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, ZoomIn } from 'react-native-reanimated';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { Easing, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { mix, pressFade, SETTLE, space, touch, useColors, type Area, type Shape, useTheme } from '../theme';
+import { spokenActions } from './Block';
 import { MarkBadge } from './Mark';
 import { Text } from './primitives';
 
 const TOAST_BADGE = 44;
 const TOAST_ACTION_H = 36;
+/** How far down a toast is pulled before letting go takes it away; sideways it is a third of the bar's width. */
+const TOAST_SWIPE_DOWN = 40;
+/** A flick this fast, in points a second, takes the toast away however short it was. */
+const TOAST_FLICK = 600;
+const TOAST_LEAVE_MS = 160;
 
 /** How long a toast stays by default, which is the time there is to undo. */
 export const TOAST_LIFE_MS = 8000;
 
 export type ToastAction = { label: string; onPress: () => void };
 
+/** Whether a pan that ended at `x`, `y` with speed `vx`, `vy` takes the toast away, and which way it leaves. Up never does. */
+function toastSwipe(x: number, y: number, vx: number, vy: number, width: number): 'left' | 'right' | 'down' | null {
+  if (Math.abs(x) >= Math.abs(y)) {
+    // A flick only counts the way the bar was already going, so a finger that reverses to bring it back does not throw it.
+    if (Math.abs(x) > width / 3 || (Math.abs(vx) > TOAST_FLICK && vx * x > 0)) return x < 0 ? 'left' : 'right';
+    return null;
+  }
+  return y > TOAST_SWIPE_DOWN || (y > 0 && vy > TOAST_FLICK) ? 'down' : null;
+}
+
+/** True while VoiceOver or TalkBack is on, kept up to date. Anything that goes away by itself must wait for a person using one. */
+export function useScreenReader(): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let live = true;
+    AccessibilityInfo.isScreenReaderEnabled().then((now) => { if (live) setOn(now); }).catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', setOn);
+    return () => { live = false; sub.remove(); };
+  }, []);
+  return on;
+}
+
 /**
- * The bar that says what just happened, with the area's badge and up to two actions such as Undo. With `lifeMs` a thin line
- * drains along its foot to show the time left; with Reduce Motion on the line is left out and the bar simply appears.
+ * Ends something that goes away by itself: calls `onEnd` once `lifeMs` has passed for the thing named by `id`. While `held`
+ * the clock is stopped, and letting go starts it again from full, so a toast under a sheet or read by a screen reader never
+ * runs out unseen. A new `id` starts a new life.
  */
-export function ToastBar({ message, detail, area, shape, actions, bottom, lifeMs }: {
+export function useLife(id: number | string | null | undefined, lifeMs: number, held: boolean, onEnd: () => void) {
+  const end = useRef(onEnd);
+  useEffect(() => { end.current = onEnd; });
+  useEffect(() => {
+    if (id == null || held) return;
+    const timer = setTimeout(() => end.current(), lifeMs);
+    return () => clearTimeout(timer);
+  }, [id, held, lifeMs]);
+}
+
+/**
+ * The dark bar that says what just happened: the area's badge, the message, an optional second line, and up to two buttons
+ * such as Undo. With `lifeMs` a thin line drains along its foot to show the time left; with Reduce Motion on the line is left
+ * out and the bar simply appears.
+ * It is spoken when it appears on both phones ("Entry saved. Undo available"), and its message offers each button, and
+ * Dismiss, as a screen reader's actions. Pass `bottom` to float it above a tab bar.
+ * With `onDismiss` it can be swiped away, down or to either side: it follows the finger, and leaves past a third of its
+ * width, 40 points down or a flick; a shorter drag springs back. A swipe only ever calls `onDismiss`, never a button.
+ * Swiping needs a `GestureHandlerRootView` around the app.
+ */
+export function ToastBar({ message, detail, area, shape, actions, bottom, lifeMs, onDismiss }: {
   message: string; detail?: string; area?: Area; shape?: Shape; actions: ToastAction[]; bottom?: number; lifeMs?: number;
+  /** Takes the bar away, for a swipe, a screen reader's Dismiss action and VoiceOver's two-finger scrub. */
+  onDismiss?: () => void;
 }) {
   const { radius, elevation } = useTheme();
   const color = useColors();
   const still = useReducedMotion();
   const left = useSharedValue(1);
   useEffect(() => {
+    // A countdown that was held starts again from full.
+    left.set(1);
     if (lifeMs && !still) left.set(withTiming(0, { duration: lifeMs, easing: Easing.linear }));
   }, [left, lifeMs, still]);
+  const canUndo = actions.some((a) => a.label === 'Undo');
+  useEffect(() => {
+    // Android's live region does not speak a view as it first appears, and iPhone has none, so the bar is announced on both.
+    // Queued, so it waits for what the screen reader is already saying as a sheet closes.
+    AccessibilityInfo.announceForAccessibilityWithOptions(`${message}.${canUndo ? ' Undo available' : ''}`, { queue: true });
+  }, [message, canUndo]);
   const drain = useAnimatedStyle(() => ({ transform: [{ scaleX: left.get() }] }));
+  const x = useSharedValue(0);
+  const y = useSharedValue(0);
+  const fade = useSharedValue(1);
+  const width = useRef(0);
+  const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // The axis is chosen by the first movement and kept, so the bar slides one way and not diagonally.
+  const sideways = useRef<boolean | null>(null);
+  const now = useRef({ onDismiss, still });
+  useEffect(() => {
+    now.current = { onDismiss, still };
+  });
+  useEffect(() => () => clearTimeout(leaving.current), []);
+  // The refs are read only inside the gesture's callbacks, which run on a touch, never during render.
+  /* eslint-disable react-hooks/refs */
+  const swipe = useMemo(() => {
+    // Ten points before it starts, so a tap on a button is still a tap. An upward drag is not a swipe at all.
+    return Gesture.Pan().withTestId('toast-swipe').activeOffsetX([-10, 10]).activeOffsetY(10).runOnJS(true)
+      .onStart(() => { sideways.current = null; })
+      .onUpdate((e) => {
+        if (leaving.current) return;
+        sideways.current ??= Math.abs(e.translationX) >= Math.abs(e.translationY);
+        x.set(sideways.current ? e.translationX : 0);
+        y.set(sideways.current ? 0 : Math.max(0, e.translationY));
+      })
+      .onEnd((e) => {
+        if (leaving.current) return;
+        const { onDismiss: dismiss, still: noMotion } = now.current;
+        const w = width.current || 320;
+        const side = sideways.current ?? Math.abs(e.translationX) >= Math.abs(e.translationY);
+        const way = toastSwipe(side ? e.translationX : 0, side ? 0 : e.translationY, e.velocityX, e.velocityY, w);
+        if (!way || !dismiss) {
+          x.set(noMotion ? 0 : withSpring(0, { duration: 450, dampingRatio: SETTLE }));
+          y.set(noMotion ? 0 : withSpring(0, { duration: 450, dampingRatio: SETTLE }));
+          return;
+        }
+        if (noMotion) return dismiss();
+        const out = { duration: TOAST_LEAVE_MS, easing: Easing.in(Easing.quad) };
+        if (way === 'down') y.set(withTiming(y.get() + 120, out));
+        else x.set(withTiming(way === 'left' ? -w * 1.2 : w * 1.2, out));
+        fade.set(withTiming(0, out));
+        // The same call as when its time runs out. The provider keys it by its toast, so a newer toast is never the one dismissed.
+        leaving.current = setTimeout(() => now.current.onDismiss?.(), TOAST_LEAVE_MS);
+      })
+      .onFinalize((_e, ok) => {
+        if (ok || leaving.current) return;
+        x.set(0);
+        y.set(0);
+      });
+  }, [x, y, fade]);
+  /* eslint-enable react-hooks/refs */
+  const moved = useAnimatedStyle(() => ({ opacity: fade.get(), transform: [{ translateX: x.get() }, { translateY: y.get() }] }));
   const bar = (
-    <Animated.View entering={still ? undefined : FadeInDown.springify(450).dampingRatio(SETTLE)} accessibilityLiveRegion="polite"
-      style={{ backgroundColor: color.primary, borderRadius: radius.lg, padding: space.sm, paddingRight: space.md, minHeight: TOAST_BADGE + space.sm * 2, overflow: 'hidden',
-        flexDirection: 'row', alignItems: 'center', gap: space.md, shadowColor: color.shadow, ...elevation.float }}>
+    <Animated.View entering={still ? undefined : FadeInDown.springify(450).dampingRatio(SETTLE)} onAccessibilityEscape={onDismiss}
+      style={{ backgroundColor: color.bar, borderRadius: radius.lg, borderWidth: 1, borderColor: mix(color.bar, color.onBar, 0.2), padding: space.sm, paddingRight: space.md,
+        minHeight: TOAST_BADGE + space.sm * 2, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', gap: space.md, shadowColor: color.shadow, ...elevation.float }}>
       {area ? <Animated.View entering={still ? undefined : ZoomIn.springify(450).dampingRatio(SETTLE).delay(80)}><MarkBadge area={area} shape={shape} size={TOAST_BADGE} /></Animated.View> : <View style={{ width: space.xs }} />}
-      <View style={{ flex: 1 }}>
-        <Text variant="secondary" weight="700" tone="onPrimary">{message}</Text>
-        {detail ? <Text variant="caption" style={{ color: mix(color.onPrimary, color.primary, 0.25) }}>{detail}</Text> : null}
+      <View accessible accessibilityLabel={[message, detail].filter(Boolean).join('. ')} style={{ flex: 1 }}
+        {...spokenActions([...actions, onDismiss ? { label: 'Dismiss', onPress: onDismiss } : null])}>
+        <Text variant="secondary" weight="700" tone="onBar">{message}</Text>
+        {detail ? <Text variant="caption" style={{ color: mix(color.onBar, color.bar, 0.25) }}>{detail}</Text> : null}
       </View>
       {actions.map((a) => (
         <Pressable key={a.label} onPress={a.onPress} hitSlop={(touch - TOAST_ACTION_H) / 2} accessibilityRole="button"
           style={({ pressed }) => ({ minHeight: TOAST_ACTION_H, paddingHorizontal: space.md, borderRadius: radius.pill, justifyContent: 'center',
-            backgroundColor: mix(color.primary, color.onPrimary, 0.16), opacity: pressed ? pressFade.medium : 1 })}>
-          <Text variant="secondary" weight="700" tone="onPrimary">{a.label}</Text>
+            backgroundColor: mix(color.bar, color.onBar, 0.16), opacity: pressed ? pressFade.medium : 1 })}>
+          <Text variant="secondary" weight="700" tone="onBar">{a.label}</Text>
         </Pressable>
       ))}
       {lifeMs && !still ? (
         <Animated.View testID="toast-time-left" pointerEvents="none"
-          style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, backgroundColor: mix(color.primary, color.onPrimary, 0.45), transformOrigin: 'left' }, drain]} />
+          style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, backgroundColor: mix(color.bar, color.onBar, 0.45), transformOrigin: 'left' }, drain]} />
       ) : null}
     </Animated.View>
   );
-  if (bottom == null) return bar;
-  return <View style={{ position: 'absolute', left: space.lg, right: space.lg, bottom }}>{bar}</View>;
+  // The swipe moves a view of its own, because the bar's own transform belongs to its entering animation.
+  const held = (
+    <Animated.View testID="toast-swipe-bar" onLayout={(e) => { width.current = e.nativeEvent.layout.width; }}
+      style={[bottom == null ? null : { position: 'absolute', left: space.lg, right: space.lg, bottom }, moved]}>{bar}</Animated.View>
+  );
+  return onDismiss ? <GestureDetector gesture={swipe}>{held}</GestureDetector> : held;
 }
 
 export type ToastInput = {
@@ -78,31 +194,27 @@ export function useToast() {
 
 /**
  * Shows one toast at a time above the bottom of the screen. This is the app's replacement for "Are you sure?": everyday
- * actions happen at once and the toast offers Undo. `offset` lifts it clear of a tab bar. A screen reader announces each toast,
- * and while one is on, toasts stay three times as long.
+ * actions happen at once and the toast offers Undo. `offset` lifts it clear of a tab bar. A toast can be swiped away.
+ * It stays `lifeMs`, or longer where the phone's own setting asks for more time (Android's "Time to take action"). Its time
+ * only runs while it can be used: not while `held`, as under a sheet that covers it, and, with a screen reader on, a toast
+ * with a button stays until it is used, dismissed or replaced, because finding it and its Undo takes longer than any fixed time.
  */
-export function ToastProvider({ children, offset = 72, lifeMs = TOAST_LIFE_MS }: { children: ReactNode; offset?: number; lifeMs?: number }) {
+export function ToastProvider({ children, offset = 72, lifeMs = TOAST_LIFE_MS, held = false }: {
+  children: ReactNode; offset?: number; lifeMs?: number;
+  /** Stops the toast's clock while something covers it; it starts again from full when let go. */
+  held?: boolean;
+}) {
   const insets = useSafeAreaInsets();
   const [toast, setToast] = useState<Shown | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [life, setLife] = useState(lifeMs);
   const count = useRef(0);
-  const reader = useRef(false);
-
-  useEffect(() => {
-    AccessibilityInfo.isScreenReaderEnabled().then((on) => { reader.current = on; }).catch(() => {});
-    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', (on) => { reader.current = on; });
-    return () => {
-      sub.remove();
-      if (timer.current) clearTimeout(timer.current);
-    };
-  }, []);
+  const screenReader = useScreenReader();
 
   const show = useCallback((t: ToastInput) => {
     const key = ++count.current;
     setToast({ ...t, key });
-    AccessibilityInfo.announceForAccessibility(t.detail ? `${t.message}. ${t.detail}` : t.message);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setToast((now) => (now?.key === key ? null : now)), reader.current ? lifeMs * 3 : lifeMs);
+    // Never shorter than the app's own time; a phone with no such setting, iPhone included, gives the same time back.
+    AccessibilityInfo.getRecommendedTimeoutMillis(lifeMs).then((ms) => setLife(Math.max(lifeMs, ms))).catch(() => setLife(lifeMs));
   }, [lifeMs]);
 
   const actions: ToastAction[] = toast ? [
@@ -113,13 +225,15 @@ export function ToastProvider({ children, offset = 72, lifeMs = TOAST_LIFE_MS }:
     } }] : []),
     ...(toast.actions ?? []).map((a) => ({ label: a.label, onPress: () => { setToast(null); a.onPress(); } })),
   ] : [];
+  const waiting = held || (screenReader && !!toast && (!!toast.undo || !!toast.actions?.length));
+  useLife(toast?.key, life, waiting, () => setToast(null));
 
   return (
     <ToastContext.Provider value={show}>
       {children}
       {toast ? (
-        <ToastBar key={toast.key} message={toast.message} detail={toast.detail} area={toast.area} shape={toast.shape} lifeMs={lifeMs}
-          actions={actions} bottom={insets.bottom + offset} />
+        <ToastBar key={toast.key} message={toast.message} detail={toast.detail} area={toast.area} shape={toast.shape} lifeMs={waiting ? undefined : life}
+          actions={actions} bottom={insets.bottom + offset} onDismiss={() => setToast(null)} />
       ) : null}
     </ToastContext.Provider>
   );

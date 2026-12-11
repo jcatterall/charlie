@@ -42,7 +42,7 @@ The chosen segment takes the same look as a chosen chip, and a bolder label. The
 
 ## Tile
 
-A large tile. Used as a choice (`selected` given), it is plain until chosen, then filled with its area's colour, outlined in ink and ticked.
+A large tile. Used as a choice (`selected` given), it is plain with an `outline` edge until chosen, then filled with its area's colour, outlined in ink and ticked. A screen reader reads its title and second line.
 
 <!-- example: tiles -->
 
@@ -55,13 +55,15 @@ A large tile. Used as a choice (`selected` given), it is plain until chosen, the
 
 ## ChoiceList
 
-One choice from a short list, as radio rows in one group.
+One choice from a short list, as radio rows in one group. The empty ring is the `outline` colour. An option's third item is a muted line under its label.
 
 <!-- example: choice-list -->
 
 ```tsx
-<ChoiceList options={[['csv', 'Spreadsheet'], ['zip', 'Archive']]} value={format} onChange={setFormat} />
+<ChoiceList options={[['csv', 'Spreadsheet'], ['zip', 'Archive', 'Photos included']]} value={format} onChange={setFormat} />
 ```
+
+`mark="tick"` is for rows whose second line is a status, such as "Done 08:53": no row has a circle, and the chosen row is filled and ticked at its end, because an empty circle beside "Done" reads as a thing not yet done.
 
 ## SwitchRow
 

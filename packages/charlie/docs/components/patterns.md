@@ -4,7 +4,7 @@ Small compositions that recur across apps.
 
 ## IconLine
 
-One quiet line with an icon, or with `area` that area's shape. Tappable lines get an arrow, and a tap area of 48 points even though they look 32 tall.
+One quiet line with an icon, or with `area` that area's shape. Tappable lines get an arrow, and a tap area of 48 points even though they look 32 tall. A line that goes nowhere is one plain stop for a screen reader, never a button switched off.
 
 <!-- example: icon-line -->
 
@@ -27,7 +27,7 @@ Numbered steps of one short line each, such as how to export from another app. E
 
 ## Fact and FactRow
 
-A small label over a figure, with an optional line of context, read aloud as one sentence. `FactRow` lays facts side by side and wraps them at large text sizes. `inline` puts the label and figure on one right-aligned line, for the side of a card.
+A small label over a figure, with an optional line of context, read aloud as one sentence. `FactRow` lays facts side by side and wraps them at large text sizes. `inline` puts the label and figure on one right-aligned line, for the side of a card; at the largest text sizes it starts at the left and wraps instead, so nothing is cut off.
 
 ```tsx
 <FactRow>
