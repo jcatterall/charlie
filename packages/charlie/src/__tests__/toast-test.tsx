@@ -1,0 +1,212 @@
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
+import { AccessibilityInfo } from 'react-native';
+import { GestureHandlerRootView, State } from 'react-native-gesture-handler';
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { Text } from '../components/primitives';
+import { ToastBar, ToastProvider, useLife, useScreenReader, useToast, type ToastInput } from '../components/toast';
+import { defaultTheme } from '../theme';
+import { styleOf } from './helpers';
+
+// The gesture library's worklets have no native runtime under jest.
+jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
+
+const color = defaultTheme.palettes.light;
+const METRICS = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 34 } };
+const actions = (note = () => {}, undo = () => {}) => [{ label: 'Note', onPress: note }, { label: 'Undo', onPress: undo }];
+
+describe('ToastBar', () => {
+  it('is the dark bar colour with a faint edge, and its words are the bar\'s own text colour', async () => {
+    await render(<ToastBar message="Saved" detail="09:00" actions={actions()} />);
+    const bar = styleOf(screen.getByText('Saved').parent!.parent!);
+    expect(bar).toMatchObject({ backgroundColor: color.bar, borderWidth: 1 });
+    expect(styleOf(screen.getByText('Saved'))).toMatchObject({ color: color.onBar });
+  });
+});
+
+describe('a toast for a screen reader', () => {
+  it('is spoken when it appears on both phones, and says Undo is there only when it is', async () => {
+    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions').mockImplementation(() => {});
+    say.mockClear();
+    const { rerender } = await render(<ToastBar message="Wet nappy logged" actions={actions()} />);
+    expect(say).toHaveBeenCalledWith('Wet nappy logged. Undo available', { queue: true });
+    // A small line added later is not a new toast, so nothing is said twice.
+    await rerender(<ToastBar message="Wet nappy logged" detail="Number 300." actions={actions()} />);
+    expect(say).toHaveBeenCalledTimes(1);
+    await render(<ToastBar message="Undone" actions={[]} />);
+    expect(say).toHaveBeenLastCalledWith('Undone.', { queue: true });
+    say.mockRestore();
+  });
+
+  it('offers its buttons and Dismiss as actions on its message, and keeps the buttons as stops of their own', async () => {
+    const undo = jest.fn();
+    const note = jest.fn();
+    const dismiss = jest.fn();
+    await render(<GestureHandlerRootView><ToastBar message="Wet nappy logged" detail="Number 300." onDismiss={dismiss} actions={actions(note, undo)} /></GestureHandlerRootView>);
+    const said = screen.getByLabelText('Wet nappy logged. Number 300.');
+    expect(said.props.accessibilityActions.map((a: { label: string }) => a.label)).toEqual(['Note', 'Undo', 'Dismiss']);
+    for (const name of ['Note', 'Undo', 'Dismiss']) await fireEvent(said, 'accessibilityAction', { nativeEvent: { actionName: name } });
+    expect([note, undo, dismiss].map((f) => f.mock.calls.length)).toEqual([1, 1, 1]);
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Note' })).toBeTruthy();
+  });
+
+  it('shows no countdown line while its time is held', async () => {
+    await render(<ToastBar message="Saved" actions={actions()} lifeMs={undefined} />);
+    expect(screen.queryByTestId('toast-time-left')).toBeNull();
+  });
+});
+
+describe('swiping a toast away', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  type End = { translationX?: number; translationY?: number; velocityX?: number; velocityY?: number };
+  /** Shows a toast 300 points wide, drags it to `end` and lets go. */
+  const swipe = async (end: End) => {
+    const calls = { dismiss: jest.fn(), note: jest.fn(), undo: jest.fn() };
+    await render(<GestureHandlerRootView><ToastBar message="Wet nappy logged" onDismiss={calls.dismiss} actions={actions(calls.note, calls.undo)} /></GestureHandlerRootView>);
+    await fireEvent(screen.getByTestId('toast-swipe-bar'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 60 } } });
+    const move = { translationX: 0, translationY: 0, velocityX: 0, velocityY: 0, ...end };
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId('toast-swipe'), [{ state: State.BEGAN }, { state: State.ACTIVE, ...move, translationX: move.translationX / 2, translationY: move.translationY / 2 }, move, { state: State.END, ...move }]);
+    });
+    await act(async () => { jest.advanceTimersByTime(1000); });
+    return calls;
+  };
+
+  it.each([
+    ['left, past a third of its width', { translationX: -120 }],
+    ['right, past a third of its width', { translationX: 120 }],
+    ['down 40 points or more', { translationY: 50 }],
+    ['sideways with a quick flick, however short', { translationX: 30, velocityX: 900 }],
+    ['down with a quick flick, however short', { translationY: 15, velocityY: 900 }],
+  ])('goes when swiped %s, and presses none of its buttons', async (_name, end) => {
+    const calls = await swipe(end);
+    expect(calls.dismiss).toHaveBeenCalledTimes(1);
+    expect(calls.undo).not.toHaveBeenCalled();
+    expect(calls.note).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a short way sideways', { translationX: 60 }],
+    ['a short way down', { translationY: 20 }],
+    ['up', { translationY: -200, velocityY: -900 }],
+    ['sideways, then flicked back the way it came', { translationX: 40, velocityX: -900 }],
+  ])('stays when dragged %s', async (_name, end) => {
+    const calls = await swipe(end);
+    expect(calls.dismiss).not.toHaveBeenCalled();
+    expect(calls.undo).not.toHaveBeenCalled();
+  });
+
+  it('still takes a tap on its buttons', async () => {
+    const note = jest.fn(), undo = jest.fn(), dismiss = jest.fn();
+    await render(<GestureHandlerRootView><ToastBar message="Wet nappy logged" onDismiss={dismiss} actions={actions(note, undo)} /></GestureHandlerRootView>);
+    await fireEvent.press(screen.getByRole('button', { name: 'Note' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    expect([note, undo, dismiss].map((f) => f.mock.calls.length)).toEqual([1, 1, 0]);
+  });
+
+  it('cannot be swiped without onDismiss, and draws the same bar', async () => {
+    await render(<ToastBar message="Saved" actions={[]} />);
+    expect(screen.getByTestId('toast-swipe-bar')).toBeTruthy();
+    expect(screen.getByLabelText('Saved').props.accessibilityActions).toBeUndefined();
+  });
+});
+
+describe('useLife, the time a toast stays', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+  const life = (held: boolean, onEnd: () => void, id: number | null = 1) => renderHook((p: { held: boolean; id: number | null }) => useLife(p.id, 8000, p.held, onEnd), { initialProps: { held, id } });
+
+  it('ends after its time', async () => {
+    const onEnd = jest.fn();
+    await life(false, onEnd);
+    await act(async () => { jest.advanceTimersByTime(7999); });
+    expect(onEnd).not.toHaveBeenCalled();
+    await act(async () => { jest.advanceTimersByTime(1); });
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not run while held, and starts from full when let go', async () => {
+    const onEnd = jest.fn();
+    const { rerender } = await life(true, onEnd);
+    await act(async () => { jest.advanceTimersByTime(60_000); });
+    expect(onEnd).not.toHaveBeenCalled();
+    await rerender({ held: false, id: 1 });
+    await act(async () => { jest.advanceTimersByTime(7999); });
+    expect(onEnd).not.toHaveBeenCalled();
+    await act(async () => { jest.advanceTimersByTime(1); });
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives a new toast a full life of its own', async () => {
+    const onEnd = jest.fn();
+    const { rerender } = await life(false, onEnd);
+    await act(async () => { jest.advanceTimersByTime(5000); });
+    await rerender({ held: false, id: 2 });
+    await act(async () => { jest.advanceTimersByTime(5000); });
+    expect(onEnd).not.toHaveBeenCalled();
+    await act(async () => { jest.advanceTimersByTime(3000); });
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('useScreenReader', () => {
+  it('follows VoiceOver or TalkBack being turned on and off', async () => {
+    let listener: (on: boolean) => void = () => {};
+    jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true);
+    jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation(((_name: string, fn: (on: boolean) => void) => { listener = fn; return { remove: () => {} }; }) as never);
+    const { result } = await renderHook(() => useScreenReader());
+    await act(async () => {});
+    expect(result.current).toBe(true);
+    await act(async () => listener(false));
+    expect(result.current).toBe(false);
+    jest.restoreAllMocks();
+  });
+});
+
+describe('ToastProvider', () => {
+  let show: (t: ToastInput) => void = () => {};
+  function Trigger() {
+    show = useToast();
+    return <Text>page</Text>;
+  }
+  const mount = (held = false) => render(<GestureHandlerRootView><SafeAreaProvider initialMetrics={METRICS}><ToastProvider held={held}><Trigger /></ToastProvider></SafeAreaProvider></GestureHandlerRootView>);
+
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  it('keeps a toast while held, as under a sheet, and draws no countdown then', async () => {
+    await mount(true);
+    await act(async () => show({ message: 'Entry saved' }));
+    await act(async () => { jest.advanceTimersByTime(60_000); });
+    expect(screen.getByText('Entry saved')).toBeTruthy();
+    expect(screen.queryByTestId('toast-time-left')).toBeNull();
+  });
+
+  it('with a screen reader on, keeps a toast with Undo until it is used or dismissed', async () => {
+    jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true);
+    await mount();
+    await act(async () => {});
+    await act(async () => show({ message: 'Entry saved', undo: () => {} }));
+    await act(async () => { jest.advanceTimersByTime(60_000); });
+    expect(screen.getByText('Entry saved')).toBeTruthy();
+    await fireEvent(screen.getByLabelText('Entry saved'), 'accessibilityAction', { nativeEvent: { actionName: 'Dismiss' } });
+    expect(screen.queryByText('Entry saved')).toBeNull();
+  });
+
+  it('stays as long as the phone\'s own setting asks, when that is longer', async () => {
+    jest.spyOn(AccessibilityInfo, 'getRecommendedTimeoutMillis').mockResolvedValue(20_000);
+    await mount();
+    await act(async () => show({ message: 'Entry saved' }));
+    await act(async () => { jest.advanceTimersByTime(19_000); });
+    expect(screen.getByText('Entry saved')).toBeTruthy();
+    await act(async () => { jest.advanceTimersByTime(1001); });
+    expect(screen.queryByText('Entry saved')).toBeNull();
+  });
+});

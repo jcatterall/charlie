@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Text } from '../components/primitives';
@@ -57,17 +58,17 @@ describe('ToastProvider', () => {
     show = useToast();
     return <Text>page</Text>;
   }
-  const mount = () => render(<SafeAreaProvider initialMetrics={METRICS}><ToastProvider><Trigger /></ToastProvider></SafeAreaProvider>);
+  const mount = () => render(<GestureHandlerRootView><SafeAreaProvider initialMetrics={METRICS}><ToastProvider><Trigger /></ToastProvider></SafeAreaProvider></GestureHandlerRootView>);
 
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
   it('shows a toast, announces it, and hides it after 8 seconds', async () => {
-    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
     await mount();
     await act(async () => show({ message: 'Entry saved', detail: 'Basil' }));
     expect(screen.getByText('Entry saved')).toBeTruthy();
-    expect(announce).toHaveBeenCalledWith('Entry saved. Basil');
+    expect(announce).toHaveBeenCalledWith('Entry saved.', { queue: true });
     await act(async () => { jest.advanceTimersByTime(8001); });
     expect(screen.queryByText('Entry saved')).toBeNull();
   });
