@@ -100,7 +100,7 @@ export default function Watering() {
   return (
     <Screen sheet area="water">
       <SheetHeader title={editing ? 'Edit watering' : 'Watering'} subtitle={last ? `Last: ${last.ml} ml, ${last.when}` : undefined} onClose={close} />
-      <Stepper value={String(ml)} unit="ml" label="water" onMinus={() => setMl(Math.max(0, ml - 50))} onPlus={() => setMl(ml + 50)} />
+      <Stepper value={String(ml)} unit="ml" label="Water" onMinus={() => setMl(Math.max(0, ml - 50))} onPlus={() => setMl(ml + 50)} />
       <Section title="From">
         <ChipGroup>
           {SOURCES.map((s) => <Chip key={s} label={s} selected={source === s} onPress={() => setSource(source === s ? null : s)} />)}
@@ -262,7 +262,7 @@ A page about one thing that has a photo opens with the photo, then the page's ti
 
 ### A reorder mode
 
-Rearranging a person's own things is a mode, opened by a quiet button under the list, in which the list shows only names and each row has "Up" and "Down" in words.
+Rearranging a person's own rows is a mode, opened by a quiet button under the list, in which the list shows only names and each row has "Up" and "Down" in words. Cards in a `BlockGrid` are different: see the first rule below.
 
 ```tsx
 <Stack>
@@ -280,7 +280,8 @@ Rearranging a person's own things is a mode, opened by a quiet button under the 
 </Stack>
 ```
 
-- **Words, not arrows or a drag handle.** "Up" and "Down" need no explaining, work with one thumb and in gloves, and are the same for a screen reader. Dragging can come later as well, never instead.
+- **Cards in a grid move by dragging only.** While a `BlockGrid` is edited, a card is dragged to its new place, with no Up, Down or arrow buttons on it (Chuckleberry's rule, 11 Dec 2026). A screen reader cannot drag, so each card offers "Move earlier" and "Move later" as actions, beside resize and remove. See [Card grid](components/grid.md).
+- **In a list, words, not arrows or a drag handle.** Rows in a `ListGroup` have no drag of their own yet ([roadmap](roadmap.md)), so they move with "Up" and "Down" buttons. The words need no explaining, work with one thumb and in gloves, and are the same for a screen reader.
 - **Each move saves at once and shows at once.** There is nothing to confirm, and leaving the mode loses nothing.
 - **Say where the row went.** A row that moves under a screen reader's focus says nothing, so announce it: "Back border, 2 of 7".
 - **"Done" is the primary button, under the list.** It is the one action of the mode ([essence](design-language.md) 9), and the mode was opened from the foot of the list, so a Done only at the top is off the screen.

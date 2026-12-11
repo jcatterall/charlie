@@ -18,7 +18,7 @@ From top to bottom:
 ```tsx
 <Screen sheet area="water">
   <SheetHeader title="Watering" subtitle="Last: 250 ml, 08:10" onClose={close} />
-  <Stepper value={String(ml)} unit="ml" label="water" onMinus={() => setMl(ml - 50)} onPlus={() => setMl(ml + 50)} />
+  <Stepper value={String(ml)} unit="ml" label="Water" onMinus={() => setMl(ml - 50)} onPlus={() => setMl(ml + 50)} />
   <Section title="From">
     <ChipGroup>
       {SOURCES.map((s) => <Chip key={s} label={s} selected={source === s} onPress={() => setSource(s)} />)}

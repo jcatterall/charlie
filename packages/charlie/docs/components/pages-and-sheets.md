@@ -19,7 +19,7 @@ Every page, sheet and form starts with `Screen`. It sets the page colour, safe a
 <Screen modal area="water"
   header={<SheetHeader title="Watering" onClose={close} />}
   footer={<><FormError message={error} /><Button label="Save watering" onPress={save} /></>}>
-  <Section title="Amount"><Stepper value="250" unit="ml" label="water" onMinus={less} onPlus={more} /></Section>
+  <Section title="Amount"><Stepper value="250" unit="ml" label="Water" onMinus={less} onPlus={more} /></Section>
 </Screen>
 ```
 

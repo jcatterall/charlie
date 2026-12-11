@@ -34,7 +34,7 @@ Closer means more related. If two things need a divider to look separate, they n
 
 ```tsx
 <Stack gap="lg">
-  <Section title="Amount"><Stepper value="250" unit="ml" label="water" onMinus={less} onPlus={more} /></Section>
+  <Section title="Amount"><Stepper value="250" unit="ml" label="Water" onMinus={less} onPlus={more} /></Section>
   <Stack gap="xs">
     <ListRow label="When" value="Now" onPress={pick} />
     <TextField title="Note" optional value={note} onChange={setNote} multiline />

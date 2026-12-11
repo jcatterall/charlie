@@ -23,7 +23,7 @@ If an app needs one of these now, build it in charlie rather than in the app.
 | `MonthGrid` | A month view, to go with `WeekStrip` |
 | `ClockChart`, `LineChart` | A typical day by hour; a measure over time. A line needs a way to draw without an SVG library |
 | `DayTable` | Several figures a day in aligned columns, each row read as one sentence |
-| `ReorderList` | Rearranging rows by dragging, with buttons for screen readers |
+| `ReorderList` | Rearranging rows by dragging, with "Move earlier" and "Move later" actions for screen readers, as `BlockGrid` gives cards |
 | `StepFlow` | A short step-by-step setup with a progress line |
 | `ProviderButton` | "Continue with Apple" and "Continue with Google", drawn to each company's rules. Trowel has its own |
 | A group label that is part italic | A `Section` title or `Tag` taking `RichText` runs, for a botanical family or a book's title in a heading. Rows, tiles and `Header`'s subtitle take runs already |
