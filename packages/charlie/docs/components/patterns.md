@@ -1,10 +1,10 @@
 # Patterns
 
-Small compositions that recur across apps.
+Small compositions that recur across apps. `Tile` and `ChoiceList` are in [Choices](choices.md), `MoreButton` in [Buttons](buttons.md) and `MenuTile` in [Lists](lists.md).
 
 ## IconLine
 
-One quiet line with an icon, or with `area` that area's shape. Tappable lines get an arrow, and a tap area of 48 points even though they look 32 tall. A line that goes nowhere is one plain stop for a screen reader, never a button switched off.
+One quiet line in small muted text with an icon, or with `area` that area's shape. Tapping it goes to the thing it names. Tappable lines get an arrow, and a tap area of 48 points even though they look 32 tall. A line that goes nowhere is one plain stop for a screen reader, never a button switched off, which a screen reader would call "dimmed".
 
 <!-- example: icon-line -->
 
@@ -27,7 +27,7 @@ One quiet line with an icon, or with `area` that area's shape. Tappable lines ge
 
 ## StepList
 
-Numbered steps of one short line each, such as how to export from another app. Each step is read aloud with its number.
+Numbered steps of one short line each, on a card, such as how to export from another app. Each step is one stop read aloud with its number: "Step 1, Open Settings". The numbers sit on circles of the area's block colour. `StepList` is unchanged in 0.3.0.
 
 <!-- example: step-list -->
 
@@ -39,20 +39,25 @@ Numbered steps of one short line each, such as how to export from another app. E
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
-| `steps` | `string[]` | required | The steps in order, one short line each. |
+| `steps` | `string[]` | required | The steps in order, one short line each. Each step must be different. |
 | `area` | `Area` | required | The area whose block colour the number circles take. |
 
 **Do** use the other app's own button names, in its words.
 
 ## Fact and FactRow
 
-A small label over a figure, with an optional line of context, read aloud as one sentence. `FactRow` lays facts side by side and wraps them at large text sizes. `inline` puts the label and figure on one right-aligned line, for the side of a card; at the largest text sizes it starts at the left and wraps instead, so nothing is cut off.
+A small label over a figure, with an optional line of context, read aloud as one sentence: "Longest gap: 6 days, In March". `FactRow` lays facts side by side, each taking an equal share of the row, and wraps them onto more lines at large text sizes.
+
+`inline` puts the label and figure on one right-aligned line, for the side of a card. At usual sizes the label shrinks to fit and never wraps. At the largest text sizes (1.6 times the usual or more) the pair starts at the left and wraps instead, so nothing is cut off. An inline fact draws no `detail` line, though a screen reader still says it.
+
+<!-- example: facts -->
 
 ```tsx
 <FactRow>
   <Fact label="Longest gap" value="6 days" detail="In March" />
   <Fact label="Average" value="3 days" />
 </FactRow>
+<Fact inline label="Last watered" value="09:10" />
 ```
 
 ### Props
@@ -64,7 +69,7 @@ A small label over a figure, with an optional line of context, read aloud as one
 | `label` | `string` | required | The small label over the figure. |
 | `value` | `string` | required | The figure, already formatted. |
 | `detail` | `string` | none | A muted line of context under the figure. |
-| `inline` | `boolean` | none | One right-aligned line, label then figure, for a card's right-hand side. |
+| `inline` | `boolean` | none | One right-aligned line, label then figure, for a card's right-hand side. Wraps from the left at the largest text sizes. Draws no `detail`. |
 
 **FactRow**
 
