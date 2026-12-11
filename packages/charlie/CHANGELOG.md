@@ -8,7 +8,7 @@ All notable changes to `@jcatterall/charlie` are listed here. The format follows
 
 While the version is 0.x, a minor release may break things; each break is listed under **Changed** with what to do.
 
-## [0.3.0] - 2026-12-11
+## [0.3.0] - Unreleased
 
 Chuckleberry's current controls become charlie's base look and behaviour (the owner's call, 11 Dec 2026). Trowel's 0.3.0 work (new components, photos, rich text, the card grid, widgets and a written design language) is merged on top; where both changed how a component looks or behaves, Chuckleberry's version is kept.
 
@@ -64,15 +64,15 @@ Chuckleberry's current controls become charlie's base look and behaviour (the ow
 - The `warning` icon.
 - A written design language: a new [Design language](docs/design-language.md) page, and guides for [layout and density](docs/layout.md), [colour roles](docs/colour.md), [giving feedback](docs/giving-feedback.md), [data display](docs/data-display.md), [forms](docs/forms.md) and [empty states](docs/empty-states.md). Principles, wording, motion and accessibility gain do and don't examples in code.
 - [Screen patterns](docs/screen-patterns.md): a list with add, a form sheet, a details page and a dashboard of figures, each as a whole screen file.
-- Docs pages for figures and charts, the timeline, and people and days. Every component section now has a props table.
-- The Claude skill names the new components and carries the design language's rules.
+- Docs pages for figures and charts, the timeline, people and days, and the card grid. Every component section has a props table checked against the code, every export is named in the docs, and the docs app has a live example for each new or changed component.
+- [Theming](docs/theming.md) gains a reference of every theme export and type. [Migrating](docs/migrating.md) gains "Upgrading from 0.2.1 to 0.3.0": the props that changed, the set-up steps, the names that may clash, and a worked example for an app that keeps its own `Timeline`.
 - [Design language](docs/design-language.md) gains "The essence": twelve numbered rules for what goes on a screen and how little, each with its reason, an example and a check a reviewer can make from a screenshot. And "What to cut, and what to keep": four questions that tell a feature from clutter, from the four cuts Trowel's owner put back.
 - [Migrating an existing app](docs/migrating.md) opens with "Swapping components is not the redesign": start from the essence, rebuild one screen as the pattern and check it on both platforms, brief each screen, judge the cuts with the owner, and keep the app's own kit only for gaps. It also says how a light-only app sets its theme, and gains "Taking a new release" with what Chuckleberry should adopt from 0.3.0.
 - [Screen patterns](docs/screen-patterns.md) gains five smaller patterns: a details page with a photo, a reorder mode with Up and Down in words, a start page before a step-through, a free-limit sheet, and a sheet opened from an action sheet.
 - [Linting and testing](docs/linting-and-testing.md) gains "Checking on devices": both platforms after every shared change, screenshots of the viewport rather than the full page, and how to copy an unpublished charlie into an app in one step.
 - [AI agents](docs/ai-agents.md) says how several agents build one app: a checked pattern screen, one brief, one lead on the devices.
 - [Roadmap](docs/roadmap.md) adds the parts Trowel had to keep of its own: a photo viewer, a state-driven sheet that avoids the keyboard, a light-only option for `createTheme`, a photo with no caption, and a group label that is part italic.
-- The Claude skill opens with the essence, so an agent decides what a screen holds before choosing components.
+- The Claude skill opens with the essence, so an agent decides what a screen holds before choosing components, names every 0.3.0 component, and carries the design language's rules.
 
 ### Changed
 
@@ -88,13 +88,13 @@ Chuckleberry's current controls become charlie's base look and behaviour (the ow
 - `Chevron` uses Material's `keyboard_arrow_up` and `keyboard_arrow_down` on Android and the web.
 - `Screen` handles the keyboard itself on both phones: the page is padded by what the keyboard covers, so a pinned footer rides above it and a focused field is scrolled into view with room for the button under it. Dragging the page, or a tap on the empty part of a pinned header or footer, closes the keyboard. The page's scroll view no longer sets `automaticallyAdjustKeyboardInsets`.
 - `Screen` lifts a pinned `footer` above `BottomOverlay`, and on a pushed page clears the home indicator under it; a page with no tab bar scrolls clear of the overlay and the home indicator.
-- `ChoiceSheet` closes the keyboard as it opens and cancels on VoiceOver's two-finger scrub. Its dimmed backdrop is no longer a screen-reader stop named "Cancel"; a tap on it still cancels.
+- `ChoiceSheet` closes the keyboard as it opens and cancels on VoiceOver's two-finger scrub. Its dimmed backdrop is no longer a screen-reader stop named "Cancel"; a tap on it still cancels. `ActionSheet` shares the same panel.
 - `Header`'s title grows to twice its size at most. `Section`'s heading is ink rather than muted, a step stronger than a field label.
 - `WarningBanner` without `onPress` is a plain alert, not a disabled button.
 - `ListRow` and `GroupRow` with no `onPress` are one plain stop read as a sentence ("Longest gap, 3h, Tue, 00:53"), not a disabled button. A `GroupRow` that opens something is named by its title, detail and value unless given a `label`.
 - A `GroupRow` with `onRemove` and no `onPress` shows a red "Remove" button at its end, so the swipe is never the only way.
 - At the largest text sizes `ListRow` puts its value under its label.
-- `ToastBar` given `onDismiss` needs a `GestureHandlerRootView` above it, as `ToastProvider` gives it (see Before upgrading).
+- `ToastBar` given `onDismiss` needs a `GestureHandlerRootView` above it, at the app's root; `ToastProvider` does not add one (see Before upgrading).
 - The toast is the `bar` colour with `onBar` text and a faint edge, rather than `primary`. It is announced when it appears ("Entry saved. Undo available"), queued after what the screen reader is saying, rather than as a live region, and its message offers each button as an action.
 - `ToastProvider`: a toast stays as long as the phone's own setting asks when that is longer (Android's "Time to take action"). With a screen reader on, a toast with a button stays until it is used, dismissed or replaced, rather than three times as long, and shows no countdown.
 - `ChoiceList`: the empty ring is the `outline` colour, and a row has no `accessibilityLabel` of its own, so a screen reader reads its detail line too.
@@ -102,7 +102,6 @@ Chuckleberry's current controls become charlie's base look and behaviour (the ow
 - `IconLine` that goes nowhere is one plain stop rather than a disabled button, which a screen reader called "dimmed".
 - `Fact inline` starts at the left and wraps at the largest text sizes, rather than shrinking out of sight.
 - `checkThemeContrast` also checks each area's mark colour against the page, cards and quiet fills (3:1), because charts, range bars and timelines draw it there. Every built-in swatch passes. A theme with its own mark colours may see new failures in its contrast test: darken the mark in light mode, or lighten it in dark mode, until it passes.
-- `ChoiceSheet` and `ActionSheet` share one panel, with the keyboard closed as it opens, a screen reader moved to its title, and a backdrop that is no screen-reader stop.
 
 ### Before upgrading
 
@@ -110,7 +109,8 @@ Chuckleberry's current controls become charlie's base look and behaviour (the ow
 - **Install `react-native-sortables` 1.10 or later.** It is listed as an optional peer dependency, but the package's main entry exports `BlockGrid`, which imports it, so an app without it fails to bundle or to run its tests.
 - **Keep a `GestureHandlerRootView` at the root** (the getting-started guide sets one up). The toast's swipe and the card grid need it.
 - **Give every `Stepper` a `label`**, and take any `SwitchRow` out of the `ListGroup` it sits in (see Changed).
-- **Check your own names against charlie's new exports.** An app that imports charlie with `export *` or names a component of its own the same may clash with `Timeline`, `TimelineItem`, `TimelineNow`, `FigureCard`, `SplitBar`, `MenuTile`, `MoreButton`, `ChartLegend`, `EditBar`, `GestureRoot`, `CARD_H`, `Avatar`, `Notice`, `Meter`, `BarChart`, `Bar`, `Person`, `Direction`, `initials`, or the grid functions (`addCard`, `moveCard`, `removeCard`, `resizeCard`, `dropIndex` and others). Chuckleberry already has its own `Timeline`, `TimelineItem`, `TimelineNow`, `FigureCard`, `SplitBar`, `MenuTile`, `MoreButton`, `ChartLegend` and grid parts.
+- **An area named `placeholder`, `outline`, `bar` or `onBar` is refused** by `createTheme`, because those are now colour tokens. Rename it.
+- **Check your own names against charlie's new exports**, and re-export charlie by name, never with `export *` ([Migrating](docs/migrating.md) has the full list and a worked example). An app that imports charlie with `export *` or names a component of its own the same may clash with `Timeline`, `TimelineItem`, `TimelineNow`, `FigureCard`, `SplitBar`, `MenuTile`, `MoreButton`, `ChartLegend`, `EditBar`, `GestureRoot`, `CARD_H`, `Avatar`, `Notice`, `Meter`, `BarChart`, `Bar`, `Person`, `Direction`, `initials`, or the grid functions (`addCard`, `moveCard`, `removeCard`, `resizeCard`, `dropIndex` and others). Chuckleberry already has its own `Timeline`, `TimelineItem`, `TimelineNow`, `FigureCard`, `SplitBar`, `MenuTile`, `MoreButton`, `ChartLegend` and grid parts.
 - **Run your theme's contrast test.** `checkThemeContrast` now also checks each area's mark colour on the page, cards and fills (3:1), so a theme with its own mark colours may fail until a mark is darkened (light) or lightened (dark).
 
 ## [0.2.1] - 2026-12-08
