@@ -1,14 +1,14 @@
 import { Children, useRef, useState, type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View, type ImageSourcePropType } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 
-import { duration, pressFade, rowHeight, space, useColors, type Area, type Shape, useTheme } from '../theme';
-import { MarkBadge } from './Mark';
-import { Chevron, Icon, Text } from './primitives';
+import { duration, pressFade, rowHeight, space, useColors, useOptionalArea, type Area, type Shape, useTheme } from '../theme';
+import { Mark, MarkBadge } from './Mark';
+import { Chevron, Icon, plainText, Text, type RichText } from './primitives';
 
 /** A label on the left and a value on the right, tappable when `onPress` is given. `detail` is a grey line under the label. */
-export function ListRow({ label, value, detail, onPress, children }: { label: string; value?: string; detail?: string; onPress?: () => void; children?: ReactNode }) {
+export function ListRow({ label, value, detail, onPress, children }: { label: RichText; value?: string; detail?: string; onPress?: () => void; children?: ReactNode }) {
   const { radius } = useTheme();
   const color = useColors();
   return (
@@ -43,33 +43,51 @@ export function ListGroup({ children }: { children: ReactNode }) {
 }
 
 /**
- * One row in a `ListGroup`: an area's badge (or a colour dot), a title, an optional detail line and value, and an arrow when
- * it opens something. With `onRemove` the row can be swiped left to remove it, and a screen reader gets "Remove" as an action.
+ * One row in a `ListGroup`: an area's badge (or a colour dot, or with `image` a small photo), a title, an optional detail line
+ * and value, and an arrow when it opens something. With `onRemove` the row can be swiped left to remove it, and a screen reader gets "Remove" as an action.
+ * `trailing` puts a small control, such as a button, at the row's end in place of the value.
  */
-export function GroupRow({ title, subtitle, area, shape, tint, value, onPress, label, onRemove }: {
-  title: string; subtitle?: string; area?: Area; tint?: string; value?: string; onPress?: () => void; label?: string;
+export function GroupRow({ title, subtitle, area, shape, tint, image, value, onPress, label, onRemove, chevron = !!onPress, trailing }: {
+  /** A string, or `RichText` runs to set a botanical name's genus and species in italic. */
+  title: RichText; subtitle?: RichText; area?: Area; tint?: string; value?: string; onPress?: () => void; label?: string;
+  /**
+   * A small photo of the row's thing, in place of the badge. Pass null for a row with no photo yet: it keeps the photo's
+   * space, filled quietly or with the area's block and shape, so the rows of a list stay in line.
+   */
+  image?: ImageSourcePropType | null;
   /** A picture on the area's badge in place of the area's own shape. */
   shape?: Shape;
+  /** The arrow at the row's end. Shown when `onPress` is given; pass false for a row whose tap adds or does something rather than opening a page. */
+  chevron?: boolean;
+  /** A small control at the row's end in place of `value`, such as `<Button size="sm">`. It is reached separately from the row. */
+  trailing?: ReactNode;
   /** Removes the row's item. Show a toast with Undo, so nothing is asked first. A promise that rejects puts the row back. */
   onRemove?: () => void | Promise<unknown>;
 }) {
   const color = useColors();
   const row = (
-    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={label ?? title}
+    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={label ?? plainText(title)}
       accessibilityActions={onRemove ? [{ name: 'remove', label: 'Remove' }] : undefined}
       onAccessibilityAction={onRemove ? (e) => { if (e.nativeEvent.actionName === 'remove') Promise.resolve(onRemove()).catch(() => {}); } : undefined}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: space.sm,
-        backgroundColor: pressed ? color.fill : 'transparent' })}>
-      {area ? <MarkBadge area={area} shape={shape} /> : tint ? <Dot tint={tint} /> : null}
+      style={({ pressed }) => ({ flex: trailing ? 1 : undefined, flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight,
+        paddingLeft: space.lg, paddingRight: trailing ? 0 : space.lg, paddingVertical: space.sm, backgroundColor: pressed ? color.fill : 'transparent' })}>
+      {image !== undefined ? <Thumb image={image} area={area} shape={shape} /> : area ? <MarkBadge area={area} shape={shape} /> : tint ? <Dot tint={tint} /> : null}
       <View style={{ flex: 1 }}>
         <Text variant="bodyStrong">{title}</Text>
         {subtitle ? <Text variant="secondary" tone="muted">{subtitle}</Text> : null}
       </View>
-      {value ? <Text tone="muted">{value}</Text> : null}
-      {onPress ? <Chevron /> : null}
+      {value && !trailing ? <Text tone="muted">{value}</Text> : null}
+      {chevron ? <Chevron /> : null}
     </Pressable>
   );
-  return onRemove ? <SwipeToRemove onRemove={onRemove}>{row}</SwipeToRemove> : row;
+  // The control sits beside the row's own button, not inside it, so each is reached and tapped on its own.
+  const whole = trailing ? (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingRight: space.lg }}>
+      {row}
+      <View testID="row-trailing">{trailing}</View>
+    </View>
+  ) : row;
+  return onRemove ? <SwipeToRemove onRemove={onRemove}>{whole}</SwipeToRemove> : whole;
 }
 
 /**
@@ -134,6 +152,21 @@ function SwipeToRemove({ onRemove, children }: { onRemove: () => void | Promise<
       {/* Opaque, so the strip shows only where the row has moved off it. */}
       <View style={{ backgroundColor: color.surface }}>{children}</View>
     </Swipeable>
+  );
+}
+
+const THUMB = 44;
+
+/** A row's photo. The placeholder is drawn behind it, so it shows while the photo loads and stays if it fails. */
+function Thumb({ image, area, shape }: { image: ImageSourcePropType | null; area?: Area; shape?: Shape }) {
+  const { radius } = useTheme();
+  const color = useColors();
+  const look = useOptionalArea(area);
+  return (
+    <View testID="row-thumb" style={{ width: THUMB, height: THUMB, borderRadius: radius.sm, overflow: 'hidden', backgroundColor: look?.block ?? color.fill, alignItems: 'center', justifyContent: 'center' }}>
+      {area ? <Mark area={area} shape={shape} size={26} /> : null}
+      {image ? <Image testID="row-image" source={image} accessible={false} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, width: THUMB, height: THUMB }} /> : null}
+    </View>
   );
 }
 

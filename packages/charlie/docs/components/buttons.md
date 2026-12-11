@@ -21,6 +21,14 @@ A pill button. One `primary` button per screen, at the bottom within reach of a 
 <Button label="Add" size="sm" onPress={add} />
 ```
 
+While its action is under way, pass `loading`. A spinner in the button's text colour stands where the words were, the button keeps its size so nothing beside it moves, it takes no taps, and a screen reader hears it as busy. With Reduce Motion on, the spinner is three still dots.
+
+<!-- example: button-loading -->
+
+```tsx
+<Button label="Save plant" loading={saving} onPress={save} />
+```
+
 ### Props
 
 | Prop | Type | Default | Use |
@@ -31,15 +39,41 @@ A pill button. One `primary` button per screen, at the bottom within reach of a 
 | `kind` | `ButtonKind` | `'primary'` | Which of the kinds above the button is. |
 | `size` | `'md' \| 'sm'` | `'md'` | `sm` is a smaller button, for a title row or the side of a card. |
 | `disabled` | `boolean` | none | Dims the button and stops taps. Not for Save. |
+| `loading` | `boolean` | none | Shows a spinner in place of the words, at the same size, and stops taps. Announced as busy. |
 | `accessibilityLabel` | `string` | none | What a screen reader says, when it should differ from `label`. |
 
 **Do**
 - Name it for what it does, in two or three words: "Save entry", "Add plant".
 - Keep Save enabled. If something is missing, show a `FormError` when it is tapped.
+- Use `loading` only for a wait the person can notice, such as a save sent over the network.
 
 **Don't**
 - Disable Save until a form is complete. People cannot tell why it does nothing.
 - Write "OK", "Submit" or "Yes".
+
+## MoreButton
+
+A dashed, full-width row that invites more: "Add plant" under a list, "Log more" under a grid of blocks. The dashed outline says nothing is here yet, where a filled row would look like one more entry.
+
+<!-- example: more-button -->
+
+```tsx
+<MoreButton label="Add plant" onPress={add} />
+<MoreButton label="View more" icon="more" accessibilityLabel="View more notes" onPress={openAll} />
+```
+
+The badge holds a plus when the row adds something, and three dots (`icon="more"`) when it opens a list to look at.
+
+### Props
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `label` | `string` | required | The words on the row. |
+| `onPress` | `() => void` | required | Called when the row is tapped. |
+| `icon` | `'plus' \| 'more'` | `'plus'` | `more` draws three dots, for a row that opens a list rather than adds something. |
+| `accessibilityLabel` | `string` | none | What a screen reader says, when it should say more than `label`. |
+
+**Do** put it at the end of the list or grid it adds to. **Don't** use it for a screen's main action: that is the `primary` button.
 
 ## IconButton
 

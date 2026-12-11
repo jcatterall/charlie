@@ -63,7 +63,7 @@ The modal's safe area always includes the top edge. A modal that opens first, fr
 | Prop | Type | Default | Use |
 |---|---|---|---|
 | `title` | `string` | required | The page's title. |
-| `subtitle` | `string` | none | A muted line under the title. |
+| `subtitle` | `RichText` | none | A muted line under the title: a string, or runs with italic for a botanical name. |
 | `right` | `ReactNode` | none | One or two buttons on the right. |
 
 **SheetHeader**

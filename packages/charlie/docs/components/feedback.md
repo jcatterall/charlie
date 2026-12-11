@@ -79,13 +79,14 @@ A quiet placeholder in the shape of what is loading, for a page's first load, so
 
 ## Spinner
 
-The phone's own spinner, with a spoken label, for a short wait such as connecting. For a page's first load, prefer `Skeleton`.
+The phone's own spinner, with a spoken label, for a short wait such as connecting. For a page's first load, prefer `Skeleton`. With Reduce Motion on it is three still dots of the same size. For a wait that follows a button's tap, use the button's own `loading`.
 
 ### Props
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
 | `label` | `string` | `'Loading'` | What a screen reader says while it spins. |
+| `tint` | `string` | muted | Its colour, from `useColors()`, for a spinner on a coloured surface. |
 
 **Do** give it a `label` that says what is happening, such as "Connecting". **Don't** use it for a page's first load.
 

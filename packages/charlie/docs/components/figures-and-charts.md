@@ -10,6 +10,7 @@ How to show a number, a share, progress and figures over time. The rules behind 
 | How a whole divides into parts | `SplitBar` |
 | A figure for each day, week or step | `BarChart`, with `ChartLegend` for stacked bars |
 | When things happened along one stretch of time | `RangeBar` |
+| A week of small bars on a full-width grid card | `MiniBars` (props: `bars` of `{ label, amount }`, `area`, and `label`, the one sentence read in place of the picture) |
 
 Charts are drawn with plain views, so they need no SVG library and no new native build.
 

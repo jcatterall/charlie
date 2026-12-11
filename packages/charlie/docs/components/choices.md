@@ -80,6 +80,17 @@ A large tile. Used as a choice (`selected` given), it is plain until chosen, the
 </Row>
 ```
 
+With `image`, a square photo fills the tile's top and the title sits under it, for a grid of things chosen by sight. The chosen tile keeps its ink outline, and its tick sits on a round patch so it reads over any photo. Pass `null` for a tile with no photo yet: it keeps the photo's space, filled quietly, so the tiles of a grid stay the same size. The same fill shows while a photo loads.
+
+<!-- example: tiles-photo -->
+
+```tsx
+<Row>
+  <Tile title="Basil" image={{ uri: basil.photo }} fill selected={picked === 'basil'} onPress={() => setPicked('basil')} />
+  <Tile title="Fern" image={null} fill selected={picked === 'fern'} onPress={() => setPicked('fern')} />
+</Row>
+```
+
 ### Props
 
 | Prop | Type | Default | Use |
@@ -92,6 +103,7 @@ A large tile. Used as a choice (`selected` given), it is plain until chosen, the
 | `center` | `boolean` | none | Centres the title and subtitle. |
 | `fill` | `boolean` | none | Shares a row's width equally with sibling tiles. |
 | `selected` | `boolean` | none | Makes the tile one of a choice: plain until chosen, then filled, outlined in ink and ticked. |
+| `image` | `ImageSourcePropType \| null` | none | A square photo across the tile's top, with the title under it. `null` keeps its space as a placeholder. |
 
 **Do** pass `selected` to every tile of a choice, true or false, so each is announced as chosen or not. **Don't** pass it to a tile that acts straight away.
 

@@ -6,12 +6,35 @@ A list of like things is one `ListGroup`: rows on one rounded card with thin lin
 
 ## GroupRow
 
-An area's badge (or a colour dot), a title, an optional detail line and value, and an arrow when it opens something.
+An area's badge (or a colour dot, or a small photo), a title, an optional detail line and value, and an arrow when it opens something.
 
 ```tsx
 <ListGroup>
   <GroupRow title="Basil" subtitle="Every 3 days" area="water" onPress={open} />
   <GroupRow title="Tomatoes" subtitle="Every day" area="water" onPress={open} onRemove={() => remove(id)} />
+</ListGroup>
+```
+
+With `image`, the row leads with a 44-point photo in place of the badge, for a list of things each with its own picture. Pass `null` for a row with no photo yet: it keeps the photo's space, filled quietly or, with `area`, with that area's block and shape, so the rows stay in line. The same placeholder shows while a photo loads and stays if it fails.
+
+<!-- example: list-photos -->
+
+```tsx
+<ListGroup>
+  <GroupRow title="Basil" subtitle="Sown 2 May" image={{ uri: basil.photo }} area="sow" onPress={open} />
+  <GroupRow title="Fern" subtitle="No photo yet" image={null} area="sow" onPress={open} />
+</ListGroup>
+```
+
+A row whose tap adds or does something, rather than opening a page, hides its arrow with `chevron={false}`. `trailing` puts a small control at the row's end in place of `value`, such as a small button. It sits beside the row, not inside it, so a tap on it never opens the row and a screen reader reaches each on its own. Give the control a label that makes sense alone: "Add basil", not "Add".
+
+<!-- example: list-trailing -->
+
+```tsx
+<ListGroup>
+  <GroupRow title="Basil" subtitle="Herb" area="sow" chevron={false} onPress={() => add('basil')} label="Add basil" />
+  <GroupRow title="Fern" subtitle="Shade" area="sow" onPress={open}
+    trailing={<Button label="Add" size="sm" kind="secondary" accessibilityLabel="Add fern" onPress={() => add('fern')} />} />
 </ListGroup>
 ```
 
@@ -21,14 +44,17 @@ With `onRemove`, the row can be swiped left to remove it, over a red strip that 
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
-| `title` | `string` | required | The row's main words. |
-| `subtitle` | `string` | none | A muted detail line under the title. |
+| `title` | `RichText` | required | The row's main words: a string, or runs with italic for a botanical name. |
+| `subtitle` | `RichText` | none | A muted detail line under the title, a string or runs. |
 | `area` | `Area` | none | Shows that area's badge. |
 | `shape` | `Shape` | none | A picture on the badge in place of the area's own shape. |
 | `tint` | `string` | none | The colour of a dot shown when there is no `area`. |
+| `image` | `ImageSourcePropType \| null` | none | A 44-point photo in place of the badge. `null` keeps its space as a placeholder. |
 | `value` | `string` | none | A short muted value on the right. |
+| `trailing` | `ReactNode` | none | A small control at the row's end in place of `value`, such as `<Button size="sm">`. Reached separately from the row. |
 | `onPress` | `() => void` | none | Makes the row a button and shows an arrow. |
-| `label` | `string` | none | What a screen reader says, in place of `title`. |
+| `chevron` | `boolean` | shown with `onPress` | The arrow at the row's end. `false` for a row whose tap adds or does something rather than opening a page. |
+| `label` | `string` | none | What a screen reader says, in place of `title`'s plain words. |
 | `onRemove` | `() => void \| Promise<unknown>` | none | Removes the row's item when the row is swiped left. A promise that rejects puts the row back. |
 
 **Do** show a toast with Undo once a row is removed. **Don't** ask "Are you sure?" first.
@@ -45,7 +71,7 @@ A label on the left and a value on the right, with an optional grey `detail` lin
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
-| `label` | `string` | required | The words on the left. |
+| `label` | `RichText` | required | The words on the left: a string, or runs with italic for a botanical name. |
 | `value` | `string` | none | The figure or words on the right. |
 | `detail` | `string` | none | A grey line under the label. |
 | `onPress` | `() => void` | none | Makes the row a button. |
@@ -85,3 +111,31 @@ A row that opens more detail under itself, in place, for something most people w
 | `onChange` | `(open: boolean) => void` | none | Called with the new state on each tap. |
 
 **Do** keep what everyone needs outside it. **Don't** hide a form's required field, an error or the main action inside one.
+
+## MenuTile
+
+A place to go, as a large row on its own surface: a symbol on a round badge, a title, one line on what is there, and an arrow. For the few destinations of a menu sheet, such as Settings, Notes and Help. It is read aloud as the title, then the line.
+
+<!-- example: menu-tiles -->
+
+```tsx
+<Stack>
+  <MenuTile icon="note" title="Notes" line="3 this week" area="notes" onPress={openNotes} />
+  <MenuTile icon="settings" title="Settings" line="Units and reminders" onPress={openSettings} />
+</Stack>
+```
+
+With `area` the badge takes that area's block and the symbol its mark colour, so the tiles can be told apart at a glance. Without it the badge is the quiet fill with an ink symbol.
+
+### Props
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `icon` | `IconName` | required | The symbol on the badge, by its name in `ICONS`. |
+| `title` | `string` | required | The name of the place. |
+| `line` | `string` | required | One short line on what is there. |
+| `onPress` | `() => void` | required | Called when the tile is tapped. |
+| `area` | `Area` | none | Colours the badge with that area's block and the symbol with its mark colour. |
+| `hint` | `string` | none | A spoken line that says what a tap does. |
+
+**Do** make the line say what is there now: "3 this week", "Next: Sat 10:00". **Don't** use tiles for a long list of like things: that is a `ListGroup` of `GroupRow`s.

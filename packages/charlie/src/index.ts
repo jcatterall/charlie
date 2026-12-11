@@ -14,3 +14,6 @@ export * from './components/charts';
 export * from './components/Timeline';
 export * from './components/people';
 export * from './components/days';
+export * from './components/photos';
+export * from './grid';
+export * from './components/grid';

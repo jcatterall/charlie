@@ -17,6 +17,15 @@ A typed field, labelled one of two ways:
 
 `kind` sets the keyboard and lets the phone fill the field in: `email`, `code` (an emailed sign-in code), `invite` (a code someone shared, in capitals), `name`, `password`, `newPassword`, `search`. `unit` sits inside the box after the value.
 
+In a form of several fields, `returnKeyType="next"` with a `ref` on the next field moves the keyboard down the form. `autoFocus` opens the keyboard at once, for a sheet opened only to type in one thing.
+
+```tsx
+const note = useRef<TextInputInstance>(null);
+
+<TextField title="Name" value={name} onChange={setName} autoFocus returnKeyType="next" onSubmit={() => note.current?.focus()} />
+<TextField ref={note} title="Note" optional value={text} onChange={setText} />
+```
+
 ### Props
 
 | Prop | Type | Default | Use |
@@ -27,7 +36,7 @@ A typed field, labelled one of two ways:
 | `optional` | `boolean` | none | Shows the title inside the box as the placeholder. |
 | `unit` | `string` | none | Sits inside the box after the value, such as "cm". |
 | `kind` | `FieldKind` | none | What the box holds, so the phone offers the right keyboard and can fill it in. |
-| `keyboardType` | `'default' \| 'decimal-pad' \| 'number-pad'` | none | The keyboard to show. A `kind` that sets its own keyboard wins. |
+| `keyboardType` | `'default' \| 'decimal-pad' \| 'number-pad' \| 'email-address' \| 'phone-pad'` | none | The keyboard to show. A `kind` that sets its own keyboard wins. |
 | `autoCapitalize` | `'none' \| 'sentences' \| 'words' \| 'characters'` | none | Which letters the keyboard capitalises. A `kind` wins. |
 | `placeholder` | `string` | none | Pale text in an empty box. An optional field shows its title there in its place. |
 | `label` | `string` | none | What a screen reader says, in place of the title or placeholder. |
@@ -36,8 +45,11 @@ A typed field, labelled one of two ways:
 | `center` | `boolean` | none | Centres the typed text. |
 | `onBlur` | `() => void` | none | Called when the field loses focus. |
 | `onSubmit` | `() => void` | none | Called when the keyboard's return key is tapped. |
+| `returnKeyType` | `'done' \| 'go' \| 'next' \| 'search' \| 'send'` and the phone's others | `'go'` with `onSubmit` | The word on the keyboard's return key. It wins over a `kind`. |
+| `autoFocus` | `boolean` | none | Opens the keyboard in this field as soon as it appears. |
+| `ref` | `Ref<TextInputInstance>` | none | The box itself, to move the keyboard to it with `focus()`. |
 
-**Do** keep labels to one or two words. **Don't** show an example value, which reads as a real one, or write "(optional)".
+**Do** keep labels to one or two words. **Don't** show an example value, which reads as a real one, or write "(optional)". **Don't** give `autoFocus` to more than one field on a screen.
 
 ## FormError
 
@@ -126,5 +138,6 @@ Filter as each letter is typed; there is no Search button to press. When nothing
 | `label` | `string` | required | What it searches, as the box's pale text and its spoken name: "Search plants". |
 | `onSubmit` | `() => void` | none | Called when the keyboard's search key is tapped. |
 | `clearLabel` | `string` | `'Clear search'` | What a screen reader says for the clear button. |
+| `autoFocus` | `boolean` | `false` | Raise the keyboard as the box appears. Only on a screen opened to search, such as a Find tab's quick action. |
 
 **Do** name what is searched: "Search plants". **Don't** put a search box over a list short enough to see whole, or clear the words when the list is empty.

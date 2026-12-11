@@ -1,8 +1,9 @@
 import { SymbolView } from 'expo-symbols';
-import { useContext, type ReactNode, type Ref } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, Switch, Text as RNText, TextInput, useWindowDimensions, View, type StyleProp, type TextInputProps, type TextProps, type ViewInstance, type ViewProps, type ViewStyle } from 'react-native';
+import { isValidElement, useContext, type ReactNode, type Ref } from 'react';
+import { ActivityIndicator, Platform, Pressable, ScrollView, Switch, Text as RNText, TextInput, useWindowDimensions, View, type StyleProp, type TextInputInstance, type TextInputProps, type TextProps, type ViewInstance, type ViewProps, type ViewStyle } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
-import { controlSize, OnBlock, pressFade, rowHeight, SheetArea, space, textStyle, touch, useColors, useOptionalArea, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
+import { controlSize, italicStyle, OnBlock, pressFade, rowHeight, SheetArea, space, textStyle, touch, useColors, useOptionalArea, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
 
 /**
  * Spread onto a line of text on a card of fixed height: it stays on one line and shrinks to fit, so the card never grows and
@@ -21,14 +22,40 @@ export function useStacked(): boolean {
   return useWindowDimensions().fontScale >= STACK_SCALE;
 }
 
-/** All text. `weight` makes it bolder or lighter within the variant's own typeface; never set a font weight in a style. */
-export function Text({ variant = 'body', tone = 'ink', weight, align, style, ...rest }: TextProps & {
-  variant?: TypeVariant; tone?: Tone; weight?: TextWeight; align?: 'left' | 'center' | 'right';
+/** A piece of a line of text, set in italic when `italic` is true, as a plant's genus and species are. */
+export type TextRun = { text: string; italic?: boolean };
+
+/**
+ * A line of text: a plain string, or runs, some of them italic. A botanical name is
+ * `[{ text: 'Rosa', italic: true }, { text: " 'Compassion'" }]`: the cultivar, in quotes, stays upright.
+ */
+export type RichText = string | readonly TextRun[];
+
+/** The words of a line with the italic dropped, for a screen reader's label or a search. */
+export function plainText(value: RichText): string {
+  return typeof value === 'string' ? value : value.map((run) => run.text).join('');
+}
+
+function isRuns(value: unknown): value is readonly TextRun[] {
+  return Array.isArray(value) && value.length > 0
+    && value.every((run) => run !== null && typeof run === 'object' && !isValidElement(run) && typeof (run as TextRun).text === 'string');
+}
+
+/**
+ * All text. `weight` makes it bolder or lighter within the variant's own typeface; never set a font weight in a style.
+ * Its children may be `RichText` runs, whose italic ones take the italic file for the line's weight.
+ */
+export function Text({ variant = 'body', tone = 'ink', weight, align, style, children, ...rest }: Omit<TextProps, 'children'> & {
+  variant?: TypeVariant; tone?: Tone; weight?: TextWeight; align?: 'left' | 'center' | 'right'; children?: ReactNode | RichText;
 }) {
   const color = useColors();
   const { fonts, type } = useTheme();
   const onBlock = useContext(OnBlock);
-  return <RNText {...rest} style={[textStyle(variant, weight, fonts, type), { color: color[tone === 'muted' && onBlock ? 'onBlockMuted' : tone] }, align && { textAlign: align }, style]} />;
+  // Each run is a span inside the one line, so it wraps, counts toward numberOfLines and is read aloud as one piece of text.
+  const content = isRuns(children)
+    ? children.map((run, i) => run.italic ? <RNText key={i} style={italicStyle(variant, weight, fonts, type)}>{run.text}</RNText> : run.text)
+    : children as ReactNode;
+  return <RNText {...rest} style={[textStyle(variant, weight, fonts, type), { color: color[tone === 'muted' && onBlock ? 'onBlockMuted' : tone] }, align && { textAlign: align }, style]}>{content}</RNText>;
 }
 
 /** A vertical stack with even gaps. `grow` fills the height it is given, so a `Grow` inside can push what follows to the bottom. */
@@ -95,22 +122,34 @@ const buttonColors = (color: Palette): Record<ButtonKind, { bg: string; fg: stri
   warn: { bg: color.warn, fg: color.onPrimary },
 });
 
-/** A pill button. Name it for what it does, in two or three words: "Save entry", "Delete entry". */
-export function Button({ label, onPress, onLongPress, kind = 'primary', size = 'md', disabled, accessibilityLabel }: {
+/**
+ * A pill button. Name it for what it does, in two or three words: "Save entry", "Delete entry". While `loading` it shows a
+ * spinner where its words were, keeps its size, takes no taps and is announced as busy.
+ */
+export function Button({ label, onPress, onLongPress, kind = 'primary', size = 'md', disabled, loading, accessibilityLabel }: {
   label: string; onPress: () => void; onLongPress?: () => void; kind?: ButtonKind; size?: 'md' | 'sm'; disabled?: boolean; accessibilityLabel?: string;
+  /** The button's action is under way, such as a save that has been sent. */
+  loading?: boolean;
 }) {
   const { radius } = useTheme();
   const color = useColors();
   const { bg, fg } = buttonColors(color)[kind];
   const small = size === 'sm';
   return (
-    <Pressable onPress={onPress} onLongPress={onLongPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={disabled ? { disabled: true } : undefined} hitSlop={small ? 6 : 0}
+    <Pressable onPress={onPress} onLongPress={onLongPress} disabled={disabled || loading} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={loading ? { disabled: true, busy: true } : disabled ? { disabled: true } : undefined} hitSlop={small ? 6 : 0}
       style={({ pressed }) => ({
         backgroundColor: bg, borderRadius: radius.pill, minHeight: small ? 40 : 54, minWidth: small ? 72 : undefined,
         paddingHorizontal: small ? space.lg : space.xl, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : pressed ? pressFade.light : 1,
       })}>
-      <Text variant={small ? 'secondary' : 'bodyStrong'} weight="700" style={{ color: fg }}>{label}</Text>
+      {/* The words stay in place, unseen, so the button keeps its width while the spinner stands in for them. */}
+      <Text variant={small ? 'secondary' : 'bodyStrong'} weight="700" style={{ color: fg, opacity: loading ? 0 : 1 }}>{label}</Text>
+      {loading ? (
+        <View testID="button-spinner" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' }}>
+          <Spinner tint={fg} />
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -223,7 +262,8 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!selected }} {...pressedOnWeb(!!selected)} hitSlop={(touch - controlSize) / 2}
       style={{ minHeight: controlSize, paddingHorizontal: space.lg, borderRadius: radius.pill, justifyContent: 'center',
         borderWidth: 1.5, borderColor: selected ? chosen.line : color.line, backgroundColor: selected ? chosen.fill : color.surface }}>
-      <Text variant="section" weight={selected && look ? '700' : undefined} style={{ color: selected ? chosen.text : color.ink }}>{label}</Text>
+      {/* One line: Android measured the chip for one line and then wrapped its last word out of sight ("This" for "This year"). */}
+      <Text variant="section" numberOfLines={1} weight={selected && look ? '700' : undefined} style={{ color: selected ? chosen.text : color.ink }}>{label}</Text>
     </Pressable>
   );
 }
@@ -325,22 +365,28 @@ const FIELD_KINDS: Record<FieldKind, Pick<TextInputProps, 'keyboardType' | 'auto
  * An `optional` field shows its title inside the box instead, with no "Optional" tag. `unit` sits inside the box after the
  * value ("kg"). A field never shows an example value, which would read as a real one.
  */
-export function TextField({ value, onChange, placeholder, multiline, onBlur, autoCapitalize, maxLength, center, label, keyboardType, title, optional, unit, kind, onSubmit }: {
+export function TextField({ value, onChange, placeholder, multiline, onBlur, autoCapitalize, maxLength, center, label, keyboardType, title, optional, unit, kind, onSubmit, autoFocus, returnKeyType, ref }: {
   value: string; onChange: (v: string) => void; placeholder?: string; multiline?: boolean; onBlur?: () => void;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters'; maxLength?: number; center?: boolean; label?: string;
-  keyboardType?: 'default' | 'decimal-pad' | 'number-pad'; title?: string; optional?: boolean; unit?: string;
+  keyboardType?: 'default' | 'decimal-pad' | 'number-pad' | 'email-address' | 'phone-pad'; title?: string; optional?: boolean; unit?: string;
   /** What the box holds, so the phone offers the right keyboard and can fill it in. */
   kind?: FieldKind; onSubmit?: () => void;
+  /** Opens the keyboard in this field as soon as it appears: for the one field of a sheet opened to type in. */
+  autoFocus?: boolean;
+  /** The word on the keyboard's return key, such as `next` in a form of several fields. */
+  returnKeyType?: TextInputProps['returnKeyType'];
+  /** The box itself, to move the keyboard to it (`ref.current?.focus()`). */
+  ref?: Ref<TextInputInstance>;
 }) {
   const color = useColors();
   const { fonts, type, radius } = useTheme();
   const fill = kind ? FIELD_KINDS[kind] : null;
   const frame = { backgroundColor: color.surface, borderRadius: radius.md, borderWidth: 1, borderColor: color.line, paddingHorizontal: space.lg, minHeight: rowHeight };
   const input = (
-    <TextInput value={value} onChangeText={onChange} onBlur={onBlur} placeholder={optional && title ? title : placeholder} placeholderTextColor={color.subtle}
+    <TextInput ref={ref} autoFocus={autoFocus} value={value} onChangeText={onChange} onBlur={onBlur} placeholder={optional && title ? title : placeholder} placeholderTextColor={color.subtle}
       multiline={multiline} autoCapitalize={fill?.autoCapitalize ?? autoCapitalize} maxLength={maxLength} keyboardType={fill?.keyboardType ?? keyboardType} accessibilityLabel={label ?? title ?? placeholder}
       autoComplete={fill?.autoComplete} textContentType={fill?.textContentType} secureTextEntry={fill?.secureTextEntry} autoCorrect={fill ? false : undefined} onSubmitEditing={onSubmit}
-      returnKeyType={fill?.returnKeyType ?? (onSubmit ? 'go' : undefined)}
+      returnKeyType={returnKeyType ?? fill?.returnKeyType ?? (onSubmit ? 'go' : undefined)}
       style={[textStyle('body', undefined, fonts, type), { color: color.ink, paddingVertical: space.md, textAlign: center ? 'center' : 'left' },
         unit ? { flex: 1, paddingHorizontal: 0 } : frame]} />
   );
@@ -363,8 +409,10 @@ export function TextField({ value, onChange, placeholder, multiline, onBlur, aut
  * A box that filters a list as you type: a search symbol, the words, and a button that clears them once there are any.
  * `label` says what it searches ("Search plants"); it is the box's pale text and what a screen reader says.
  */
-export function SearchField({ value, onChange, label, onSubmit, clearLabel = 'Clear search' }: {
+export function SearchField({ value, onChange, label, onSubmit, clearLabel = 'Clear search', autoFocus }: {
   value: string; onChange: (v: string) => void; label: string; onSubmit?: () => void; clearLabel?: string;
+  /** Raise the keyboard as the box appears, for a screen whose whole point is to search. */
+  autoFocus?: boolean;
 }) {
   const color = useColors();
   const { fonts, type, radius } = useTheme();
@@ -373,7 +421,7 @@ export function SearchField({ value, onChange, label, onSubmit, clearLabel = 'Cl
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: rowHeight, paddingLeft: space.lg, paddingRight: space.sm,
       backgroundColor: color.surface, borderRadius: radius.pill, borderWidth: 1, borderColor: color.line }}>
       <Icon name="search" size={18} />
-      <TextInput value={value} onChangeText={onChange} placeholder={label} placeholderTextColor={color.subtle} accessibilityLabel={label} onSubmitEditing={onSubmit}
+      <TextInput autoFocus={autoFocus} value={value} onChangeText={onChange} placeholder={label} placeholderTextColor={color.subtle} accessibilityLabel={label} onSubmitEditing={onSubmit}
         {...FIELD_KINDS.search} autoCorrect={false} style={[textStyle('body', undefined, fonts, type), { flex: 1, color: color.ink, paddingVertical: space.md, paddingHorizontal: 0 }]} />
       {value ? (
         <Pressable onPress={() => onChange('')} accessibilityRole="button" accessibilityLabel={clearLabel} hitSlop={(touch - CLEAR) / 2}
@@ -426,8 +474,27 @@ export function Tag({ label, area }: { label: string; area?: Area }) {
   );
 }
 
-/** Shown while something is loading or connecting, with a spoken label. For a page's first load, prefer `Skeleton`. */
-export function Spinner({ label = 'Loading' }: { label?: string }) {
+const SPINNER = 20;
+
+/**
+ * Shown while something is loading or connecting, with a spoken label. For a page's first load, prefer `Skeleton`.
+ * With Reduce Motion on it is three still dots of the same size, so nothing turns and nothing moves when it goes.
+ */
+export function Spinner({ label = 'Loading', tint }: {
+  label?: string;
+  /** Its colour, for a spinner on a coloured surface such as a button. Muted without it. */
+  tint?: string;
+}) {
   const color = useColors();
-  return <ActivityIndicator color={color.muted} accessibilityLabel={label} />;
+  const still = useReducedMotion();
+  const shade = tint ?? color.muted;
+  if (still) {
+    return (
+      <View testID="spinner-still" accessible accessibilityRole="progressbar" accessibilityLabel={label}
+        style={{ width: SPINNER, height: SPINNER, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        {[0, 1, 2].map((i) => <View key={i} style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: shade }} />)}
+      </View>
+    );
+  }
+  return <ActivityIndicator size="small" color={shade} accessibilityLabel={label} />;
 }

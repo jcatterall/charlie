@@ -2,6 +2,8 @@
 
 How the components combine into whole screens. Each pattern is a screen file as an app would write it: it only composes charlie components, passes no `style`, and writes no colour. The data hooks (`usePlants` and the like) stand for the app's own.
 
+A home-screen widget is the app's block drawn outside the app, and has its own page: [Home-screen widgets](widgets.md).
+
 ## A list with add
 
 A tab's page of like things. One Add, top right. Rows in one `ListGroup`; a row opens its item, and a swipe removes it with Undo. With nothing to list, the empty state carries the same Add.
@@ -232,3 +234,100 @@ export default function Garden() {
 - **The same figures are listed under the chart**, for a screen reader and for anyone who would rather read than tap bars.
 - **The meter is for a goal the person set**, and is one colour whatever the figure.
 - **A dashboard only reads.** Things are added from the pages that list them.
+
+## Smaller patterns
+
+These were learned moving Trowel, a garden app, onto charlie in December 2026. Each is a part of a screen rather than a whole one.
+
+### A details page with a photo
+
+A page about one thing that has a photo opens with the photo, then the page's title. Back first, then a `PhotoTile` at `size="lg"` across the page, then `Header` with the name and the one "More" button.
+
+```tsx
+<Screen>
+  <BackButton label="Garden" onPress={() => router.back()} />
+  <PhotoTile size="lg" aspect={4 / 3} area="garden" source={photo ? { uri: photo.uri } : null}
+    title={plant.otherName} subtitle={photo ? `Photo: ${photo.author}, ${photo.licence}` : undefined}
+    label={`${photo.alt}. Opens the photo.`} onPress={openPhoto} />
+  <Header title={plant.name} subtitle={plant.place}
+    right={<IconButton icon="more" label={`More for ${plant.name}`} onPress={() => setMore(true)} />} />
+  {/* then the page's blocks and its one list */}
+</Screen>
+```
+
+- **The title is the `Header`, under the photo**, at the size every other page's title has. `PhotoTile` needs a `title`, and it is tempting to put the page's name there and leave `Header` out. Do not: the tile's title is a heading, two sizes smaller, so the page looks as if it has no title and the "More" button has nowhere to sit. Trowel's library page did this and its plant's name read as a caption.
+- **The tile's caption says what the title does not**: the thing's other name, or the photo's credit. Never the same words as the title beneath it.
+- **The photo is 4 by 3**, so the title is still on the first screenful. `source={null}` draws the area's block in the same frame, and nothing moves when the photo arrives.
+- A hero that needs no caption is on the [roadmap](roadmap.md).
+
+### A reorder mode
+
+Rearranging a person's own things is a mode, opened by a quiet button under the list, in which the list shows only names and each row has "Up" and "Down" in words.
+
+```tsx
+<Stack>
+  <ListGroup>
+    {places.map((p, i) => (
+      <GroupRow key={p.id} title={p.name} subtitle={p.kind} trailing={
+        <Row gap="sm">
+          <Button kind="secondary" size="sm" label="Up" accessibilityLabel={`Move ${p.name} up`} disabled={i === 0} onPress={() => move(p, -1)} />
+          <Button kind="secondary" size="sm" label="Down" accessibilityLabel={`Move ${p.name} down`} disabled={i === places.length - 1} onPress={() => move(p, 1)} />
+        </Row>
+      } />
+    ))}
+  </ListGroup>
+  <Button label="Done" accessibilityLabel="Done reordering" onPress={leave} />
+</Stack>
+```
+
+- **Words, not arrows or a drag handle.** "Up" and "Down" need no explaining, work with one thumb and in gloves, and are the same for a screen reader. Dragging can come later as well, never instead.
+- **Each move saves at once and shows at once.** There is nothing to confirm, and leaving the mode loses nothing.
+- **Say where the row went.** A row that moves under a screen reader's focus says nothing, so announce it: "Back border, 2 of 7".
+- **"Done" is the primary button, under the list.** It is the one action of the mode ([essence](design-language.md) 9), and the mode was opened from the foot of the list, so a Done only at the top is off the screen.
+- **The rows do nothing else in this mode**: no arrow, no tap, no swipe. Renaming and deleting stay on the thing's own page.
+
+### A start page before a step-through
+
+A flow that walks through several things one at a time, such as a round of jobs, opens on one sheet that says what is ahead and what to bring, with "Start" at the bottom.
+
+```tsx
+<Screen sheet area="garden">
+  <SheetHeader title="Start jobs" subtitle="3 jobs · About 1 h 30 min" onClose={close} />
+  <Section title="Places">
+    <ListGroup>
+      {round.places.map((p) => <GroupRow key={p.id} title={p.name} subtitle={p.jobs} image={p.photo} />)}
+    </ListGroup>
+  </Section>
+  <Section title="Take">
+    <ChipGroup>{round.tools.map((t) => <Chip key={t} label={t} selected={packed.has(t)} onPress={() => toggle(t)} />)}</ChipGroup>
+  </Section>
+  <Button label="Start" onPress={start} />
+</Screen>
+```
+
+- **It earns its place by saving a walk.** The page tells someone what they need before they are at the far end of the garden without it. A start page that only says "Ready?" is a primer and should be cut.
+- **The header's subtitle is the size of the job** in tags: how many, how long.
+- **One button, "Start".** Nothing on the page has to be done first.
+- This page was cut in Trowel's redesign and put back by its owner: see [what to cut, and what to keep](design-language.md).
+
+### A free-limit sheet
+
+When someone on a free plan reaches its limit, the action they tried opens one small sheet in place of the form: the limit as a plain fact, that nothing of theirs is removed, and one button to see the paid plan.
+
+```tsx
+<Screen sheet area="garden">
+  <SheetHeader title="Free limit reached" onClose={close} />
+  <EmptyState area="garden" title="Free gardens hold 10 plants" line="Yours has 10. Nothing is removed."
+    action={{ label: 'See the subscription', onPress: openPlan }} />
+  {canSearch ? <Button kind="quiet" label="Find a plant by name" onPress={search} /> : null}
+</Screen>
+```
+
+- **Only at the moment it applies.** No banner counts down to the limit, and no page mentions the plan until the person asks for something it holds back ([essence](design-language.md) 12).
+- **A fact, then a reassurance.** "Free gardens hold 10 plants" is the limit; "Nothing is removed" answers the fear. No "Upgrade now", no "Unlock", no list of benefits: the plan's own page does that.
+- **The button says where it goes**: "See the subscription". It opens the plan's page and buys nothing.
+- **If a free route to the same end exists, offer it** as a quiet button under the main one.
+
+### A sheet after an action sheet
+
+An `ActionSheet` row may open a sheet or a form: "Edit plant" from "More" closes the action sheet and slides the edit form up. `onClose` is called before the row's `onPress`, so set the form's state or push its route in `onPress` and nothing more is needed; no timer, no waiting for an animation. This was checked on iPhone in December 2026; if a form fails to appear on Android, say so in charlie's issues rather than adding a delay in the app.

@@ -2,6 +2,8 @@
 
 These are the rules every screen built with charlie follows. When a component or guide does not cover a case, decide it with these. They are one part of the [design language](design-language.md).
 
+What goes on a screen, and how little, is not here: that is the twelve rules of [the essence](design-language.md), which come first when building or reviewing a screen.
+
 ## Mobile first
 
 Charlie is designed for phone apps on iPhone and Android, held in one hand. Every size, spacing and control starts from a phone screen: 48-point touch targets, the main action at the bottom within reach of a thumb, sheets that slide up, and swipe and pull gestures. The components also run on the web through React Native Web, which is how the docs site shows them, but web and tablet layouts are secondary. Check every change on a phone first.
@@ -53,6 +55,8 @@ When the same job is done two ways, people have to learn both, and one of them i
 | Job | The one way |
 |---|---|
 | Add a new thing on a page | One "Add" pill at the top right of the header; the empty state repeats it |
+| Add to one list among several on a page | A dashed `MoreButton` under that list, and no pill for the same thing |
+| Do the one thing a screen or mode is for | The primary `Button`, even when its word is "Done" |
 | Close a sheet or form | `SheetHeader`'s round close button, through one `close()` helper |
 | Ask a question of scope or before a permanent delete | `ChoiceSheet` or `useConfirm`, never the system dialog |
 | Say something happened | A toast from `useToast()` |

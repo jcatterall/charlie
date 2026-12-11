@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import * as ReactNative from 'react-native';
 
-import { BarChart, RangeBar } from '../components/charts';
+import { BarChart, RangeBar, MiniBars } from '../components/charts';
 import { ChartLegend, FigureCard, Meter, SplitBar } from '../components/data';
 import { defaultTheme } from '../theme';
 import { styleOf } from './helpers';
@@ -134,5 +134,14 @@ describe('RangeBar', () => {
     expect(screen.getByText('Now', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByText('12', { includeHiddenElements: true })).toBeNull();
     expect(screen.getByText('00', { includeHiddenElements: true })).toBeTruthy();
+  });
+});
+
+describe('MiniBars', () => {
+  it('draws a bar for each day with some and a hairline for each with none, and is read as one sentence', async () => {
+    await render(<MiniBars area="milk" label="Rain by day" bars={[{ label: 'M', amount: 0 }, { label: 'T', amount: 4 }, { label: 'W', amount: 12 }]} />);
+    expect(screen.getAllByTestId('mini-bar-fill')).toHaveLength(2);
+    expect(screen.getAllByTestId('mini-bar-none')).toHaveLength(1);
+    expect(screen.getByLabelText('Rain by day')).toBeTruthy();
   });
 });

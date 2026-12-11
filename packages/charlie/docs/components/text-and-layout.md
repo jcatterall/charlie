@@ -20,8 +20,22 @@ All text. `variant` sets the size and typeface, `tone` the colour, `weight` a bo
 | `tone` | `Tone` | `'ink'` | The colour: `ink`, `muted`, `subtle`, `ok`, `warn`, `accent`, `danger` or `onPrimary`. |
 | `weight` | `'400' \| '500' \| '600' \| '700'` | none | A bolder or lighter file within the variant's own typeface. |
 | `align` | `'left' \| 'center' \| 'right'` | none | Which side the text lines up on. |
+| `children` | `ReactNode \| RichText` | none | The words. `RichText` runs set some of them in italic (below). |
 
 Other React Native `Text` props, such as `accessibilityRole`, pass through.
+
+### Italic, for botanical names
+
+A plant's genus and species are set in italic; the cultivar, in quotes, stays upright. Pass the line as `RichText`, a string or an array of runs, to `Text` or to any component prop typed `RichText` (`GroupRow` `title` and `subtitle`, `ListRow` `label`, `PhotoTile` `title` and `subtitle`, `Header` `subtitle`):
+
+```tsx
+const rosa: RichText = [{ text: 'Rosa', italic: true }, { text: " 'Compassion'" }];
+
+<GroupRow title="Climbing rose 'Compassion'" subtitle={rosa} onPress={open} />
+<Text variant="secondary" tone="muted">{rosa}</Text>
+```
+
+An italic run takes the italic file for the line's weight, from the theme's `fonts.italic` (Figtree Italic by default, in `fontFiles`). A theme without italic files, and a run in the display face, gets the upright file slanted. The runs are spans of one line, so they wrap together and a screen reader hears plain words; `plainText(rosa)` gives the same words for a label of your own. Italic is for botanical names and titles of works, never for emphasis.
 
 **Do**
 - Use `tone="muted"` for secondary text. Inside a `Block` it picks the colour made for blocks by itself.

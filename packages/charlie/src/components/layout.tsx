@@ -5,7 +5,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { controlSize, pressFade, SheetArea, space, useColors, type Area, type Shape, useTheme } from '../theme';
 import { Block } from './Block';
-import { Button, Chevron, Icon, IconButton, Row, Text, type IconName } from './primitives';
+import { Button, Chevron, Icon, IconButton, Row, Text, type IconName, type RichText } from './primitives';
 
 /** The height of the iPhone's floating tab bar. Android's tab bar is not drawn over the page, so a docked bar there needs no offset. */
 const TAB_BAR = 64;
@@ -172,8 +172,8 @@ export function Notice({ title, message, tone = 'info', action, onDismiss, dismi
   );
 }
 
-/** A page's title, an optional line under it, and room on the right for one or two buttons. */
-export function Header({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
+/** A page's title, an optional line under it (a string, or `RichText` runs with italic), and room on the right for one or two buttons. */
+export function Header({ title, subtitle, right }: { title: string; subtitle?: RichText; right?: ReactNode }) {
   return (
     <Row style={{ marginTop: space.sm }}>
       <View style={{ flex: 1 }}>

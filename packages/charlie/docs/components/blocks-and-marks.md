@@ -117,3 +117,47 @@ A small label that marks something, such as "New" or "Due". Words, never a colou
 | `area` | `Area` | none | Fills the tag with that area's block colour. |
 
 **Do** keep a tag to a word or two: "New", "Due". **Don't** mark something with a coloured dot alone.
+
+## PhotoTile and PhotoGrid
+
+`PhotoTile` is a photo with its caption under it. The frame takes its shape from `aspect` before the photo arrives, so nothing moves when it does. `PhotoGrid` lays tiles out two to a row, and one to a row at very large text sizes.
+
+<!-- example: photo-tiles -->
+
+```tsx
+<PhotoGrid>
+  <PhotoTile source={{ uri: basil.photo }} title="Basil" subtitle="Sown 2 May" area="sow" onPress={open} />
+  <PhotoTile source={null} title="Fern" subtitle="No photo yet" area="sow" onPress={open} />
+</PhotoGrid>
+```
+
+Behind the photo is a placeholder, seen while it loads, if it fails, and when `source` is `null`: with `area`, that area's block with its shape in the corner, as on a `Block`; otherwise the quiet fill. The caption is never laid over the photo, so it reads on any picture. The photo is drawn with React Native's own `Image`, so it needs no native module.
+
+### Props
+
+**PhotoTile**
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `source` | `ImageSourcePropType \| null` | required | The photo: `{ uri }` or a bundled image. `null` draws the placeholder alone. |
+| `title` | `RichText` | none | The caption's first line: a string, or runs with italic for a botanical name. Leave it out under a page whose own title names the photo, so the caption is only its `subtitle`, such as a credit. |
+| `subtitle` | `RichText` | none | A muted second line, a string or runs. |
+| `aspect` | `number` | `1` | The frame's width divided by its height: `1` is square, `4 / 3` landscape. |
+| `area` | `Area` | none | The placeholder takes that area's block, with its shape in the corner. |
+| `onPress` | `() => void` | none | Makes the tile a button. |
+| `label` | `string` | none | What a screen reader says, in place of the title and subtitle. |
+| `size` | `'md' \| 'lg'` | `'md'` | `lg` is for one photo across the page: a heading for its title and a larger corner shape. |
+
+**PhotoGrid**
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `children` | `ReactNode` | required | The `PhotoTile`s to lay out. |
+
+**Do**
+- Give every tile in a grid the same `aspect`, so the captions line up.
+- Name the thing in the `title`: a screen reader skips the photo and reads the caption.
+
+**Don't**
+- Lay words over a photo.
+- Use a photo as the only way to tell two things apart.

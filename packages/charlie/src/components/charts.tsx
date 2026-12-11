@@ -160,3 +160,39 @@ export function RangeBar({ spans, ticks = [], marker, markerLabel = 'Now', label
     </View>
   );
 }
+
+/** The tallest a card's bars are drawn, so a full-width card keeps the grid's one height. */
+const MINI_H = 44;
+
+/**
+ * A small row of bars for the right of a full-width `BlockCard`, such as a week of rain: one bar a day in the area's strong
+ * colour, a hairline for a day with none, and a short label under each. It is a glance, not a chart, so nothing is tapped:
+ * the whole row is read as one sentence, `label`, and the card's own figure says the total.
+ */
+export function MiniBars({ bars, area, label }: {
+  bars: { label: string; amount: number }[];
+  area: Area;
+  /** The row read aloud, such as "Rain by day: today none, Saturday 4 mm". */
+  label: string;
+}) {
+  const color = useColors();
+  const theme = useTheme();
+  const scheme = useScheme();
+  const top = Math.max(1, ...bars.map((b) => b.amount));
+  const ink = areaLook(theme, scheme, area).mark;
+  return (
+    <View accessible accessibilityLabel={label} testID="mini-bars" style={{ flex: 1, maxWidth: '55%', justifyContent: 'flex-end', gap: space.xxs }}>
+      <View style={{ height: MINI_H, flexDirection: 'row', alignItems: 'flex-end', gap: space.xs }}>
+        {bars.map((b, i) => (
+          <View key={i} testID={b.amount > 0 ? 'mini-bar-fill' : 'mini-bar-none'}
+            style={{ flex: 1, height: b.amount > 0 ? Math.max(4, (b.amount / top) * MINI_H) : 2, borderRadius: theme.radius.xs, backgroundColor: b.amount > 0 ? ink : color.onBlockMuted, opacity: b.amount > 0 ? 1 : 0.35 }} />
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', gap: space.xs }}>
+        {bars.map((b, i) => (
+          <Text key={i} variant="axis" align="center" {...oneLine} style={{ flex: 1, color: color.onBlockMuted }}>{b.label}</Text>
+        ))}
+      </View>
+    </View>
+  );
+}

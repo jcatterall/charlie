@@ -1,7 +1,7 @@
 import {
   ActionSheet, Avatar, AvatarStack, BackButton, BarChart, Block, BlockTitle, Button, Card, ChartLegend, ChoiceList, Chip, ChipGroup, createTheme, defaultTheme,
-  Disclosure, EmptyState, Fact, FactRow, FigureCard, FormError, GroupRow, Header, ICONS, Icon, IconButton, IconLine, ListGroup, ListRow, Mark, MarkBadge, Meter,
-  Notice, Pager, RangeBar, Row, SearchField, Segmented, SHAPE_NAMES, SheetArea, SheetHeader, Skeleton, SplitBar, Stack, StepList, Stepper, StepperRow, SwitchRow,
+  Disclosure, EmptyState, Fact, FactRow, FigureCard, FormError, GroupRow, Header, ICONS, Icon, IconButton, IconLine, ListGroup, ListRow, Mark, MarkBadge, MenuTile, Meter,
+  MoreButton, Notice, Pager, PhotoGrid, PhotoTile, RangeBar, Row, SearchField, Segmented, SHAPE_NAMES, SheetArea, SheetHeader, Skeleton, SplitBar, Stack, StepList, Stepper, StepperRow, SwitchRow,
   swatches, Tag, Text, TextField, ThemeProvider, Tile, Timeline, TimelineItem, TimelineNow, ToastBar, useToast, WeekStrip, radius, space, useColors,
   type IconName, type SwatchName, type TypeVariant,
 } from '@jcatterall/charlie';
@@ -53,6 +53,20 @@ function ButtonKinds() {
         <Button label="Delete" kind="destructive" size="sm" onPress={() => {}} />
         <Button label="Done" kind="ok" size="sm" onPress={() => {}} />
         <Button label="Disabled" size="sm" disabled onPress={() => {}} />
+      </Wrap>
+    </Stack>
+  );
+}
+
+function ButtonLoading() {
+  const [saving, setSaving] = useState(false);
+  const save = () => { setSaving(true); setTimeout(() => setSaving(false), 2000); };
+  return (
+    <Stack>
+      <Button label="Save plant" loading={saving} onPress={save} />
+      <Wrap>
+        <Button label="Saving" loading onPress={() => {}} />
+        <Button label="Add" kind="secondary" size="sm" loading onPress={() => {}} />
       </Wrap>
     </Stack>
   );
@@ -189,6 +203,66 @@ function ListGroupExample() {
   );
 }
 
+/** A drawn stand-in for a photo, so the examples need no network. */
+const LEAVES = require('../assets/leaves.png');
+
+function ListPhotos() {
+  return (
+    <ListGroup>
+      <GroupRow title="Basil" subtitle="Sown 2 May" image={LEAVES} area="pea" onPress={() => {}} />
+      <GroupRow title="Fern" subtitle="No photo yet" image={null} area="pea" onPress={() => {}} />
+      <GroupRow title="Moss" subtitle="No photo yet, and no area" image={null} onPress={() => {}} />
+    </ListGroup>
+  );
+}
+
+function ListTrailing() {
+  const toast = useToast();
+  return (
+    <ListGroup>
+      <GroupRow title="Basil" subtitle="Tap the row to add" area="pea" chevron={false} label="Add basil" onPress={() => toast({ message: 'Basil added', area: 'pea' })} />
+      <GroupRow title="Fern" subtitle="Tap the row to open" image={LEAVES} area="pea" onPress={() => {}}
+        trailing={<Button label="Add" size="sm" kind="secondary" accessibilityLabel="Add fern" onPress={() => toast({ message: 'Fern added', area: 'pea' })} />} />
+    </ListGroup>
+  );
+}
+
+function MoreButtonExample() {
+  return (
+    <Stack>
+      <ListGroup>
+        <GroupRow title="Basil" subtitle="Every 3 days" area="milk" onPress={() => {}} />
+        <GroupRow title="Fern" subtitle="Every week" area="milk" onPress={() => {}} />
+      </ListGroup>
+      <MoreButton label="Add plant" onPress={() => {}} />
+      <MoreButton label="View more" icon="more" accessibilityLabel="View more plants" onPress={() => {}} />
+    </Stack>
+  );
+}
+
+function MenuTiles() {
+  return (
+    <Stack>
+      <MenuTile icon="note" title="Notes" line="3 this week" area="butter" onPress={() => {}} />
+      <MenuTile icon="calendar" title="Calendar" line="Next: seed swap, Sat 10:00" area="lilac" onPress={() => {}} />
+      <MenuTile icon="settings" title="Settings" line="Units and reminders" onPress={() => {}} />
+    </Stack>
+  );
+}
+
+function PhotoTiles() {
+  return (
+    <Stack gap="xl">
+      <PhotoGrid>
+        <PhotoTile source={LEAVES} title="Basil" subtitle="Sown 2 May" area="pea" onPress={() => {}} />
+        <PhotoTile source={null} title="Fern" subtitle="No photo yet" area="pea" onPress={() => {}} />
+        <PhotoTile source={null} title="Moss" subtitle="No photo, no area" />
+      </PhotoGrid>
+      <PhotoTile source={null} title="Greenhouse" subtitle="The large size, at 16 to 9" area="milk" aspect={16 / 9} size="lg" />
+    </Stack>
+  );
+}
+
 function EmptyStateExample() {
   return <EmptyState art="round" area="apricot" title="No routines yet" line="Anything that comes round again." action={{ label: 'Add routine', onPress: () => {} }} />;
 }
@@ -264,6 +338,16 @@ function Tiles() {
     <Row>
       {['Wet', 'Dry'].map((t) => <Tile key={t} title={t} area="milk" fill selected={picked === t} onPress={() => setPicked(t)} />)}
       <Tile title="Log" area="marmalade" fill onPress={() => {}} />
+    </Row>
+  );
+}
+
+function TilesPhoto() {
+  const [picked, setPicked] = useState<string | null>('Basil');
+  return (
+    <Row>
+      <Tile title="Basil" subtitle="Herb" image={LEAVES} fill selected={picked === 'Basil'} onPress={() => setPicked('Basil')} />
+      <Tile title="Fern" subtitle="No photo yet" image={null} fill selected={picked === 'Fern'} onPress={() => setPicked('Fern')} />
     </Row>
   );
 }
@@ -661,6 +745,7 @@ function PatternDashboard() {
 /** The live examples the docs' Markdown asks for with `<!-- example: name -->`. */
 export const examples: Record<string, ComponentType> = {
   'button-kinds': ButtonKinds,
+  'button-loading': ButtonLoading,
   chips: Chips,
   segmented: SegmentedExample,
   'text-variants': TextVariants,
@@ -670,6 +755,11 @@ export const examples: Record<string, ComponentType> = {
   marks: Marks,
   swatches: Swatches,
   'list-group': ListGroupExample,
+  'list-photos': ListPhotos,
+  'list-trailing': ListTrailing,
+  'more-button': MoreButtonExample,
+  'menu-tiles': MenuTiles,
+  'photo-tiles': PhotoTiles,
   'empty-state': EmptyStateExample,
   toast: Toast,
   'step-list': StepListExample,
@@ -681,6 +771,7 @@ export const examples: Record<string, ComponentType> = {
   tags: Tags,
   'choice-list': ChoiceListExample,
   tiles: Tiles,
+  'tiles-photo': TilesPhoto,
   'sheet-header': SheetHeaderExample,
   'do-dont-colour': DoDontColour,
   icons: Icons,

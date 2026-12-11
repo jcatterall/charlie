@@ -34,6 +34,7 @@ Charlie's voice is a capable friend who respects your time: plain, calm and brie
 | Empty page | What is missing and for when | "No plants yet" |
 | Confirm question | The action as a question, then what happens | "Delete this plant?" / "This cannot be undone." |
 | Back link | Where it goes | "Settings" (read as "Back to Settings") |
+| A row's second line | Two or three short tags joined by " · ", never a sentence | "Back border · Until 6 Mar" |
 
 ## In code
 
@@ -64,6 +65,7 @@ ask({ title: 'Delete this plant?', message: 'Its history is deleted too. This ca
 | A guess | "Around 20:30" | "20:30" |
 | Field label | "Note" | "Note (optional)", "Add a note here" |
 | Link back | "Plants" | "Back", "Go back" |
+| Second line | "7 plants · 1 job this week" | "There is 1 job to do here this week" |
 
 ## One noun per thing
 
@@ -79,3 +81,5 @@ Write each kind of value one way, from one helper: a duration as "2h 44m", a mom
 - Show a raw error message or code.
 - Show an example value in a field, which reads as a real one.
 - Use "OK", "Submit", "Yes" or "No" as button labels.
+- Explain the app, offer something or comment on it in the middle of a page. See [the essence](design-language.md), rule 12.
+- Repeat in a sheet's first row what its header already says.
