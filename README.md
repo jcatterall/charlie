@@ -1,6 +1,10 @@
 # charlie
 
-**Soft Blocks**: a mobile-first, themeable, accessible design system for Expo and React Native apps, published as [`@jcatterall/charlie`](packages/charlie/README.md).
+**Soft Blocks**: a mobile-first, themeable, accessible design system for Expo and React Native apps, published as [`@jcatterall/charlie`](packages/charlie/README.md). The version in this repository is 0.3.0.
+
+```bash
+npm install @jcatterall/charlie react-native-sortables@^1.10
+```
 
 - **Docs**: https://jamescatterall.dev/charlie (source in [`packages/charlie/docs`](packages/charlie/docs))
 - **Changelog**: [`packages/charlie/CHANGELOG.md`](packages/charlie/CHANGELOG.md)
@@ -12,6 +16,8 @@
 packages/charlie/      the published package
   src/theme/           createTheme, palettes, swatches, tokens, contrast check
   src/components/      every component
+  src/grid.ts          the card grid's rules, the @jcatterall/charlie/grid entry
+  src/widgets.ts       values for home-screen widgets, the @jcatterall/charlie/widgets entry
   src/assets/marks/    the built-in shapes, drawn by bin/marks.mjs
   src/__tests__/       Jest tests, one file per group
   eslint/              the screens lint config apps extend
@@ -20,6 +26,7 @@ packages/charlie/      the published package
   docs/                every docs page, shipped in the package
   type-tests/          compiled-only checks of the public types
 apps/docs/             the docs site: an Expo Router app exported as static web pages
+  src/examples*.tsx    the live examples the docs pages show
 ```
 
 ## Commands
@@ -44,4 +51,4 @@ npm run lint
 npm run docs
 ```
 
-`npm run docs` serves the docs site locally. `npm run build` builds the package into `packages/charlie/lib`.
+`npm run docs` serves the docs site locally, and `npm run docs:export` exports it as static pages. `npm run build` builds the package into `packages/charlie/lib`.

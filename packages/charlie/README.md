@@ -10,11 +10,11 @@ Soft coloured blocks, one shape per kind of thing, two typefaces, pill buttons a
 ## Install
 
 ```bash
-npm install @jcatterall/charlie
+npm install @jcatterall/charlie react-native-sortables@^1.10
 npx expo install react-native-reanimated react-native-worklets react-native-gesture-handler react-native-safe-area-context expo-symbols expo-font @expo-google-fonts/bricolage-grotesque @expo-google-fonts/figtree
 ```
 
-Needs Expo SDK 58 or later.
+This is version 0.3.0. It needs Expo SDK 58 or later, and a `GestureHandlerRootView` at the app's root. `react-native-sortables` draws the card grid; the main entry exports it, so install it even if you never show a grid. Upgrading from 0.2.1? See [Upgrading from 0.2.1 to 0.3.0](docs/migrating.md).
 
 ## Use
 
@@ -52,8 +52,10 @@ Read [Getting started](docs/getting-started.md) for fonts, toasts, the lint conf
 
 | | |
 |---|---|
-| Theming | `createTheme`, `ThemeProvider`, typed areas, 17 swatches, brand overrides |
-| Components | Text, layout, cards, blocks, buttons, chips, segmented, tiles, fields, search, steppers, switches, lists, disclosures, screens, sheets, toasts, notices, skeletons, empty states, figure cards, meters, bar charts, range bars, timelines, avatars, week strips |
+| Theming | `createTheme`, `ThemeProvider`, typed areas, 21 swatches, eight shapes and your own, brand, type, corner and shadow overrides |
+| Components | Text with italic runs, layout, cards, blocks, buttons, chips, segmented, tiles, fields, search, steppers, switches, lists, disclosures, menu tiles, photos, screens, sheets, action sheets, toasts you can swipe away, notices, spinners, skeletons, empty states, figure cards, meters, split bars, bar charts, mini bars, range bars, timelines, avatars, week strips, and a card grid people arrange themselves |
+| Behaviour | 48-point touch targets; text wraps and is never cut off; a still version of every animation under Reduce Motion; rows with no action read as one sentence; `Screen` handles the keyboard |
+| Other entries | `@jcatterall/charlie/grid` (the card grid's rules as plain functions), `@jcatterall/charlie/widgets` (colours, shapes and fonts for home-screen widgets), `@jcatterall/charlie/fonts` |
 | Design language | Principles, wording, layout, colour, motion, feedback, data display, forms, empty states and accessibility, each with do and don't examples, and whole-screen patterns |
 | Checks | `checkThemeContrast`, `@jcatterall/charlie/eslint` |
 | Tools | `npx charlie marks` (shape PNGs), `npx charlie skill` (Claude skill) |
