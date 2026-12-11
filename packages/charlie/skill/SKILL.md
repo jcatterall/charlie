@@ -72,19 +72,21 @@ An **area** is one kind of thing the app tracks or shows. It has a block colour,
 | Text | `Text` with `variant` and `tone`; never a font size, weight or colour in a style. A botanical name is `RichText` runs, the genus and species `italic: true`, passed to `Text` or a row's `title`/`subtitle` |
 | Layout | `Stack`, `Row`, `Grow` |
 | A surface for mixed content or a chart | `Card` |
-| Something to tap or glance at, in an area's colour | `Block` with `BlockTitle` |
+| Something to tap or glance at, in an area's colour | `Block` with `BlockTitle`; `actions` offers a screen reader its inner button and long press |
+| Cards a person arranges on a home page | `BlockGrid` of `BlockCard`s, with `EditBar` while editing; cards move by dragging only, and a screen reader moves them with "Move earlier" and "Move later" |
+| A thing with no picture of its own | `shape="dot"` on any `shape` prop |
 | An area's shape | `Mark`, or `MarkBadge` on a patch of its colour |
 | A list of like rows | `ListGroup` of `GroupRow` (with `image` for a row's photo, `trailing` for a small button at its end, `chevron={false}` when its tap adds rather than opens) or `ListRow`; `Disclosure` for a row that opens detail in place |
 | A row that adds to a list or grid, or opens the rest of it | `MoreButton` (`icon="more"` for "View more") |
 | A few places to go, on a menu sheet | `MenuTile` |
 | A photo with a caption | `PhotoTile`, in a `PhotoGrid` for several |
 | Events in order, past or to come | `Timeline` of `TimelineItem`, with `TimelineNow` between |
-| Actions | `Button` (`primary`, `secondary`, `quiet`, `danger`, `destructive`; `loading` while its action is under way), `IconButton`; `ActionSheet` for the rest, from a "More" button |
+| Actions | `Button` (`primary`, `secondary`, `quiet`, `danger`, `destructive`, `ok`, `warn`; `icon` for a symbol before the words; `loading` while its action is under way), `IconButton`; `ActionSheet` for the rest, from a "More" button |
 | Pick one of a few | `Chip` in `ChipGroup`, `Segmented`, `Tile` with `selected` (and `image` to choose by photo), `ChoiceList` |
-| On or off | `SwitchRow` |
+| On or off | `SwitchRow`: a filled row on its own, never inside a `ListGroup` |
 | Typing | `TextField` (required: `title` above; `optional`: named inside); `SearchField` to filter a list |
 | A day this week | `WeekStrip`, with `Pager` to change week |
-| A number | `Stepper`, `StepperRow` |
+| A number | `Stepper` (always with a `label` naming what it sets; `less` and `more` for what one tap does), `StepperRow` |
 | A form is missing something | `FormError` above the main button |
 | Something happened | `useToast()` with `area` and `undo` |
 | Ask before a permanent delete | `useConfirm()` |
@@ -96,7 +98,7 @@ An **area** is one kind of thing the app tracks or shows. It has a block colour,
 | One figure | `FigureCard`, always with its `comparison` |
 | Progress against the person's own goal | `Meter` |
 | Parts of a whole | `SplitBar` |
-| Figures over time | `BarChart` on a `Card`, with `ChartLegend`, and a list of the same figures |
+| Figures over time | `BarChart` on a `Card`, with `ChartLegend`, and a list of the same figures; `MiniBars` for a week of small bars on a full-width card |
 | Spans along a day or other stretch | `RangeBar` |
 | A person | `Avatar`, `AvatarStack`, with the name in words nearby |
 | A small label | `Tag` |
@@ -148,6 +150,9 @@ Top to bottom: `SheetHeader`; the one choice that matters, large (`Tile` or `Ste
 - **48-point touch targets.** A smaller control uses `hitSlop` to reach 48.
 - **Colour is never the only signal.** Add an outline, a tick, a shape or a word.
 - **Every tappable thing has a role and a label that makes sense alone**: "More water", not "+".
+- **Only controls are buttons.** A row or block with no `onPress` is one plain stop read as a sentence; never make it a disabled button. A swipe is never the only way: `GroupRow onRemove` also offers Remove.
+- **Leave the keyboard to `Screen`.** It pads the page, keeps a pinned footer above the keyboard and scrolls a focused field into view. Never add a `KeyboardAvoidingView`.
+- **Keep a `GestureHandlerRootView` at the app's root.** Toasts are swiped away, rows swiped to remove and grid cards dragged through it.
 - **Text scales and wraps.** Never cut it off with an ellipsis or fix a height around it. No `numberOfLines` limits. A short line on a card of fixed height uses `useOneLine()`, which shrinks it to fit at usual sizes and lets it wrap at the largest; at 1.6 times the usual size, side-by-side things stack (`useStacked`).
 - **A state is a shape and words**: overdue is `TimelineItem kind="overdue"` with "Was due 08:00", never red.
 - **Contrast is tested, not judged by eye**: `checkThemeContrast(theme)`.
