@@ -31,6 +31,8 @@ Some charlie components pass information down through React context, and an app'
 | `OnBlock` | `Block` | Secondary text inside a block takes the page's colour, not the one made for blocks |
 | `BottomOverlay` | the app, around its pages | Pages stop leaving room for a bar floating over the bottom, so the last card hides under it |
 | `ScrollRefContext` | `Screen` | A card dragged near the edge no longer scrolls the page |
+| `DockSpace` | the app, around its pages | A toast no longer moves above a page's docked bar, and covers its Done |
+| `UnderSheet` | the app, while a sheet is open | Pages under the sheet stay reachable by a screen reader |
 
 ```ts
 // The app's old tokens file

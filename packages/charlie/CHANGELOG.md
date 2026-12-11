@@ -26,6 +26,10 @@ Chuckleberry's current controls become charlie's base look and behaviour (the ow
 - `TextField`: `next` and `ref` (from `useFieldRef()`) hand the keyboard on; `autoFocus`; `kind="otherName"` for someone else's name, never filled in or autocorrected.
 - `announce(text)` and `useSayChange(text)`, which say an outcome through VoiceOver or TalkBack.
 - `switchLook(color, value)`, the colours of `SwitchRow`'s drawn switch.
+- `DockSpace`, told a page's docked bar height while it shows, so the app can draw a toast above the bar.
+- `UnderSheet` and `UnderSheetHidden`: while a sheet is open, every `Screen` under it (and the tab bar on Android) is hidden from screen readers.
+- `useSpokenTitle()`, a ref for a sheet's title that moves a screen reader to it once the sheet has opened. `SheetHeader` and `ChoiceSheet` use it.
+- `SheetHeader` without a `title` shows only its close button.
 
 ### Changed
 
@@ -39,6 +43,14 @@ Chuckleberry's current controls become charlie's base look and behaviour (the ow
 - `FormError` has an alert icon and is announced on iPhone too.
 - A scrolling `ChipGroup` is as tall as a chip's tap area, so its edge cuts no touch off.
 - `Chevron` uses Material's `keyboard_arrow_up` and `keyboard_arrow_down` on Android and the web.
+- `Screen` handles the keyboard itself on both phones: the page is padded by what the keyboard covers, so a pinned footer rides above it and a focused field is scrolled into view with room for the button under it. Dragging the page, or a tap on the empty part of a pinned header or footer, closes the keyboard. The page's scroll view no longer sets `automaticallyAdjustKeyboardInsets`.
+- `Screen` lifts a pinned `footer` above `BottomOverlay`, and on a pushed page clears the home indicator under it; a page with no tab bar scrolls clear of the overlay and the home indicator.
+- `ChoiceSheet` closes the keyboard as it opens and cancels on VoiceOver's two-finger scrub. Its dimmed backdrop is no longer a screen-reader stop named "Cancel"; a tap on it still cancels.
+- `Header`'s title grows to twice its size at most. `Section`'s heading is ink rather than muted, a step stronger than a field label.
+- `WarningBanner` without `onPress` is a plain alert, not a disabled button.
+- `ListRow` and `GroupRow` with no `onPress` are one plain stop read as a sentence ("Longest gap, 3h, Tue, 00:53"), not a disabled button. A `GroupRow` that opens something is named by its title, detail and value unless given a `label`.
+- A `GroupRow` with `onRemove` and no `onPress` shows a red "Remove" button at its end, so the swipe is never the only way.
+- At the largest text sizes `ListRow` puts its value under its label.
 
 ## [0.2.1] - 2026-12-08
 
