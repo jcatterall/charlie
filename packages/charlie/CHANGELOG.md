@@ -26,6 +26,12 @@ Chuckleberry's current controls become charlie's base look and behaviour (the ow
 - `TextField`: `next` and `ref` (from `useFieldRef()`) hand the keyboard on; `autoFocus`; `kind="otherName"` for someone else's name, never filled in or autocorrected.
 - `announce(text)` and `useSayChange(text)`, which say an outcome through VoiceOver or TalkBack.
 - `switchLook(color, value)`, the colours of `SwitchRow`'s drawn switch.
+- `shape="dot"`: a plain dot for a thing with no picture of its own, such as an activity with no icon. A `Block` with it leaves its corner empty.
+- `Block actions` and `spokenActions(actions)`: jobs a screen reader offers on a block, for a button inside it or its long press. Type `SpokenAction`.
+- `ChoiceList`: an option's third item is a muted line under its label, and `mark="tick"` draws no circles and a tick at the end of the chosen row, for rows whose second line is a status.
+- `EmptyState art="play"` (things people make for themselves), and `shapes`, the three pictures the `day`, `move` and `play` drawings show.
+- `ToastBar onDismiss`: the bar can be swiped away, down or to either side, and offers Dismiss to a screen reader and VoiceOver's two-finger scrub. A swipe never presses a button. With Reduce Motion on it leaves and returns with no animation.
+- `ToastProvider held`, which stops a toast's time while something covers it. `useLife(id, lifeMs, held, onEnd)` and `useScreenReader()`, the clock and the screen-reader check the provider uses.
 
 ### Changed
 
@@ -39,6 +45,13 @@ Chuckleberry's current controls become charlie's base look and behaviour (the ow
 - `FormError` has an alert icon and is announced on iPhone too.
 - A scrolling `ChipGroup` is as tall as a chip's tap area, so its edge cuts no touch off.
 - `Chevron` uses Material's `keyboard_arrow_up` and `keyboard_arrow_down` on Android and the web.
+- **`ToastBar` needs a `GestureHandlerRootView` above it when given `onDismiss`, as `ToastProvider` gives it**, which the getting-started guide already sets up. Tests that import charlie need `jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'))`, because the gesture library is now loaded with the package.
+- The toast is the `bar` colour with `onBar` text and a faint edge, rather than `primary`. It is announced when it appears ("Entry saved. Undo available"), queued after what the screen reader is saying, rather than as a live region, and its message offers each button as an action.
+- `ToastProvider`: a toast stays as long as the phone's own setting asks when that is longer (Android's "Time to take action"). With a screen reader on, a toast with a button stays until it is used, dismissed or replaced, rather than three times as long, and shows no countdown.
+- `ChoiceList`: the empty ring is the `outline` colour, and a row has no `accessibilityLabel` of its own, so a screen reader reads its detail line too.
+- `Tile` is read with its second line ("Morning, 06:00"), and a choice not chosen has an `outline` edge.
+- `IconLine` that goes nowhere is one plain stop rather than a disabled button, which a screen reader called "dimmed".
+- `Fact inline` starts at the left and wraps at the largest text sizes, rather than shrinking out of sight.
 
 ## [0.2.1] - 2026-12-08
 

@@ -25,9 +25,13 @@ toast({ message: 'Basil watered', detail: '250 ml', area: 'water', undo: () => d
 
 - `undo` adds an Undo button. If it throws, a "Could not undo" toast follows.
 - `actions` adds one more button, such as "Note". Two buttons at most.
-- `offset` on `ToastProvider` lifts toasts clear of a tab bar.
-- A screen reader announces every toast, and while one is on, toasts stay three times as long.
-- With Reduce Motion on, the toast appears in place, without the draining line that shows the time left.
+- `offset` on `ToastProvider` lifts toasts clear of a tab bar. `held` stops a toast's time while something covers it, such as a sheet; it starts again from full when let go.
+- A toast can be swiped away, down or to either side. It follows the finger and leaves past a third of its width, 40 points down or a quick flick; a shorter drag springs back. A swipe never presses a button. Swiping needs the `GestureHandlerRootView` from [Getting started](../getting-started.md).
+- A screen reader announces every toast ("Basil watered. Undo available"), and its message offers each button and Dismiss as actions. While a screen reader is on, a toast with a button stays until it is used, dismissed or replaced.
+- A toast stays longer where the phone asks for more time to act, such as Android's "Time to take action".
+- With Reduce Motion on, the toast appears in place, without the draining line that shows the time left, and a swipe takes it away at once.
+
+`ToastBar` is the bar alone, for a provider of your own: give it `onDismiss` to make it swipeable. `useLife(id, lifeMs, held, onEnd)` is the clock `ToastProvider` uses, and `useScreenReader()` says whether VoiceOver or TalkBack is on.
 
 **Do** say what happened: "Basil watered", "Plant deleted". **Don't** say "Success!" or use an exclamation mark.
 
@@ -56,6 +60,10 @@ What a page shows when it has nothing to list: a still drawing on a block, what 
   action={{ label: 'Add plant', onPress: add }} />
 ```
 
-`area` is required: the drawing sits on that area's colour. The drawings are `day`, `trend`, `round`, `month`, `sheets`, `wait` and `move`; leave `art` out for three of the area's shapes. They are drawn from the app's own shapes, so they suit any theme.
+`area` is required: the drawing sits on that area's colour. The drawings are `day`, `trend`, `round`, `month`, `sheets`, `wait`, `move` and `play` (things people make for themselves); leave `art` out for three of the area's shapes. They are drawn from the app's own shapes, so they suit any theme. `day`, `move` and `play` draw the shapes of the theme's first three areas, or the three you give as `shapes`, left to right; `play` draws the middle one large:
+
+```tsx
+<EmptyState art="play" area="sky" shapes={['bath', 'tummy', 'book']} title="No activities yet" />
+```
 
 **Do** say what is missing and for when: "No plants yet", "Nothing watered this week". **Don't** show sample entries, empty charts or rows of zeros, or tell people what they have not done.
