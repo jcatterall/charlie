@@ -53,7 +53,8 @@ Read [Getting started](docs/getting-started.md) for fonts, toasts, the lint conf
 | | |
 |---|---|
 | Theming | `createTheme`, `ThemeProvider`, typed areas, 17 swatches, brand overrides |
-| Components | Text, layout, cards, blocks, buttons, chips, segmented, tiles, fields, steppers, switches, lists, screens, sheets, toasts, skeletons, empty states |
+| Components | Text, layout, cards, blocks, buttons, chips, segmented, tiles, fields, search, steppers, switches, lists, disclosures, screens, sheets, toasts, notices, skeletons, empty states, figure cards, meters, bar charts, range bars, timelines, avatars, week strips |
+| Design language | Principles, wording, layout, colour, motion, feedback, data display, forms, empty states and accessibility, each with do and don't examples, and whole-screen patterns |
 | Checks | `checkThemeContrast`, `@jcatterall/charlie/eslint` |
 | Tools | `npx charlie marks` (shape PNGs), `npx charlie skill` (Claude skill) |
 

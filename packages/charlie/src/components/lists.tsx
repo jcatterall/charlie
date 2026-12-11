@@ -1,20 +1,21 @@
-import { Children, useRef, type ReactNode } from 'react';
-import { type AccessibilityActionEvent, Pressable, View } from 'react-native';
+import { Children, useRef, useState, type ReactNode } from 'react';
+import { type AccessibilityActionEvent, Image, Pressable, View, type ImageSourcePropType } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
+import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 
-import { pressFade, rowHeight, space, touch, useColors, type Area, type Shape, useTheme } from '../theme';
-import { MarkBadge } from './Mark';
-import { Chevron, Icon, Text, useStacked } from './primitives';
+import { duration, pressFade, rowHeight, space, touch, useColors, useOptionalArea, type Area, type Shape, useTheme } from '../theme';
+import { Mark, MarkBadge } from './Mark';
+import { Chevron, Icon, plainText, Text, useStacked, type RichText } from './primitives';
 
 /** The parts of a row as one spoken sentence, leaving out any it lacks: "Longest gap, 3h, Tue 00:53". */
-const said = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(', ');
+const said = (...parts: (RichText | undefined)[]) => parts.filter((p): p is RichText => !!p && p.length > 0).map(plainText).join(', ');
 
 /**
  * A label on the left and a value on the right, tappable when `onPress` is given. `detail` is a grey line under the label, such
  * as when. At the largest text sizes the value goes under the label, so neither breaks mid-word. A row that only tells is read
  * as one sentence ("Units, Metric, ml and kg"), never as a button switched off.
  */
-export function ListRow({ label, value, detail, onPress, children }: { label: string; value?: string; detail?: string; onPress?: () => void; children?: ReactNode }) {
+export function ListRow({ label, value, detail, onPress, children }: { label: RichText; value?: string; detail?: string; onPress?: () => void; children?: ReactNode }) {
   const { radius } = useTheme();
   const color = useColors();
   const stacked = useStacked();
@@ -58,57 +59,118 @@ export function ListGroup({ children }: { children: ReactNode }) {
 }
 
 /**
- * One row in a `ListGroup`: an area's badge (or a colour dot), a title, an optional detail line and value, and an arrow when
- * it opens something. A screen reader hears the row as one sentence: "Bottle, 120 ml, 09:10".
+ * One row in a `ListGroup`: an area's badge (or a colour dot, or with `image` a small photo), a title, an optional detail line
+ * and value, and an arrow when it opens something. A screen reader hears the row as one sentence: "Bottle, 120 ml, 09:10".
+ * `trailing` puts a small control, such as a button, at the row's end in place of the value.
  *
  * With `onRemove` the row can be swiped left to remove it, and a screen reader gets "Remove" as an action. A row that opens
  * nothing also shows "Remove" as a button at its end, so the swipe is never the only way; one that opens something has its
  * delete inside what it opens.
  */
-export function GroupRow({ title, subtitle, area, shape, tint, value, onPress, label, onRemove }: {
-  title: string; subtitle?: string; area?: Area; tint?: string; value?: string; onPress?: () => void;
+export function GroupRow({ title, subtitle, area, shape, tint, image, value, onPress, label, onRemove, chevron = !!onPress, trailing }: {
+  /** A string, or `RichText` runs to set a botanical name's genus and species in italic. */
+  title: RichText; subtitle?: RichText; area?: Area; tint?: string; value?: string; onPress?: () => void;
   /** What a screen reader says for the row, in place of its title, detail and value. */
   label?: string;
+  /**
+   * A small photo of the row's thing, in place of the badge. Pass null for a row with no photo yet: it keeps the photo's
+   * space, filled quietly or with the area's block and shape, so the rows of a list stay in line.
+   */
+  image?: ImageSourcePropType | null;
   /** A picture on the area's badge in place of the area's own shape. */
   shape?: Shape;
+  /** The arrow at the row's end. Shown when `onPress` is given; pass false for a row whose tap adds or does something rather than opening a page. */
+  chevron?: boolean;
+  /** A small control at the row's end in place of `value`, such as `<Button size="sm">`. It is reached separately from the row. */
+  trailing?: ReactNode;
   /** Removes the row's item. Show a toast with Undo, so nothing is asked first. A promise that rejects puts the row back. */
   onRemove?: () => void | Promise<unknown>;
 }) {
   const color = useColors();
   const shown = !!onRemove && !onPress;
-  const box = { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: space.sm } as const;
+  const box = { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingLeft: space.lg, paddingRight: trailing ? 0 : space.lg, paddingVertical: space.sm,
+    flex: trailing || shown ? 1 : undefined } as const;
+  const spoken = label ?? said(title, subtitle, trailing ? undefined : value);
   const actions = {
     accessibilityActions: onRemove ? [{ name: 'remove', label: 'Remove' }] : undefined,
     onAccessibilityAction: onRemove ? (e: AccessibilityActionEvent) => { if (e.nativeEvent.actionName === 'remove') Promise.resolve(onRemove()).catch(() => {}); } : undefined,
   };
   const inside = (
     <>
-      {area ? <MarkBadge area={area} shape={shape} /> : tint ? <Dot tint={tint} /> : null}
+      {image !== undefined ? <Thumb image={image} area={area} shape={shape} /> : area ? <MarkBadge area={area} shape={shape} /> : tint ? <Dot tint={tint} /> : null}
       <View style={{ flex: 1 }}>
         <Text variant="bodyStrong">{title}</Text>
         {subtitle ? <Text variant="secondary" tone="muted">{subtitle}</Text> : null}
       </View>
-      {value ? <Text tone="muted">{value}</Text> : null}
-      {onPress ? <Chevron /> : null}
+      {value && !trailing ? <Text tone="muted">{value}</Text> : null}
+      {chevron ? <Chevron /> : null}
     </>
   );
   // A row that opens nothing is plain text read as one stop, never a button switched off.
   const main = onPress ? (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label ?? said(title, subtitle, value)} {...actions}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={spoken} {...actions}
       style={({ pressed }) => ({ ...box, backgroundColor: pressed ? color.fill : 'transparent' })}>
       {inside}
     </Pressable>
-  ) : <View accessible accessibilityLabel={label ?? said(title, subtitle, value)} {...actions} style={shown ? { ...box, flex: 1 } : box}>{inside}</View>;
-  const row = shown ? (
+  ) : <View accessible accessibilityLabel={spoken} {...actions} style={box}>{inside}</View>;
+  const remove = shown ? (
+    <Pressable onPress={() => { Promise.resolve(onRemove()).catch(() => {}); }} accessibilityRole="button" accessibilityLabel={`Remove ${plainText(title)}`}
+      style={({ pressed }) => ({ minHeight: touch, minWidth: touch, justifyContent: 'center', paddingHorizontal: space.lg, opacity: pressed ? pressFade.medium : 1 })}>
+      <Text variant="bodyStrong" tone="danger">Remove</Text>
+    </Pressable>
+  ) : null;
+  // The control sits beside the row's own button, not inside it, so each is reached and tapped on its own.
+  const whole = trailing ? (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingRight: remove ? 0 : space.lg }}>
+      {main}
+      <View testID="row-trailing">{trailing}</View>
+      {remove}
+    </View>
+  ) : remove ? (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       {main}
-      <Pressable onPress={() => { Promise.resolve(onRemove()).catch(() => {}); }} accessibilityRole="button" accessibilityLabel={`Remove ${title}`}
-        style={({ pressed }) => ({ minHeight: touch, minWidth: touch, justifyContent: 'center', paddingHorizontal: space.lg, opacity: pressed ? pressFade.medium : 1 })}>
-        <Text variant="bodyStrong" tone="danger">Remove</Text>
-      </Pressable>
+      {remove}
     </View>
   ) : main;
-  return onRemove ? <SwipeToRemove onRemove={onRemove}>{row}</SwipeToRemove> : row;
+  return onRemove ? <SwipeToRemove onRemove={onRemove}>{whole}</SwipeToRemove> : whole;
+}
+
+/**
+ * A row that opens more detail under itself, in place, for something most people will not need: the fine print of a
+ * setting, the steps behind a figure. It is announced as expanded or collapsed and its arrow turns. The detail fades in
+ * quickly; with Reduce Motion on it is simply there. Use it alone or as a row of a `ListGroup`. Leave `open` out to let
+ * it keep its own state.
+ */
+export function Disclosure({ title, detail, children, open, onChange, defaultOpen = false }: {
+  title: string;
+  /** A grey line under the title, shown open or closed. */
+  detail?: string;
+  children: ReactNode;
+  open?: boolean; onChange?: (open: boolean) => void; defaultOpen?: boolean;
+}) {
+  const color = useColors();
+  const still = useReducedMotion();
+  const [own, setOwn] = useState(defaultOpen);
+  const shown = open ?? own;
+  const toggle = () => { setOwn(!shown); onChange?.(!shown); };
+  return (
+    <View>
+      <Pressable onPress={toggle} accessibilityRole="button" accessibilityLabel={title} accessibilityHint={detail} accessibilityState={{ expanded: shown }}
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: space.sm,
+          backgroundColor: pressed ? color.fill : 'transparent' })}>
+        <View style={{ flex: 1 }}>
+          <Text variant="bodyStrong">{title}</Text>
+          {detail ? <Text variant="secondary" tone="muted">{detail}</Text> : null}
+        </View>
+        <Chevron direction={shown ? 'up' : 'down'} />
+      </Pressable>
+      {shown ? (
+        <Animated.View testID="disclosure-detail" entering={still ? undefined : FadeIn.duration(duration.quick)} style={{ paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.sm }}>
+          {children}
+        </Animated.View>
+      ) : null}
+    </View>
+  );
 }
 
 /** How far a row must be pulled before letting go removes it; short of this it slides back. */
@@ -135,6 +197,21 @@ function SwipeToRemove({ onRemove, children }: { onRemove: () => void | Promise<
       {/* Opaque, so the strip shows only where the row has moved off it. */}
       <View style={{ backgroundColor: color.surface }}>{children}</View>
     </Swipeable>
+  );
+}
+
+const THUMB = 44;
+
+/** A row's photo. The placeholder is drawn behind it, so it shows while the photo loads and stays if it fails. */
+function Thumb({ image, area, shape }: { image: ImageSourcePropType | null; area?: Area; shape?: Shape }) {
+  const { radius } = useTheme();
+  const color = useColors();
+  const look = useOptionalArea(area);
+  return (
+    <View testID="row-thumb" style={{ width: THUMB, height: THUMB, borderRadius: radius.sm, overflow: 'hidden', backgroundColor: look?.block ?? color.fill, alignItems: 'center', justifyContent: 'center' }}>
+      {area ? <Mark area={area} shape={shape} size={26} /> : null}
+      {image ? <Image testID="row-image" source={image} accessible={false} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, width: THUMB, height: THUMB }} /> : null}
+    </View>
   );
 }
 

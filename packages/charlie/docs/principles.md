@@ -1,6 +1,8 @@
 # Principles
 
-These are the rules every screen built with charlie follows. When a component or guide does not cover a case, decide it with these.
+These are the rules every screen built with charlie follows. When a component or guide does not cover a case, decide it with these. They are one part of the [design language](design-language.md).
+
+What goes on a screen, and how little, is not here: that is the twelve rules of [the essence](design-language.md), which come first when building or reviewing a screen.
 
 ## Mobile first
 
@@ -23,6 +25,62 @@ Charlie is designed for phone apps on iPhone and Android, held in one hand. Ever
 - **Choose sensible defaults.** The common case should be open, tap, save.
 - **Restyle, never rearrange.** People find controls by habit. A visual change changes colour, type and shape, not where a control sits.
 - **Nothing draws its first frame from a guess.** A screen that mounts again starts from the last value it read, so it does not flash a default and jump.
+
+### Save first, offer Undo
+
+```tsx
+// Do: act, then say what happened and offer Undo.
+await archivePlant(plant.id);
+toast({ message: `${plant.name} removed`, area: 'sow', undo: () => restorePlant(plant.id) });
+
+// Don't: ask before an everyday action.
+Alert.alert('Are you sure?', 'Remove this plant?', [{ text: 'No' }, { text: 'Yes', onPress: remove }]);
+```
+
+### Save is always enabled
+
+```tsx
+// Do: check on Save and say what is missing.
+<FormError message={error} />
+<Button label="Save plant" onPress={() => (name ? save() : setError('Enter a name'))} />
+
+// Don't: grey the button out and leave people to guess why.
+<Button label="Save plant" disabled={!name} onPress={save} />
+```
+
+## One way to do each thing
+
+When the same job is done two ways, people have to learn both, and one of them is always slightly wrong. Decide once, write the decision down in one line, and use it everywhere.
+
+| Job | The one way |
+|---|---|
+| Add a new thing on a page | One "Add" pill at the top right of the header; the empty state repeats it |
+| Add to one list among several on a page | A dashed `MoreButton` under that list, and no pill for the same thing |
+| Do the one thing a screen or mode is for | The primary `Button`, even when its word is "Done" |
+| Close a sheet or form | `SheetHeader`'s round close button, through one `close()` helper |
+| Ask a question of scope or before a permanent delete | `ChoiceSheet` or `useConfirm`, never the system dialog |
+| Say something happened | A toast from `useToast()` |
+| Say a form is missing something | `FormError` above the main button |
+| Say the whole app is in a state | One `WarningBanner`; no page repeats it |
+| Show a list of like things | One `ListGroup`; cards are for mixed content |
+| Show nothing | `EmptyState` |
+| Choose one of a few | One control for each kind of choice (see [Forms](forms.md)) |
+| Write a duration, a moment, an amount | One helper each, used everywhere (see [Data display](data-display.md)) |
+| Name a thing | One noun for it on every screen, button and toast |
+
+**Do** look for the existing way before adding a control. **Don't** add a second route to the same job "for convenience": a button in the header and another at the foot, or a swipe and a menu that differ in what they ask.
+
+## A figure never stands alone
+
+Put the person's own usual figure, or the period before, beside every figure, in muted text and never in colour: a change is not good or bad by itself. See [Data display](data-display.md).
+
+```tsx
+<FigureCard title="Waterings" value="24" comparison="Was 19" direction="up" area="water" />
+```
+
+## Text never truncates
+
+Running text wraps and its container grows. A short line on a card shrinks to fit with `useOneLine()`, and wraps at the largest text sizes. Nothing ends in an ellipsis. See [Layout](layout.md).
 
 ## Modern UI and UX practice
 

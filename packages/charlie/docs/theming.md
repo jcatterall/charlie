@@ -76,6 +76,8 @@ The neutral names are listed in [Tokens](tokens.md). Every override is still che
 
 Fonts are named by file: each weight is its own font file, and `Text` picks the file for the weight. Never set `fontWeight`, because Android then draws a fake bold over a bold file. If a face lacks a weight, the nearest one it has is used. Load your own files with `useFonts` in place of charlie's `fontFiles`.
 
+`fonts.italic` is the text face's italic, a file for each weight, used for the italic runs of `RichText` such as a botanical name. Charlie's default is Figtree Italic. A brand that swaps `fonts` and leaves `italic` out gets the upright file slanted, so give it the new face's italic files if it has them.
+
 A face can also be `'system'`, the phone's own (San Francisco on iPhone, Roboto on Android). It has no files to name, so `textStyle` sets `fontWeight` for it, and only for it:
 
 ```ts

@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import * as ReactNative from 'react-native';
 
-import { ChoiceList, Fact, FactRow, IconLine, StepList, Tile } from '../components/patterns';
-import { defaultTheme } from '../theme';
+import { ChoiceList, Fact, FactRow, IconLine, MenuTile, MoreButton, StepList, Tile } from '../components/patterns';
+import { createTheme, defaultTheme, rowHeight, swatches, ThemeProvider } from '../theme';
 import { styleOf, tapHeight, TOUCH } from './helpers';
 
 const color = defaultTheme.palettes.light;
@@ -73,6 +73,41 @@ describe('Tile', () => {
     await render(<Tile title="Morning" subtitle="06:00" area="milk" selected={false} onPress={() => {}} />);
     expect(styleOf(screen.getByRole('button', { name: 'Morning, 06:00' }))).toMatchObject({ borderColor: color.outline, borderWidth: 2 });
   });
+  it('with an image, fills its top with the photo on a quiet fill, with the title under it', async () => {
+    const photo = { uri: 'https://example.com/basil.jpg' };
+    const onPress = jest.fn();
+    await render(<Tile title="Basil" subtitle="Herb" image={photo} onPress={onPress} />);
+    const tile = screen.getByRole('button', { name: 'Basil, Herb' });
+    expect(tapHeight(tile)).toBeGreaterThanOrEqual(TOUCH);
+    const frame = screen.getByTestId('tile-photo-frame');
+    expect(styleOf(frame)).toMatchObject({ width: '100%', aspectRatio: 1, borderRadius: 12, overflow: 'hidden', backgroundColor: color.fill });
+    const image = screen.getByTestId('tile-photo', { includeHiddenElements: true });
+    expect(image.props.source).toEqual(photo);
+    expect(image.props.accessible).toBe(false);
+    expect(image.parent).toBe(frame);
+    expect(screen.getByText('Basil').parent).not.toBe(frame);
+    expect(screen.getByText('Basil').parent).toBe(screen.getByText('Herb').parent);
+    await fireEvent.press(tile);
+    expect(onPress).toHaveBeenCalled();
+  });
+  it('with an image, still shows the chosen one by an ink outline and a tick, not by colour alone', async () => {
+    const photo = { uri: 'https://example.com/basil.jpg' };
+    await render(<><Tile title="Basil" image={photo} selected onPress={() => {}} /><Tile title="Fern" image={null} selected={false} onPress={() => {}} /></>);
+    const chosen = screen.getByRole('button', { name: 'Basil', selected: true });
+    const other = screen.getByRole('button', { name: 'Fern', selected: false });
+    expect(styleOf(chosen)).toMatchObject({ borderWidth: 2, borderColor: color.ink });
+    expect(styleOf(other)).toMatchObject({ borderWidth: 2, borderColor: color.outline });
+    expect(screen.getAllByTestId('icon-check')).toHaveLength(1);
+    expect(styleOf(screen.getByTestId('tile-tick'))).toMatchObject({ backgroundColor: color.surface });
+    // No photo yet: the frame keeps its space, so the two tiles are the same size.
+    expect(screen.getAllByTestId('tile-photo-frame')).toHaveLength(2);
+    expect(screen.getAllByTestId('tile-photo', { includeHiddenElements: true })).toHaveLength(1);
+  });
+  it('with an image, takes its photo\'s corner from the theme', async () => {
+    const square = createTheme({ areas: { tea: { shape: 'leaf', ...swatches.sand } }, radius: { md: 10 } });
+    await render(<ThemeProvider theme={square}><Tile title="Basil" image={null} onPress={() => {}} /></ThemeProvider>);
+    expect(styleOf(screen.getByTestId('tile-photo-frame'))).toMatchObject({ borderRadius: 2 });
+  });
 });
 
 describe('ChoiceList', () => {
@@ -97,5 +132,51 @@ describe('ChoiceList', () => {
     expect(screen.getByTestId('choice-tick-am')).toBeTruthy();
     expect(screen.queryByTestId('choice-tick-pm')).toBeNull();
     expect(styleOf(screen.getByRole('radio', { checked: true })).backgroundColor).toBe(color.fill);
+  });
+});
+
+describe('MoreButton', () => {
+  it('is a dashed full-width button with a plus on a primary badge, tall enough to tap', async () => {
+    const onPress = jest.fn();
+    await render(<MoreButton label="Add plant" onPress={onPress} />);
+    const button = screen.getByRole('button', { name: 'Add plant' });
+    expect(tapHeight(button)).toBeGreaterThanOrEqual(TOUCH);
+    expect(styleOf(button)).toMatchObject({ minHeight: rowHeight, borderStyle: 'dashed', borderWidth: 1.5, borderColor: color.line, borderRadius: 28 });
+    expect(styleOf(screen.getByTestId('more-badge'))).toMatchObject({ backgroundColor: color.primary });
+    expect(screen.getByTestId('icon-plus').props.tintColor).toBe(color.onPrimary);
+    await fireEvent.press(button);
+    expect(onPress).toHaveBeenCalled();
+  });
+  it('shows three dots for a row that opens a list, and can say more aloud than it shows', async () => {
+    await render(<MoreButton label="View more" icon="more" accessibilityLabel="View more notes" onPress={() => {}} />);
+    expect(screen.getByRole('button', { name: 'View more notes' })).toBeTruthy();
+    expect(screen.getByTestId('icon-more')).toBeTruthy();
+    expect(screen.queryByTestId('icon-plus')).toBeNull();
+  });
+  it('takes its corner from the theme', async () => {
+    const square = createTheme({ areas: { tea: { shape: 'leaf', ...swatches.sand } }, radius: { lg: 10 } });
+    await render(<ThemeProvider theme={square}><MoreButton label="Add note" onPress={() => {}} /></ThemeProvider>);
+    expect(styleOf(screen.getByRole('button', { name: 'Add note' }))).toMatchObject({ borderRadius: 10 });
+  });
+});
+
+describe('MenuTile', () => {
+  it('is a button read as its title then its line, on a surface tile with an arrow', async () => {
+    const onPress = jest.fn();
+    await render(<MenuTile icon="settings" title="Settings" line="Units and reminders" hint="Opens settings" onPress={onPress} />);
+    const tile = screen.getByRole('button', { name: 'Settings. Units and reminders' });
+    expect(tile.props.accessibilityHint).toBe('Opens settings');
+    expect(tapHeight(tile)).toBeGreaterThanOrEqual(TOUCH);
+    expect(styleOf(tile)).toMatchObject({ minHeight: 84, backgroundColor: color.surface, borderRadius: 28 });
+    expect(styleOf(screen.getByTestId('menu-badge'))).toMatchObject({ width: 52, height: 52, backgroundColor: color.fill });
+    expect(screen.getByTestId('icon-settings').props.tintColor).toBe(color.ink);
+    expect(screen.getByTestId('chevron-right')).toBeTruthy();
+    await fireEvent.press(tile);
+    expect(onPress).toHaveBeenCalled();
+  });
+  it('with an area, puts the symbol in its mark colour on a badge of its block', async () => {
+    await render(<MenuTile icon="note" title="Notes" line="3 this week" area="pea" onPress={() => {}} />);
+    expect(styleOf(screen.getByTestId('menu-badge'))).toMatchObject({ backgroundColor: color.pea });
+    expect(screen.getByTestId('icon-note').props.tintColor).toBe(color.peaMark);
   });
 });

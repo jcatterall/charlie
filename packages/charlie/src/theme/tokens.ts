@@ -74,16 +74,22 @@ export type Fonts = {
   display: Face;
   /** Everything else. Body text is never under 17 points. */
   text: Face;
+  /**
+   * The text face's italic, a file for each weight, for the italic runs of a line such as a plant's botanical name. Left
+   * out, or for a run in the display face, the phone slants the upright file instead, which reads as italic but is cruder.
+   */
+  italic?: Face;
 };
 
 /** Bricolage Grotesque for display, Figtree for text. Load them with `fontFiles` from `@jcatterall/charlie/fonts`. */
 export const defaultFonts: Fonts = {
   display: { '700': 'BricolageGrotesque_700Bold', '800': 'BricolageGrotesque_800ExtraBold' },
   text: { '400': 'Figtree_400Regular', '500': 'Figtree_500Medium', '600': 'Figtree_600SemiBold', '700': 'Figtree_700Bold' },
+  italic: { '400': 'Figtree_400Regular_Italic', '500': 'Figtree_500Medium_Italic', '600': 'Figtree_600SemiBold_Italic', '700': 'Figtree_700Bold_Italic' },
 };
 
 /** One step of the type scale: which face, its weight, its size and line height in points, and optional tracking. */
-export type TypeSpec = { family: keyof Fonts; weight: Weight; fontSize: number; lineHeight: number; letterSpacing?: number; tabular?: boolean };
+export type TypeSpec = { family: 'display' | 'text'; weight: Weight; fontSize: number; lineHeight: number; letterSpacing?: number; tabular?: boolean };
 
 const scale = {
   title: { family: 'display', weight: '800', fontSize: 32, lineHeight: 36, letterSpacing: -1 },
@@ -138,6 +144,20 @@ export function textStyle(
   if (face === 'system') return { fontWeight: weight ?? own, fontSize, lineHeight, letterSpacing, ...figures };
   const fontFamily = weight && family === 'display' && !face[weight] ? file(face, own, own) : file(face, weight ?? own, own);
   return { fontFamily, fontSize, lineHeight, letterSpacing, ...figures };
+}
+
+/**
+ * The style for an italic run inside a line of `variant`: the italic file for the line's weight when the text face has one,
+ * otherwise `fontStyle: 'italic'`, which the system face draws as its true italic and a file face as a slant.
+ */
+export function italicStyle(
+  variant: TypeVariant, weight?: Weight, fonts: Fonts = defaultFonts, type: TypeScale = defaultType,
+): TextStyle {
+  const { family, weight: own } = type[variant];
+  const face = fonts.italic;
+  if (family !== 'text' || !face || face === 'system' || fonts.text === 'system') return { fontStyle: 'italic' };
+  const fontFamily = file(face, weight ?? own, own);
+  return fontFamily ? { fontFamily } : { fontStyle: 'italic' };
 }
 
 export type Tone = 'ink' | 'muted' | 'subtle' | 'ok' | 'warn' | 'accent' | 'danger' | 'onPrimary' | 'onBar';

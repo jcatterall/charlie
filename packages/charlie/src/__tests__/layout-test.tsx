@@ -2,11 +2,11 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { AccessibilityInfo, Keyboard, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { aboveTabBar, BackButton, BottomOverlay, DockSpace, Header, Pager, Screen, Section, SheetHeader, UnderSheet, UnderSheetHidden, WarningBanner } from '../components/layout';
+import { aboveTabBar, BackButton, BottomOverlay, DockSpace, Header, Notice, Pager, Screen, Section, SheetHeader, UnderSheet, UnderSheetHidden, WarningBanner } from '../components/layout';
 import { Button, Chip, Stepper, Text } from '../components/primitives';
-import { ChoiceSheet, useConfirm } from '../components/sheets';
+import { ActionSheet, ChoiceSheet, useConfirm } from '../components/sheets';
 import { areaLook, defaultTheme } from '../theme';
-import { styleOf } from './helpers';
+import { styleOf, tapHeight, TOUCH } from './helpers';
 
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
 
@@ -355,5 +355,42 @@ describe('Header, Section and WarningBanner', () => {
     const alert = screen.getByRole('alert');
     expect(alert.props.accessibilityState?.disabled).toBeUndefined();
     expect(screen.queryByRole('button')).toBeNull();
+  });
+});
+
+describe('Notice', () => {
+  it('says its tone in a symbol and a word, never in the colour of its text', async () => {
+    await render(<><Notice message="Photos are kept on this phone." /><Notice tone="danger" title="Could not load" message="Check the connection." /></>);
+    expect(screen.getByLabelText('Note: Photos are kept on this phone.')).toBeTruthy();
+    expect(screen.getByRole('alert', { name: 'Problem: Could not load. Check the connection.' })).toBeTruthy();
+    expect(screen.getByTestId('icon-warning').props.tintColor).toBe(color.danger);
+    expect(styleOf(screen.getByText('Check the connection.', { includeHiddenElements: true }))).toMatchObject({ color: color.ink });
+  });
+  it('carries one action and a dismiss button, each reachable and 48 points to tap', async () => {
+    const retry = jest.fn();
+    const dismiss = jest.fn();
+    await render(<Notice tone="warn" message="3 photos did not upload." action={{ label: 'Try again', onPress: retry }} onDismiss={dismiss} />);
+    const action = screen.getByRole('button', { name: 'Try again' });
+    expect(tapHeight(action)).toBeGreaterThanOrEqual(TOUCH);
+    await fireEvent.press(action);
+    await fireEvent.press(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(retry).toHaveBeenCalled();
+    expect(dismiss).toHaveBeenCalled();
+  });
+});
+
+describe('ActionSheet', () => {
+  it('lists actions as buttons with Cancel last; an action closes the sheet, then acts', async () => {
+    const order: string[] = [];
+    await render(<Safe><ActionSheet visible title="Basil" onClose={() => order.push('close')}
+      actions={[{ label: 'Edit plant', icon: 'edit', onPress: () => order.push('edit') }, { label: 'Delete plant', icon: 'trash', danger: true, onPress: () => {} }]} /></Safe>);
+    expect(screen.getByRole('header', { name: 'Basil' })).toBeTruthy();
+    const buttons = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel);
+    expect(buttons).toEqual(['Edit plant', 'Delete plant', 'Cancel']);
+    expect(tapHeight(screen.getByRole('button', { name: 'Edit plant' }))).toBeGreaterThanOrEqual(TOUCH);
+    expect(styleOf(screen.getByText('Delete plant'))).toMatchObject({ color: color.danger });
+    expect(screen.getByTestId('icon-trash')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit plant' }));
+    expect(order).toEqual(['close', 'edit']);
   });
 });

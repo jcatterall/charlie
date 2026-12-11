@@ -1,9 +1,10 @@
 import { SymbolView } from 'expo-symbols';
-import { useContext, useEffect, useId, useImperativeHandle, useRef, type ComponentRef, type ReactNode, type Ref, type RefObject } from 'react';
+import { isValidElement, useContext, useEffect, useId, useImperativeHandle, useRef, type ComponentRef, type ReactNode, type Ref, type RefObject } from 'react';
 import { ActivityIndicator, InputAccessoryView, Keyboard, Platform, Pressable, ScrollView, Text as RNText, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type TextProps, type ViewInstance, type ViewProps, type ViewStyle } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { announce, useSayChange } from './announce';
-import { controlSize, OnBlock, pressFade, rowHeight, SheetArea, space, textStyle, touch, useColors, useOptionalArea, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
+import { controlSize, italicStyle, OnBlock, pressFade, rowHeight, SheetArea, space, textStyle, touch, useColors, useOptionalArea, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
 
 /**
  * Spread onto a line of text on a card of fixed height: it stays on one line and shrinks to fit, so the card never grows and
@@ -11,14 +12,40 @@ import { controlSize, OnBlock, pressFade, rowHeight, SheetArea, space, textStyle
  */
 export const oneLine = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.7 } as const;
 
-/** All text. `weight` makes it bolder or lighter within the variant's own typeface; never set a font weight in a style. */
-export function Text({ variant = 'body', tone = 'ink', weight, align, style, ...rest }: TextProps & {
-  variant?: TypeVariant; tone?: Tone; weight?: TextWeight; align?: 'left' | 'center' | 'right'; ref?: Ref<ComponentRef<typeof RNText>>;
+/** A piece of a line of text, set in italic when `italic` is true, as a plant's genus and species are. */
+export type TextRun = { text: string; italic?: boolean };
+
+/**
+ * A line of text: a plain string, or runs, some of them italic. A botanical name is
+ * `[{ text: 'Rosa', italic: true }, { text: " 'Compassion'" }]`: the cultivar, in quotes, stays upright.
+ */
+export type RichText = string | readonly TextRun[];
+
+/** The words of a line with the italic dropped, for a screen reader's label or a search. */
+export function plainText(value: RichText): string {
+  return typeof value === 'string' ? value : value.map((run) => run.text).join('');
+}
+
+function isRuns(value: unknown): value is readonly TextRun[] {
+  return Array.isArray(value) && value.length > 0
+    && value.every((run) => run !== null && typeof run === 'object' && !isValidElement(run) && typeof (run as TextRun).text === 'string');
+}
+
+/**
+ * All text. `weight` makes it bolder or lighter within the variant's own typeface; never set a font weight in a style.
+ * Its children may be `RichText` runs, whose italic ones take the italic file for the line's weight.
+ */
+export function Text({ variant = 'body', tone = 'ink', weight, align, style, children, ...rest }: Omit<TextProps, 'children'> & {
+  variant?: TypeVariant; tone?: Tone; weight?: TextWeight; align?: 'left' | 'center' | 'right'; children?: ReactNode | RichText; ref?: Ref<ComponentRef<typeof RNText>>;
 }) {
   const color = useColors();
   const { fonts, type } = useTheme();
   const onBlock = useContext(OnBlock);
-  return <RNText {...rest} style={[textStyle(variant, weight, fonts, type), { color: color[tone === 'muted' && onBlock ? 'onBlockMuted' : tone] }, align && { textAlign: align }, style]} />;
+  // Each run is a span inside the one line, so it wraps, counts toward numberOfLines and is read aloud as one piece of text.
+  const content = isRuns(children)
+    ? children.map((run, i) => run.italic ? <RNText key={i} style={italicStyle(variant, weight, fonts, type)}>{run.text}</RNText> : run.text)
+    : children as ReactNode;
+  return <RNText {...rest} style={[textStyle(variant, weight, fonts, type), { color: color[tone === 'muted' && onBlock ? 'onBlockMuted' : tone] }, align && { textAlign: align }, style]}>{content}</RNText>;
 }
 
 /** A vertical stack with even gaps. `grow` fills the height it is given, so a `Grow` inside can push what follows to the bottom. */
@@ -86,25 +113,36 @@ const buttonColors = (color: Palette): Record<ButtonKind, { bg: string; fg: stri
 });
 
 /**
+/**
  * A pill button. Name it for what it does, in two or three words: "Save entry", "Delete entry". `icon` sits before the label,
- * in the label's colour, and is never read aloud: the label says it.
+ * in the label's colour, and is never read aloud: the label says it. While `loading` it shows a spinner where its words were,
+ * keeps its size, takes no taps and is announced as busy.
  */
-export function Button({ label, onPress, onLongPress, kind = 'primary', size = 'md', disabled, accessibilityLabel, icon }: {
+export function Button({ label, onPress, onLongPress, kind = 'primary', size = 'md', disabled, loading, accessibilityLabel, icon }: {
   label: string; onPress: () => void; onLongPress?: () => void; kind?: ButtonKind; size?: 'md' | 'sm'; disabled?: boolean; accessibilityLabel?: string; icon?: IconName;
+  /** The button's action is under way, such as a save that has been sent. */
+  loading?: boolean;
 }) {
   const { radius } = useTheme();
   const color = useColors();
   const { bg, fg } = buttonColors(color)[kind];
   const small = size === 'sm';
   return (
-    <Pressable onPress={onPress} onLongPress={onLongPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={disabled ? { disabled: true } : undefined} hitSlop={small ? 6 : 0}
+    <Pressable onPress={onPress} onLongPress={onLongPress} disabled={disabled || loading} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={loading ? { disabled: true, busy: true } : disabled ? { disabled: true } : undefined} hitSlop={small ? 6 : 0}
       style={({ pressed }) => ({
         backgroundColor: bg, borderRadius: radius.pill, minHeight: small ? 40 : 54, minWidth: small ? 72 : undefined,
         paddingHorizontal: small ? space.lg : space.xl, flexDirection: 'row', gap: space.xs, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : pressed ? pressFade.light : 1,
       })}>
-      {icon ? <Icon name={icon} size={small ? 16 : 18} tint={fg} /> : null}
-      <Text variant={small ? 'secondary' : 'bodyStrong'} weight="700" style={{ color: fg }}>{label}</Text>
+      {/* The icon and words stay in place, unseen, so the button keeps its width while the spinner stands in for them. */}
+      {icon ? (loading ? <View style={{ opacity: 0 }}><Icon name={icon} size={small ? 16 : 18} tint={fg} /></View> : <Icon name={icon} size={small ? 16 : 18} tint={fg} />) : null}
+      <Text variant={small ? 'secondary' : 'bodyStrong'} weight="700" style={loading ? { color: fg, opacity: 0 } : { color: fg }}>{label}</Text>
+      {loading ? (
+        <View testID="button-spinner" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' }}>
+          <Spinner tint={fg} />
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -176,6 +214,7 @@ export const ICONS = {
   undo: { ios: 'arrow.uturn.backward', android: 'undo' },
   offline: { ios: 'wifi.slash', android: 'wifi_off' },
   cloudOff: { ios: 'icloud.slash', android: 'cloud_off' },
+  warning: { ios: 'exclamationmark.triangle', android: 'warning' },
 } as const;
 export type IconName = keyof typeof ICONS;
 
@@ -423,16 +462,19 @@ export const useFieldRef = () => useRef<FieldHandle>(null);
  * keyboard. An iPhone number pad has no return key, so it gets a bar above it with the same word. A multiline field keeps
  * return for a new line and gets a Done bar on iPhone instead.
  */
-export function TextField({ value, onChange, placeholder, multiline, onBlur, autoCapitalize, maxLength, center, label, keyboardType, title, optional, unit, kind, onSubmit, next, autoFocus, ref }: {
+export function TextField({ value, onChange, placeholder, multiline, onBlur, autoCapitalize, maxLength, center, label, keyboardType, title, optional, unit, kind, onSubmit, next, autoFocus, returnKeyType, ref }: {
   value: string; onChange: (v: string) => void; placeholder?: string; multiline?: boolean; onBlur?: () => void;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters'; maxLength?: number; center?: boolean; label?: string;
-  keyboardType?: 'default' | 'decimal-pad' | 'number-pad'; title?: string; optional?: boolean; unit?: string;
+  keyboardType?: 'default' | 'decimal-pad' | 'number-pad' | 'email-address' | 'phone-pad'; title?: string; optional?: boolean; unit?: string;
   /** What the box holds, so the phone offers the right keyboard and can fill it in. */
   kind?: FieldKind; onSubmit?: () => void;
   /** The field the return key moves to, keeping the keyboard open. */
   next?: RefObject<FieldHandle | null>;
   /** Opens the keyboard with the page. Only where typing in this field is the page's one job, never where a tile or chip is the main choice. */
   autoFocus?: boolean;
+  /** The word on the keyboard's return key, in place of the one `onSubmit` or `next` would give. */
+  returnKeyType?: TextInputProps['returnKeyType'];
+  /** The box itself, to move the keyboard to it (`ref.current?.focus()`). */
   ref?: Ref<FieldHandle>;
 }) {
   const color = useColors();
@@ -449,7 +491,7 @@ export function TextField({ value, onChange, placeholder, multiline, onBlur, aut
       accessibilityLabel={label ?? (title && unit ? `${title}, ${unit}` : title) ?? placeholder}
       autoComplete={fill?.autoComplete} textContentType={fill?.textContentType} secureTextEntry={fill?.secureTextEntry} autoCorrect={fill ? false : undefined} autoFocus={autoFocus}
       onSubmitEditing={onSubmit || next ? () => { onSubmit?.(); next?.current?.focus(); } : undefined}
-      returnKeyType={fill?.returnKeyType ?? (multiline ? undefined : onSubmit ? 'go' : next ? 'next' : 'done')} submitBehavior={next && !multiline ? 'submit' : undefined}
+      returnKeyType={returnKeyType ?? fill?.returnKeyType ?? (multiline ? undefined : onSubmit ? 'go' : next ? 'next' : 'done')} submitBehavior={next && !multiline ? 'submit' : undefined}
       inputAccessoryViewID={withDoneBar ? doneBar : undefined}
       style={[textStyle('body', undefined, fonts, type), { color: color.ink, paddingVertical: space.md, textAlign: center ? 'center' : 'left' },
         unit ? { flex: 1, paddingHorizontal: 0 } : frame]} />
@@ -483,6 +525,34 @@ export function TextField({ value, onChange, placeholder, multiline, onBlur, aut
     <View style={{ gap: space.xs }}>
       <Text variant="secondary" tone="muted">{title}</Text>
       {box}
+    </View>
+  );
+}
+
+/**
+ * A box that filters a list as you type: a search symbol, the words, and a button that clears them once there are any.
+ * `label` says what it searches ("Search plants"); it is the box's pale text and what a screen reader says.
+ */
+export function SearchField({ value, onChange, label, onSubmit, clearLabel = 'Clear search', autoFocus }: {
+  value: string; onChange: (v: string) => void; label: string; onSubmit?: () => void; clearLabel?: string;
+  /** Raise the keyboard as the box appears, for a screen whose whole point is to search. */
+  autoFocus?: boolean;
+}) {
+  const color = useColors();
+  const { fonts, type, radius } = useTheme();
+  const CLEAR = 32;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: rowHeight, paddingLeft: space.lg, paddingRight: space.sm,
+      backgroundColor: color.surface, borderRadius: radius.pill, borderWidth: 1, borderColor: color.outline }}>
+      <Icon name="search" size={18} />
+      <TextInput autoFocus={autoFocus} value={value} onChangeText={onChange} placeholder={label} placeholderTextColor={color.placeholder} accessibilityLabel={label} onSubmitEditing={onSubmit}
+        {...FIELD_KINDS.search} autoCorrect={false} style={[textStyle('body', undefined, fonts, type), { flex: 1, color: color.ink, paddingVertical: space.md, paddingHorizontal: 0 }]} />
+      {value ? (
+        <Pressable onPress={() => onChange('')} accessibilityRole="button" accessibilityLabel={clearLabel} hitSlop={(touch - CLEAR) / 2}
+          style={({ pressed }) => ({ width: CLEAR, height: CLEAR, borderRadius: radius.pill, backgroundColor: color.fill, alignItems: 'center', justifyContent: 'center', opacity: pressed ? pressFade.medium : 1 })}>
+          <Icon name="close" size={14} tint={color.ink} />
+        </Pressable>
+      ) : <View style={{ width: space.sm }} />}
     </View>
   );
 }
@@ -563,8 +633,27 @@ export function Tag({ label, area }: { label: string; area?: Area }) {
   );
 }
 
-/** Shown while something is loading or connecting, with a spoken label. For a page's first load, prefer `Skeleton`. */
-export function Spinner({ label = 'Loading' }: { label?: string }) {
+const SPINNER = 20;
+
+/**
+ * Shown while something is loading or connecting, with a spoken label. For a page's first load, prefer `Skeleton`.
+ * With Reduce Motion on it is three still dots of the same size, so nothing turns and nothing moves when it goes.
+ */
+export function Spinner({ label = 'Loading', tint }: {
+  label?: string;
+  /** Its colour, for a spinner on a coloured surface such as a button. Muted without it. */
+  tint?: string;
+}) {
   const color = useColors();
-  return <ActivityIndicator color={color.muted} accessibilityLabel={label} />;
+  const still = useReducedMotion();
+  const shade = tint ?? color.muted;
+  if (still) {
+    return (
+      <View testID="spinner-still" accessible accessibilityRole="progressbar" accessibilityLabel={label}
+        style={{ width: SPINNER, height: SPINNER, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        {[0, 1, 2].map((i) => <View key={i} style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: shade }} />)}
+      </View>
+    );
+  }
+  return <ActivityIndicator size="small" color={shade} accessibilityLabel={label} />;
 }

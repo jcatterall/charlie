@@ -1,7 +1,9 @@
 import {
-  Block, BlockTitle, Button, Card, ChoiceList, Chip, ChipGroup, createTheme, defaultTheme, EmptyState, Fact, FactRow, GroupRow, ICONS, Icon, IconLine,
-  ListGroup, ListRow, Mark, MarkBadge, Row, Segmented, SHAPE_NAMES, SheetArea, SheetHeader, Skeleton, Stack, StepList, Stepper, StepperRow, SwitchRow,
-  swatches, Tag, Text, TextField, ThemeProvider, Tile, ToastBar, useToast, radius, space, useColors, type IconName, type SwatchName, type TypeVariant,
+  ActionSheet, Avatar, AvatarStack, BackButton, BarChart, Block, BlockTitle, Button, Card, ChartLegend, ChoiceList, Chip, ChipGroup, createTheme, defaultTheme,
+  Disclosure, EmptyState, Fact, FactRow, FigureCard, FormError, GroupRow, Header, ICONS, Icon, IconButton, IconLine, ListGroup, ListRow, Mark, MarkBadge, MenuTile, Meter,
+  MoreButton, Notice, Pager, PhotoGrid, PhotoTile, RangeBar, Row, SearchField, Segmented, SHAPE_NAMES, SheetArea, SheetHeader, Skeleton, SplitBar, Stack, StepList, Stepper, StepperRow, SwitchRow,
+  swatches, Tag, Text, TextField, ThemeProvider, Tile, Timeline, TimelineItem, TimelineNow, ToastBar, useToast, WeekStrip, radius, space, useColors,
+  type IconName, type SwatchName, type TypeVariant,
 } from '@jcatterall/charlie';
 import { useState, type ComponentProps, type ComponentType, type ReactNode } from 'react';
 import { View } from 'react-native';
@@ -51,6 +53,20 @@ function ButtonKinds() {
         <Button label="Delete" kind="destructive" size="sm" onPress={() => {}} />
         <Button label="Done" kind="ok" size="sm" onPress={() => {}} />
         <Button label="Disabled" size="sm" disabled onPress={() => {}} />
+      </Wrap>
+    </Stack>
+  );
+}
+
+function ButtonLoading() {
+  const [saving, setSaving] = useState(false);
+  const save = () => { setSaving(true); setTimeout(() => setSaving(false), 2000); };
+  return (
+    <Stack>
+      <Button label="Save plant" loading={saving} onPress={save} />
+      <Wrap>
+        <Button label="Saving" loading onPress={() => {}} />
+        <Button label="Add" kind="secondary" size="sm" loading onPress={() => {}} />
       </Wrap>
     </Stack>
   );
@@ -187,6 +203,66 @@ function ListGroupExample() {
   );
 }
 
+/** A drawn stand-in for a photo, so the examples need no network. */
+const LEAVES = require('../assets/leaves.png');
+
+function ListPhotos() {
+  return (
+    <ListGroup>
+      <GroupRow title="Basil" subtitle="Sown 2 May" image={LEAVES} area="pea" onPress={() => {}} />
+      <GroupRow title="Fern" subtitle="No photo yet" image={null} area="pea" onPress={() => {}} />
+      <GroupRow title="Moss" subtitle="No photo yet, and no area" image={null} onPress={() => {}} />
+    </ListGroup>
+  );
+}
+
+function ListTrailing() {
+  const toast = useToast();
+  return (
+    <ListGroup>
+      <GroupRow title="Basil" subtitle="Tap the row to add" area="pea" chevron={false} label="Add basil" onPress={() => toast({ message: 'Basil added', area: 'pea' })} />
+      <GroupRow title="Fern" subtitle="Tap the row to open" image={LEAVES} area="pea" onPress={() => {}}
+        trailing={<Button label="Add" size="sm" kind="secondary" accessibilityLabel="Add fern" onPress={() => toast({ message: 'Fern added', area: 'pea' })} />} />
+    </ListGroup>
+  );
+}
+
+function MoreButtonExample() {
+  return (
+    <Stack>
+      <ListGroup>
+        <GroupRow title="Basil" subtitle="Every 3 days" area="milk" onPress={() => {}} />
+        <GroupRow title="Fern" subtitle="Every week" area="milk" onPress={() => {}} />
+      </ListGroup>
+      <MoreButton label="Add plant" onPress={() => {}} />
+      <MoreButton label="View more" icon="more" accessibilityLabel="View more plants" onPress={() => {}} />
+    </Stack>
+  );
+}
+
+function MenuTiles() {
+  return (
+    <Stack>
+      <MenuTile icon="note" title="Notes" line="3 this week" area="butter" onPress={() => {}} />
+      <MenuTile icon="calendar" title="Calendar" line="Next: seed swap, Sat 10:00" area="lilac" onPress={() => {}} />
+      <MenuTile icon="settings" title="Settings" line="Units and reminders" onPress={() => {}} />
+    </Stack>
+  );
+}
+
+function PhotoTiles() {
+  return (
+    <Stack gap="xl">
+      <PhotoGrid>
+        <PhotoTile source={LEAVES} title="Basil" subtitle="Sown 2 May" area="pea" onPress={() => {}} />
+        <PhotoTile source={null} title="Fern" subtitle="No photo yet" area="pea" onPress={() => {}} />
+        <PhotoTile source={null} title="Moss" subtitle="No photo, no area" />
+      </PhotoGrid>
+      <PhotoTile source={null} title="Greenhouse" subtitle="The large size, at 16 to 9" area="milk" aspect={16 / 9} size="lg" />
+    </Stack>
+  );
+}
+
 function EmptyStateExample() {
   return <EmptyState art="round" area="apricot" title="No routines yet" line="Anything that comes round again." action={{ label: 'Add routine', onPress: () => {} }} />;
 }
@@ -266,6 +342,16 @@ function Tiles() {
   );
 }
 
+function TilesPhoto() {
+  const [picked, setPicked] = useState<string | null>('Basil');
+  return (
+    <Row>
+      <Tile title="Basil" subtitle="Herb" image={LEAVES} fill selected={picked === 'Basil'} onPress={() => setPicked('Basil')} />
+      <Tile title="Fern" subtitle="No photo yet" image={null} fill selected={picked === 'Fern'} onPress={() => setPicked('Fern')} />
+    </Row>
+  );
+}
+
 function SheetHeaderExample() {
   return (
     <Stack>
@@ -322,9 +408,344 @@ function DarkMode() {
   );
 }
 
+const WEEK = [
+  { key: 'mon', label: 'Mon', long: 'Monday 2 November', amount: 3 },
+  { key: 'tue', label: 'Tue', long: 'Tuesday 3 November', amount: 5 },
+  { key: 'wed', label: 'Wed', long: 'Wednesday 4 November', amount: 0 },
+  { key: 'thu', label: 'Thu', long: 'Thursday 5 November', amount: 4 },
+  { key: 'fri', label: 'Fri', long: 'Friday 6 November', amount: 2 },
+  { key: 'sat', label: 'Sat', long: 'Saturday 7 November', amount: 6 },
+  { key: 'sun', label: 'Today', long: 'Today so far', amount: 1, partial: true },
+];
+const waterings = (n: number) => (n === 0 ? 'none' : `${n} ${n === 1 ? 'watering' : 'waterings'}`);
+const WEEK_BARS = WEEK.map((d) => ({ ...d, detail: `${d.long}, ${waterings(d.amount)}` }));
+
+function FigureCardExample() {
+  return (
+    <Stack>
+      <FigureCard title="Waterings" value="24" unit="this week" comparison="Was 19" direction="up" area="milk"
+        facts={[{ label: 'Longest gap', value: '2 days' }, { label: 'Last', value: 'Today, 08:10' }]} onPress={() => {}} hint="Opens watering" />
+      <Row>
+        <FigureCard fill title="Sown" value="12" comparison="Usually 9" direction="up" area="pea" />
+        <FigureCard fill title="Harvested" value="3 kg" comparison="About the same" direction="same" area="marmalade" />
+      </Row>
+      <FigureCard title="Next frost" value="Around 4 Nov" comparison="A guess, so the paler block" area="lilac" soft />
+      <FigureCard title="Plants" value="31" comparison="Not enough history yet" />
+    </Stack>
+  );
+}
+
+function MeterExample() {
+  const [done, setDone] = useState(3);
+  return (
+    <Card style={{ gap: space.md }}>
+      <Meter label="Beds weeded" value={done} goal={5} text={`${done} of 5`} area="pea" />
+      <Meter label="Seed trays filled" value={7} goal={6} text="7 of 6" />
+      <Wrap>
+        <Button label="One fewer" kind="secondary" size="sm" onPress={() => setDone((d) => Math.max(0, d - 1))} />
+        <Button label="One more" kind="secondary" size="sm" onPress={() => setDone((d) => d + 1)} />
+      </Wrap>
+    </Card>
+  );
+}
+
+function SplitBarExample() {
+  return (
+    <Card>
+      <SplitBar parts={[
+        { label: 'Indoor', amount: 9, detail: '9 plants', area: 'milk' },
+        { label: 'Greenhouse', amount: 5, detail: '5 plants', area: 'marmalade' },
+        { label: 'Outdoor', amount: 3, detail: '3 plants', area: 'pea' },
+      ]} />
+    </Card>
+  );
+}
+
+function BarChartExample() {
+  return (
+    <Card style={{ gap: space.sm }}>
+      <Row gap="sm"><MarkBadge area="milk" /><Text variant="bodyStrong">Waterings a day</Text></Row>
+      <BarChart area="milk" average={3.3} bars={WEEK_BARS} />
+      <ChartLegend items={[{ label: 'Watered', area: 'milk' }, { label: 'Average', mark: 'dash' }]} />
+    </Card>
+  );
+}
+
+const DAY_TICKS = [{ at: 0, label: '00' }, { at: 0.25, label: '06' }, { at: 0.5, label: '12' }, { at: 0.75, label: '18' }];
+
+function RangeBarExample() {
+  return (
+    <Card style={{ gap: space.md }}>
+      <Text variant="bodyStrong">Sun on the raised bed</Text>
+      <RangeBar label="Sun on the bed from 07:10 to 16:40. Shade expected from 18:00." marker={0.56} ticks={DAY_TICKS}
+        spans={[{ key: 'sun', start: 0.3, end: 0.69, area: 'butter' }, { key: 'shade', start: 0.75, end: 0.9, area: 'milk', expected: true }]} />
+      <ChartLegend items={[{ label: 'Sun', area: 'butter' }, { label: 'Now', mark: 'line' }]} />
+    </Card>
+  );
+}
+
+function TimelineExample() {
+  const toast = useToast();
+  return (
+    <Timeline>
+      <TimelineItem time="07:40" title="Watered basil" subtitle="250 ml, by Ada" note="Leaves looking better" area="milk" onPress={() => {}} />
+      <TimelineItem title="Repot the fern" subtitle="Was due 08:00" kind="overdue" area="pea"
+        action={<Button label="Done" kind="ok" size="sm" onPress={() => toast({ message: 'Fern repotted', area: 'pea', undo: () => {} })} />} />
+      <TimelineNow />
+      <TimelineItem time="16:00" title="Feed tomatoes" kind="upcoming" area="marmalade" />
+    </Timeline>
+  );
+}
+
+function Avatars() {
+  return (
+    <Stack>
+      <Row><Avatar name="Ada Okoro" area="pea" /><Avatar name="Ben" area="milk" /><Avatar name="Cleo Marsh" /></Row>
+      <AvatarStack named people={[{ name: 'Ada', area: 'pea' }, { name: 'Ben', area: 'milk' }, { name: 'Cleo' }, { name: 'Dev' }, { name: 'Eli' }]} />
+    </Stack>
+  );
+}
+
+function WeekStripExample() {
+  const [day, setDay] = useState('7');
+  const days = [['Mon', '7', 'Monday 7 December', 2], ['Tue', '8', 'Tuesday 8 December', 0], ['Wed', '9', 'Wednesday 9 December', 1], ['Thu', '10', 'Thursday 10 December', 0],
+    ['Fri', '11', 'Friday 11 December', 0], ['Sat', '12', 'Saturday 12 December', 3], ['Sun', '13', 'Sunday 13 December', 0]] as const;
+  return (
+    <Stack>
+      <Pager label="7 to 13 December" onPrevious={() => {}} onNext={() => {}} previousLabel="Earlier week" nextLabel="Later week" />
+      <WeekStrip value={day} onChange={setDay} days={days.map(([weekday, n, long, due]) => ({
+        key: n, weekday, day: n, today: n === '9', marked: due > 0, label: `${long}${n === '9' ? ', today' : ''}${due ? `, ${due} due` : ''}`,
+      }))} />
+    </Stack>
+  );
+}
+
+const PLANTS = ['Basil', 'Fern', 'Rosemary', 'Tomatoes'];
+
+function SearchFieldExample() {
+  const [query, setQuery] = useState('');
+  const shown = PLANTS.filter((p) => p.toLowerCase().includes(query.trim().toLowerCase()));
+  return (
+    <Stack>
+      <SearchField label="Search plants" value={query} onChange={setQuery} />
+      {shown.length ? <ListGroup>{shown.map((p) => <GroupRow key={p} title={p} area="pea" />)}</ListGroup> : <Text tone="muted">No plants match</Text>}
+    </Stack>
+  );
+}
+
+function NoticeExample() {
+  const [shown, setShown] = useState(true);
+  return (
+    <Stack>
+      <Notice tone="danger" title="Could not load photos" message="Check the connection, then try again." action={{ label: 'Try again', onPress: () => {} }} />
+      <Notice tone="warn" message="3 photos did not upload." />
+      {shown ? <Notice message="Photos are kept on this phone only." onDismiss={() => setShown(false)} />
+        : <Button label="Show the note again" kind="quiet" size="sm" onPress={() => setShown(true)} />}
+    </Stack>
+  );
+}
+
+function DisclosureExample() {
+  return (
+    <ListGroup>
+      <ListRow label="Longest gap" value="6 days" detail="From Tue 3 Mar" />
+      <Disclosure title="How this is counted" detail="Whole days only">
+        <Text variant="secondary" tone="muted">Today is left out until it is over, so a morning is never compared with a whole day.</Text>
+      </Disclosure>
+    </ListGroup>
+  );
+}
+
+function ActionSheetExample() {
+  const toast = useToast();
+  const [more, setMore] = useState(false);
+  return (
+    <>
+      <ListGroup>
+        <ListRow label="Basil"><IconButton icon="more" label="More for Basil" onPress={() => setMore(true)} /></ListRow>
+      </ListGroup>
+      <ActionSheet visible={more} onClose={() => setMore(false)} title="Basil" actions={[
+        { label: 'Edit plant', icon: 'edit', onPress: () => {} },
+        { label: 'Share plant', icon: 'share', onPress: () => {} },
+        { label: 'Remove plant', icon: 'trash', danger: true, onPress: () => toast({ message: 'Basil removed', area: 'pea', undo: () => {} }) },
+      ]} />
+    </>
+  );
+}
+
+/** A figure coloured as good or bad, drawn here only to show what not to do. */
+function JudgedFigure() {
+  const color = useColors();
+  return (
+    <Card style={{ gap: space.xs }}>
+      <Text variant="section" tone="muted">Waterings</Text>
+      <Text variant="heading" style={{ color: color.danger }}>2</Text>
+      <Text variant="secondary" style={{ color: color.danger }}>Low. Down 60%</Text>
+    </Card>
+  );
+}
+
+function DoDontFigure() {
+  return (
+    <Wrap gap={space.md}>
+      <Verdict good>
+        <FigureCard title="Waterings" value="2" unit="this week" comparison="Was 5" direction="down" area="milk" />
+        <Text variant="secondary" tone="muted">The figure, and what it was, in muted text. The reader decides what it means.</Text>
+      </Verdict>
+      <Verdict good={false}>
+        <JudgedFigure />
+        <Text variant="secondary" tone="muted">Red and the word “Low” judge the person, and say less than the figure before would.</Text>
+      </Verdict>
+    </Wrap>
+  );
+}
+
+function DoDontEmpty() {
+  return (
+    <Wrap gap={space.md}>
+      <Verdict good>
+        <EmptyState art="trend" area="milk" title="Not enough history yet" line="Charts start after three days." />
+      </Verdict>
+      <Verdict good={false}>
+        <Card style={{ gap: space.sm }}>
+          <Text variant="bodyStrong">Waterings a day</Text>
+          <BarChart area="milk" bars={WEEK_BARS.map((b) => ({ ...b, amount: 0, partial: false }))} />
+        </Card>
+        <Text variant="secondary" tone="muted">A chart of nothing reads as a week of failing.</Text>
+      </Verdict>
+    </Wrap>
+  );
+}
+
+function DoDontDensity() {
+  return (
+    <Wrap gap={space.md}>
+      <Verdict good>
+        <ListGroup>
+          <GroupRow title="Basil" subtitle="Due today" area="milk" onPress={() => {}} />
+          <GroupRow title="Fern" subtitle="Due Thu" area="milk" onPress={() => {}} />
+        </ListGroup>
+        <Text variant="secondary" tone="muted">Like rows are one list.</Text>
+      </Verdict>
+      <Verdict good={false}>
+        <Card><Text variant="bodyStrong">Basil</Text><Text variant="secondary" tone="muted">Due today. Tap to see more.</Text></Card>
+        <Card><Text variant="bodyStrong">Fern</Text><Text variant="secondary" tone="muted">Due Thu. Tap to see more.</Text></Card>
+        <Text variant="secondary" tone="muted">A card each takes twice the room, and the hint says nothing.</Text>
+      </Verdict>
+    </Wrap>
+  );
+}
+
+function PatternList() {
+  const toast = useToast();
+  const [plants, setPlants] = useState(PLANTS);
+  const [query, setQuery] = useState('');
+  const shown = plants.filter((p) => p.toLowerCase().includes(query.trim().toLowerCase()));
+  const remove = (name: string) => {
+    const before = plants;
+    setPlants(plants.filter((p) => p !== name));
+    toast({ message: `${name} removed`, area: 'pea', undo: () => setPlants(before) });
+  };
+  return (
+    <Stack gap="lg">
+      <Header title="Plants" subtitle={`${plants.length} in the garden`} right={<Button label="Add" size="sm" onPress={() => setPlants([...plants, `Plant ${plants.length + 1}`])} />} />
+      {plants.length === 0 ? (
+        <EmptyState area="pea" title="No plants yet" line="Add one to start watering." action={{ label: 'Add plant', onPress: () => setPlants(PLANTS) }} />
+      ) : (
+        <>
+          <SearchField label="Search plants" value={query} onChange={setQuery} />
+          {shown.length ? (
+            <ListGroup>{shown.map((p) => <GroupRow key={p} title={p} subtitle="Swipe left to remove" area="pea" label={`Open ${p}`} onPress={() => {}} onRemove={() => remove(p)} />)}</ListGroup>
+          ) : <Text tone="muted">No plants match</Text>}
+        </>
+      )}
+    </Stack>
+  );
+}
+
+function PatternForm() {
+  const toast = useToast();
+  const [ml, setMl] = useState(250);
+  const [source, setSource] = useState<string | null>(null);
+  const [note, setNote] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const save = () => {
+    if (ml <= 0) return setError('Choose an amount');
+    setError(null);
+    toast({ message: 'Basil watered', detail: `${ml} ml`, area: 'milk', undo: () => {} });
+  };
+  return (
+    <SheetArea.Provider value="milk">
+      <Stack gap="lg">
+        <SheetHeader title="Watering" subtitle="Last: 250 ml, 08:10" onClose={() => {}} />
+        <Stepper value={String(ml)} unit="ml" label="water" onMinus={() => setMl((m) => Math.max(0, m - 50))} onPlus={() => setMl((m) => m + 50)} />
+        <Stack gap="sm">
+          <Text variant="section" tone="muted">From</Text>
+          <ChipGroup>{['Tap', 'Rainwater', 'Pond'].map((s) => <Chip key={s} label={s} selected={source === s} onPress={() => setSource(source === s ? null : s)} />)}</ChipGroup>
+        </Stack>
+        <Stack gap="xs">
+          <ListRow label="When" value="Now" onPress={() => {}} />
+          <TextField title="Note" optional multiline value={note} onChange={setNote} />
+        </Stack>
+        <Stack gap="sm">
+          <FormError message={error} />
+          <Button label="Save watering" onPress={save} />
+        </Stack>
+      </Stack>
+    </SheetArea.Provider>
+  );
+}
+
+function PatternDetails() {
+  const [more, setMore] = useState(false);
+  return (
+    <Stack gap="lg">
+      <Stack gap="xs">
+        <BackButton label="Plants" onPress={() => {}} />
+        <Header title="Basil" subtitle="Kitchen window" right={<IconButton icon="more" label="More for Basil" onPress={() => setMore(true)} />} />
+      </Stack>
+      <FigureCard title="Watered" value="2h ago" comparison="Usually every 3 days" area="milk" size="lg" facts={[{ label: 'This week', value: '3' }, { label: 'Last', value: '250 ml' }]} />
+      <ListGroup>
+        <ListRow label="Sown" value="2 Nov" />
+        <ListRow label="Longest gap" value="6 days" detail="From Tue 3 Mar" />
+        <Disclosure title="How gaps are counted"><Text variant="secondary" tone="muted">From one watering to the next, in whole days. Rain is not counted.</Text></Disclosure>
+      </ListGroup>
+      <Timeline>
+        <TimelineItem time="Today" wideTime title="Watered 250 ml" subtitle="by Ada" area="milk" onPress={() => {}} />
+        <TimelineItem time="Mon 7 Dec" wideTime title="Watered 200 ml" subtitle="by Ben" note="Soil was dry" area="milk" onPress={() => {}} />
+        <TimelineItem time="Fri 4 Dec" wideTime title="Fed" subtitle="by Ada" area="marmalade" onPress={() => {}} />
+      </Timeline>
+      <Button label="Water now" onPress={() => {}} />
+      <ActionSheet visible={more} onClose={() => setMore(false)} title="Basil"
+        actions={[{ label: 'Edit plant', icon: 'edit', onPress: () => {} }, { label: 'Share plant', icon: 'share', onPress: () => {} }, { label: 'Delete plant', icon: 'trash', danger: true, onPress: () => {} }]} />
+    </Stack>
+  );
+}
+
+function PatternDashboard() {
+  const [range, setRange] = useState<'week' | 'month'>('week');
+  return (
+    <Stack gap="lg">
+      <Header title="Garden" />
+      <Segmented options={[['week', '7 days'], ['month', '30 days']]} value={range} onChange={setRange} />
+      <Pager label={range === 'week' ? 'Last 7 days' : 'Last 30 days'} onPrevious={() => {}} previousLabel="Earlier" />
+      <FigureCard title="Waterings" value="3.3" unit="a day" comparison="Was 2.7 a day" direction="up" area="milk"
+        facts={[{ label: 'Most', value: '6, Sat' }, { label: 'Longest gap', value: '2 days' }]} onPress={() => {}} hint="Opens watering" />
+      <Row>
+        <FigureCard fill title="Sown" value="12" comparison="Was 9" direction="up" area="pea" />
+        <FigureCard fill title="Harvested" value="3 kg" comparison="About the same" direction="same" area="marmalade" />
+      </Row>
+      <BarChartExample />
+      <Card><Meter label="Beds weeded" value={3} goal={5} text="3 of 5" area="pea" /></Card>
+      <ListGroup>{WEEK.map((d) => <ListRow key={d.key} label={d.long} value={String(d.amount)} />)}</ListGroup>
+    </Stack>
+  );
+}
+
 /** The live examples the docs' Markdown asks for with `<!-- example: name -->`. */
 export const examples: Record<string, ComponentType> = {
   'button-kinds': ButtonKinds,
+  'button-loading': ButtonLoading,
   chips: Chips,
   segmented: SegmentedExample,
   'text-variants': TextVariants,
@@ -334,6 +755,11 @@ export const examples: Record<string, ComponentType> = {
   marks: Marks,
   swatches: Swatches,
   'list-group': ListGroupExample,
+  'list-photos': ListPhotos,
+  'list-trailing': ListTrailing,
+  'more-button': MoreButtonExample,
+  'menu-tiles': MenuTiles,
+  'photo-tiles': PhotoTiles,
   'empty-state': EmptyStateExample,
   toast: Toast,
   'step-list': StepListExample,
@@ -345,8 +771,28 @@ export const examples: Record<string, ComponentType> = {
   tags: Tags,
   'choice-list': ChoiceListExample,
   tiles: Tiles,
+  'tiles-photo': TilesPhoto,
   'sheet-header': SheetHeaderExample,
   'do-dont-colour': DoDontColour,
   icons: Icons,
   'dark-mode': DarkMode,
+  'figure-card': FigureCardExample,
+  meter: MeterExample,
+  'split-bar': SplitBarExample,
+  'bar-chart': BarChartExample,
+  'range-bar': RangeBarExample,
+  timeline: TimelineExample,
+  avatars: Avatars,
+  'week-strip': WeekStripExample,
+  'search-field': SearchFieldExample,
+  notice: NoticeExample,
+  disclosure: DisclosureExample,
+  'action-sheet': ActionSheetExample,
+  'do-dont-figure': DoDontFigure,
+  'do-dont-empty': DoDontEmpty,
+  'do-dont-density': DoDontDensity,
+  'pattern-list': PatternList,
+  'pattern-form': PatternForm,
+  'pattern-details': PatternDetails,
+  'pattern-dashboard': PatternDashboard,
 };

@@ -8,30 +8,40 @@ If an app needs one of these now, build it in charlie rather than in the app.
 
 | Component | What it is for | Notes |
 |---|---|---|
-| `SearchField` | Filtering a list as you type | A `TextField kind="search"` with a search icon and a clear button |
-| `DateTimeField`, `DateRow` | Choosing a date or time; "Now" until changed | Needs `@react-native-community/datetimepicker`, as an optional peer |
-| `DisclosureRow`, `Disclosure` | A row that opens more detail in place | Announced as expanded or collapsed |
-| `PhotoTile`, `PhotoGrid` | A photo with a caption; a grid of them | `expo-image` as an optional peer; a `Block` shape behind while loading |
-| `ActionSheet` | A list of actions from a "More" button | Built on `ChoiceSheet` |
+| `DateTimeField`, `DateRow` | Choosing a date or time; "Now" until changed. `DateRow` is a row that opens a calendar in place | Needs `@react-native-community/datetimepicker`, as an optional peer. Chuckleberry and Trowel each have their own today |
+| `PhotoViewer` | One photo full screen, with pinch to zoom, its credit and a close button | Opened from a `PhotoTile` or a row's `image`. Trowel has its own |
+| A sheet driven by state | A sheet opened by `open` and `onOpenChange` rather than a route, as tall as its content, that moves above the keyboard and asks "Discard changes?" when closed with something typed | `Screen sheet` is a route today. Trowel has its own `Sheet` with `fit`, `dirty` and a pinned main button |
+| `createTheme({ schemes: ['light'] })` | An app with no dark mode says so, and the contrast check and `ThemeProvider` leave the dark scheme alone | Today such an app passes its light colours as its dark ones to quiet the warnings (see [Migrating](migrating.md)) |
+| A photo across the page with no caption | The top of a details page, with the `Header` under it | `PhotoTile` needs a `title` today, so the caption has to be found something to say (see [Screen patterns](screen-patterns.md)) |
 
 ## Later
 
 | Component | What it is for |
 |---|---|
 | `ProgressTrack` | Stages of something, such as seed to harvest, with words for each stage |
-| `ProgressRing` | A figure against a goal the person set |
-| `WeekStrip`, `MonthGrid` | A calendar strip or month view |
-| `Timeline`, `TimelineItem` | A day's events in order |
-| `BarChart`, `ClockChart` | Figures over time, on a plain card, with a spoken sentence per bar |
-| `Avatar`, `AvatarStack` | People sharing a space, with names, never faces alone |
+| `ProgressRing` | A figure against a goal the person set, as a ring. An arc cannot be drawn well from plain views, so it waits for a way that needs no SVG library; `Meter` does the job as a bar |
+| `MonthGrid` | A month view, to go with `WeekStrip` |
+| `ClockChart`, `LineChart` | A typical day by hour; a measure over time. A line needs a way to draw without an SVG library |
+| `DayTable` | Several figures a day in aligned columns, each row read as one sentence |
 | `ReorderList` | Rearranging rows by dragging, with buttons for screen readers |
 | `StepFlow` | A short step-by-step setup with a progress line |
-| `ProviderButton` | "Continue with Apple" and "Continue with Google", drawn to each company's rules |
+| `ProviderButton` | "Continue with Apple" and "Continue with Google", drawn to each company's rules. Trowel has its own |
+| A group label that is part italic | A `Section` title or `Tag` taking `RichText` runs, for a botanical family or a book's title in a heading. Rows, tiles and `Header`'s subtitle take runs already |
 | `CodeDisplay` | A code someone else will type, read aloud one character at a time |
 | `BottomBar` | A bar for something running, kept above the tab bar |
+
+## Added in 0.3.0
+
+`SearchField`, `Disclosure`, `ActionSheet`, `Notice`, `FigureCard`, `Meter`, `SplitBar`, `BarChart`, `ChartLegend`, `RangeBar`, `Timeline`, `Avatar`, `AvatarStack`, `WeekStrip`, `MoreButton` and `MenuTile`.
+
+`PhotoTile` and `PhotoGrid` are done too: a photo with its caption under it, and a grid of them. They were planned on `expo-image`, and use React Native's own `Image` instead, so they need no native module. An area's block and shape wait behind the photo while it loads.
 
 ## Ideas, not planned
 
 - Shapes that turn once after a save.
 - A pressed block or button scaling to 0.97, in place of fading.
 - A header colour that changes with the time of day.
+
+## Where candidates come from
+
+Most of the rows above were found the same way: an app moved onto charlie, and the parts of its own kit that it could not delete were the parts charlie lacked. After any app is moved, list what survived and add it here (see [Migrating an existing app](migrating.md)). The date row, the photo viewer, the state-driven sheet and the sign-in buttons came from Trowel in December 2026.

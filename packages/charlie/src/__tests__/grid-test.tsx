@@ -1,0 +1,190 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { createRef } from 'react';
+import { Dimensions, Text } from 'react-native';
+
+import { BlockCard, BlockGrid, GestureRoot, type GridHandle } from '../components/grid';
+import { dropIndex } from '../grid';
+import { defaultTheme } from '../theme';
+import { styleOf } from './helpers';
+
+// Lifted from Chuckleberry's home-test.tsx with the grid, so both apps hold it to the same behaviour.
+// The drag library's worklets have no native runtime under jest.
+jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
+
+const color = defaultTheme.palettes.light;
+
+// React Native's test setup starts the text size at 2, past where a card's lines wrap instead of shrinking.
+const usualText = Dimensions.get('window');
+beforeAll(() => Dimensions.set({ window: { ...usualText, fontScale: 1 }, screen: { ...usualText, fontScale: 1 } }));
+
+describe('BlockCard', () => {
+  it('shows its figure, its line and a one-tap pill, and outlines itself while a timer runs', async () => {
+    const onPress = jest.fn();
+    const onWake = jest.fn();
+    await render(<BlockCard size="half" title="Sleep" area="lilac" value="1h 20m" detail="Asleep since 14:00" outlined
+      onPress={onPress} action={{ label: 'Wake', accessibilityLabel: 'Wake up', strong: true, onPress: onWake }} />);
+    expect(screen.getByText('1h 20m')).toBeTruthy();
+    // The pill no longer takes the line's place, so the line still shows.
+    expect(screen.getByText('Asleep since 14:00')).toBeTruthy();
+    expect(styleOf(screen.getByLabelText('Sleep'))).toMatchObject({ backgroundColor: color.lilac, borderColor: color.ink, minHeight: 104 });
+    // The area's shape twice: small in its strong colour beside the title, and large in the corner.
+    const moons = screen.getAllByTestId('mark-moon');
+    expect(moons).toHaveLength(2);
+    expect(moons.map((m) => m.props.tintColor)).toContain(color.lilacMark);
+    expect(styleOf(screen.getByLabelText('Wake up'))).toMatchObject({ backgroundColor: color.primary, minHeight: 30 });
+    await fireEvent.press(screen.getByLabelText('Wake up'));
+    expect(onWake).toHaveBeenCalled();
+    expect(onPress).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByLabelText('Sleep'));
+    expect(onPress).toHaveBeenCalled();
+  });
+
+  it('draws a pill that is not strong in the plain card colour, which stands out from the block', async () => {
+    await render(<BlockCard size="half" title="Sleep" area="lilac" value="Awake 41m"
+      onPress={() => {}} action={{ label: 'Start', accessibilityLabel: 'Start sleep', onPress: () => {} }} />);
+    expect(styleOf(screen.getByLabelText('Start sleep'))).toMatchObject({ backgroundColor: color.surface });
+  });
+
+  it('keeps its figure and its line on one line each, shrinking to fit, so long text never makes the card taller or is cut off', async () => {
+    await render(<BlockCard size="half" title="Feed" area="milk" value="Not logged yet" detail="Breast, ended right" onPress={() => {}} />);
+    for (const text of ['Not logged yet', 'Breast, ended right']) {
+      expect(screen.getByText(text).props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.7 });
+    }
+    await render(<BlockCard size="full" title="Weight" area="pea" value="4.02 kg" facts={[{ label: 'Since last weighing', value: '+0.12 kg' }]} onPress={() => {}} />);
+    expect(screen.getByText('Since last weighing').props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true });
+  });
+
+  it('shows its figures only when full width, where there is room for them', async () => {
+    const facts = [{ label: 'Wet today', value: '4' }, { label: 'Dirty today', value: '3' }];
+    await render(<BlockCard size="full" title="Nappy" area="marmalade" value="1h ago" facts={facts} onPress={() => {}} />);
+    expect(screen.getByLabelText('Wet today: 4')).toBeTruthy();
+    // The figures take the corner, so only the small shape beside the title is drawn.
+    expect(screen.getAllByTestId('mark-scallop')).toHaveLength(1);
+    await render(<BlockCard size="half" title="Nappy" area="marmalade" value="1h ago" facts={facts} onPress={() => {}} />);
+    expect(screen.queryByLabelText('Wet today: 4')).toBeNull();
+  });
+});
+
+describe('BlockGrid', () => {
+  const items = [
+    { key: 'feed', size: 'half' as const, label: 'Feed', children: <Text>Feed card</Text> },
+    { key: 'sleep', size: 'full' as const, label: 'Sleep', children: <Text>Sleep card</Text> },
+  ];
+
+  it('gives a card that only makes sense at one width no resize handle, and still lets it be removed', async () => {
+    const fixed = [{ ...items[1]!, resizable: false }];
+    await render(<GestureRoot><BlockGrid items={fixed} editing onEdit={() => {}} onMove={() => {}} onOrder={() => {}} onResize={() => {}} onRemove={() => {}} /></GestureRoot>);
+    expect(screen.queryByLabelText('Make Sleep half width')).toBeNull();
+    expect(screen.getByLabelText('Remove Sleep')).toBeTruthy();
+  });
+
+  it('sizes each card by its width, and shows no editing controls until editing', async () => {
+    await render(<GestureRoot><BlockGrid items={items} editing={false} onEdit={() => {}} onMove={() => {}} onOrder={() => {}} onResize={() => {}} onRemove={() => {}} /></GestureRoot>);
+    expect(styleOf(screen.getByTestId('grid-card-feed'))).toMatchObject({ width: '48%' });
+    expect(styleOf(screen.getByTestId('grid-card-sleep'))).toMatchObject({ width: '100%' });
+    expect(screen.queryByLabelText('Remove Feed')).toBeNull();
+  });
+
+  it('draws two half-width cards on a row at the height of the taller, and follows the taller when it changes', async () => {
+    const pair = [
+      { key: 'feed', size: 'half' as const, label: 'Feed', children: <Text>Feed card</Text> },
+      { key: 'nappy', size: 'half' as const, label: 'Nappy', children: <Text>Nappy card</Text> },
+      { key: 'sleep', size: 'full' as const, label: 'Sleep', children: <Text>Sleep card</Text> },
+    ];
+    await render(<GestureRoot><BlockGrid items={pair} editing={false} onEdit={() => {}} onMove={() => {}} onOrder={() => {}} onResize={() => {}} onRemove={() => {}} /></GestureRoot>);
+    const laidOut = (key: string, height: number) => fireEvent(screen.getByTestId(`grid-card-${key}`), 'layout', { nativeEvent: { layout: { height } } });
+    const minHeight = (key: string) => styleOf(screen.getByTestId(`grid-card-${key}`)).minHeight;
+    await laidOut('feed', 104);
+    await laidOut('nappy', 160);
+    await laidOut('sleep', 300);
+    expect(minHeight('feed')).toBe(160);
+    // The taller card is never held to a height, and a full-width card has no neighbour to match.
+    expect(minHeight('nappy')).toBeUndefined();
+    expect(minHeight('sleep')).toBeUndefined();
+    // A stretched card reporting the stretched height is not its own height, so nothing changes.
+    await laidOut('feed', 160);
+    expect(minHeight('nappy')).toBeUndefined();
+    // The taller card shrinks: both settle at the new taller height.
+    await laidOut('nappy', 120);
+    expect(minHeight('feed')).toBe(120);
+    await laidOut('nappy', 90);
+    expect(minHeight('feed')).toBeUndefined();
+    expect(minHeight('nappy')).toBe(104);
+  });
+
+  it('while editing, removes and resizes from the corner buttons, and moves through the screen reader actions', async () => {
+    const onMove = jest.fn();
+    const onResize = jest.fn();
+    const onRemove = jest.fn();
+    await render(<GestureRoot><BlockGrid items={items} editing onEdit={() => {}} onMove={onMove} onOrder={() => {}} onResize={onResize} onRemove={onRemove} /></GestureRoot>);
+    await fireEvent.press(screen.getByLabelText('Remove Feed'));
+    expect(onRemove).toHaveBeenCalledWith('feed');
+    await fireEvent.press(screen.getByLabelText('Make Sleep half width'));
+    expect(onResize).toHaveBeenCalledWith('sleep');
+    const sleep = screen.getByTestId('grid-card-sleep');
+    expect(sleep.props.accessibilityActions.map((a: { label: string }) => a.label)).toEqual(['Move earlier', 'Make half width', 'Remove']);
+    await fireEvent(sleep, 'accessibilityAction', { nativeEvent: { actionName: 'earlier' } });
+    expect(onMove).toHaveBeenCalledWith(1, 0);
+  });
+
+  it('opens a gap for a card carried in from the edit bar, keeps it until the card arrives, and closes it when the card is put back', async () => {
+    const ref = createRef<GridHandle>();
+    const grid = (list: typeof items) => <GestureRoot><BlockGrid ref={ref} items={list} editing onEdit={() => {}} onMove={() => {}} onOrder={() => {}} onResize={() => {}} onRemove={() => {}} /></GestureRoot>;
+    const view = await render(grid(items));
+    expect(screen.queryByTestId('block-grid-gap')).toBeNull();
+    await act(async () => { await ref.current!.hover({ x: 10, y: 10, size: 'half' }); });
+    expect(screen.getByTestId('block-grid-gap')).toBeTruthy();
+    await act(async () => { ref.current!.hover(null); });
+    expect(screen.queryByTestId('block-grid-gap')).toBeNull();
+
+    await act(async () => { await ref.current!.hover({ x: 10, y: 10, size: 'half' }); });
+    let at = -1;
+    await act(async () => { at = await ref.current!.indexAt(10, 10); });
+    expect(at).toBeGreaterThanOrEqual(0);
+    // Dropped: the gap holds the card's place until the screen adds it.
+    expect(screen.getByTestId('block-grid-gap')).toBeTruthy();
+    await view.rerender(grid([...items, { key: 'nappy', size: 'half', label: 'Nappy', children: <Text>Nappy card</Text> }]));
+    expect(screen.queryByTestId('block-grid-gap')).toBeNull();
+  });
+});
+
+describe('dropIndex', () => {
+  // Two half-width cards on a row, then a full-width card under them.
+  const cards = [
+    { x: 16, y: 100, w: 179, h: 104, size: 'half' as const },
+    { x: 207, y: 100, w: 179, h: 104, size: 'half' as const },
+    { x: 16, y: 216, w: 370, h: 104, size: 'full' as const },
+  ];
+
+  it('places a card dropped on a row of two before, between or after them by which side of each it is on', () => {
+    expect(dropIndex(cards, 40, 150)).toBe(0);
+    expect(dropIndex(cards, 200, 150)).toBe(1);
+    expect(dropIndex(cards, 350, 150)).toBe(2);
+  });
+
+  it('places a card dropped on a full row above it on its top half and below it on its bottom half, wherever across', () => {
+    expect(dropIndex(cards, 350, 230)).toBe(2);
+    expect(dropIndex(cards, 40, 300)).toBe(3);
+  });
+
+  it('places a card dropped above every card first and below every card last', () => {
+    expect(dropIndex(cards, 200, 50)).toBe(0);
+    expect(dropIndex(cards, 200, 600)).toBe(3);
+  });
+});
+
+// Last in the file: once any grid has been measured, the width is kept for the grids drawn after it.
+describe('BlockGrid drawn after another', () => {
+  it('starts at the width the last grid was measured at, so its cards are in their places from the first frame', async () => {
+    const card = (key: string) => ({ key, size: 'half' as const, label: key, children: <BlockCard size="half" title={key} area="milk" value="1" onPress={() => {}} /> });
+    const grid = (keys: string[]) => <GestureRoot><BlockGrid items={keys.map(card)} editing={false} onEdit={() => {}} onMove={() => {}} onOrder={() => {}} onResize={() => {}} onRemove={() => {}} /></GestureRoot>;
+    const first = await render(grid(['a', 'b']));
+    expect(styleOf(screen.getByTestId('grid-card-a'))).toMatchObject({ width: '48%' });
+    await fireEvent(screen.getByTestId('grid-card-a').parent!.parent!, 'layout', { nativeEvent: { layout: { width: 370, height: 104 } } });
+    expect(styleOf(screen.getByTestId('grid-card-a'))).toMatchObject({ width: 179 });
+    await first.unmount();
+
+    await render(grid(['c', 'd']));
+    expect(styleOf(screen.getByTestId('grid-card-c'))).toMatchObject({ width: 179 });
+  });
+});

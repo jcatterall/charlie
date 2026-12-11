@@ -38,7 +38,18 @@ Start it with a line pointing to the shared skill: "Follow the charlie-design sk
 
 ## What an agent should do
 
-1. Read the skill before changing any screen.
-2. Compose screens only from charlie components. Never style a screen.
-3. When nothing fits, add or extend a component in charlie, with a test and a docs page, rather than working around it in the app.
-4. Run the app's tests, type check and lint, and say what was not checked on a device.
+1. Read the skill before changing any screen, and the twelve rules of [the essence](design-language.md) before building one.
+2. Decide what the screen holds before writing it: its title and one pill, its few blocks, its one list, its one action. A screen made of the right components can still be cluttered.
+3. Compose screens only from charlie components. Never style a screen.
+4. When nothing fits, add or extend a component in charlie, with a test and a docs page, rather than working around it in the app.
+5. Run the app's tests, type check and lint. Look at the change on an iPhone simulator and an Android emulator, and say what was not checked on a device (see [Linting and testing](linting-and-testing.md)).
+
+## Several agents on one app
+
+A redesign can be built by several agents at once, one for each group of screens, if three things are true first:
+
+- **One screen is already built and checked on both platforms**, and every agent is told to copy it. Agents given only rules each invent a layout; agents given a file to copy match it.
+- **Every agent gets the same written brief**: what to read and in what order, the essence in a paragraph, which components to compose, what must still work, which files are its own, how to check, and what to report. The parts are listed in [Migrating an existing app](migrating.md).
+- **One lead checks the devices.** Agents run the type check and never start, stop or drive a simulator or a server; the lead looks at every screen on both platforms and sends faults back.
+
+Tell each agent what not to do in the shared working tree as plainly as what to do: no commits, nothing that discards another's uncommitted work, no formatter run over a file it did not write.

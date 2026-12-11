@@ -1,6 +1,6 @@
 {
   "name": "@jcatterall/charlie",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Soft Blocks: a mobile-first, themeable, accessible React Native design system for Expo apps.",
   "license": "MIT",
   "author": "jcatterall",
@@ -35,6 +35,18 @@
       "types": "./lib/typescript/fonts.d.ts",
       "default": "./lib/module/fonts.js"
     },
+    "./widgets": {
+      "source": "./src/widgets.ts",
+      "react-native": "./src/widgets.ts",
+      "types": "./lib/typescript/widgets.d.ts",
+      "default": "./lib/module/widgets.js"
+    },
+    "./grid": {
+      "source": "./src/grid.ts",
+      "react-native": "./src/grid.ts",
+      "types": "./lib/typescript/grid.d.ts",
+      "default": "./lib/module/grid.js"
+    },
     "./eslint": "./eslint/index.js",
     "./package.json": "./package.json"
   },
@@ -65,13 +77,17 @@
     "react-native": ">=0.88.0",
     "react-native-gesture-handler": ">=3.3.0",
     "react-native-reanimated": ">=4.7.0",
-    "react-native-safe-area-context": ">=5.11.0"
+    "react-native-safe-area-context": ">=5.11.0",
+    "react-native-sortables": ">=1.10.0"
   },
   "peerDependenciesMeta": {
     "@expo-google-fonts/bricolage-grotesque": {
       "optional": true
     },
     "@expo-google-fonts/figtree": {
+      "optional": true
+    },
+    "react-native-sortables": {
       "optional": true
     }
   },
@@ -95,5 +111,8 @@
         }
       ]
     ]
+  },
+  "devDependencies": {
+    "react-native-sortables": "^1.10.1"
   }
 }

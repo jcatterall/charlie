@@ -1,10 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { createRef } from 'react';
 import * as ReactNative from 'react-native';
 import { StyleSheet } from 'react-native';
 
-import { GroupRow, ListGroup, ListRow } from '../components/lists';
+import { Disclosure, GroupRow, ListGroup, ListRow } from '../components/lists';
 import {
-  Button, Card, Chevron, Chip, ChipGroup, Divider, FormError, Icon, IconButton, Segmented, Spinner, Stack, StepButton, Stepper, StepperRow, SwitchRow, switchLook, Tag, Text, TextField,
+  Button, Card, Chevron, Chip, ChipGroup, Divider, FormError, Icon, IconButton, SearchField, Segmented, Spinner, Stack, StepButton, Stepper, StepperRow, SwitchRow, switchLook, Tag, Text, TextField,
   useOneLine, useStacked,
 } from '../components/primitives';
 import { SheetArea, defaultTheme } from '../theme';
@@ -55,6 +56,35 @@ describe('Button', () => {
     await render(<><Button label="Main" onPress={() => {}} /><Button label="Delete" kind="destructive" onPress={() => {}} /></>);
     expect(styleOf(screen.getByRole('button', { name: 'Main' }))).toMatchObject({ backgroundColor: color.primary, borderRadius: 999 });
     expect(styleOf(screen.getByRole('button', { name: 'Delete' }))).toMatchObject({ backgroundColor: color.danger });
+  });
+  it('while loading shows a spinner in its text colour, takes no taps, says busy and keeps its size', async () => {
+    const onPress = jest.fn();
+    const onLongPress = jest.fn();
+    const { rerender } = await render(<Button label="Save plant" onPress={onPress} onLongPress={onLongPress} />);
+    const before = styleOf(screen.getByRole('button', { name: 'Save plant' }));
+    expect(screen.queryByTestId('button-spinner', { includeHiddenElements: true })).toBeNull();
+    await rerender(<Button label="Save plant" onPress={onPress} onLongPress={onLongPress} loading />);
+    const button = screen.getByRole('button', { name: 'Save plant', busy: true });
+    expect(button.props.accessibilityState).toMatchObject({ busy: true, disabled: true });
+    await fireEvent.press(button);
+    await fireEvent(button, 'longPress');
+    expect(onPress).not.toHaveBeenCalled();
+    expect(onLongPress).not.toHaveBeenCalled();
+    // The words still take their room, unseen, so the button is as wide and as tall as before.
+    expect(styleOf(screen.getByText('Save plant', { includeHiddenElements: true }))).toMatchObject({ opacity: 0 });
+    expect(styleOf(button)).toMatchObject({ minHeight: before.minHeight, paddingHorizontal: before.paddingHorizontal, opacity: 1 });
+    expect(tapHeight(button)).toBeGreaterThanOrEqual(TOUCH);
+    const spinner = screen.getByTestId('button-spinner', { includeHiddenElements: true });
+    expect(styleOf(spinner)).toMatchObject({ position: 'absolute' });
+    expect(screen.getByLabelText('Loading', { includeHiddenElements: true }).props.color).toBe(color.onPrimary);
+  });
+  it('a loading button that is not loading is an ordinary button', async () => {
+    const onPress = jest.fn();
+    await render(<Button label="Save" onPress={onPress} loading={false} />);
+    const button = screen.getByRole('button', { name: 'Save' });
+    expect(button.props.accessibilityState?.busy).toBeFalsy();
+    await fireEvent.press(button);
+    expect(onPress).toHaveBeenCalledTimes(1);
   });
   it('shows its icon beside the label, in the label\'s colour, and says only the label', async () => {
     await render(<Button label="Start timer" icon="play" onPress={() => {}} />);
@@ -322,6 +352,26 @@ describe('TextField', () => {
     await fireEvent.changeText(screen.getByLabelText('Note'), 'Hello');
     expect(onChange).toHaveBeenCalledWith('Hello');
   });
+  it('hands its ref to the box, opens the keyboard in it when asked, and names the return key', async () => {
+    const ref = createRef<ReactNative.TextInputInstance>();
+    await render(<>
+      <TextField ref={ref} title="Name" value="" onChange={() => {}} autoFocus returnKeyType="next" />
+      <TextField title="Note" value="" onChange={() => {}} />
+      <TextField title="Find" kind="search" value="" onChange={() => {}} returnKeyType="done" />
+      <TextField title="Send" value="" onChange={() => {}} onSubmit={() => {}} />
+    </>);
+    expect(ref.current).not.toBeNull();
+    expect(typeof ref.current!.focus).toBe('function');
+    expect(screen.getByLabelText('Name').props).toMatchObject({ autoFocus: true, returnKeyType: 'next' });
+    expect(screen.getByLabelText('Note').props.autoFocus).toBeFalsy();
+    expect(screen.getByLabelText('Find').props.returnKeyType).toBe('done');
+    expect(screen.getByLabelText('Send').props.returnKeyType).toBe('go');
+  });
+  it('takes the email and phone keyboards without a kind', async () => {
+    await render(<><TextField title="Contact" value="" onChange={() => {}} keyboardType="email-address" /><TextField title="Phone" value="" onChange={() => {}} keyboardType="phone-pad" /></>);
+    expect(screen.getByLabelText('Contact').props.keyboardType).toBe('email-address');
+    expect(screen.getByLabelText('Phone').props.keyboardType).toBe('phone-pad');
+  });
 });
 
 describe('FormError', () => {
@@ -390,9 +440,33 @@ describe('Tag, Divider and Spinner', () => {
     expect(screen.getByTestId('divider')).toBeTruthy();
     expect(screen.getByLabelText('Saving')).toBeTruthy();
   });
+  it('a spinner is muted unless given a colour', async () => {
+    await render(<><Spinner label="Saving" /><Spinner label="Sending" tint={color.ink} /></>);
+    expect(screen.getByLabelText('Saving').props.color).toBe(color.muted);
+    expect(screen.getByLabelText('Sending').props.color).toBe(color.ink);
+  });
 });
 
 describe('ListGroup, GroupRow and ListRow', () => {
+  it('draws a row\'s photo small in place of the badge, and keeps its space when there is none', async () => {
+    const photo = { uri: 'https://example.com/basil.jpg' };
+    await render(<ListGroup>
+      <GroupRow title="Basil" image={photo} area="pea" />
+      <GroupRow title="Fern" image={null} area="pea" />
+      <GroupRow title="Moss" image={null} />
+    </ListGroup>);
+    const thumbs = screen.getAllByTestId('row-thumb');
+    expect(thumbs).toHaveLength(3);
+    for (const thumb of thumbs) expect(styleOf(thumb)).toMatchObject({ width: 44, height: 44, borderRadius: 12, overflow: 'hidden' });
+    expect(thumbs.map((t) => styleOf(t).backgroundColor)).toEqual([color.pea, color.pea, color.fill]);
+    const images = screen.getAllByTestId('row-image', { includeHiddenElements: true });
+    expect(images).toHaveLength(1);
+    expect(images[0]!.props.source).toEqual(photo);
+    expect(images[0]!.props.accessible).toBe(false);
+    // The area's shape waits behind the photo, and stands alone where there is none.
+    expect(screen.getAllByTestId('mark-leaf', { includeHiddenElements: true })).toHaveLength(2);
+    expect(screen.queryByTestId('badge-pea')).toBeNull();
+  });
   it('lists rows on one card, with an area\'s badge, and a row with a handler opens on press', async () => {
     const onPress = jest.fn();
     await render(<ListGroup>
@@ -405,6 +479,34 @@ describe('ListGroup, GroupRow and ListRow', () => {
     expect(screen.queryAllByRole('button')).toHaveLength(1);
     await fireEvent.press(screen.getByRole('button', { name: 'Edit watering' }));
     expect(onPress).toHaveBeenCalled();
+  });
+  it('hides its arrow when told to, for a row whose tap adds something', async () => {
+    await render(<ListGroup>
+      <GroupRow title="Basil" label="Add basil" chevron={false} onPress={() => {}} />
+      <GroupRow title="Fern" onPress={() => {}} />
+      <GroupRow title="Moss" />
+    </ListGroup>);
+    expect(screen.getByRole('button', { name: 'Add basil' })).toBeTruthy();
+    expect(screen.getAllByTestId('chevron-right')).toHaveLength(1);
+  });
+  it('puts a small control at its end in place of the value, tapped apart from the row', async () => {
+    const open = jest.fn();
+    const add = jest.fn();
+    await render(<ListGroup>
+      <GroupRow title="Basil" value="Herb" onPress={open} chevron={false} trailing={<Button label="Add" size="sm" accessibilityLabel="Add basil" onPress={add} />} />
+    </ListGroup>);
+    expect(screen.queryByText('Herb')).toBeNull();
+    const row = screen.getByRole('button', { name: 'Basil' });
+    const button = screen.getByRole('button', { name: 'Add basil' });
+    expect(tapHeight(button)).toBeGreaterThanOrEqual(TOUCH);
+    expect(tapHeight(row)).toBeGreaterThanOrEqual(TOUCH);
+    // Beside the row's own button, never inside it.
+    expect(screen.getByTestId('row-trailing').parent).toBe(row.parent);
+    await fireEvent.press(button);
+    expect(add).toHaveBeenCalledTimes(1);
+    expect(open).not.toHaveBeenCalled();
+    await fireEvent.press(row);
+    expect(open).toHaveBeenCalledTimes(1);
   });
   it('removes when a swiped row is let go, and names the action on the strip behind it', async () => {
     const onRemove = jest.fn();
@@ -443,5 +545,41 @@ describe('Icon with an unknown name', () => {
     expect(screen.queryByTestId('icon-sync')).toBeNull();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('no icon "sync"'));
     warn.mockRestore();
+  });
+});
+
+describe('SearchField', () => {
+  it('is labelled by what it searches, and offers a 48 point clear button only once there is text', async () => {
+    const onChange = jest.fn();
+    const { rerender } = await render(<SearchField label="Search plants" value="" onChange={onChange} />);
+    expect(screen.getByLabelText('Search plants').props.placeholder).toBe('Search plants');
+    expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('Search plants'), 'bas');
+    expect(onChange).toHaveBeenCalledWith('bas');
+    await rerender(<SearchField label="Search plants" value="bas" onChange={onChange} />);
+    const clear = screen.getByRole('button', { name: 'Clear search' });
+    expect(tapHeight(clear)).toBeGreaterThanOrEqual(TOUCH);
+    await fireEvent.press(clear);
+    expect(onChange).toHaveBeenLastCalledWith('');
+  });
+});
+
+describe('Disclosure', () => {
+  it('opens its detail in place and says whether it is expanded', async () => {
+    const onChange = jest.fn();
+    await render(<Disclosure title="How this is counted" detail="Whole days only" onChange={onChange}><Text>Today is left out.</Text></Disclosure>);
+    const row = screen.getByRole('button', { name: 'How this is counted', expanded: false });
+    expect(tapHeight(row)).toBeGreaterThanOrEqual(TOUCH);
+    expect(screen.queryByText('Today is left out.')).toBeNull();
+    expect(screen.getByTestId('chevron-down')).toBeTruthy();
+    await fireEvent.press(row);
+    expect(onChange).toHaveBeenCalledWith(true);
+    expect(screen.getByRole('button', { name: 'How this is counted', expanded: true })).toBeTruthy();
+    expect(screen.getByText('Today is left out.')).toBeTruthy();
+    expect(screen.getByTestId('chevron-up')).toBeTruthy();
+  });
+  it('follows `open` when the screen holds its state', async () => {
+    await render(<Disclosure title="More" open><Text>Shown</Text></Disclosure>);
+    expect(screen.getByText('Shown')).toBeTruthy();
   });
 });

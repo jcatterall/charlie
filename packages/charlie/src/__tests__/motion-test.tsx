@@ -3,8 +3,9 @@ import { AccessibilityInfo } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { Text } from '../components/primitives';
-import { ChoiceSheet } from '../components/sheets';
+import { Disclosure } from '../components/lists';
+import { Button, Spinner, Text } from '../components/primitives';
+import { ActionSheet, ChoiceSheet } from '../components/sheets';
 import { Skeleton } from '../components/Skeleton';
 import { ToastBar, ToastProvider, useToast, type ToastInput } from '../components/toast';
 import { defaultTheme } from '../theme';
@@ -100,5 +101,38 @@ describe('Reduce Motion: every animation has a complete still version', () => {
     const group = screen.getByRole('progressbar', { name: 'Loading' });
     expect(styleOf(group).opacity).toBeUndefined();
     expect(screen.getAllByTestId('skeleton-line', { includeHiddenElements: true })).toHaveLength(3);
+  });
+  it('an action sheet appears without sliding or fading', async () => {
+    const still = stillMotion();
+    await render(<SafeAreaProvider initialMetrics={METRICS}><ActionSheet visible title="Basil" actions={[]} onClose={() => {}} /></SafeAreaProvider>);
+    still.mockRestore();
+    let node = screen.getByRole('header', { name: 'Basil' }) as { props: Record<string, unknown>; parent: unknown } | null;
+    while (node && node.props.animationType === undefined) node = node.parent as typeof node;
+    expect(node?.props.animationType).toBe('none');
+  });
+  it('a spinner is three still dots of the spinner\'s size, with its spoken label', async () => {
+    const still = stillMotion();
+    await render(<Spinner label="Connecting" />);
+    still.mockRestore();
+    const dots = screen.getByLabelText('Connecting');
+    expect(dots.props.testID).toBe('spinner-still');
+    expect(styleOf(dots)).toMatchObject({ width: 20, height: 20 });
+    expect(dots.children).toHaveLength(3);
+    expect(styleOf(dots.children[0] as never)).toMatchObject({ backgroundColor: color.muted });
+  });
+  it('a loading button shows the still spinner in its text colour, and is still busy', async () => {
+    const still = stillMotion();
+    await render(<Button label="Save plant" loading onPress={() => {}} />);
+    still.mockRestore();
+    expect(screen.getByRole('button', { name: 'Save plant', busy: true })).toBeTruthy();
+    const dots = screen.getByTestId('spinner-still', { includeHiddenElements: true });
+    expect(styleOf(dots.children[0] as never)).toMatchObject({ backgroundColor: color.onPrimary });
+  });
+  it('a disclosure\'s detail is there at once, with no entering animation', async () => {
+    const still = stillMotion();
+    await render(<Disclosure title="More" defaultOpen><Text>Detail</Text></Disclosure>);
+    still.mockRestore();
+    expect(screen.getByText('Detail')).toBeTruthy();
+    expect(screen.getByTestId('disclosure-detail').props.entering).toBeUndefined();
   });
 });

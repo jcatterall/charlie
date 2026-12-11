@@ -8,9 +8,9 @@ All notable changes to `@jcatterall/charlie` are listed here. The format follows
 
 While the version is 0.x, a minor release may break things; each break is listed under **Changed** with what to do.
 
-## [Unreleased]
+## [0.3.0] - 2026-12-11
 
-Chuckleberry's current controls become charlie's base look and behaviour (the owner's call, 11 Dec 2026).
+Chuckleberry's current controls become charlie's base look and behaviour (the owner's call, 11 Dec 2026). Trowel's 0.3.0 work (new components, photos, rich text, the card grid, widgets and a written design language) is merged on top; where both changed how a component looks or behaves, Chuckleberry's version is kept.
 
 ### Added
 
@@ -23,7 +23,7 @@ Chuckleberry's current controls become charlie's base look and behaviour (the ow
 - `useStacked()`, `useOneLine()` and `STACK_SCALE`: at 1.6 times the text size, `Segmented` stacks its segments and a card's line wraps rather than shrinking.
 - `Stepper` and `StepperRow` take `less` and `more`, what one tap on each button does, and announce the new figure after each press.
 - `StepButton amount`, drawn after the sign in a pill of one width.
-- `TextField`: `next` and `ref` (from `useFieldRef()`) hand the keyboard on; `autoFocus`; `kind="otherName"` for someone else's name, never filled in or autocorrected.
+- `TextField`: `next` and `ref` (from `useFieldRef()`) hand the keyboard on; `autoFocus`; `returnKeyType`, which wins over the word `onSubmit` or `next` would give; `keyboardType` also takes `'email-address'` and `'phone-pad'`; `kind="otherName"` for someone else's name, never filled in or autocorrected.
 - `announce(text)` and `useSayChange(text)`, which say an outcome through VoiceOver or TalkBack.
 - `switchLook(color, value)`, the colours of `SwitchRow`'s drawn switch.
 - `DockSpace`, told a page's docked bar height while it shows, so the app can draw a toast above the bar.
@@ -36,6 +36,43 @@ Chuckleberry's current controls become charlie's base look and behaviour (the ow
 - `EmptyState art="play"` (things people make for themselves), and `shapes`, the three pictures the `day`, `move` and `play` drawings show.
 - `ToastBar onDismiss`: the bar can be swiped away, down or to either side, and offers Dismiss to a screen reader and VoiceOver's two-finger scrub. A swipe never presses a button. With Reduce Motion on it leaves and returns with no animation.
 - `ToastProvider held`, which stops a toast's time while something covers it. `useLife(id, lifeMs, held, onEnd)` and `useScreenReader()`, the clock and the screen-reader check the provider uses.
+- A card grid people arrange themselves, lifted from Chuckleberry's Today so both apps share it ([Card grid](docs/components/grid.md)). `BlockGrid` (was Chuckleberry's `HomeGrid`): cards dragged to a new place, removed and switched between half and full width, with a long press to start. `BlockCard` (was `HomeCard`): a block at the grid's one height, `CARD_H`. `EditBar`: the cards that can be added, and Done. `GestureRoot`. They need `react-native-sortables` 1.10 (see Before upgrading).
+- `@jcatterall/charlie/grid`: the grid's rules as plain functions, with nothing from React Native, so a web app or a data layer can share them: `parseCards`, `packCards`, `moveCard`, `orderCards`, `resizeCard`, `removeCard`, `addCard`, `hiddenCards`, `resizeTarget`, `dropIndex` and `rowPartners`.
+- `MiniBars`: a week of small bars for a full-width card, such as a week's rain, read aloud as one sentence. A day with nothing is a flat line.
+- `@jcatterall/charlie/widgets`: what a home-screen widget needs as plain values, with nothing from React Native at run time. `widgetPalette(theme)` gives the theme's colours as hex, each area with its block, mark and corner-shape colours as `Block` draws them; `SHAPE_PATHS` and `shapeSvg` give the shapes as SVG for Android, the same outlines as the PNGs; `widgetFonts` names the font files. A new guide, [Home-screen widgets](docs/widgets.md), says how a widget matches the app at each size, what never goes in one, and the platform traps found in two apps.
+- `RichText`: a line given as runs, some italic, for botanical names (`[{ text: 'Rosa', italic: true }, { text: " 'Compassion'" }]`). `Text` takes runs as children, and `GroupRow` `title` and `subtitle`, `ListRow` `label`, `PhotoTile` `title` and `subtitle` and `Header` `subtitle` take them in place of a string; strings work as before, and screen readers hear the plain words (`plainText`). Italic runs use the new `fonts.italic` face: Figtree Italic, whose four files are added to `fontFiles`; a theme without one gets a slanted upright file.
+- `FigureCard`: one figure with the figure it is compared with beside it, in muted text with an optional arrow, never coloured as good or bad. `comparison` must be given; `null` says there is nothing to compare with. A block with `area`, a plain card without.
+- `Meter`: progress against a goal the person set, as a bar in one colour whatever the figure, with the figures in words.
+- `SplitBar`: a whole divided into parts, with a row for each part showing its area's shape, name and figure.
+- `BarChart`: a bar for each day, week or step, drawn with plain views. Each bar is a button with a spoken sentence, a tapped bar is named above the bars, and `average` draws a dashed line. `ChartLegend` names series by shape as well as colour.
+- `RangeBar`: spans along one stretch of time or distance, with ticks, a "now" marker and one spoken sentence in place of the picture. An expected span is a dashed outline.
+- `Timeline`, `TimelineItem` and `TimelineNow`: events in order down a rail. The node's shape says done, upcoming or overdue, so colour only says which area.
+- `Avatar` and `AvatarStack`: a person as initials on a round patch, read aloud as their name.
+- `WeekStrip`: a week of days to choose from.
+- `SearchField`: a box that filters a list as you type, with a clear button. `autoFocus` raises the keyboard as it appears, for a screen whose whole point is to search.
+- `Notice`: a message that stays in a page until it is dealt with, in four tones told apart by symbol and spoken word.
+- `Disclosure`: a row that opens more detail in place, announced as expanded or collapsed.
+- `ActionSheet`: the things that can be done to one item, from a "More" button.
+- `MoreButton`: a dashed, full-width row that invites more, such as "Add plant" under a list. A plus on a small badge, or three dots (`icon="more"`) for a row that opens a list.
+- `MenuTile`: a place to go, as a large row on its own surface with a symbol on a round badge, a title, one line on what is there and an arrow. `area` colours the badge.
+- `PhotoTile` and `PhotoGrid`: a photo with its caption under it, sized before it loads, and a grid of them two to a row. With `area`, the placeholder behind the photo is that area's block with its shape in the corner. They use React Native's own `Image` rather than `expo-image`, so they need no native module.
+- `GroupRow` takes `image`: a 44-point photo in place of the badge. `null` keeps the photo's space as a placeholder, so rows stay in line.
+- `Button` takes `loading`: a spinner in the button's text colour stands where the words were, the button keeps its size, takes no taps and is announced as busy.
+- `Spinner` takes `tint`, and with Reduce Motion on is three still dots of the same size.
+- `Tile` takes `image`: a square photo across the tile's top with the title under it. A chosen tile keeps its ink outline and its tick. `null` keeps the photo's space as a placeholder.
+- `GroupRow` takes `chevron`, to hide the arrow on a row whose tap adds something rather than opening a page, and `trailing`, a small control such as a button at the row's end in place of `value`, reached separately from the row.
+- The `warning` icon.
+- A written design language: a new [Design language](docs/design-language.md) page, and guides for [layout and density](docs/layout.md), [colour roles](docs/colour.md), [giving feedback](docs/giving-feedback.md), [data display](docs/data-display.md), [forms](docs/forms.md) and [empty states](docs/empty-states.md). Principles, wording, motion and accessibility gain do and don't examples in code.
+- [Screen patterns](docs/screen-patterns.md): a list with add, a form sheet, a details page and a dashboard of figures, each as a whole screen file.
+- Docs pages for figures and charts, the timeline, and people and days. Every component section now has a props table.
+- The Claude skill names the new components and carries the design language's rules.
+- [Design language](docs/design-language.md) gains "The essence": twelve numbered rules for what goes on a screen and how little, each with its reason, an example and a check a reviewer can make from a screenshot. And "What to cut, and what to keep": four questions that tell a feature from clutter, from the four cuts Trowel's owner put back.
+- [Migrating an existing app](docs/migrating.md) opens with "Swapping components is not the redesign": start from the essence, rebuild one screen as the pattern and check it on both platforms, brief each screen, judge the cuts with the owner, and keep the app's own kit only for gaps. It also says how a light-only app sets its theme, and gains "Taking a new release" with what Chuckleberry should adopt from 0.3.0.
+- [Screen patterns](docs/screen-patterns.md) gains five smaller patterns: a details page with a photo, a reorder mode with Up and Down in words, a start page before a step-through, a free-limit sheet, and a sheet opened from an action sheet.
+- [Linting and testing](docs/linting-and-testing.md) gains "Checking on devices": both platforms after every shared change, screenshots of the viewport rather than the full page, and how to copy an unpublished charlie into an app in one step.
+- [AI agents](docs/ai-agents.md) says how several agents build one app: a checked pattern screen, one brief, one lead on the devices.
+- [Roadmap](docs/roadmap.md) adds the parts Trowel had to keep of its own: a photo viewer, a state-driven sheet that avoids the keyboard, a light-only option for `createTheme`, a photo with no caption, and a group label that is part italic.
+- The Claude skill opens with the essence, so an agent decides what a screen holds before choosing components.
 
 ### Changed
 
@@ -57,13 +94,26 @@ Chuckleberry's current controls become charlie's base look and behaviour (the ow
 - `ListRow` and `GroupRow` with no `onPress` are one plain stop read as a sentence ("Longest gap, 3h, Tue, 00:53"), not a disabled button. A `GroupRow` that opens something is named by its title, detail and value unless given a `label`.
 - A `GroupRow` with `onRemove` and no `onPress` shows a red "Remove" button at its end, so the swipe is never the only way.
 - At the largest text sizes `ListRow` puts its value under its label.
-- **`ToastBar` needs a `GestureHandlerRootView` above it when given `onDismiss`, as `ToastProvider` gives it**, which the getting-started guide already sets up. Tests that import charlie need `jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'))`, because the gesture library is now loaded with the package.
+- `ToastBar` given `onDismiss` needs a `GestureHandlerRootView` above it, as `ToastProvider` gives it (see Before upgrading).
 - The toast is the `bar` colour with `onBar` text and a faint edge, rather than `primary`. It is announced when it appears ("Entry saved. Undo available"), queued after what the screen reader is saying, rather than as a live region, and its message offers each button as an action.
 - `ToastProvider`: a toast stays as long as the phone's own setting asks when that is longer (Android's "Time to take action"). With a screen reader on, a toast with a button stays until it is used, dismissed or replaced, rather than three times as long, and shows no countdown.
 - `ChoiceList`: the empty ring is the `outline` colour, and a row has no `accessibilityLabel` of its own, so a screen reader reads its detail line too.
 - `Tile` is read with its second line ("Morning, 06:00"), and a choice not chosen has an `outline` edge.
 - `IconLine` that goes nowhere is one plain stop rather than a disabled button, which a screen reader called "dimmed".
 - `Fact inline` starts at the left and wraps at the largest text sizes, rather than shrinking out of sight.
+- `PhotoTile`'s `title` is optional, for a photo whose page title already names it and whose caption is only a credit.
+- `StepList`: a step that wraps keeps its number beside its first line instead of centred on the whole step.
+- `checkThemeContrast` also checks each area's mark colour against the page, cards and quiet fills (3:1), because charts, range bars and timelines draw it there. Every built-in swatch passes. A theme with its own mark colours may see new failures in its contrast test: darken the mark in light mode, or lighten it in dark mode, until it passes.
+- `ChoiceSheet` and `ActionSheet` share one panel, with the keyboard closed as it opens, a screen reader moved to its title, and a backdrop that is no screen-reader stop.
+
+### Before upgrading
+
+- **Mock the worklets library in jest.** The card grid and the toast's swipe load `react-native-gesture-handler` with the package, so any test that imports charlie needs `jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));` in its setup file. Without it the test fails on import.
+- **Install `react-native-sortables` 1.10 or later.** It is listed as an optional peer dependency, but the package's main entry exports `BlockGrid`, which imports it, so an app without it fails to bundle or to run its tests.
+- **Keep a `GestureHandlerRootView` at the root** (the getting-started guide sets one up). The toast's swipe and the card grid need it.
+- **Give every `Stepper` a `label`**, and take any `SwitchRow` out of the `ListGroup` it sits in (see Changed).
+- **Check your own names against charlie's new exports.** An app that imports charlie with `export *` or names a component of its own the same may clash with `Timeline`, `TimelineItem`, `TimelineNow`, `FigureCard`, `SplitBar`, `MenuTile`, `MoreButton`, `ChartLegend`, `EditBar`, `GestureRoot`, `CARD_H`, `Avatar`, `Notice`, `Meter`, `BarChart`, `Bar`, `Person`, `Direction`, `initials`, or the grid functions (`addCard`, `moveCard`, `removeCard`, `resizeCard`, `dropIndex` and others). Chuckleberry already has its own `Timeline`, `TimelineItem`, `TimelineNow`, `FigureCard`, `SplitBar`, `MenuTile`, `MoreButton`, `ChartLegend` and grid parts.
+- **Run your theme's contrast test.** `checkThemeContrast` now also checks each area's mark colour on the page, cards and fills (3:1), so a theme with its own mark colours may fail until a mark is darkened (light) or lightened (dark).
 
 ## [0.2.1] - 2026-12-08
 
