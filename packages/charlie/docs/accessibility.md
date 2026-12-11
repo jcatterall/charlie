@@ -12,15 +12,15 @@ Charlie aims at WCAG 2.2 level AA and the accessibility guidance of Apple and Go
 | Every control has a role and a label | Buttons, tabs, radios, switches and alerts set `accessibilityRole` and state |
 | Titles are headings | `Header`, `SheetHeader`, `Section` and `EmptyState` set `accessibilityRole="header"` |
 | Text scales with the phone's text size | `Text` never caps scaling; only the `timer` and `display` figures may be capped |
-| Nothing is cut off with an ellipsis | Text wraps and containers grow; `oneLine` shrinks a short line instead of cutting it |
-| Changes are announced | Toasts are announced, `FormError` is an alert, `WarningBanner` is an alert |
+| Nothing is cut off with an ellipsis | Text wraps and containers grow; `oneLine` shrinks a short line instead of cutting it, and `useOneLine` lets it wrap at the largest text sizes, where side-by-side controls stack |
+| Changes are announced | Toasts are announced, `FormError` is an alert announced on both phones, a stepper's press announces the new figure, `WarningBanner` is an alert. `announce(text)` and `useSayChange(text)` do the same for a control of your own |
 | Time limits can be met | Toasts stay three times as long while a screen reader is on |
 | Motion can be turned off | Every animation has a complete still version (see [Motion](motion.md)) |
 | Decorative pictures are hidden | `Mark`, `Icon` and `EmptyState`'s drawing are hidden from screen readers |
 
 ## What a screen must do
 
-- **Give every tappable thing a label that makes sense read alone.** "More water", not "+". "Edit Basil", not "Edit".
+- **Give every tappable thing a label that makes sense read alone.** "50 ml more", not "+". "Edit Basil", not "Edit".
 - **Set `hint` where the result is not obvious**: a block's hint "Opens watering".
 - **Say states in words too**: "Due 10:30", "Was due 08:00", never a red dot alone.
 - **Let layouts grow.** Do not fix heights around text. Check the largest text size.

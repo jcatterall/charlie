@@ -22,6 +22,15 @@ All text. `variant` sets the size and typeface, `tone` the colour, `weight` a bo
 - Cut text off with `numberOfLines` and an ellipsis. For a line on a fixed-height card, spread `oneLine` instead: it shrinks a little to fit and is never cut.
 - Use `subtle` for reading text. It does not reach 4.5:1.
 
+### The largest text sizes
+
+At 1.6 times the normal text size or more (`STACK_SCALE`), parts that sit side by side break mid-word, so they stack instead. `useStacked()` is true there; `Segmented` and `ListRow` already use it. `useOneLine()` is `oneLine` at usual sizes and nothing at the largest, where even shrunk text would not fit a card, so the line wraps and the card grows.
+
+```tsx
+const fit = useOneLine();
+<Text variant="number" {...fit}>{figure}</Text>
+```
+
 ## Stack, Row and Grow
 
 Even gaps between children, vertical or horizontal. `Grow` takes the rest of a row's width.

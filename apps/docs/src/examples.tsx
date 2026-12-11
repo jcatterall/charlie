@@ -221,7 +221,7 @@ function StepperExample() {
   const [every, setEvery] = useState(3);
   return (
     <Stack>
-      <Stepper value={String(amount)} unit="ml" label="water" onMinus={() => setAmount((a) => Math.max(0, a - 10))} onPlus={() => setAmount((a) => a + 10)} />
+      <Stepper value={String(amount)} unit="ml" label="Water" onMinus={() => setAmount((a) => Math.max(0, a - 10))} onPlus={() => setAmount((a) => a + 10)} />
       <StepperRow label="Every" value={String(every)} unit="days" onMinus={() => setEvery((e) => Math.max(1, e - 1))} onPlus={() => setEvery((e) => e + 1)} />
     </Stack>
   );
@@ -240,7 +240,7 @@ function TextFieldExample() {
 
 function SwitchRowExample() {
   const [on, setOn] = useState(true);
-  return <ListGroup><SwitchRow label="Reminders" detail="At 08:00" value={on} onChange={setOn} /></ListGroup>;
+  return <SwitchRow label="Reminders" detail="At 08:00" value={on} onChange={setOn} />;
 }
 
 function SkeletonExample() {

@@ -22,7 +22,11 @@ Pick the control by how many options there are and whether they show at once.
 </ChipGroup>
 ```
 
-A chosen chip is filled and outlined. On a `Screen` with an `area`, it fills with that area's colour, outlined in ink and set bolder, so the choice never depends on colour alone. `ChipGroup scroll` keeps chips on one row that scrolls sideways and runs to the screen's edges, so a chip cut off at the edge shows there are more.
+A chosen chip is filled and outlined. On a `Screen` with an `area`, it fills with that area's colour, outlined in ink and set bolder, so the choice never depends on colour alone. A chip that is not chosen has an `outline` edge, 3:1 on a card. `ChipGroup scroll` keeps chips on one row that scrolls sideways and runs to the screen's edges, so a chip cut off at the edge shows there are more; the row is as tall as a chip's tap area, so its edge cuts no touch off.
+
+Give `accessibilityLabel` when a chip's word is ambiguous out of context, such as "Large" in two rows of sizes: `<Chip label="Large" accessibilityLabel="Dirty, large" … />`.
+
+`useChosen()` returns this one chosen look (`fill`, `line`, `text`, `onArea`), for a control of your own that marks a choice, such as a weekday picker.
 
 <!-- example: do-dont-colour -->
 
@@ -34,7 +38,7 @@ A chosen chip is filled and outlined. On a `Screen` with an `area`, it fills wit
 <Segmented options={[['week', 'Week'], ['month', 'Month']]} value={range} onChange={setRange} />
 ```
 
-The chosen segment is filled and bolder, well past 3:1 against its track. It is announced as a tab.
+The chosen segment takes the same look as a chosen chip, and a bolder label. The track is announced as a tab list. Each segment is drawn 40 points high and tapped across the track's full 48. At the largest text sizes the segments stack, each 48 points high, so no label breaks mid-word.
 
 ## Tile
 
@@ -61,14 +65,14 @@ One choice from a short list, as radio rows in one group.
 
 ## SwitchRow
 
-A setting that is on or off. The whole row toggles it, and a screen reader hears one switch with its label and state.
+A setting that is on or off, as one filled row: its name on the left and a switch on the right. The whole row toggles it, and a screen reader hears one switch with its label and state.
 
 <!-- example: switch-row -->
 
 ```tsx
-<ListGroup>
-  <SwitchRow label="Reminders" detail="At 08:00" value={on} onChange={setOn} />
-</ListGroup>
+<SwitchRow label="Reminders" detail="At 08:00" value={on} onChange={setOn} />
 ```
+
+The switch is drawn by charlie, the same on both phones. Off is a pale track with an `outline` edge and the knob at the left; on is a `primary` track with the knob at the right. So on and off differ by fill and by side, never by a faint colour alone. The knob moves at once, with no slide, so there is nothing to turn off for Reduce Motion.
 
 **Do** make a switch act at once. **Don't** use one inside a form that needs Save; use a chip or a `ChoiceList` there.

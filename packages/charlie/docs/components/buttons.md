@@ -19,7 +19,10 @@ A pill button. One `primary` button per screen, at the bottom within reach of a 
 <Button label="Save entry" onPress={save} />
 <Button label="Delete entry" kind="danger" onPress={remove} />
 <Button label="Add" size="sm" onPress={add} />
+<Button label="Start timer" icon="play" onPress={start} />
 ```
+
+`icon` sits before the label, in the label's colour. It is never read aloud: the label says it.
 
 **Do**
 - Name it for what it does, in two or three words: "Save entry", "Add plant".
@@ -49,6 +52,8 @@ Small pictures for actions and directions, drawn with the phone's own symbols: S
 <Icon name="calendar" />
 <Chevron direction="right" />
 ```
+
+`Chevron` points `left`, `right`, `up` or `down`. `play`, `pause` and `stop` are drawn solid from plain shapes rather than symbols, so they look the same on both phones: Android's symbol font only has thin outlines of them, which are faint inside a button.
 
 **Do** pick from `ICONS`, which holds one outlined symbol per idea that looks alike on both phones. **Don't** type a character such as "−" or "×" for an icon: Android may draw a hyphen.
 

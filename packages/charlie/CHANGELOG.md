@@ -10,6 +10,36 @@ While the version is 0.x, a minor release may break things; each break is listed
 
 ## [Unreleased]
 
+Chuckleberry's current controls become charlie's base look and behaviour (the owner's call, 11 Dec 2026).
+
+### Added
+
+- Neutrals `placeholder` (an empty optional field's name, 4.5:1 on a card), `outline` (the edge of a control not chosen, 3:1 on a card and the page), and `bar` / `onBar` (a bar floating over the page), with the text tone `onBar`. `checkThemeContrast` checks all three.
+- Swatches `sage`, `honey`, `berry` and `teal`.
+- `Button icon`: a symbol before the label, never read aloud.
+- `Icon` names `alert` and `timeline`. `play`, `pause` and `stop` are drawn solid from plain shapes, the same on both phones.
+- `useChosen()`, the one chosen look of a chip or segment, for a control of your own.
+- `Chip accessibilityLabel`, for a chip whose word is ambiguous alone.
+- `useStacked()`, `useOneLine()` and `STACK_SCALE`: at 1.6 times the text size, `Segmented` stacks its segments and a card's line wraps rather than shrinking.
+- `Stepper` and `StepperRow` take `less` and `more`, what one tap on each button does, and announce the new figure after each press.
+- `StepButton amount`, drawn after the sign in a pill of one width.
+- `TextField`: `next` and `ref` (from `useFieldRef()`) hand the keyboard on; `autoFocus`; `kind="otherName"` for someone else's name, never filled in or autocorrected.
+- `announce(text)` and `useSayChange(text)`, which say an outcome through VoiceOver or TalkBack.
+- `switchLook(color, value)`, the colours of `SwitchRow`'s drawn switch.
+
+### Changed
+
+- **`Stepper` needs a `label`.** Its buttons read "Water, less" and "Water, more" (or `less` and `more`), and its figure "Water 250 ml". Add a few words naming what it sets to every `Stepper`.
+- `StepperRow`'s buttons read "Left, less" rather than "Less left".
+- The dark `primary` is a dimmer cream, `#CFC8BA`, so a wide main button does not glare at night.
+- `SwitchRow` is a filled row on its own (no longer inside a `ListGroup`) and draws its own switch, the same on both phones: off is a pale track with an `outline` edge, on is `primary`. Take a `SwitchRow` out of any `ListGroup` it sits in.
+- `Segmented`: the chosen segment takes the chosen look, so on a sheet with an area it fills with the area's colour and an ink outline. Each segment is tapped across the track's full 48 points.
+- A `Chip` or `TextField` that is not chosen has an `outline` edge, and a field's placeholder is the `placeholder` colour; both were too faint before.
+- `TextField`: the return key says "done", "go" or "next"; a field with a unit is one screen-reader stop named with its unit ("Weight, kg"), and the whole box opens the keyboard; a note gets a Done bar on iPhone.
+- `FormError` has an alert icon and is announced on iPhone too.
+- A scrolling `ChipGroup` is as tall as a chip's tap area, so its edge cuts no touch off.
+- `Chevron` uses Material's `keyboard_arrow_up` and `keyboard_arrow_down` on Android and the web.
+
 ## [0.2.1] - 2026-12-08
 
 ### Fixed
