@@ -2,7 +2,7 @@
 
 This guide moves an app that has its own UI components onto charlie, one screen at a time, without a big switch-over.
 
-It has two halves. The first is about the design, and matters more: an app can swap every component and still not look or feel like a charlie app. The second is the mechanics of the swap. The last section lists what an app already on charlie's ideas should take from each release.
+It has two halves. The first is about the design, and matters more: an app can swap every component and still not look or feel like a charlie app. The second is the mechanics of the swap. The last two sections are for an app already on charlie: what to change when upgrading from 0.2.1 to 0.3.0, and what to take from each release.
 
 ## Swapping components is not the redesign
 
@@ -125,18 +125,116 @@ Once no screen imports the old components, delete them and turn the lint config 
 
 Replace the generic parts of the app's design skill or guidelines with `npx charlie skill`, and keep only the app's own rules in its own file (see [AI agents](ai-agents.md)).
 
+## Upgrading from 0.2.1 to 0.3.0
+
+0.3.0 makes Chuckleberry's controls charlie's base look and behaviour, and adds many components. Most apps need about an hour: the steps below, then one look at each screen. The full list of changes is in the package's `CHANGELOG.md`.
+
+### 1. Install and set up
+
+1. Update charlie and add the grid's library:
+
+   ```bash
+   npm install @jcatterall/charlie@0.3.0 react-native-sortables@^1.10
+   ```
+
+   `react-native-sortables` draws `BlockGrid`. It is listed as an optional peer, but the package's main entry exports `BlockGrid`, so an app without it fails to bundle and its tests fail to run, even if it never shows a grid.
+
+2. **Keep a `GestureHandlerRootView` at the root**, around everything else (see [Getting started](getting-started.md)). A toast's swipe to dismiss, a row's swipe to remove and the card grid need it. `ToastProvider` does not add one. Charlie also exports `GestureRoot`, the same view filling the screen.
+
+3. **Mock the worklets library in jest.** Charlie now loads `react-native-gesture-handler` and Reanimated as soon as it is imported, so add to the setup file listed in `setupFiles`, next to gesture handler's own `jestSetup.js`:
+
+   ```js
+   // jest.setup.js
+   jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
+   ```
+
+   Without it, any test that imports charlie fails on import. Using Reanimated's resolver (`"resolver": "react-native-reanimated/jest/resolver"`), as charlie's own tests do, works too. Add `react-native-sortables` to `transformIgnorePatterns` if a test renders the grid.
+
+### 2. Change the props that changed
+
+| Component | In 0.2.1 | In 0.3.0 | What to do |
+|---|---|---|---|
+| `Stepper` | `label` optional | **`label` required** | Give every `Stepper` a few words naming what it sets: `label="Water"`. Its buttons read "Water, less" and "Water, more", and its figure "Water 250 ml". Pass `less` and `more` to say what one tap does instead: `less="50 ml less"`. |
+| `StepperRow` | Buttons read "Less left" | Buttons read "Left, less" | Nothing, unless a test finds the buttons by name. |
+| `SwitchRow` | A row inside a `ListGroup` | A filled row on its own, with its own drawn switch | Take every `SwitchRow` out of the `ListGroup` it sits in. Stack several with `Stack`. |
+| `SheetHeader` | `title` required | `title` optional | Nothing. Without one, it shows only its close button. |
+| `GroupRow`, `ListRow`, `Header` | `title`, `subtitle`, `label` take a string | They take `RichText`: a string or runs | Nothing; strings work as before. |
+| `ChoiceList` | Options are `[value, label]` | Options may be `[value, label, detail]` | Nothing; the third item is optional. |
+| `TextField` | `keyboardType` is `default`, `decimal-pad` or `number-pad` | Also `email-address` and `phone-pad` | Nothing. |
+
+No component or prop was removed or renamed. The `Neutrals` type gains `placeholder`, `outline`, `bar` and `onBar`, so **an area with one of those names is now refused** by `createTheme`. Rename the area if so.
+
+```tsx
+// 0.2.1
+<ListGroup>
+  <SwitchRow label="Reminders" value={on} onChange={setOn} />
+</ListGroup>
+<Stepper value={String(ml)} unit="ml" onMinus={less} onPlus={more} />
+
+// 0.3.0
+<SwitchRow label="Reminders" value={on} onChange={setOn} />
+<Stepper value={String(ml)} unit="ml" label="Water" onMinus={less} onPlus={more} />
+```
+
+### 3. Check names that may clash
+
+0.3.0 adds these names to the main entry. An app with its own component, helper or type of the same name can clash with it:
+
+- **Components**: `ActionSheet`, `Avatar`, `AvatarStack`, `BarChart`, `BlockCard`, `BlockGrid`, `ChartLegend`, `Disclosure`, `DockSpace`, `EditBar`, `FigureCard`, `GestureRoot`, `MenuTile`, `Meter`, `MiniBars`, `MoreButton`, `Notice`, `PhotoGrid`, `PhotoTile`, `RangeBar`, `SearchField`, `SplitBar`, `Timeline`, `TimelineItem`, `TimelineNow`, `UnderSheet`, `UnderSheetHidden`, `WeekStrip`.
+- **Hooks and functions**: `announce`, `initials`, `italicStyle`, `plainText`, `spokenActions`, `switchLook`, `useChosen`, `useFieldRef`, `useLife`, `useOneLine`, `useSayChange`, `useScreenReader`, `useSpokenTitle`, `useStacked`, and the grid's `addCard`, `dropIndex`, `hiddenCards`, `moveCard`, `orderCards`, `packCards`, `parseCards`, `removeCard`, `resizeCard`, `resizeTarget`, `rowPartners`.
+- **Constants and types**: `CARD_H`, `STACK_SCALE`, `Bar`, `BarSegment`, `CardAction`, `CardRect`, `CardSize`, `Direction`, `FieldHandle`, `GridCard`, `GridHandle`, `GridItem`, `LegendItem`, `NoticeTone`, `Person`, `RangeSpan`, `RangeTick`, `RichText`, `SheetAction`, `SplitPart`, `SpokenAction`, `StepNames`, `StripDay`, `TextRun`, `TimelineKind`.
+
+A file that imports one of these straight from charlie gets charlie's, not the app's. A file of the app's that does `export * from '@jcatterall/charlie'` next to another `export *` that has the same name fails the type check with TS2308 ("has already exported a member named 'Timeline'"). So **re-export charlie by name, never with `export *`**: the list says exactly what the app uses, and a new charlie release can never change what a name means in the app.
+
+#### Worked example: an app that keeps its own `Timeline`
+
+Say an app has its own `Timeline` and `TimelineItem`, because its rows draw an icon on the rail, which charlie's do not. Its UI package re-exported charlie whole:
+
+```ts
+// packages/ui/src/index.ts, before
+export * from '@jcatterall/charlie';
+export * from './timeline';   // its own Timeline and TimelineItem
+```
+
+On 0.3.0 the type check fails with TS2308 for `Timeline` and `TimelineItem`, because both lines now export them. Re-export charlie by name, and keep the app's own:
+
+```ts
+// packages/ui/src/index.ts, after
+export {
+  Block, BlockTitle, Button, Card, Chip, ChipGroup, GroupRow, Header, ListGroup, ListRow, Screen, Section,
+  SheetArea, OnBlock, Stack, Stepper, Text, TextField, ThemeProvider, ToastProvider, useColors, useToast,
+  type Area,
+} from '@jcatterall/charlie';
+export { Timeline, TimelineItem } from './timeline';
+```
+
+Then:
+
+1. Search the app for files that import `Timeline`, `TimelineItem` or `TimelineNow` straight from `@jcatterall/charlie`, and point them at the UI package, so every screen draws the same timeline.
+2. Do the same for any other name in the lists above that the app has its own of.
+3. Run the type check. A name a screen uses that the list leaves out now fails to import, which is how you find it; add it to the list.
+4. Later, if charlie's `Timeline` grows what the app needed, swap the app's for charlie's on its own branch and compare screenshots.
+
+### 4. Look at every screen
+
+The controls now look and behave as Chuckleberry's do, so look at each screen once in light and dark, and with VoiceOver or TalkBack:
+
+- **Edges**: chips, fields, option tiles and switch tracks that are not chosen have the darker `outline` edge, and a field's placeholder is the `placeholder` colour.
+- **The chosen look**: a chosen chip, segment or day is `primary` on a page, and the area's block with an ink outline on a sheet with an area.
+- **Rows with no action** (`ListRow`, `GroupRow`, `Block`, `IconLine`, `WarningBanner` without `onPress`) are one plain screen-reader stop read as a sentence, not a disabled button. A test that found one by the role `button` must now find it by its text.
+- **The toast** is the `bar` colour with `onBar` text, can be swiped away, and is announced when it appears. With a screen reader on, a toast with a button stays until it is used.
+- **`Screen` handles the keyboard itself.** Remove any `KeyboardAvoidingView` or keyboard padding the app added around a `Screen`; a pinned footer now rides above the keyboard on its own. The dark `primary` is a dimmer cream.
+- **A theme with its own mark colours** may fail `checkThemeContrast`, which now reads each mark against the page, cards and quiet fills (3:1). Darken the mark in light mode, or lighten it in dark mode, until the test passes.
+
+Then run `npx charlie skill` again, so agents read the 0.3.0 rules.
+
 ## Taking a new release
 
 What an app should pick up from each release, beyond what the package's `CHANGELOG.md` lists as changed.
 
 ### 0.3.0
 
-For any app on 0.2:
-
-- **Read "Before upgrading" in the changelog first.** Tests need a worklets mock (`jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'))`), the app needs `react-native-sortables` 1.10 installed, every `Stepper` needs a `label`, and a `SwitchRow` no longer sits in a `ListGroup`.
-- **The controls now look and behave as Chuckleberry's do**: chips, fields and unchosen tiles have an `outline` edge, rows with no `onPress` are read as one sentence, and the toast is the `bar` colour. Look at each screen once in light and dark.
-- **A theme with its own mark colours** may fail the wider contrast check, which now reads each mark against the page and cards. Darken the mark in light mode, or lighten it in dark mode.
-- **Run `npx charlie skill` again**, so agents read the essence before they build.
+For any app on 0.2, follow "Upgrading from 0.2.1 to 0.3.0" above first.
 
 For Chuckleberry, which charlie was made from. On 10 December 2026 it still draws from its own `@chuckleberry/ui` package and does not yet depend on charlie, so each of these is either a small change to that package now, or comes free on the day it moves:
 
