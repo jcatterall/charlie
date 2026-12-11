@@ -42,7 +42,7 @@ function BlockDot() {
         <Block area="heather" width={220}>
           <BlockTitle area="heather" title="Compost" />
           <Text variant="heading">Sun, 09:00</Text>
-          <Text variant="secondary" tone="muted">The area's own shape</Text>
+          <Text variant="secondary" tone="muted">{"The area's own shape"}</Text>
         </Block>
       </Wrap>
       <Row gap="lg">
