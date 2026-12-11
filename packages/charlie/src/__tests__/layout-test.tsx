@@ -1,9 +1,9 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { Platform } from 'react-native';
+import { AccessibilityInfo, Keyboard, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { aboveTabBar, BackButton, Header, Pager, Screen, Section, SheetHeader, WarningBanner } from '../components/layout';
-import { Chip, Stepper, Text } from '../components/primitives';
+import { aboveTabBar, BackButton, BottomOverlay, DockSpace, Header, Pager, Screen, Section, SheetHeader, UnderSheet, UnderSheetHidden, WarningBanner } from '../components/layout';
+import { Button, Chip, Stepper, Text } from '../components/primitives';
 import { ChoiceSheet, useConfirm } from '../components/sheets';
 import { areaLook, defaultTheme } from '../theme';
 import { styleOf } from './helpers';
@@ -156,5 +156,204 @@ describe('Chip', () => {
     await render(<><Chip label="On" selected onPress={() => {}} /><Chip label="Off" onPress={() => {}} /></>);
     expect(screen.getByRole('button', { name: 'On' }).props['aria-pressed']).toBe(true);
     expect(screen.getByRole('button', { name: 'Off' }).props['aria-pressed']).toBe(false);
+  });
+});
+
+describe('Screen and what floats over the page', () => {
+  const notched = { ...METRICS, insets: { ...METRICS.insets, bottom: 34 } };
+  const padding = () => {
+    let node = screen.getByText('content') as { props: Record<string, any>; parent: unknown } | null;
+    while (node && node.props.contentContainerStyle === undefined) node = node.parent as typeof node;
+    return node!.props.contentContainerStyle.paddingBottom as number;
+  };
+  const page = (props: Record<string, unknown>, overlay = 68) => (
+    <SafeAreaProvider initialMetrics={notched}><BottomOverlay.Provider value={overlay}><Screen {...props}><Text>content</Text></Screen></BottomOverlay.Provider></SafeAreaProvider>
+  );
+  it('scrolls a tab page clear of the tab bar and the floating bar', async () => {
+    await render(page({ tabs: true }));
+    expect(padding()).toBe(120 + 68);
+  });
+  it('scrolls a page with no tab bar clear of the floating bar and the home indicator under it, and keeps its usual foot when nothing floats', async () => {
+    const { rerender } = await render(page({}));
+    expect(padding()).toBe(32 + 34 + 68);
+    await rerender(page({}, 0));
+    expect(padding()).toBe(32);
+  });
+  it('lifts a pinned footer above the floating bar, so the bar never covers its button', async () => {
+    const { rerender } = await render(page({ footer: <Button label="Share" onPress={() => {}} /> }));
+    expect(styleOf(screen.getByTestId('keyboard-space')).paddingBottom).toBe(68 + 34);
+    expect(padding()).toBe(32);
+    await rerender(page({ footer: <Button label="Share" onPress={() => {}} /> }, 0));
+    expect(styleOf(screen.getByTestId('keyboard-space')).paddingBottom).toBe(0);
+  });
+  it('pins a footer on a pushed page clear of the home indicator, which a modal\'s safe area already clears', async () => {
+    const { rerender } = await render(page({ footer: <Text>share</Text> }, 0));
+    expect(styleOf(screen.getByTestId('footer')).paddingBottom).toBe(12 + 34);
+    await rerender(page({ modal: true, footer: <Text>share</Text> }, 0));
+    expect(styleOf(screen.getByTestId('footer')).paddingBottom).toBe(12);
+  });
+  it('scrolls a tab clear of its docked bar, and reports the bar\'s height while it shows and 0 when it goes', async () => {
+    const report = jest.fn();
+    const tab = (dock: boolean) => (
+      <Safe><DockSpace.Provider value={report}><Screen tabs dock={dock ? <Text>bar</Text> : undefined}><Text>content</Text></Screen></DockSpace.Provider></Safe>
+    );
+    const { rerender } = await render(tab(true));
+    await fireEvent(screen.getByTestId('dock'), 'layout', { nativeEvent: { layout: { height: 260 } } });
+    expect(padding()).toBe(120 + 260);
+    expect(report).toHaveBeenLastCalledWith(260);
+    await rerender(tab(false));
+    expect(report).toHaveBeenLastCalledWith(0);
+  });
+});
+
+describe('Screen with the keyboard open', () => {
+  const scrollView = () => {
+    let node = screen.getByText('content') as { props: Record<string, any>; parent: unknown } | null;
+    while (node && node.props.contentContainerStyle === undefined) node = node.parent as typeof node;
+    return node!;
+  };
+  const keyboardAt = (screenY: number) => ({ duration: 0, easing: 'keyboard', endCoordinates: { screenX: 0, screenY, width: 390, height: 800 - screenY } });
+  // The page's body as measured on screen: 740 points tall from 20 down, so its foot is at 760.
+  const measured = () => jest.spyOn(View.prototype, 'measureInWindow').mockImplementation(((done: (x: number, y: number, w: number, h: number) => void) => done(0, 20, 390, 740)) as never);
+  const listeners: Record<string, (e: unknown) => void> = {};
+  const emit = (name: string, e: unknown) => listeners[name]?.(e);
+  // A field out of sight is scrolled to after a short wait; held here so it never runs after the test.
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.spyOn(Keyboard, 'addListener').mockImplementation(((name: string, heard: (e: unknown) => void) => {
+      listeners[name] = heard;
+      return { remove: () => { delete listeners[name]; } };
+    }) as never);
+  });
+  afterEach(() => {
+    jest.runOnlyPendingTimers();
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  it('lifts an iPhone form\'s pinned footer by the keyboard\'s height less the home indicator under it, and puts it back', async () => {
+    measured();
+    const notched = { ...METRICS, insets: { ...METRICS.insets, bottom: 34 } };
+    await render(<SafeAreaProvider initialMetrics={notched}><Screen modal header={<Text>title</Text>} footer={<Text>save</Text>}><Text>content</Text></Screen></SafeAreaProvider>);
+    expect(scrollView().props.automaticallyAdjustKeyboardInsets).toBeUndefined();
+    await act(async () => emit('keyboardWillShow', keyboardAt(500)));
+    expect(styleOf(screen.getByTestId('keyboard-space'))).toMatchObject({ paddingBottom: 300 - 34 });
+    await act(async () => emit('keyboardWillHide', keyboardAt(800)));
+    expect(styleOf(screen.getByTestId('keyboard-space'))).toMatchObject({ paddingBottom: 0 });
+  });
+  it('on Android makes room by what the keyboard covers on screen, and makes a sheet taller only by how much the keyboard grew', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    measured();
+    const { unmount } = await render(<Safe><Screen><Text>content</Text></Screen></Safe>);
+    await act(async () => emit('keyboardDidShow', keyboardAt(500)));
+    expect(styleOf(screen.getByTestId('keyboard-space'))).toMatchObject({ paddingBottom: 260 });
+    await unmount();
+    await render(<Safe><Screen sheet><Text>content</Text></Screen></Safe>);
+    const foot = () => scrollView().props.contentContainerStyle.paddingBottom;
+    const closed = foot();
+    await act(async () => emit('keyboardDidShow', keyboardAt(560)));
+    expect(foot()).toBe(closed);
+    await act(async () => emit('keyboardDidShow', keyboardAt(500)));
+    expect(foot()).toBe(closed + 60);
+    await act(async () => emit('keyboardDidHide', keyboardAt(800)));
+    expect(foot()).toBe(closed);
+  });
+  it('closes when the page or a sheet is dragged, and on a tap on the empty part of the header', async () => {
+    const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {});
+    await render(<Safe><Screen modal header={<Text>title</Text>} footer={<Text>save</Text>}><Text>content</Text></Screen></Safe>);
+    expect(scrollView().props.keyboardDismissMode).toBe('interactive');
+    expect(screen.getByText('title').parent!.props.onStartShouldSetResponder()).toBe(false);
+    expect(dismiss).toHaveBeenCalledTimes(1);
+    await render(<Safe><Screen sheet><Text>content</Text></Screen></Safe>);
+    expect(scrollView().props).toMatchObject({ keyboardDismissMode: 'interactive', automaticallyAdjustKeyboardInsets: true, keyboardShouldPersistTaps: 'handled' });
+  });
+});
+
+describe('a sheet is modal for a screen reader', () => {
+  const page = (under: boolean) => <Safe><UnderSheet.Provider value={under}><Screen><Text>content</Text></Screen></UnderSheet.Provider></Safe>;
+  it('hides the page under an open sheet, and shows it again when the sheet closes', async () => {
+    const { rerender } = await render(page(true));
+    expect(screen.getByTestId('page', { includeHiddenElements: true }).props).toMatchObject({ importantForAccessibility: 'no-hide-descendants', accessibilityElementsHidden: true });
+    expect(screen.queryByText('content')).toBeNull();
+    await rerender(page(false));
+    expect(screen.getByText('content')).toBeTruthy();
+  });
+  it('never hides the sheet itself', async () => {
+    await render(<Safe><UnderSheet.Provider value><Screen sheet><Text>content</Text></Screen></UnderSheet.Provider></Safe>);
+    expect(screen.getByText('content')).toBeTruthy();
+  });
+  it('hides the tab bar under a sheet on Android, and leaves it to the system on iPhone', async () => {
+    const tabs = <UnderSheet.Provider value><UnderSheetHidden><Text>tabs</Text></UnderSheetHidden></UnderSheet.Provider>;
+    const { unmount } = await render(tabs);
+    expect(screen.getByText('tabs')).toBeTruthy();
+    await unmount();
+    jest.replaceProperty(Platform, 'OS', 'android');
+    await render(tabs);
+    expect(screen.getByTestId('under-sheet', { includeHiddenElements: true }).props).toMatchObject({ importantForAccessibility: 'no-hide-descendants', collapsable: false });
+    expect(screen.queryByText('tabs')).toBeNull();
+    jest.restoreAllMocks();
+  });
+  it('moves a screen reader to the title once a sheet has opened', async () => {
+    jest.useFakeTimers();
+    const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => {});
+    await render(<SheetHeader title="Nappy" onClose={() => {}} />);
+    expect(focus).not.toHaveBeenCalled();
+    await act(async () => { jest.advanceTimersByTime(400); });
+    expect(focus).toHaveBeenCalledWith(expect.anything(), 'focus');
+    focus.mockRestore();
+    jest.useRealTimers();
+  });
+  it('a sheet header with no title is only its close button', async () => {
+    await render(<SheetHeader onClose={() => {}} />);
+    expect(screen.queryByRole('header')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy();
+  });
+});
+
+describe('ChoiceSheet for a screen reader and the keyboard', () => {
+  const sheet = (onCancel = () => {}) => (
+    <Safe><ChoiceSheet visible title="Delete this feed?" choices={[{ label: 'Delete feed', danger: true, onPress: () => {} }]} onClose={() => {}} onCancel={onCancel} /></Safe>
+  );
+  it('opens on its question: the dimmed page behind is no stop, but still closes it on a tap', async () => {
+    const onCancel = jest.fn();
+    await render(sheet(onCancel));
+    const backdrop = screen.getByTestId('choice-backdrop', { includeHiddenElements: true });
+    expect(backdrop.props).toMatchObject({ accessible: false, importantForAccessibility: 'no', accessibilityElementsHidden: true });
+    expect(screen.getAllByRole('button').map((b) => b.props.accessibilityLabel)).toEqual(['Delete feed', 'Cancel']);
+    await fireEvent.press(backdrop);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+  it('keeps VoiceOver inside the panel and cancels on its two-finger scrub', async () => {
+    const onCancel = jest.fn();
+    await render(sheet(onCancel));
+    let panel = screen.getByRole('header').parent;
+    while (panel && !panel.props.accessibilityViewIsModal) panel = panel.parent;
+    await act(async () => panel!.props.onAccessibilityEscape());
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+  it('closes the keyboard as it opens, and moves a screen reader to its question', async () => {
+    jest.useFakeTimers();
+    const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {});
+    const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => {});
+    await render(sheet());
+    expect(dismiss).toHaveBeenCalled();
+    await act(async () => { jest.advanceTimersByTime(400); });
+    expect(focus).toHaveBeenCalledWith(expect.anything(), 'focus');
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+});
+
+describe('Header, Section and WarningBanner', () => {
+  it('a page title grows to twice its size at most, and a section heading is ink, a step stronger than a field label', async () => {
+    await render(<><Header title="Today" /><Section title="Recent"><Text>row</Text></Section></>);
+    expect(screen.getByRole('header', { name: 'Today' }).props.maxFontSizeMultiplier).toBe(2);
+    expect(styleOf(screen.getByRole('header', { name: 'Recent' }))).toMatchObject({ color: color.ink });
+  });
+  it('a banner that leads nowhere is an alert, never a button switched off', async () => {
+    await render(<WarningBanner message="You are offline" />);
+    const alert = screen.getByRole('alert');
+    expect(alert.props.accessibilityState?.disabled).toBeUndefined();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });

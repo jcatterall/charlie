@@ -1,6 +1,6 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
-import { Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedRef, type AnimatedRef } from 'react-native-reanimated';
+import { createContext, useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { AccessibilityInfo, Keyboard, LayoutAnimation, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text as RNText, TextInput, View, type KeyboardEvent } from 'react-native';
+import Animated, { useAnimatedRef, useReducedMotion, type AnimatedRef } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { controlSize, pressFade, SheetArea, space, useColors, type Area, type Shape, useTheme } from '../theme';
@@ -14,6 +14,82 @@ const DOCK_HEIGHT = 72;
 /** The tallest bottom inset that is only the home indicator's. */
 const HOME_INDICATOR = 40;
 
+/** Dragging the page closes the keyboard: with the finger on iPhone, as soon as the drag starts on Android. */
+const DRAG_CLOSES_KEYBOARD = Platform.OS === 'ios' ? 'interactive' : 'on-drag';
+
+/** For the empty space of a pinned header or footer, which is outside the scroll view that otherwise closes the keyboard on a tap. */
+const closeKeyboard = () => {
+  Keyboard.dismiss();
+  return false;
+};
+
+/** Kept in view under a field brought up from behind the keyboard: room for the button that follows it. */
+const BELOW_FIELD = space.lg + DOCK_HEIGHT;
+
+type Measurable = { measureInWindow: (callback: (x: number, y: number, width: number, height: number) => void) => void };
+type KeyboardScroller = Partial<Measurable> & { getInnerViewRef?: () => unknown; scrollTo?: (to: { y: number; animated: boolean }) => void; scrollToEnd?: (how: { animated: boolean }) => void };
+
+/**
+ * How much of `body` the open keyboard covers. `gap` is how far the body's foot is from the foot of the screen. Once the body
+ * has made room, a focused field still out of sight is scrolled to the foot of what is left.
+ */
+function useKeyboardCover(body: { current: Measurable | null }, scroll: { current: unknown }, sheet: boolean, gap: number): number {
+  const [cover, setCover] = useState(0);
+  const opened = useRef<number | null>(null);
+  const still = useReducedMotion();
+  useEffect(() => {
+    const ios = Platform.OS === 'ios';
+    const move = (e: KeyboardEvent | null, to: number) => {
+      if (ios && !still && e?.duration) LayoutAnimation.configureNext({ duration: e.duration, update: { duration: e.duration, type: 'keyboard' } });
+      setCover(to);
+    };
+    const shown = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', (e) => {
+      const top = e.endCoordinates.screenY;
+      if (sheet && ios) {
+        // An iPhone sheet rises with the keyboard, and one too tall to clear it is left with its main button behind the keyboard's
+        // bar. Its scroll view has the room to bring the button up, so it is scrolled to its end.
+        setTimeout(() => (scroll.current as KeyboardScroller | null)?.scrollToEnd?.({ animated: !still }), (e.duration ?? 0) + 50);
+        return;
+      }
+      if (sheet) {
+        // An Android sheet rises with the keyboard as it opens, but stays put when the keyboard then grows, as it does from a
+        // number pad to letters. The sheet is made taller by that growth, which lifts its last field and main button with it.
+        opened.current ??= top;
+        return move(e, Math.max(0, opened.current - top));
+      }
+      body.current?.measureInWindow((_x, y, _w, height) => {
+        // Android's measurement is on screen, so it is nothing where the window already shrank. An iPhone card-style modal is
+        // measured from its own top, not the screen's, so there the body's known distance from the foot of the screen is used.
+        move(e, Math.max(0, ios ? e.endCoordinates.height - gap : y + height - top));
+        // After the body has been laid out with its new padding: a field outside what is left of the scroll view is brought to its foot.
+        setTimeout(() => {
+          const field = TextInput.State.currentlyFocusedInput() as (Measurable & { measureLayout: (within: unknown, done: (left: number, top: number) => void, failed: () => void) => void }) | null;
+          const view = scroll.current as KeyboardScroller | null;
+          const inner = view?.getInnerViewRef?.() as Measurable | null | undefined;
+          if (!field || !view?.measureInWindow || !inner) return;
+          view.measureInWindow((_sx, sy, _sw, sh) => field.measureInWindow((_fx, fy, _fw, fh) => {
+            if (fy + fh + BELOW_FIELD <= sy + sh) return;
+            // Never past the end of the page. It fails, and does nothing, when the field belongs to another page than this one.
+            inner.measureInWindow((_ix, _iy, _iw, all) => field.measureLayout(inner, (_left, inContent) => {
+              const to = Math.min(inContent + fh + BELOW_FIELD - sh, all - sh);
+              if (to > 0) view.scrollTo?.({ y: to, animated: !still });
+            }, () => {}));
+          }));
+        }, ios ? (e.duration ?? 0) + 50 : 50);
+      });
+    });
+    const hidden = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', (e) => {
+      opened.current = null;
+      move(e, 0);
+    });
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, [body, scroll, still, sheet, gap]);
+  return cover;
+}
+
 /**
  * How far above the bottom of an iPhone's screen a docked bar sits so it rests just above the tab bar. Inside a tab the bottom
  * inset already reaches the top of the tab bar; if the inset is only the home indicator's, the tab bar's height is added.
@@ -24,9 +100,48 @@ export function aboveTabBar(bottomInset: number): number {
 
 /**
  * The height of whatever the app floats over the bottom of every page, such as a bar for something running, so a page scrolls
- * its last card clear of it and a docked bar sits above it. Set it once around all pages.
+ * its last card clear of it, a pinned footer is lifted above it, and a docked bar sits above it. Set it once around all pages.
  */
 export const BottomOverlay = createContext(0);
+
+/**
+ * Told the height of a page's docked bar while it shows, and 0 when it goes. Set it around all pages so a toast is drawn above
+ * the bar: a toast with Undo must not cover the bar's own Done.
+ */
+export const DockSpace = createContext<(height: number) => void>(() => {});
+
+/**
+ * True while a bottom sheet is open. A sheet is modal: every `Screen` under it is then hidden from screen readers, so TalkBack
+ * and Voice Access cannot reach a card the sheet covers. iPhone does this itself for its own sheets. Set it in the app.
+ */
+export const UnderSheet = createContext(false);
+
+/** The props that hide what is under an open sheet from a screen reader on both phones. */
+const hiddenUnderSheet = (under: boolean) => ({ importantForAccessibility: under ? 'no-hide-descendants' : 'auto', accessibilityElementsHidden: under } as const);
+
+/** Wraps what sits under a sheet without being a `Screen`, such as the tab bar, so an open sheet hides it from screen readers too. */
+export function UnderSheetHidden({ children }: { children: ReactNode }) {
+  const under = useContext(UnderSheet);
+  // Android only: there a sheet is drawn in the same window as the page. iPhone's sheet is modal already, and its tab bar is left as the system lays it out.
+  if (Platform.OS !== 'android') return children;
+  return <View testID="under-sheet" collapsable={false} style={{ flex: 1 }} {...hiddenUnderSheet(under)}>{children}</View>;
+}
+
+/**
+ * Moves a screen reader to a sheet's title once it has opened, so the first words heard are what the sheet is. Give the
+ * returned ref to the title. `open` is false while a sheet that stays mounted is hidden. `SheetHeader` and `ChoiceSheet` use it.
+ */
+export function useSpokenTitle(open = true) {
+  const title = useRef<ComponentRef<typeof RNText>>(null);
+  useEffect(() => {
+    if (!open) return;
+    // After the sheet has slid in: a title still moving is not yet where the focus ring would be drawn.
+    const timer = setTimeout(() => { if (title.current) AccessibilityInfo.sendAccessibilityEvent(title.current, 'focus'); }, SPOKEN_TITLE_MS);
+    return () => clearTimeout(timer);
+  }, [open]);
+  return title;
+}
+const SPOKEN_TITLE_MS = 400;
 
 /** The page's scroll view, for a child that needs to scroll it, such as a card dragged near the edge. */
 export const ScrollRefContext = createContext<AnimatedRef<Animated.ScrollView> | null>(null);
@@ -45,6 +160,7 @@ type PageProps = {
   /** Stays fixed above the content, such as a `WarningBanner`. */
   banner?: ReactNode;
   header?: ReactNode;
+  /** The main button, pinned at the bottom while the page scrolls above it, on a `modal` or a pushed page. */
   footer?: ReactNode;
   /** Floats over the bottom of the page, above the tab bar and within reach of a thumb. */
   dock?: ReactNode;
@@ -54,6 +170,10 @@ type PageProps = {
  * Every page, sheet and form. It sets the page colour, the safe areas, scrolling and the keyboard behaviour, which differ between
  * iPhone and Android, so a screen never works around them itself. `area` makes it a form for that area: its `SheetHeader` becomes
  * a block of that colour, and its chosen chips and steppers take the colour too.
+ *
+ * The keyboard: dragging the page closes it, and so does a tap on the empty part of a pinned header or footer. While it is
+ * open, the page is padded by however much of it the keyboard covers, so a pinned footer rides above it and a focused field
+ * is scrolled into view with room for the button under it.
  */
 export function Screen({ area, shape, ...props }: PageProps & {
   area?: Area;
@@ -76,36 +196,59 @@ function Page({ children, scroll = true, tabs, modal, sheet, onRefresh, banner, 
   // The docked bar's own height, so the page can always scroll its last item clear of it, however many rows the bar has.
   const [dockHeight, setDockHeight] = useState(DOCK_HEIGHT);
   const overlay = useContext(BottomOverlay);
+  const reportDock = useContext(DockSpace);
+  const docked = !!dock;
+  useEffect(() => {
+    if (!docked) return;
+    reportDock(dockHeight);
+    return () => reportDock(0);
+  }, [docked, dockHeight, reportDock]);
+  const under = useContext(UnderSheet);
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
+  // Android's window no longer shrinks for the keyboard, and iPhone's own scroll view inset neither moves a pinned footer nor
+  // shows the button under a field. So every full page's body is padded by however much of it the keyboard covers.
+  const body = useRef<ComponentRef<typeof View>>(null);
+  const sheetScroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const keyboardCover = useKeyboardCover(sheet ? sheetScroll : body, sheet ? sheetScroll : scrollRef, !!sheet, modal ? insets.bottom : 0);
   const refresh = () => {
     setRefreshing(true);
     onRefresh?.().finally(() => setRefreshing(false));
   };
-  const content = { flexGrow: 1, paddingHorizontal: space.lg, paddingTop: (modal || sheet) && !header ? space.lg : 0, paddingBottom: (tabs ? 120 : space.xxl) + (dock ? dockHeight : 0) + overlay, gap: space.lg };
+  // A pinned footer is lifted clear of what floats over the page, so a floating bar never covers its button; the scrolling
+  // content above it then needs no room for the bar. Without a modal's own bottom edge the home indicator's inset is cleared too.
+  const underFooter = footer && overlay ? overlay + (modal ? 0 : insets.bottom) : 0;
+  // A page with no tab bar runs to the bottom of the screen, where a floating bar rests above the home indicator, so the page
+  // clears that inset as well as the bar.
+  const floating = footer ? 0 : overlay;
+  const content = { flexGrow: 1, paddingHorizontal: space.lg, paddingTop: (modal || sheet) && !header ? space.lg : 0, paddingBottom: (tabs ? 120 : space.xxl + (floating ? insets.bottom : 0)) + (dock ? dockHeight : 0) + floating, gap: space.lg };
   if (sheet) {
     // No flex: 1 here, so a fit-to-contents sheet can measure its content. iOS adds the bottom inset to the sheet itself.
     const bottom = Platform.OS === 'android' ? insets.bottom + space.lg : space.lg;
     return (
-      <ScrollView style={{ flexGrow: 0, backgroundColor: color.bg }} contentContainerStyle={{ ...content, flexGrow: 0, paddingBottom: bottom }}
-        keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false}>{children}</ScrollView>
+      <ScrollView ref={sheetScroll} style={{ flexGrow: 0, backgroundColor: color.bg }} contentContainerStyle={{ ...content, flexGrow: 0, paddingBottom: bottom + keyboardCover }}
+        keyboardShouldPersistTaps="handled" keyboardDismissMode={DRAG_CLOSES_KEYBOARD} automaticallyAdjustKeyboardInsets
+        contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false}>{children}</ScrollView>
     );
   }
-  // The top edge counts for a modal too: one the phone shows full height (as when it opens first, from a link) would otherwise
-  // put its title under the clock.
+  // The top edge counts for a modal too: one the phone shows full height (as when it opens first, from a link, or under another
+  // sheet) would otherwise put its title under the clock.
   const edges = modal ? (['top', 'bottom'] as const) : (['top'] as const);
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: color.bg }} edges={edges}>
+    <SafeAreaView testID="page" style={{ flex: 1, backgroundColor: color.bg }} edges={edges} {...hiddenUnderSheet(under)}>
       {banner}
-      {header ? <View style={{ paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.md }}>{header}</View> : null}
-      {scroll ? (
-        <ScrollRefContext.Provider value={scrollRef}>
-          <Animated.ScrollView ref={scrollRef} contentContainerStyle={content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
-            refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={color.muted} colors={[color.ink]} /> : undefined}>{children}</Animated.ScrollView>
-        </ScrollRefContext.Provider>
-      ) : (
-        <View style={content}>{children}</View>
-      )}
-      {footer ? <View style={{ paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.sm, borderTopWidth: 1, borderTopColor: color.line }}>{footer}</View> : null}
+      {header ? <View onStartShouldSetResponder={closeKeyboard} style={{ paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.md }}>{header}</View> : null}
+      <View ref={body} testID="keyboard-space" style={{ flex: 1, paddingBottom: keyboardCover || underFooter }}>
+        {scroll ? (
+          <ScrollRefContext.Provider value={scrollRef}>
+            <Animated.ScrollView ref={scrollRef} contentContainerStyle={content} keyboardShouldPersistTaps="handled" keyboardDismissMode={DRAG_CLOSES_KEYBOARD}
+              refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={color.muted} colors={[color.ink]} /> : undefined}>{children}</Animated.ScrollView>
+          </ScrollRefContext.Provider>
+        ) : (
+          <View style={content}>{children}</View>
+        )}
+        {/* A modal's safe area already clears the home indicator; on any other page the pinned footer clears it itself. */}
+        {footer ? <View testID="footer" onStartShouldSetResponder={closeKeyboard} style={{ paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.md + (modal ? 0 : insets.bottom), gap: space.sm, borderTopWidth: 1, borderTopColor: color.line }}>{footer}</View> : null}
+      </View>
       {dock ? <View testID="dock" onLayout={(e) => setDockHeight(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 0, right: 0, bottom: (tabs ? (Platform.OS === 'android' ? 0 : aboveTabBar(insets.bottom)) : insets.bottom) + overlay }}>{dock}</View> : null}
     </SafeAreaView>
   );
@@ -113,20 +256,30 @@ function Page({ children, scroll = true, tabs, modal, sheet, onRefresh, banner, 
 
 /**
  * A small, calm pill under the status bar for a state that affects the whole app, such as being offline. Keep it to a few
- * words so it fits on one line. `onPress` makes it a button that leads to where the state can be dealt with.
+ * words so it fits on one line. `onPress` makes it a button that leads to where the state can be dealt with; without it the
+ * pill is a notice, read as an alert, never a button switched off.
  */
 export function WarningBanner({ message, icon = 'offline', onPress, hint }: { message: string; icon?: IconName; onPress?: () => void; hint?: string }) {
   const { radius } = useTheme();
   const color = useColors();
+  const pill = { flexDirection: 'row', alignItems: 'center', gap: space.xs, backgroundColor: color.fill, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.xs } as const;
+  const inside = (
+    <>
+      <Icon name={icon} size={14} />
+      <Text variant="caption" tone="muted">{message}</Text>
+    </>
+  );
   return (
     // A solid strip with a hairline under it, so scrolled content passes under the pill rather than meeting it at its edge.
     <View testID="banner-strip" style={{ alignItems: 'center', paddingTop: space.xs, paddingBottom: space.sm, backgroundColor: color.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line }}>
-      <Pressable accessible accessibilityRole={onPress ? 'button' : 'alert'} accessibilityLabel={message} accessibilityHint={hint} onPress={onPress} disabled={!onPress} hitSlop={8}
-        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.xs, backgroundColor: color.fill, borderRadius: radius.pill,
-          paddingHorizontal: space.md, paddingVertical: space.xs, opacity: pressed ? pressFade.medium : 1 })}>
-        <Icon name={icon} size={14} />
-        <Text variant="caption" tone="muted">{message}</Text>
-      </Pressable>
+      {onPress ? (
+        <Pressable accessible accessibilityRole="button" accessibilityLabel={message} accessibilityHint={hint} onPress={onPress} hitSlop={8}
+          style={({ pressed }) => ({ ...pill, opacity: pressed ? pressFade.medium : 1 })}>
+          {inside}
+        </Pressable>
+      ) : (
+        <View accessible accessibilityRole="alert" accessibilityLabel={message} style={pill}>{inside}</View>
+      )}
     </View>
   );
 }
@@ -136,7 +289,8 @@ export function Header({ title, subtitle, right }: { title: string; subtitle?: s
   return (
     <Row style={{ marginTop: space.sm }}>
       <View style={{ flex: 1 }}>
-        <Text variant="title" accessibilityRole="header">{title}</Text>
+        {/* Already the largest text on the page, so it grows to twice its size at most; at 3x a one-word title breaks mid-word. */}
+        <Text variant="title" accessibilityRole="header" maxFontSizeMultiplier={2}>{title}</Text>
         {subtitle ? <Text variant="secondary" tone="muted">{subtitle}</Text> : null}
       </View>
       {right}
@@ -144,14 +298,19 @@ export function Header({ title, subtitle, right }: { title: string; subtitle?: s
   );
 }
 
-/** Every sheet and form's title, with the same round close button on the right. On a `Screen` with an `area` it is a block of that colour. */
-export function SheetHeader({ title, subtitle, onClose, closeLabel = 'Close' }: { title: string; subtitle?: string; onClose: () => void; closeLabel?: string }) {
+/**
+ * Every sheet and form's title, with the same round close button on the right. On a `Screen` with an `area` it is a block of
+ * that colour. Without a `title` only the close button shows, for a sheet whose rows name themselves. Once the sheet has
+ * opened, a screen reader is moved to the title.
+ */
+export function SheetHeader({ title, subtitle, onClose, closeLabel = 'Close' }: { title?: string; subtitle?: string; onClose: () => void; closeLabel?: string }) {
   const area = useContext(SheetArea);
   const shape = useContext(SheetShape);
+  const spoken = useSpokenTitle();
   const row = (
     <Row>
       <View style={{ flex: 1 }}>
-        <Text variant="heading" accessibilityRole="header">{title}</Text>
+        {title ? <Text ref={spoken} variant="heading" accessibilityRole="header">{title}</Text> : null}
         {subtitle ? <Text variant="secondary" tone="muted">{subtitle}</Text> : null}
       </View>
       <IconButton icon="close" label={closeLabel} onPress={onClose} />
@@ -165,7 +324,8 @@ export function Section({ title, action, children }: { title: string; action?: R
   return (
     <View style={{ gap: space.sm }}>
       <Row style={{ minHeight: 28 }}>
-        <Text variant="section" tone="muted" style={{ flex: 1 }} accessibilityRole="header">{title}</Text>
+        {/* In ink, a step stronger than a field's label in `muted` just under it, so a heading and a label never read as two alike. */}
+        <Text variant="section" style={{ flex: 1 }} accessibilityRole="header">{title}</Text>
         {action}
       </Row>
       {children}

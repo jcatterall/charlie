@@ -1,10 +1,11 @@
-import { useMemo, useState, type ReactNode } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Keyboard, Modal, Pressable, View } from 'react-native';
 import Animated, { Easing, SlideInDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { duration, space, useColors, type Area, useTheme } from '../theme';
 import { Block } from './Block';
+import { useSpokenTitle } from './layout';
 import { Button, Text } from './primitives';
 
 export type Choice = { label: string; onPress: () => void; danger?: boolean };
@@ -13,6 +14,9 @@ export type Choice = { label: string; onPress: () => void; danger?: boolean };
  * A short question with a full-width button for each answer and Cancel last, in a panel that slides up from the bottom, drawn
  * the same on both phones instead of the system dialog. For a choice of scope ("Change which dates?") or an action Undo cannot
  * put right, such as a permanent delete. Everyday actions never ask: they save, then offer Undo on a toast.
+ *
+ * It closes any open keyboard as it opens, and moves a screen reader to its question. The dimmed page above it closes it on a
+ * tap but is no stop for a screen reader: Cancel, VoiceOver's two-finger scrub and Android's back close it there.
  */
 export function ChoiceSheet({ title, message, area, choices, cancelLabel = 'Cancel', visible, onClose, onCancel }: {
   title: string;
@@ -31,16 +35,21 @@ export function ChoiceSheet({ title, message, area, choices, cancelLabel = 'Canc
   const insets = useSafeAreaInsets();
   const still = useReducedMotion();
   const cancel = () => { onClose(); onCancel?.(); };
+  const spoken = useSpokenTitle(visible);
+  // An open keyboard would stay up over the panel's buttons.
+  useEffect(() => {
+    if (visible) Keyboard.dismiss();
+  }, [visible]);
   const heading = (
     <View style={{ gap: space.xs }}>
-      <Text variant="heading" accessibilityRole="header">{title}</Text>
+      <Text ref={spoken} variant="heading" accessibilityRole="header">{title}</Text>
       {message ? <Text tone="muted">{message}</Text> : null}
     </View>
   );
   return (
     <Modal visible={visible} transparent animationType={still ? 'none' : 'fade'} statusBarTranslucent navigationBarTranslucent onRequestClose={cancel}>
-      <Pressable accessibilityLabel={cancelLabel} onPress={cancel} style={{ flex: 1, backgroundColor: color.scrim }} />
-      <Animated.View entering={still ? undefined : SlideInDown.duration(duration.sheet).easing(Easing.out(Easing.cubic))} accessibilityViewIsModal
+      <Pressable testID="choice-backdrop" accessible={false} importantForAccessibility="no" accessibilityElementsHidden onPress={cancel} style={{ flex: 1, backgroundColor: color.scrim }} />
+      <Animated.View accessibilityViewIsModal onAccessibilityEscape={cancel} entering={still ? undefined : SlideInDown.duration(duration.sheet).easing(Easing.out(Easing.cubic))}
         style={{ backgroundColor: color.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.lg, gap: space.sm, paddingBottom: insets.bottom + space.lg }}>
         <View style={{ marginBottom: space.sm }}>{area ? <Block area={area}>{heading}</Block> : heading}</View>
         {choices.map((c) => (
