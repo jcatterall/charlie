@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { AccessibilityInfo, Keyboard, LayoutAnimation, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text as RNText, TextInput, View, type KeyboardEvent } from 'react-native';
 import Animated, { useAnimatedRef, useReducedMotion, type AnimatedRef } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -131,7 +131,7 @@ export function UnderSheetHidden({ children }: { children: ReactNode }) {
  * Moves a screen reader to a sheet's title once it has opened, so the first words heard are what the sheet is. Give the
  * returned ref to the title. `open` is false while a sheet that stays mounted is hidden. `SheetHeader` and `ChoiceSheet` use it.
  */
-export function useSpokenTitle(open = true) {
+export function useSpokenTitle(open = true): RefObject<ComponentRef<typeof RNText> | null> {
   const title = useRef<ComponentRef<typeof RNText>>(null);
   useEffect(() => {
     if (!open) return;
