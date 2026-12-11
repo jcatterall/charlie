@@ -13,7 +13,8 @@ export function styleOf(node: { props: { style?: unknown } }) {
 export function tapHeight(node: TestInstance | { props: Record<string, unknown> }) {
   const style = styleOf(node as never) as { minHeight?: number; height?: number };
   const slop = node.props.hitSlop;
-  const extra = typeof slop === 'number' ? slop * 2 : 0;
+  const sides = slop as { top?: number; bottom?: number } | null | undefined;
+  const extra = typeof slop === 'number' ? slop * 2 : (sides?.top ?? 0) + (sides?.bottom ?? 0);
   return (style.minHeight ?? style.height ?? 0) + extra;
 }
 

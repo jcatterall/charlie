@@ -1,7 +1,8 @@
 import { SymbolView } from 'expo-symbols';
-import { useContext, type ReactNode, type Ref } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, Switch, Text as RNText, TextInput, View, type StyleProp, type TextInputProps, type TextProps, type ViewInstance, type ViewProps, type ViewStyle } from 'react-native';
+import { useContext, useEffect, useId, useImperativeHandle, useRef, type ComponentRef, type ReactNode, type Ref, type RefObject } from 'react';
+import { ActivityIndicator, InputAccessoryView, Keyboard, Platform, Pressable, ScrollView, Text as RNText, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type TextProps, type ViewInstance, type ViewProps, type ViewStyle } from 'react-native';
 
+import { announce, useSayChange } from './announce';
 import { controlSize, OnBlock, pressFade, rowHeight, SheetArea, space, textStyle, touch, useColors, useOptionalArea, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
 
 /**
@@ -12,7 +13,7 @@ export const oneLine = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFo
 
 /** All text. `weight` makes it bolder or lighter within the variant's own typeface; never set a font weight in a style. */
 export function Text({ variant = 'body', tone = 'ink', weight, align, style, ...rest }: TextProps & {
-  variant?: TypeVariant; tone?: Tone; weight?: TextWeight; align?: 'left' | 'center' | 'right';
+  variant?: TypeVariant; tone?: Tone; weight?: TextWeight; align?: 'left' | 'center' | 'right'; ref?: Ref<ComponentRef<typeof RNText>>;
 }) {
   const color = useColors();
   const { fonts, type } = useTheme();
@@ -84,9 +85,12 @@ const buttonColors = (color: Palette): Record<ButtonKind, { bg: string; fg: stri
   warn: { bg: color.warn, fg: color.onPrimary },
 });
 
-/** A pill button. Name it for what it does, in two or three words: "Save entry", "Delete entry". */
-export function Button({ label, onPress, onLongPress, kind = 'primary', size = 'md', disabled, accessibilityLabel }: {
-  label: string; onPress: () => void; onLongPress?: () => void; kind?: ButtonKind; size?: 'md' | 'sm'; disabled?: boolean; accessibilityLabel?: string;
+/**
+ * A pill button. Name it for what it does, in two or three words: "Save entry", "Delete entry". `icon` sits before the label,
+ * in the label's colour, and is never read aloud: the label says it.
+ */
+export function Button({ label, onPress, onLongPress, kind = 'primary', size = 'md', disabled, accessibilityLabel, icon }: {
+  label: string; onPress: () => void; onLongPress?: () => void; kind?: ButtonKind; size?: 'md' | 'sm'; disabled?: boolean; accessibilityLabel?: string; icon?: IconName;
 }) {
   const { radius } = useTheme();
   const color = useColors();
@@ -97,8 +101,9 @@ export function Button({ label, onPress, onLongPress, kind = 'primary', size = '
       accessibilityState={disabled ? { disabled: true } : undefined} hitSlop={small ? 6 : 0}
       style={({ pressed }) => ({
         backgroundColor: bg, borderRadius: radius.pill, minHeight: small ? 40 : 54, minWidth: small ? 72 : undefined,
-        paddingHorizontal: small ? space.lg : space.xl, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : pressed ? pressFade.light : 1,
+        paddingHorizontal: small ? space.lg : space.xl, flexDirection: 'row', gap: space.xs, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : pressed ? pressFade.light : 1,
       })}>
+      {icon ? <Icon name={icon} size={small ? 16 : 18} tint={fg} /> : null}
       <Text variant={small ? 'secondary' : 'bodyStrong'} weight="700" style={{ color: fg }}>{label}</Text>
     </Pressable>
   );
@@ -121,7 +126,8 @@ export function Divider({ label }: { label?: string }) {
 /** The phone's own chevron, used for every "go" and "back" arrow so they all look and size the same. */
 export function Chevron({ direction = 'right', size = 18, tint }: { direction?: 'left' | 'right' | 'down' | 'up'; size?: number; tint?: string }) {
   const color = useColors();
-  const material = { left: 'chevron_left', right: 'chevron_right', down: 'expand_more', up: 'expand_less' }[direction];
+  // Material names its up and down chevrons differently from its left and right ones.
+  const material = direction === 'up' || direction === 'down' ? `keyboard_arrow_${direction}` : `chevron_${direction}`;
   return (
     <SymbolView testID={`chevron-${direction}`} name={{ ios: `chevron.${direction}`, android: material, web: material } as never}
       // Material's chevron sits small inside its box, so Android and web draw it a little larger to match the iPhone one.
@@ -131,7 +137,8 @@ export function Chevron({ direction = 'right', size = 18, tint }: { direction?: 
 
 /**
  * One symbol per idea, chosen to look alike on both phones: SF Symbols on iPhone, Material Symbols on Android and the web.
- * Outlined on both, because Android's Material Symbols font has no filled glyphs.
+ * Outlined on both, because Android's Material Symbols font has no filled glyphs. Play, pause and stop are the exception:
+ * `Icon` draws them solid from plain shapes.
  */
 export const ICONS = {
   plus: { ios: 'plus', android: 'add' },
@@ -140,6 +147,7 @@ export const ICONS = {
   tick: { ios: 'checkmark', android: 'check' },
   minus: { ios: 'minus', android: 'remove' },
   trash: { ios: 'trash', android: 'delete' },
+  alert: { ios: 'exclamationmark.circle', android: 'error' },
   edit: { ios: 'pencil', android: 'edit' },
   search: { ios: 'magnifyingglass', android: 'search' },
   settings: { ios: 'gearshape', android: 'settings' },
@@ -156,6 +164,7 @@ export const ICONS = {
   profile: { ios: 'person.crop.circle', android: 'account_circle' },
   calendar: { ios: 'calendar', android: 'calendar_month' },
   clock: { ios: 'clock', android: 'schedule' },
+  timeline: { ios: 'clock', android: 'schedule' },
   note: { ios: 'note.text', android: 'description' },
   up: { ios: 'arrow.up', android: 'arrow_upward' },
   down: { ios: 'arrow.down', android: 'arrow_downward' },
@@ -170,9 +179,31 @@ export const ICONS = {
 } as const;
 export type IconName = keyof typeof ICONS;
 
+/**
+ * Play, pause and stop, drawn solid from plain shapes so they are the same on both phones: Android's symbol font has only thin
+ * outlines of them, which were faint inside a button.
+ */
+function TimerGlyph({ name, size, tint }: { name: 'play' | 'pause' | 'stop'; size: number; tint: string }) {
+  const box = { width: size, height: size, alignItems: 'center', justifyContent: 'center' } as const;
+  const hidden = { testID: `icon-${name}`, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' } as const;
+  if (name === 'stop') return <View {...hidden} style={box}><View style={{ width: size * 0.74, height: size * 0.74, borderRadius: size * 0.14, backgroundColor: tint }} /></View>;
+  if (name === 'pause') {
+    const bar = { width: size * 0.26, height: size * 0.8, borderRadius: size * 0.08, backgroundColor: tint };
+    return <View {...hidden} style={{ ...box, flexDirection: 'row', gap: size * 0.2 }}><View style={bar} /><View style={bar} /></View>;
+  }
+  // A triangle from three borders, nudged right so it looks centred.
+  return (
+    <View {...hidden} style={box}>
+      <View style={{ width: 0, height: 0, marginLeft: size * 0.14, borderLeftWidth: size * 0.76, borderLeftColor: tint,
+        borderTopWidth: size * 0.44, borderTopColor: 'transparent', borderBottomWidth: size * 0.44, borderBottomColor: 'transparent' }} />
+    </View>
+  );
+}
+
 /** A small picture for an action or a direction. It is decorative: put the meaning in words or a label beside it. */
 export function Icon({ name, size = 18, tint }: { name: IconName; size?: number; tint?: string }) {
   const color = useColors();
+  if (name === 'play' || name === 'pause' || name === 'stop') return <TimerGlyph name={name} size={size} tint={tint ?? color.muted} />;
   const symbol = ICONS[name];
   // A name from an older version or a typo draws nothing rather than taking the whole screen down.
   if (!symbol) {
@@ -199,19 +230,28 @@ export function IconButton({ icon, onPress, label }: { icon: IconName | Exclude<
 const pressedOnWeb = (on: boolean) => (Platform.OS === 'web' ? { 'aria-pressed': on } : {});
 
 /**
- * One choice among a few. A chosen chip is filled: in ink on a page, and on a sheet with an area in that area's colour,
- * outlined in ink and set bolder, so the choice is never shown by colour alone.
+ * The one look of a chosen chip, segment or weekday: filled in `primary` on a page, and on a sheet with an area filled in that
+ * area's colour, outlined in ink and set bolder, so the choice is never shown by a tint alone.
  */
-export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress: () => void }) {
-  const { radius } = useTheme();
+export function useChosen(): { fill: string; line: string; text: string; onArea: boolean } {
   const color = useColors();
   const look = useOptionalArea(useContext(SheetArea));
-  const chosen = look ? { fill: look.block, line: color.ink, text: color.ink } : { fill: color.primary, line: color.primary, text: color.onPrimary };
+  return look ? { fill: look.block, line: color.ink, text: color.ink, onArea: true } : { fill: color.primary, line: color.primary, text: color.onPrimary, onArea: false };
+}
+
+/**
+ * One choice among a few, in the one chosen look (`useChosen`). `accessibilityLabel` names a chip whose word alone is
+ * ambiguous, such as "Large" in two rows of chips.
+ */
+export function Chip({ label, selected, onPress, accessibilityLabel }: { label: string; selected?: boolean; onPress: () => void; accessibilityLabel?: string }) {
+  const { radius } = useTheme();
+  const color = useColors();
+  const chosen = useChosen();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!selected }} {...pressedOnWeb(!!selected)} hitSlop={(touch - controlSize) / 2}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ selected: !!selected }} {...pressedOnWeb(!!selected)} hitSlop={(touch - controlSize) / 2}
       style={{ minHeight: controlSize, paddingHorizontal: space.lg, borderRadius: radius.pill, justifyContent: 'center',
-        borderWidth: 1.5, borderColor: selected ? chosen.line : color.line, backgroundColor: selected ? chosen.fill : color.surface }}>
-      <Text variant="section" weight={selected && look ? '700' : undefined} style={{ color: selected ? chosen.text : color.ink }}>{label}</Text>
+        borderWidth: 1.5, borderColor: selected ? chosen.line : color.outline, backgroundColor: selected ? chosen.fill : color.surface }}>
+      <Text variant="section" weight={selected && chosen.onArea ? '700' : undefined} style={{ color: selected ? chosen.text : color.ink }}>{label}</Text>
     </Pressable>
   );
 }
@@ -224,35 +264,84 @@ export function ChipGroup({ children, scroll }: { children: ReactNode; scroll?: 
   if (!scroll) return <Row gap="sm" wrap>{children}</Row>;
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} testID="chip-scroll" style={{ marginHorizontal: -space.lg, flexGrow: 0 }}
-      contentContainerStyle={{ paddingHorizontal: space.lg, gap: space.sm, alignItems: 'center' }}>
+      // As tall as a chip's tap area: a scrolling row cuts touches off at its edge, so the 4 points above and below a chip must lie inside it.
+      contentContainerStyle={{ paddingHorizontal: space.lg, paddingVertical: (touch - controlSize) / 2, gap: space.sm, alignItems: 'center' }}>
       {children}
     </ScrollView>
   );
 }
 
-/** Two to four views of one thing, side by side. The chosen one is filled and bolder, well past 3:1 against the track. */
+/** Text this many times its normal size or more stacks what normally sits side by side, because side by side it breaks mid-word. */
+export const STACK_SCALE = 1.6;
+
+/** True at the largest text sizes, where a `Segmented` control and a `ListRow` stack their parts. */
+export function useStacked() {
+  return (useWindowDimensions().fontScale || 1) >= STACK_SCALE;
+}
+
+/**
+ * `oneLine` for a card's figure or line, at usual text sizes only. At the largest sizes a line that may shrink to 0.7 still
+ * does not fit a card and would be cut off, so there it wraps and the card grows.
+ */
+export function useOneLine() {
+  return useStacked() ? null : oneLine;
+}
+
+/** The track's padding around its segments, which is also how far a segment's tap area reaches past its drawn edge. */
+const SEGMENT_PAD = (touch - controlSize) / 2;
+
+/**
+ * Two to four views of one thing, side by side. The chosen one takes the one chosen look (`useChosen`) and a bolder label.
+ * At the largest text sizes the segments stack, each a full 48 points high.
+ */
 export function Segmented<T extends string>({ options, value, onChange }: { options: [T, string][]; value: T; onChange: (v: T) => void }) {
   const { radius } = useTheme();
   const color = useColors();
+  const stacked = useStacked();
+  const chosen = useChosen();
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: color.fill, borderRadius: radius.pill, padding: 4 }}>
+    <View testID={stacked ? 'segmented-stacked' : 'segmented'} accessibilityRole="tablist"
+      style={{ flexDirection: stacked ? 'column' : 'row', backgroundColor: color.fill, borderRadius: stacked ? radius.lg : radius.pill, padding: SEGMENT_PAD }}>
       {options.map(([v, label]) => (
-        <Pressable key={v} onPress={() => onChange(v)} accessibilityRole="tab" accessibilityState={{ selected: v === value }}
-          style={{ flex: 1, minHeight: controlSize, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: v === value ? color.primary : 'transparent' }}>
-          <Text variant="secondary" weight={v === value ? '700' : '500'} style={{ color: v === value ? color.onPrimary : color.muted }}>{label}</Text>
+        // Side by side, a segment is drawn 40 high and tapped across the track's full 48. Stacked, each is 48 high itself, so no two tap areas overlap.
+        <Pressable key={v} onPress={() => onChange(v)} accessibilityRole="tab" accessibilityState={{ selected: v === value }} hitSlop={stacked ? undefined : { top: SEGMENT_PAD, bottom: SEGMENT_PAD }}
+          style={{ flex: stacked ? undefined : 1, minHeight: stacked ? touch : controlSize, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill,
+            borderWidth: 1.5, borderColor: v === value ? chosen.line : 'transparent', backgroundColor: v === value ? chosen.fill : 'transparent' }}>
+          <Text variant="secondary" weight={v === value ? '700' : '500'} style={{ color: v === value ? chosen.text : color.muted }}>{label}</Text>
         </Pressable>
       ))}
     </View>
   );
 }
 
-/** One large number with minus and plus at each end of a track. On a sheet with an area, the track takes the area's wash. */
-export function Stepper({ value, unit, label, onMinus, onPlus }: { value: string; unit?: string; label?: string; onMinus: () => void; onPlus: () => void }) {
+/** What a stepper's figure says aloud, and what is announced after each press: "Expressed 70 ml". */
+const stepperSaid = (label: string, value: string, unit?: string) => `${label} ${value}${unit ? ` ${unit}` : ''}`;
+
+/**
+ * What a stepper's minus and plus say. Best is what one tap does, given by the form: "10 ml less, left", "One hour more".
+ * Without it the button leads with what it changes, so it never reads as a direction ("Less left").
+ */
+export type StepNames = {
+  /** What one tap on minus does, such as "10 ml less". */
+  less?: string;
+  /** What one tap on plus does, such as "10 ml more". */
+  more?: string;
+};
+const stepNames = (label: string, { less, more }: StepNames) => ({ less: less ?? `${label}, less`, more: more ?? `${label}, more` });
+
+/**
+ * One large number with minus and plus at each end of a track. `label` names what it sets, in a few words ("Gap between
+ * doses"); `less` and `more` say what one tap on each button does, and each press announces the new figure. On a sheet with
+ * an area, the track takes the area's wash.
+ */
+export function Stepper({ label, value, unit, onMinus, onPlus, ...names }: { label: string; value: string; unit?: string; onMinus: () => void; onPlus: () => void } & StepNames) {
   const { radius } = useTheme();
   const color = useColors();
   const look = useOptionalArea(useContext(SheetArea));
+  const said = stepperSaid(label, value, unit);
+  const stepped = useSayChange(said);
   const btn = (icon: 'minus' | 'plus', onPress: () => void, a11y: string) => (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y}
+    <Pressable onPress={() => { stepped(); onPress(); }} accessibilityRole="button" accessibilityLabel={a11y}
       style={({ pressed }) => ({ width: 56, height: 56, borderRadius: radius.pill, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center', opacity: pressed ? pressFade.medium : 1 })}>
       <Icon name={icon} size={22} tint={color.ink} />
     </Pressable>
@@ -260,42 +349,52 @@ export function Stepper({ value, unit, label, onMinus, onPlus }: { value: string
   return (
     // A track with a round button at each end, so the figure between them reads as the thing being changed.
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: space.sm, backgroundColor: look ? look.wash : color.fill, borderRadius: radius.pill }}>
-      {btn('minus', onMinus, label ? `Less ${label}` : 'Less')}
-      <Text variant="number">{value}{unit ? <Text variant="secondary" tone="muted"> {unit}</Text> : null}</Text>
-      {btn('plus', onPlus, label ? `More ${label}` : 'More')}
+      {btn('minus', onMinus, stepNames(label, names).less)}
+      <Text variant="number" accessibilityLabel={said}>{value}{unit ? <Text variant="secondary" tone="muted"> {unit}</Text> : null}</Text>
+      {btn('plus', onPlus, stepNames(label, names).more)}
     </View>
   );
 }
 
-/** A 44pt minus or plus button with a 48pt tap area. It draws the phone's own symbol, never a typed "−". */
-export function StepButton({ icon, onPress, label }: { icon: 'minus' | 'plus'; onPress: () => void; label: string }) {
+/** A step button with its amount is at least this wide, so a pair ("1m" and "5m") is two pills of one size whatever their figures; two still fit 158 points. */
+const STEP_PILL_W = 64;
+
+/**
+ * A 44pt minus or plus button with a 48pt tap area. It draws the phone's own symbol, never a typed "−". With no figure beside
+ * it to say what it changes, give `amount` ("1m"), drawn after the sign.
+ */
+export function StepButton({ icon, onPress, label, amount }: { icon: 'minus' | 'plus'; onPress: () => void; label: string; amount?: string }) {
   const { radius } = useTheme();
   const color = useColors();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
-      style={({ pressed }) => ({ width: 44, height: 44, borderRadius: radius.pill, backgroundColor: color.fill, alignItems: 'center', justifyContent: 'center', opacity: pressed ? pressFade.medium : 1 })}>
-      <Icon name={icon} size={20} tint={color.ink} />
+      style={({ pressed }) => ({ minWidth: amount ? STEP_PILL_W : 44, minHeight: 44, borderRadius: radius.pill, backgroundColor: color.fill, flexDirection: 'row', gap: space.xxs,
+        paddingHorizontal: amount ? space.md : 0, alignItems: 'center', justifyContent: 'center', opacity: pressed ? pressFade.medium : 1 })}>
+      <Icon name={icon} size={amount ? 14 : 20} tint={color.ink} />
+      {amount ? <Text variant="section" style={{ fontVariant: ['tabular-nums'] }}>{amount}</Text> : null}
     </Pressable>
   );
 }
 
-/** A label with minus and plus beside its value, on one row. For several small numbers in one form. */
-export function StepperRow({ label, value, unit, onMinus, onPlus }: { label: string; value: string; unit?: string; onMinus: () => void; onPlus: () => void }) {
+/** A label with minus and plus beside its value, on one row. For several small numbers in one form. Each press announces the new figure. */
+export function StepperRow({ label, value, unit, onMinus, onPlus, ...names }: { label: string; value: string; unit?: string; onMinus: () => void; onPlus: () => void } & StepNames) {
   const { radius } = useTheme();
   const color = useColors();
+  const said = stepperSaid(label, value, unit);
+  const stepped = useSayChange(said);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: touch + 12, paddingHorizontal: space.lg, paddingVertical: space.sm, backgroundColor: color.surface, borderRadius: radius.md }}>
       <Text tone="muted" style={{ flex: 1 }}>{label}</Text>
-      <StepButton icon="minus" onPress={onMinus} label={`Less ${label.toLowerCase()}`} />
-      <Text variant="bodyStrong" align="center" style={{ minWidth: 72, fontVariant: ['tabular-nums'] }} accessibilityLabel={`${label} ${value}${unit ? ` ${unit}` : ''}`}>
+      <StepButton icon="minus" onPress={() => { stepped(); onMinus(); }} label={stepNames(label, names).less} />
+      <Text variant="bodyStrong" align="center" style={{ minWidth: 72, fontVariant: ['tabular-nums'] }} accessibilityLabel={said}>
         {value}{unit ? <Text variant="secondary" tone="muted"> {unit}</Text> : null}
       </Text>
-      <StepButton icon="plus" onPress={onPlus} label={`More ${label.toLowerCase()}`} />
+      <StepButton icon="plus" onPress={() => { stepped(); onPlus(); }} label={stepNames(label, names).more} />
     </View>
   );
 }
 
-export type FieldKind = 'email' | 'code' | 'invite' | 'name' | 'password' | 'newPassword' | 'search';
+export type FieldKind = 'email' | 'code' | 'invite' | 'name' | 'otherName' | 'password' | 'newPassword' | 'search';
 const FIELD_KINDS: Record<FieldKind, Pick<TextInputProps, 'keyboardType' | 'autoCapitalize' | 'autoComplete' | 'textContentType' | 'secureTextEntry' | 'returnKeyType'>> = {
   email: { keyboardType: 'email-address', autoCapitalize: 'none', autoComplete: 'email', textContentType: 'emailAddress' },
   // The phone offers the code from the email or message above the keyboard.
@@ -303,41 +402,82 @@ const FIELD_KINDS: Record<FieldKind, Pick<TextInputProps, 'keyboardType' | 'auto
   // A code someone shared to join them, typed in capitals and never filled in from elsewhere.
   invite: { keyboardType: 'default', autoCapitalize: 'characters', autoComplete: 'off', textContentType: 'none' },
   name: { keyboardType: 'default', autoCapitalize: 'words', autoComplete: 'given-name', textContentType: 'givenName' },
+  // Someone else's name, such as a child's: never filled in from the phone's owner, whose name it is not, and never autocorrected.
+  otherName: { keyboardType: 'default', autoCapitalize: 'words', autoComplete: 'off', textContentType: 'none' },
   password: { autoCapitalize: 'none', autoComplete: 'current-password', textContentType: 'password', secureTextEntry: true },
   newPassword: { autoCapitalize: 'none', autoComplete: 'new-password', textContentType: 'newPassword', secureTextEntry: true },
   search: { autoCapitalize: 'none', autoComplete: 'off', textContentType: 'none', returnKeyType: 'search' },
 };
 
+/** A typed field that another can hand the keyboard to: make one with `useFieldRef`, give it to the field as `ref` and to the one before it as `next`. */
+export type FieldHandle = { focus: () => void };
+export const useFieldRef = () => useRef<FieldHandle>(null);
+
 /**
  * A typed field, labelled one of two ways. A required field's `title` sits above the box, so it stays when typing starts.
  * An `optional` field shows its title inside the box instead, with no "Optional" tag. `unit` sits inside the box after the
- * value ("kg"). A field never shows an example value, which would read as a real one.
+ * value ("kg"). A field never shows an example value, which would read as a real one. Every field is named aloud: by `label`
+ * when its unit needs words ("Weight in kilograms"), otherwise by its title and unit.
+ *
+ * The keyboard's return key says what it does: "go" with `onSubmit`, "next" with `next`, otherwise "done", which closes the
+ * keyboard. An iPhone number pad has no return key, so it gets a bar above it with the same word. A multiline field keeps
+ * return for a new line and gets a Done bar on iPhone instead.
  */
-export function TextField({ value, onChange, placeholder, multiline, onBlur, autoCapitalize, maxLength, center, label, keyboardType, title, optional, unit, kind, onSubmit }: {
+export function TextField({ value, onChange, placeholder, multiline, onBlur, autoCapitalize, maxLength, center, label, keyboardType, title, optional, unit, kind, onSubmit, next, autoFocus, ref }: {
   value: string; onChange: (v: string) => void; placeholder?: string; multiline?: boolean; onBlur?: () => void;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters'; maxLength?: number; center?: boolean; label?: string;
   keyboardType?: 'default' | 'decimal-pad' | 'number-pad'; title?: string; optional?: boolean; unit?: string;
   /** What the box holds, so the phone offers the right keyboard and can fill it in. */
   kind?: FieldKind; onSubmit?: () => void;
+  /** The field the return key moves to, keeping the keyboard open. */
+  next?: RefObject<FieldHandle | null>;
+  /** Opens the keyboard with the page. Only where typing in this field is the page's one job, never where a tile or chip is the main choice. */
+  autoFocus?: boolean;
+  ref?: Ref<FieldHandle>;
 }) {
   const color = useColors();
   const { fonts, type, radius } = useTheme();
   const fill = kind ? FIELD_KINDS[kind] : null;
-  const frame = { backgroundColor: color.surface, borderRadius: radius.md, borderWidth: 1, borderColor: color.line, paddingHorizontal: space.lg, minHeight: rowHeight };
-  const input = (
-    <TextInput value={value} onChangeText={onChange} onBlur={onBlur} placeholder={optional && title ? title : placeholder} placeholderTextColor={color.subtle}
-      multiline={multiline} autoCapitalize={fill?.autoCapitalize ?? autoCapitalize} maxLength={maxLength} keyboardType={fill?.keyboardType ?? keyboardType} accessibilityLabel={label ?? title ?? placeholder}
-      autoComplete={fill?.autoComplete} textContentType={fill?.textContentType} secureTextEntry={fill?.secureTextEntry} autoCorrect={fill ? false : undefined} onSubmitEditing={onSubmit}
-      returnKeyType={fill?.returnKeyType ?? (onSubmit ? 'go' : undefined)}
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  useImperativeHandle(ref, () => ({ focus: () => input.current?.focus() }), []);
+  const doneBar = useId();
+  const withDoneBar = multiline && Platform.OS === 'ios';
+  const frame = { backgroundColor: color.surface, borderRadius: radius.md, borderWidth: 1, borderColor: color.outline, paddingHorizontal: space.lg, minHeight: rowHeight };
+  const field = (
+    <TextInput ref={input} value={value} onChangeText={onChange} onBlur={onBlur} placeholder={optional && title ? title : placeholder} placeholderTextColor={color.placeholder}
+      multiline={multiline} autoCapitalize={fill?.autoCapitalize ?? autoCapitalize} maxLength={maxLength} keyboardType={fill?.keyboardType ?? keyboardType}
+      accessibilityLabel={label ?? (title && unit ? `${title}, ${unit}` : title) ?? placeholder}
+      autoComplete={fill?.autoComplete} textContentType={fill?.textContentType} secureTextEntry={fill?.secureTextEntry} autoCorrect={fill ? false : undefined} autoFocus={autoFocus}
+      onSubmitEditing={onSubmit || next ? () => { onSubmit?.(); next?.current?.focus(); } : undefined}
+      returnKeyType={fill?.returnKeyType ?? (multiline ? undefined : onSubmit ? 'go' : next ? 'next' : 'done')} submitBehavior={next && !multiline ? 'submit' : undefined}
+      inputAccessoryViewID={withDoneBar ? doneBar : undefined}
       style={[textStyle('body', undefined, fonts, type), { color: color.ink, paddingVertical: space.md, textAlign: center ? 'center' : 'left' },
         unit ? { flex: 1, paddingHorizontal: 0 } : frame]} />
   );
-  const box = unit ? (
-    <View style={[frame, { flexDirection: 'row', alignItems: 'center', gap: space.sm }]}>
-      {input}
-      <Text tone="muted">{unit}</Text>
-    </View>
-  ) : input;
+  const box = (
+    <>
+      {unit ? (
+        // The whole box opens the keyboard, not only the text inside it. It is a plain view that answers a touch, never a Pressable:
+        // Android gives anything pressable a screen-reader stop of its own, named by the text inside it, which here would be just "cm".
+        // The unit is hidden from the screen reader too, because the field's own name already says it.
+        <View testID="field-box" onStartShouldSetResponder={() => true} onResponderRelease={() => input.current?.focus()}
+          style={[frame, { flexDirection: 'row', alignItems: 'center', gap: space.sm }]}>
+          {field}
+          <Text tone="muted" accessible={false} accessibilityElementsHidden importantForAccessibility="no">{unit}</Text>
+        </View>
+      ) : field}
+      {withDoneBar ? (
+        <InputAccessoryView nativeID={doneBar}>
+          <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: space.lg, backgroundColor: color.surface, borderTopWidth: 1, borderTopColor: color.line }}>
+            <Pressable onPress={() => Keyboard.dismiss()} accessibilityRole="button" accessibilityLabel="Done" hitSlop={8}
+              style={({ pressed }) => ({ minHeight: controlSize, justifyContent: 'center', paddingHorizontal: space.sm, opacity: pressed ? pressFade.medium : 1 })}>
+              <Text variant="bodyStrong" tone="accent">Done</Text>
+            </Pressable>
+          </View>
+        </InputAccessoryView>
+      ) : null}
+    </>
+  );
   if (!title || optional) return box;
   return (
     <View style={{ gap: space.xs }}>
@@ -347,31 +487,66 @@ export function TextField({ value, onChange, placeholder, multiline, onBlur, aut
   );
 }
 
-/** What a form still needs, in a few words ("Enter a name"), shown above its main button after a save was tapped without it. */
+/**
+ * What a form still needs, in a few words ("Enter a name"), shown above its main button after a save was tapped without it.
+ * It has an icon, so it never relies on red alone, and a screen reader says it when it appears or changes.
+ */
 export function FormError({ message }: { message?: string | null }) {
+  const color = useColors();
+  const { fonts, type } = useTheme();
+  // Android speaks it through the live region below. iPhone has no live regions, so there it is announced when it appears or changes.
+  useEffect(() => {
+    if (message && Platform.OS === 'ios') announce(message);
+  }, [message]);
   if (!message) return null;
-  return <Text variant="secondary" tone="danger" accessibilityRole="alert" accessibilityLiveRegion="polite">{message}</Text>;
+  return (
+    <View accessible accessibilityRole="alert" accessibilityLiveRegion="polite" accessibilityLabel={message} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.sm }}>
+      {/* The icon sits level with the first line of the words. */}
+      <View style={{ height: textStyle('secondary', undefined, fonts, type).lineHeight, justifyContent: 'center' }}><Icon name="alert" size={16} tint={color.danger} /></View>
+      <Text variant="secondary" tone="danger" style={{ flex: 1 }}>{message}</Text>
+    </View>
+  );
 }
 
-// The web switch ignores thumbColor while it is on and paints its own teal thumb unless given activeThumbColor.
-const thumbOnWeb = (thumb: string) => (Platform.OS === 'web' ? { activeThumbColor: thumb } : {});
+const TRACK_W = 52;
+const TRACK_H = 32;
+const KNOB = 24;
+const EDGE = 1.5;
 
-/** A setting that is on or off. The whole row toggles it, and a screen reader hears its label and its state. */
+/**
+ * How the switch is drawn, the same on both phones. Off is a pale track with an `outline` edge, 3:1 on a row, and the knob at
+ * the left; on is a `primary` track with the knob at the right. So on and off differ by fill and by side, and an off switch is
+ * never a dot on a track that cannot be seen (Android's own) or grey on grey (the iPhone's).
+ */
+export const switchLook = (color: Palette, value: boolean) => value
+  ? { track: color.primary, edge: color.primary, knob: color.onPrimary, knobEdge: color.onPrimary, side: 'flex-end' as const }
+  : { track: color.fill, edge: color.outline, knob: color.surface, knobEdge: color.outline, side: 'flex-start' as const };
+
+/**
+ * A setting that is on or off, as one filled row: its name on the left and a switch on the right. A tap anywhere on the row
+ * flips it, and a screen reader meets it as one switch with its label and state. `detail` is a grey line under the label.
+ */
 export function SwitchRow({ label, detail, value, onChange, disabled }: { label: string; detail?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+  const { radius } = useTheme();
   const color = useColors();
+  const look = switchLook(color, value);
   return (
     <Pressable onPress={() => onChange(!value)} disabled={disabled} accessibilityRole="switch" accessibilityLabel={label} accessibilityHint={detail}
-      accessibilityState={{ checked: value, disabled: !!disabled }}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: space.sm,
-        backgroundColor: pressed ? color.fill : 'transparent', opacity: disabled ? 0.4 : 1 })}>
-      <View style={{ flex: 1 }}>
-        <Text variant="bodyStrong">{label}</Text>
-        {detail ? <Text variant="secondary" tone="muted">{detail}</Text> : null}
+      accessibilityState={disabled ? { checked: value, disabled: true } : { checked: value }}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, minHeight: rowHeight,
+        paddingHorizontal: space.lg, paddingVertical: space.sm, backgroundColor: color.surface, borderRadius: radius.md, opacity: disabled ? 0.4 : pressed ? pressFade.light : 1 })}>
+      {detail ? (
+        <View style={{ flexShrink: 1 }}>
+          <Text>{label}</Text>
+          <Text variant="secondary" tone="muted">{detail}</Text>
+        </View>
+      ) : <Text style={{ flexShrink: 1 }}>{label}</Text>}
+      {/* The row is the one switch a screen reader meets, so the drawing is hidden and takes no touches. It does not slide: the knob is on its new side at once. */}
+      <View testID="switch-drawing" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+        style={{ width: TRACK_W, height: TRACK_H, borderRadius: radius.pill, borderWidth: EDGE, borderColor: look.edge, backgroundColor: look.track,
+          paddingHorizontal: (TRACK_H - KNOB) / 2 - EDGE, flexDirection: 'row', alignItems: 'center', justifyContent: look.side }}>
+        <View testID="switch-knob" style={{ width: KNOB, height: KNOB, borderRadius: KNOB / 2, borderWidth: EDGE, borderColor: look.knobEdge, backgroundColor: look.knob }} />
       </View>
-      {/* Hidden from the screen reader: the row already says what it is and whether it is on. */}
-      <Switch value={value} onValueChange={onChange} disabled={disabled} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
-        trackColor={{ false: color.subtle, true: color.primary }} thumbColor={color.surface} ios_backgroundColor={color.subtle}
-        {...thumbOnWeb(color.surface)} />
     </Pressable>
   );
 }

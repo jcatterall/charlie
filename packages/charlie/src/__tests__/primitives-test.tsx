@@ -1,11 +1,13 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as ReactNative from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { GroupRow, ListGroup, ListRow } from '../components/lists';
 import {
-  Button, Card, Chip, ChipGroup, Divider, FormError, Icon, IconButton, Segmented, Spinner, Stack, StepButton, Stepper, StepperRow, SwitchRow, Tag, Text, TextField,
+  Button, Card, Chevron, Chip, ChipGroup, Divider, FormError, Icon, IconButton, Segmented, Spinner, Stack, StepButton, Stepper, StepperRow, SwitchRow, switchLook, Tag, Text, TextField,
+  useOneLine, useStacked,
 } from '../components/primitives';
-import { defaultTheme } from '../theme';
+import { SheetArea, defaultTheme } from '../theme';
 import { styleOf, tapHeight, TOUCH } from './helpers';
 
 const color = defaultTheme.palettes.light;
@@ -54,6 +56,31 @@ describe('Button', () => {
     expect(styleOf(screen.getByRole('button', { name: 'Main' }))).toMatchObject({ backgroundColor: color.primary, borderRadius: 999 });
     expect(styleOf(screen.getByRole('button', { name: 'Delete' }))).toMatchObject({ backgroundColor: color.danger });
   });
+  it('shows its icon beside the label, in the label\'s colour, and says only the label', async () => {
+    await render(<Button label="Start timer" icon="play" onPress={() => {}} />);
+    const button = screen.getByRole('button', { name: 'Start timer' });
+    expect(styleOf(button)).toMatchObject({ flexDirection: 'row', gap: 4 });
+    const glyph = screen.getByTestId('icon-play', { includeHiddenElements: true });
+    expect(styleOf(glyph)).toMatchObject({ width: 18, height: 18 });
+    expect(styleOf(glyph.children[0] as never)).toMatchObject({ borderLeftColor: color.onPrimary });
+  });
+});
+
+describe('Icon and Chevron', () => {
+  it('draws play, pause and stop solid from plain shapes, hidden from screen readers', async () => {
+    await render(<><Icon name="play" /><Icon name="pause" size={20} /><Icon name="stop" tint="#123456" /></>);
+    for (const name of ['play', 'pause', 'stop']) {
+      expect(screen.getByTestId(`icon-${name}`, { includeHiddenElements: true }).props).toMatchObject({ accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' });
+    }
+    expect(screen.getByTestId('icon-pause', { includeHiddenElements: true }).children).toHaveLength(2);
+    expect(styleOf(screen.getByTestId('icon-stop', { includeHiddenElements: true }).children[0] as never)).toMatchObject({ backgroundColor: '#123456' });
+  });
+  it('points up and down as well as left and right', async () => {
+    await render(<><Chevron direction="up" /><Chevron direction="down" /><Chevron /></>);
+    expect(screen.getByTestId('chevron-up').props.name).toBe('chevron.up');
+    expect(screen.getByTestId('chevron-down').props.name).toBe('chevron.down');
+    expect(screen.getByTestId('chevron-right').props.name).toBe('chevron.right');
+  });
 });
 
 describe('touch targets', () => {
@@ -99,9 +126,26 @@ describe('Chip and ChipGroup', () => {
     await render(<ChipGroup><Chip label="All" onPress={() => {}} /></ChipGroup>);
     expect(screen.queryByTestId('chip-scroll')).toBeNull();
   });
+  it('outlines a chip that is not chosen in the outline colour, and takes a spoken name where its word is ambiguous', async () => {
+    await render(<><Chip label="Large" accessibilityLabel="Dirty, large" onPress={() => {}} /><Chip label="Small" onPress={() => {}} /></>);
+    expect(screen.getByRole('button', { name: 'Dirty, large' })).toBeTruthy();
+    expect(styleOf(screen.getByRole('button', { name: 'Small' }))).toMatchObject({ borderColor: color.outline });
+  });
+  it('makes a scrolling row as tall as a chip\'s tap area, so its edge cuts no touch off', async () => {
+    await render(<ChipGroup scroll><Chip label="All" onPress={() => {}} /></ChipGroup>);
+    expect(StyleSheet.flatten(screen.getByTestId('chip-scroll').props.contentContainerStyle)).toMatchObject({ paddingVertical: 4 });
+  });
 });
 
+/** The phone's text size. React Native's test setup starts it at 2, past where controls stack. */
+function textScale(fontScale: number) {
+  const window = ReactNative.Dimensions.get('window');
+  ReactNative.Dimensions.set({ window: { ...window, fontScale }, screen: { ...window, fontScale } });
+}
+
 describe('Segmented', () => {
+  beforeEach(() => textScale(1));
+  afterAll(() => textScale(2));
   it('marks the selected tab, sets it bolder, and reports changes', async () => {
     const onChange = jest.fn();
     await render(<Segmented options={[['day', 'Day'], ['week', 'Week']]} value="day" onChange={onChange} />);
@@ -111,28 +155,92 @@ describe('Segmented', () => {
     await fireEvent.press(screen.getByRole('tab', { name: 'Week' }));
     expect(onChange).toHaveBeenCalledWith('week');
   });
+  it('is a tab list whose segments are tapped across the track\'s full 48 points', async () => {
+    await render(<Segmented options={[['day', 'Day'], ['week', 'Week']]} value="day" onChange={() => {}} />);
+    expect(screen.getByTestId('segmented').props.accessibilityRole).toBe('tablist');
+    expect(tapHeight(screen.getByRole('tab', { name: 'Week' }))).toBe(TOUCH);
+  });
+  it('takes the chosen look of a sheet with an area: its colour, an ink outline and ink words', async () => {
+    await render(<SheetArea.Provider value="lilac"><Segmented options={[['nap', 'Nap'], ['night', 'Night']]} value="night" onChange={() => {}} /></SheetArea.Provider>);
+    expect(styleOf(screen.getByRole('tab', { name: 'Night' }))).toMatchObject({ backgroundColor: color.lilac, borderColor: color.ink });
+    expect(styleOf(screen.getByText('Night'))).toMatchObject({ color: color.ink });
+  });
+  it('stacks its segments at the largest text sizes, each 48 high, so no label breaks mid-word', async () => {
+    textScale(2);
+    await render(<Segmented options={[['day', 'Day'], ['week', 'Week']]} value="day" onChange={() => {}} />);
+    expect(styleOf(screen.getByTestId('segmented-stacked'))).toMatchObject({ flexDirection: 'column' });
+    const tab = screen.getByRole('tab', { name: 'Week' });
+    expect(styleOf(tab)).toMatchObject({ minHeight: TOUCH });
+    expect(tab.props.hitSlop).toBeUndefined();
+  });
+});
+
+describe('useStacked and useOneLine', () => {
+  const Probe = () => {
+    const stacked = useStacked();
+    const one = useOneLine();
+    return <Text {...one}>{stacked ? 'stacked' : 'side by side'}</Text>;
+  };
+  it('keeps a card\'s line on one line at usual sizes, and lets it wrap from 1.6 times the text size', async () => {
+    textScale(1.5);
+    const { rerender } = await render(<Probe />);
+    expect(screen.getByText('side by side').props.numberOfLines).toBe(1);
+    await act(async () => textScale(1.6));
+    await rerender(<Probe />);
+    expect(screen.getByText('stacked').props.numberOfLines).toBeUndefined();
+    await act(async () => textScale(2));
+  });
 });
 
 describe('Stepper and StepperRow', () => {
-  it('has minus and plus buttons that say what they change', async () => {
+  const announce = () => jest.spyOn(ReactNative.AccessibilityInfo, 'announceForAccessibilityWithOptions').mockImplementation(() => {});
+  it('has minus and plus buttons that lead with what they change, and names its figure', async () => {
     const onMinus = jest.fn();
     const onPlus = jest.fn();
-    await render(<Stepper value="90" unit="ml" label="water" onMinus={onMinus} onPlus={onPlus} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Less water' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'More water' }));
+    await render(<Stepper value="90" unit="ml" label="Water" onMinus={onMinus} onPlus={onPlus} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Water, less' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Water, more' }));
     expect(onMinus).toHaveBeenCalled();
     expect(onPlus).toHaveBeenCalled();
-    expect(screen.getByText('90 ml')).toBeTruthy();
+    expect(screen.getByLabelText('Water 90 ml')).toBeTruthy();
   });
-  it('says Less and More when it has no label', async () => {
-    await render(<Stepper value="90" onMinus={() => {}} onPlus={() => {}} />);
-    expect(screen.getByRole('button', { name: 'Less' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'More' })).toBeTruthy();
+  it('says what one tap does when the form gives it', async () => {
+    await render(<Stepper value="70" unit="ml" label="Expressed" less="10 ml less" more="10 ml more" onMinus={() => {}} onPlus={() => {}} />);
+    expect(screen.getByRole('button', { name: '10 ml less' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '10 ml more' })).toBeTruthy();
   });
-  it('a row reads its value and has labelled buttons big enough to tap', async () => {
-    await render(<StepperRow label="Left" value="10" unit="min" onMinus={() => {}} onPlus={() => {}} />);
+  it('announces the new figure after a press, and says nothing when a press changes nothing', async () => {
+    jest.replaceProperty(ReactNative.Platform, 'OS', 'ios');
+    const said = announce();
+    const Stepped = ({ value }: { value: string }) => <Stepper value={value} unit="ml" label="Expressed" onMinus={() => {}} onPlus={() => {}} />;
+    const { rerender } = await render(<Stepped value="70" />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Expressed, more' }));
+    await rerender(<Stepped value="80" />);
+    expect(said).toHaveBeenCalledWith('Expressed 80 ml', { queue: true });
+    said.mockClear();
+    await rerender(<Stepped value="90" />);
+    expect(said).not.toHaveBeenCalled();
+    jest.restoreAllMocks();
+  });
+  it('a row reads its value, announces each press and has labelled buttons big enough to tap', async () => {
+    jest.replaceProperty(ReactNative.Platform, 'OS', 'ios');
+    const said = announce();
+    const Row = ({ value }: { value: string }) => <StepperRow label="Left" value={value} unit="min" onMinus={() => {}} onPlus={() => {}} />;
+    const { rerender } = await render(<Row value="10" />);
     expect(screen.getByLabelText('Left 10 min')).toBeTruthy();
-    expect(tapHeight(screen.getByRole('button', { name: 'More left' }))).toBeGreaterThanOrEqual(TOUCH);
+    expect(tapHeight(screen.getByRole('button', { name: 'Left, more' }))).toBeGreaterThanOrEqual(TOUCH);
+    await fireEvent.press(screen.getByRole('button', { name: 'Left, less' }));
+    await rerender(<Row value="9" />);
+    expect(said).toHaveBeenCalledWith('Left 9 min', { queue: true });
+    jest.restoreAllMocks();
+  });
+  it('a step button with an amount is a pill of one width whatever its figure, and shows the amount after the sign', async () => {
+    await render(<><StepButton icon="minus" amount="1m" label="One minute less" onPress={() => {}} /><StepButton icon="plus" label="More" onPress={() => {}} /></>);
+    const pill = screen.getByRole('button', { name: 'One minute less' });
+    expect(styleOf(pill)).toMatchObject({ minWidth: 64, minHeight: 44, flexDirection: 'row' });
+    expect(styleOf(pill).height).toBeUndefined();
+    expect(screen.getByText('1m')).toBeTruthy();
+    expect(styleOf(screen.getByRole('button', { name: 'More' }))).toMatchObject({ minWidth: 44, paddingHorizontal: 0 });
   });
 });
 
@@ -140,24 +248,73 @@ describe('TextField', () => {
   it('shows a required field\'s label above the box, with no placeholder, and keeps the unit beside the value', async () => {
     await render(<TextField title="Weight" unit="kg" value="" onChange={() => {}} />);
     expect(screen.getByText('Weight')).toBeTruthy();
-    expect(screen.getByText('kg')).toBeTruthy();
-    expect(screen.getByLabelText('Weight').props.placeholder).toBeUndefined();
+    expect(screen.getByText('kg', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByLabelText('Weight, kg').props.placeholder).toBeUndefined();
   });
-  it('names an optional field inside its box, with no label above and no Optional tag', async () => {
+  it('with a unit is one screen-reader stop, named with its unit, and the whole box still opens the keyboard', async () => {
+    await render(<TextField title="Length" unit="cm" optional label="Length in centimetres" value="" onChange={() => {}} />);
+    const box = screen.getByTestId('field-box');
+    expect(box.props.accessible).toBeUndefined();
+    expect(box.props.accessibilityRole).toBeUndefined();
+    expect(box.props.onPress).toBeUndefined();
+    expect(screen.queryByText('cm')).toBeNull();
+    expect(screen.getByText('cm', { includeHiddenElements: true }).props).toMatchObject({ accessible: false, importantForAccessibility: 'no', accessibilityElementsHidden: true });
+    expect(screen.getByLabelText('Length in centimetres')).toBeTruthy();
+    expect(box.props.onStartShouldSetResponder()).toBe(true);
+    expect(() => box.props.onResponderRelease()).not.toThrow();
+  });
+  it('names an optional field inside its box in the placeholder colour, with no label above and no Optional tag', async () => {
     await render(<TextField title="Length" unit="cm" optional value="" onChange={() => {}} />);
-    expect(screen.getByLabelText('Length').props.placeholder).toBe('Length');
+    expect(screen.getByLabelText('Length, cm').props).toMatchObject({ placeholder: 'Length', placeholderTextColor: color.placeholder });
     expect(screen.queryByText('Length')).toBeNull();
     expect(screen.queryByText('Optional')).toBeNull();
   });
-  it('offers the right keyboard and lets the phone fill in codes and passwords', async () => {
+  it('draws its edge in the outline colour', async () => {
+    await render(<TextField title="Name" value="" onChange={() => {}} />);
+    expect(styleOf(screen.getByLabelText('Name'))).toMatchObject({ borderColor: color.outline });
+  });
+  it('offers the right keyboard and lets the phone fill in codes and passwords, but never someone else\'s name', async () => {
     await render(<>
       <TextField title="Email" kind="email" value="" onChange={() => {}} />
       <TextField title="Code" kind="code" value="" onChange={() => {}} />
       <TextField title="Password" kind="password" value="" onChange={() => {}} />
+      <TextField title="Child" kind="otherName" value="" onChange={() => {}} />
     </>);
     expect(screen.getByLabelText('Email').props).toMatchObject({ keyboardType: 'email-address', autoCapitalize: 'none', autoCorrect: false });
     expect(screen.getByLabelText('Code').props).toMatchObject({ keyboardType: 'number-pad', autoComplete: 'one-time-code', textContentType: 'oneTimeCode' });
     expect(screen.getByLabelText('Password').props).toMatchObject({ secureTextEntry: true, textContentType: 'password' });
+    expect(screen.getByLabelText('Child').props).toMatchObject({ autoCapitalize: 'words', autoCorrect: false, autoComplete: 'off', textContentType: 'none' });
+  });
+  it('labels the return key done, go with a submit and next with a following field, which it then focuses', async () => {
+    const after = { current: { focus: jest.fn() } };
+    await render(<>
+      <TextField title="Name" value="" onChange={() => {}} />
+      <TextField title="Email" kind="email" value="" onChange={() => {}} onSubmit={() => {}} />
+      <TextField title="Pounds" keyboardType="number-pad" value="" onChange={() => {}} next={after} />
+      <TextField title="Find" kind="search" value="" onChange={() => {}} />
+    </>);
+    expect(screen.getByLabelText('Name').props.returnKeyType).toBe('done');
+    expect(screen.getByLabelText('Email').props.returnKeyType).toBe('go');
+    expect(screen.getByLabelText('Pounds').props).toMatchObject({ returnKeyType: 'next', submitBehavior: 'submit' });
+    expect(screen.getByLabelText('Find').props.returnKeyType).toBe('search');
+    await fireEvent(screen.getByLabelText('Pounds'), 'submitEditing');
+    expect(after.current.focus).toHaveBeenCalledTimes(1);
+  });
+  it('keeps return for a new line in a note and gives it a Done bar on iPhone that closes the keyboard', async () => {
+    jest.replaceProperty(ReactNative.Platform, 'OS', 'ios');
+    const dismiss = jest.spyOn(ReactNative.Keyboard, 'dismiss').mockImplementation(() => {});
+    await render(<TextField value="" onChange={() => {}} placeholder="Note" multiline />);
+    const note = screen.getByLabelText('Note');
+    expect(note.props.returnKeyType).toBeUndefined();
+    expect(note.props.inputAccessoryViewID).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(dismiss).toHaveBeenCalledTimes(1);
+    jest.restoreAllMocks();
+  });
+  it('opens the keyboard with the page only when asked', async () => {
+    await render(<><TextField title="Reading" value="" onChange={() => {}} autoFocus /><TextField title="Other" value="" onChange={() => {}} /></>);
+    expect(screen.getByLabelText('Reading').props.autoFocus).toBe(true);
+    expect(screen.getByLabelText('Other').props.autoFocus).toBeUndefined();
   });
   it('reports typing', async () => {
     const onChange = jest.fn();
@@ -168,10 +325,23 @@ describe('TextField', () => {
 });
 
 describe('FormError', () => {
-  it('says what is missing as an alert, and shows nothing without a message', async () => {
+  it('says what is missing as one alert with an icon, and shows nothing without a message', async () => {
     await render(<><FormError message="Enter a name" /><FormError message={null} /></>);
-    expect(screen.getByRole('alert').props.children).toBe('Enter a name');
+    expect(screen.getByRole('alert', { name: 'Enter a name' })).toBeTruthy();
     expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(screen.getByTestId('icon-alert')).toBeTruthy();
+  });
+  it('is announced on iPhone when it appears and when it changes, and not when nothing is missing', async () => {
+    jest.replaceProperty(ReactNative.Platform, 'OS', 'ios');
+    const said = jest.spyOn(ReactNative.AccessibilityInfo, 'announceForAccessibilityWithOptions').mockImplementation(() => {});
+    const { rerender } = await render(<FormError message={null} />);
+    said.mockClear();
+    await rerender(<FormError message={null} />);
+    expect(said).not.toHaveBeenCalled();
+    await rerender(<FormError message="Enter a name" />);
+    await rerender(<FormError message="Enter a date" />);
+    expect(said.mock.calls.map((c) => c[0])).toEqual(['Enter a name', 'Enter a date']);
+    jest.restoreAllMocks();
   });
 });
 
@@ -184,14 +354,27 @@ describe('SwitchRow', () => {
     await fireEvent.press(row);
     expect(onChange).toHaveBeenCalledWith(true);
     expect(tapHeight(row)).toBeGreaterThanOrEqual(TOUCH);
+    expect(screen.getAllByRole('switch')).toHaveLength(1);
   });
-  it('keeps its thumb the surface colour when on, on the web too', async () => {
-    jest.replaceProperty(ReactNative.Platform, 'OS', 'web');
-    const seen = jest.fn(() => null);
-    jest.spyOn(require('react-native'), 'Switch', 'get').mockReturnValue(seen as never);
+  it('draws its own switch, hidden from the screen reader and taking no touches, the same on every platform', async () => {
     await render(<SwitchRow label="Reminders" value onChange={() => {}} />);
-    expect(seen).toHaveBeenCalledWith(expect.objectContaining({ thumbColor: color.surface, activeThumbColor: color.surface }), undefined);
-    jest.restoreAllMocks();
+    const drawing = screen.getByTestId('switch-drawing', { includeHiddenElements: true });
+    expect(drawing.props).toMatchObject({ pointerEvents: 'none', accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' });
+    expect(styleOf(drawing)).toMatchObject({ justifyContent: 'flex-end', backgroundColor: color.primary });
+    expect(styleOf(screen.getByTestId('switch-knob', { includeHiddenElements: true }))).toMatchObject({ backgroundColor: color.onPrimary });
+  });
+  it.each(['light', 'dark'] as const)('off and on differ by fill and by side in %s', (scheme) => {
+    const c = defaultTheme.palettes[scheme];
+    expect(switchLook(c, false)).toMatchObject({ track: c.fill, edge: c.outline, side: 'flex-start' });
+    expect(switchLook(c, true)).toMatchObject({ track: c.primary, side: 'flex-end' });
+  });
+  it('can be switched off, and says so', async () => {
+    const onChange = jest.fn();
+    await render(<SwitchRow label="Reminders" value disabled onChange={onChange} />);
+    const row = screen.getByRole('switch', { name: 'Reminders' });
+    expect(row.props.accessibilityState).toMatchObject({ checked: true, disabled: true });
+    await fireEvent.press(row);
+    expect(onChange).not.toHaveBeenCalled();
   });
 });
 

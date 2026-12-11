@@ -48,7 +48,7 @@ describe('SheetHeader on a Screen with an area', () => {
       <Screen sheet area="marmalade">
         <SheetHeader title="Marmalade" subtitle="Last: 19:10" onClose={() => {}} />
         <Chip label="Small" selected onPress={() => {}} /><Chip label="Large" onPress={() => {}} />
-        <Stepper value="2" onMinus={() => {}} onPlus={() => {}} />
+        <Stepper label="Jars" value="2" onMinus={() => {}} onPlus={() => {}} />
       </Screen>
     </Safe>);
     expect(screen.getByTestId('mark-scallop', { includeHiddenElements: true })).toBeTruthy();
