@@ -4,17 +4,25 @@ import { Pressable, View } from 'react-native';
 import { pressFade, rowHeight, space, touch, useArea, useColors, useTheme, type Area } from '../theme';
 import { ListGroup } from './lists';
 import { Mark } from './Mark';
-import { Card, Chevron, Icon, oneLine, Text, type IconName } from './primitives';
+import { Card, Chevron, Icon, Text, useOneLine, type IconName } from './primitives';
 
 /** One quiet line with an icon, or with `area` that area's shape. Tapping it goes to the thing it names. */
 export function IconLine({ icon, area, text, onPress, label }: { icon?: IconName; area?: Area; text: string; onPress?: () => void; label?: string }) {
-  return (
-    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={label ?? text}
-      // Short to look at, but its tap area still reaches 48 points.
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 32, opacity: pressed ? pressFade.strong : 1 })} hitSlop={(touch - 32) / 2}>
+  const look = { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 32 } as const;
+  const content = (
+    <>
       {area ? <Mark area={area} size={16} /> : icon ? <Icon name={icon} size={16} /> : null}
       <Text variant="secondary" tone="muted" style={{ flex: 1 }}>{text}</Text>
       {onPress ? <Chevron size={14} /> : null}
+    </>
+  );
+  // A line that goes nowhere is plain text, never a button switched off, which a screen reader would call "dimmed".
+  if (!onPress) return <View accessible accessibilityLabel={label ?? text} style={look}>{content}</View>;
+  return (
+    // Short to look at, but its tap area still reaches 48 points.
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label ?? text} hitSlop={(touch - 32) / 2}
+      style={({ pressed }) => ({ ...look, opacity: pressed ? pressFade.strong : 1 })}>
+      {content}
     </Pressable>
   );
 }
@@ -42,14 +50,18 @@ export function StepList({ steps, area }: { steps: string[]; area: Area }) {
 /** A small label over a figure with a line of context under it, read aloud as one sentence. */
 export function Fact({ label, value, detail, inline }: {
   label: string; value: string; detail?: string;
-  /** One line, label then figure, right-aligned: for a card's right-hand side. The label shrinks to fit and never wraps. */
+  /**
+   * One line, label then figure, right-aligned: for a card's right-hand side. The label shrinks to fit and never wraps.
+   * At the largest text sizes the pair starts at the left and wraps instead, so nothing is cut off.
+   */
   inline?: boolean;
 }) {
   const spoken = `${label}: ${value}${detail ? `, ${detail}` : ''}`;
+  const fit = useOneLine();
   if (inline) {
     return (
-      <View accessible accessibilityLabel={spoken} style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'flex-end', columnGap: space.sm }}>
-        <Text variant="caption" tone="muted" {...oneLine} style={{ flexShrink: 1 }}>{label}</Text>
+      <View accessible accessibilityLabel={spoken} style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: fit ? 'flex-end' : 'flex-start', flexWrap: fit ? 'nowrap' : 'wrap', columnGap: space.sm }}>
+        <Text variant="caption" tone="muted" {...fit} style={{ flexShrink: 1 }}>{label}</Text>
         <Text variant="bodyStrong">{value}</Text>
       </View>
     );
@@ -87,9 +99,9 @@ export function Tile({ title, subtitle, area, onPress, height = 104, center, fil
   const choice = selected !== undefined;
   const fillColor = choice && !selected ? color.surface : tint;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} accessibilityState={choice ? { selected } : undefined}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')} accessibilityState={choice ? { selected } : undefined}
       style={({ pressed }) => ({ flex: fill ? 1 : undefined, minHeight: height, backgroundColor: fillColor, borderRadius: radius.md, padding: space.lg,
-        borderWidth: choice ? 2 : 3, borderColor: selected ? color.ink : choice ? color.line : 'transparent',
+        borderWidth: choice ? 2 : 3, borderColor: selected ? color.ink : choice ? color.outline : 'transparent',
         justifyContent: center ? 'center' : 'space-between', alignItems: center ? 'center' : 'stretch', opacity: pressed ? pressFade.slight : 1 })}>
       {selected ? <View style={{ position: 'absolute', top: space.sm, right: space.sm }}><Icon name="check" size={20} tint={color.ink} /></View> : null}
       <Text variant="heading">{title}</Text>
@@ -98,20 +110,31 @@ export function Tile({ title, subtitle, area, onPress, height = 104, center, fil
   );
 }
 
-/** One choice from a short list, as rows of one `ListGroup` with a radio circle each. */
-export function ChoiceList<T extends string>({ options, value, onChange }: { options: [T, string][]; value: T; onChange: (v: T) => void }) {
+/**
+ * One choice from a short list, as rows of one `ListGroup` with a radio circle each. An option's third item is a muted line
+ * under its label, such as "Done 08:53, by Sam". `mark="tick"` is for rows whose second line is a status: the chosen row is
+ * filled and has a tick at its end, and no row has a circle, because an empty circle beside "Done 08:53" reads as a thing not
+ * yet done.
+ */
+export function ChoiceList<T extends string>({ options, value, onChange, mark = 'ring' }: {
+  options: [T, string, string?][]; value: T; onChange: (v: T) => void; mark?: 'ring' | 'tick';
+}) {
   const color = useColors();
   return (
     <ListGroup>
-      {options.map(([v, label]) => {
+      {options.map(([v, label, detail]) => {
         const on = v === value;
         return (
-          <Pressable key={v} onPress={() => onChange(v)} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={label}
-            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingHorizontal: space.lg,
-              backgroundColor: pressed ? color.fill : 'transparent' })}>
-            {/* The empty ring is muted, not subtle, so it reaches 3:1 and reads as a control. */}
-            <View style={{ width: 20, height: 20, borderRadius: 10, borderWidth: on ? 6 : 2, borderColor: on ? color.ink : color.muted }} />
-            <Text variant={on ? 'bodyStrong' : 'body'} style={{ flex: 1 }}>{label}</Text>
+          <Pressable key={v} onPress={() => onChange(v)} accessibilityRole="radio" accessibilityState={{ checked: on }}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: detail ? space.sm : 0,
+              backgroundColor: pressed || (on && mark === 'tick') ? color.fill : 'transparent' })}>
+            {/* The empty ring is the outline colour, 3:1 on a card, so it reads as a control. */}
+            {mark === 'ring' ? <View testID={`radio-ring-${v}`} style={{ width: 20, height: 20, borderRadius: 10, borderWidth: on ? 6 : 2, borderColor: on ? color.ink : color.outline }} /> : null}
+            <View style={{ flex: 1 }}>
+              <Text variant={on ? 'bodyStrong' : 'body'}>{label}</Text>
+              {detail ? <Text variant="secondary" tone="muted">{detail}</Text> : null}
+            </View>
+            {mark === 'tick' && on ? <View testID={`choice-tick-${v}`}><Icon name="check" size={20} tint={color.ink} /></View> : null}
           </Pressable>
         );
       })}
