@@ -10,9 +10,9 @@ How to show a number, a share, progress and figures over time. The rules behind 
 | How a whole divides into parts | `SplitBar` |
 | A figure for each day, week or step | `BarChart`, with `ChartLegend` for stacked bars |
 | When things happened along one stretch of time | `RangeBar` |
-| A week of small bars on a full-width grid card | `MiniBars` (props: `bars` of `{ label, amount }`, `area`, and `label`, the one sentence read in place of the picture) |
+| A week of small bars on a full-width grid card | `MiniBars` |
 
-Charts are drawn with plain views, so they need no SVG library and no new native build.
+Charts are drawn with plain views, so they need no SVG library and no new native build. They do not animate; only `Meter` moves, and it has a still version under Reduce Motion. Each chart reads as one sentence or one sentence a bar, and no part is told apart by colour alone: series have shapes, lines have dashes, and the words carry the figures.
 
 ## FigureCard
 
@@ -31,7 +31,9 @@ One figure with the figure it is compared with beside it. The comparison is mute
 </Row>
 ```
 
-`comparison` must be given. Pass the usual figure or the period before in a few words ("Was 19", "Usually 3 a week"); pass words where history is short ("Not enough history yet"); pass `null` only when there is honestly nothing to compare with. The card is read aloud as one sentence with every fact, and at large text sizes its facts move under the figure.
+`comparison` must be given. Pass the usual figure or the period before in a few words ("Was 19", "Usually 3 a week"); pass words where history is short ("Not enough history yet"); pass `null` only when there is honestly nothing to compare with.
+
+The card is one screen-reader stop, read as one sentence with every fact, whatever fits on screen: "Waterings: 24 this week, up. Was 19, Longest gap 2 days, Last Today, 08:10". With `onPress` it is a button with an arrow at its right; without, a plain view, never a disabled button. With `facts` a block leaves its corner shape out, so the figures have room. At large text sizes the facts move under the figure and the arrow is dropped. Text wraps rather than being cut short.
 
 <!-- example: do-dont-figure -->
 
@@ -43,12 +45,12 @@ One figure with the figure it is compared with beside it. The comparison is mute
 | `value` | `string` | required | The figure, already written as it should read. |
 | `comparison` | `string \| null` | required | The usual figure or the period before; `null` when nothing can be compared. |
 | `unit` | `string` | none | What the figure counts, written small after it. |
-| `direction` | `'up' \| 'down' \| 'same'` | none | An arrow or equals sign before the comparison, in the same muted colour. |
+| `direction` | `Direction` | none | `'up'`, `'down'` or `'same'`: an arrow or an equals sign before the comparison, in the same muted colour. Read aloud as "up", "down" or "about the same". |
 | `area` | `Area` | none | Makes the card a block of that area's colour. Without it, a plain card. |
 | `soft` | `boolean` | none | The paler block, for a guess rather than a fact. |
-| `facts` | `{ label: string; value: string }[]` | none | Up to three short figures down the right-hand side. |
+| `facts` | `{ label: string; value: string }[]` | none | Up to three short figures down the right-hand side. Any past three are not drawn or read. |
 | `size` | `'md' \| 'lg'` | `'md'` | `lg` draws the figure at the size of a page's one standout number. |
-| `onPress` | `() => void` | none | Makes the card a button, with an arrow. |
+| `onPress` | `() => void` | none | Makes the card a button, with an arrow at its right. |
 | `hint` | `string` | none | What a tap does, for a screen reader: "Opens watering". |
 | `fill` | `boolean` | none | Shares a row's width equally with sibling cards. |
 
@@ -64,7 +66,7 @@ How far along something is, against a goal the person set themselves: a label, t
 <Meter label="Beds weeded" value={3} goal={5} text="3 of 5" area="weed" />
 ```
 
-The bar is the same colour under, at and past the goal. Past it the bar is full and the words say the rest ("7 of 5"). A change moves the bar in under 200 ms; with Reduce Motion on it is drawn at its new length at once.
+The bar is the same colour under, at and past the goal. Past it the bar is full and the words say the rest ("7 of 5"). A change moves the bar over 180 ms; with Reduce Motion on it is drawn at its new length at once. A screen reader meets one progress bar, read as the label and `text` ("Beds weeded: 3 of 5"). A `goal` of 0 draws an empty bar.
 
 ### Props
 
@@ -93,11 +95,13 @@ One bar split in proportion to each part, over a row per part with the part's sh
 </Card>
 ```
 
+The bar is hidden from screen readers. Each row is one stop, read as its label and detail ("Indoor: 9 plants"), with the area's shape beside the name. A very small part keeps a sliver of the bar at least 4 points wide.
+
 ### Props
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
-| `parts` | `SplitPart[]` | required | Each part's `label`, `amount`, `detail` (its figure in words) and `area`. A part with no amount keeps its row and leaves the bar. |
+| `parts` | `SplitPart[]` | required | Each part's `label`, `amount`, `detail` (its figure in words) and `area`. A part with no amount keeps its row and leaves the bar. Give each part a different `label`. |
 
 **Do** keep to two to five parts. **Don't** use it for parts that do not add up to one whole.
 
@@ -120,10 +124,16 @@ One bar per day, week or other step, on a `Card`. Tapping a bar names it and its
 </Card>
 ```
 
+- Each bar is a button read as its `detail`, and marked selected while it is the tapped one. Tapping it again clears it. While one bar is chosen, the others fade, and the band above says its `detail`. The band is a polite live region, so TalkBack on Android also announces it.
 - A bar with nothing is a short grey stub, so the day still has its place.
 - `partial` marks a day or week that is not over: it keeps its full colour and gains a dashed ink outline. A paler bar would drop below 3:1.
 - `average` draws a dashed ink line labelled "Avg".
 - `segments` in place of `amount` stacks parts in each area's colour; name them in a `ChartLegend`, which shows each area's shape as well as its colour.
+- The scale runs from 0 to a little above the tallest bar or the average, whichever is higher, with its top figure written at the top left. The labels under the bars are centred on each bar, may be wider than it, and shrink to fit one line.
+
+`ChartLegend` draws each item as its area's shape, a dashed ink line or the accent "now" line, followed by its label. The items wrap onto more lines when they do not fit.
+
+<!-- example: chart-legend -->
 
 ### Props
 
@@ -131,7 +141,7 @@ One bar per day, week or other step, on a `Card`. Tapping a bar names it and its
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
-| `bars` | `Bar[]` | required | Each bar's `key`, `label` (under it, or `''`), `detail` (its sentence), `amount` or `segments`, and `partial`. |
+| `bars` | `Bar[]` | required | Each bar's `key`, `label` (under it, or `''` for a gap), `detail` (its sentence), `amount` or `segments` (each a `BarSegment`: `{ amount, area }`), and `partial`. |
 | `area` | `Area` | required | The colour of bars given as one `amount`. |
 | `average` | `number` | none | Draws a dashed line at this figure. |
 | `averageLabel` | `string` | `'Avg'` | The word beside the average line. |
@@ -143,7 +153,7 @@ One bar per day, week or other step, on a `Card`. Tapping a bar names it and its
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
-| `items` | `LegendItem[]` | required | Each item's `label`, and either `area` (a series) or `mark`: `dash` for a dashed ink line, `line` for the accent "now" line. |
+| `items` | `LegendItem[]` | required | Each item's `label`, and either `area` (a series, drawn as its shape) or `mark`: `'dash'` for a dashed ink line such as an average, `'line'` for the accent "now" line. An item with neither is drawn as a dash. Give each item a different `label`. |
 
 **Do** title the chart with what and how ("Waterings a day"), write each bar's `detail` as a whole sentence, and put a list of the same figures on the page. **Don't** put two scales on one chart, colour a bar as high or low, or rely on tapping bars in a chart of 30 days: they are too thin to hit, so the list beside it does that job.
 
@@ -163,16 +173,45 @@ One stretch of time or distance as a bar, with a block for each span along it: a
   ]} />
 ```
 
-It is a picture, so `label` is the one sentence a screen reader hears in its place; write what the spans add up to. An `expected` span is a dashed outline, never a paler block. A very short span keeps a visible width. A tick that the "Now" word would overlap steps aside.
+It is a picture, so it is one screen-reader stop and `label` is the one sentence heard in its place; write what the spans add up to. An `expected` span is a dashed outline, never a paler block. A very short span keeps a visible width of 6 points. Spans and the marker are kept within the bar. A tick that the "Now" word would overlap steps aside, and a tick or marker word near the right end is pulled in so it is not cut off.
 
 ### Props
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
-| `spans` | `RangeSpan[]` | required | Each span's `key`, `start` and `end` (0 to 1), `area`, and `expected`. |
+| `spans` | `RangeSpan[]` | required | Each span's `key`, `start` and `end` (shares of the bar from 0 to 1), `area`, and `expected`. |
 | `label` | `string` | required | The sentence read aloud in place of the picture. |
 | `ticks` | `RangeTick[]` | `[]` | Points named along the scale: `{ at, label }`. |
 | `marker` | `number` | none | Where "now" is, from 0 to 1, as an accent line. |
 | `markerLabel` | `string` | `'Now'` | The word under the marker. |
 
 **Do** give bars that sit together the same scale and ticks, so they can be read against each other. **Don't** draw single moments as dots along it: list them, with their times.
+
+## MiniBars
+
+A small row of bars for the right of a full-width `BlockCard` on the [card grid](grid.md), such as a week of rain: one bar a day in the area's mark colour, a faint flat line for a day with none, and a short label under each.
+
+<!-- example: mini-bars -->
+
+```tsx
+<BlockCard size="full" area="water" title="Rain" value="14 mm" detail="This week"
+  label="Rain: 14 mm this week" onPress={openWeather}
+  wide={<MiniBars area="water" label="Rain by day: Monday none, Tuesday 4 mm, Wednesday 10 mm"
+    bars={[{ label: 'M', amount: 0 }, { label: 'T', amount: 4 }, { label: 'W', amount: 10 }]} />} />
+```
+
+It is a glance, not a chart, so nothing on it is tapped. The whole row is one screen-reader stop, read as `label`, and the card's own figure says the total. Every bar has a figure in `label`, so a day is never told apart by colour or height alone. The bars are at most 44 points tall, so a full-width card keeps the grid's one height. The tallest bar fills that height and the rest are in proportion; a bar with any amount is at least 4 points tall. The row takes up to 55% of the card's width.
+
+### Props
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `bars` | `{ label: string; amount: number }[]` | required | A bar for each day, in order. `label` is the short word under it ("M", "Tue"); an `amount` of 0 or less is a flat line. |
+| `area` | `Area` | required | The area whose mark colour the bars take. |
+| `label` | `string` | required | The one sentence read in place of the row, with each day's figure: "Rain by day: today none, Saturday 4 mm". |
+
+**Do** say every day's figure in `label`, and the total on the card. **Don't** use it off a block, or for more than a week or so of bars: it has no scale, and the labels grow too narrow to read.
+
+## Types
+
+`Direction` is `'up' | 'down' | 'same'`. `SplitPart` is `{ label, amount, detail, area }`. `Bar` is `{ key, label, detail, amount?, segments?, partial? }`, and `BarSegment` is `{ amount, area }`. `LegendItem` is `{ label, area?, mark? }`. `RangeSpan` is `{ key, start, end, area, expected? }`, and `RangeTick` is `{ at, label }`.

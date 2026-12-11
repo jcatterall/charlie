@@ -14,14 +14,28 @@ A card filled with its area's block colour, with the area's shape large in the b
 </Block>
 ```
 
-| Prop | Does |
-|---|---|
-| `soft` | The paler block, for a guess or a suggestion rather than a fact |
-| `outlined` | An ink outline, so a state such as "running" is not shown by colour alone |
-| `corner={false}` | Leaves the corner shape out, for a block that carries a chart or photo |
-| `shape` | A different corner picture. `dot`, for a thing with no picture, leaves the corner empty |
-| `row`, `fill`, `width`, `minHeight` | Layout inside a grid |
-| `actions` | Jobs a screen reader offers on the block, such as a button drawn inside it or what its long press does: `[{ label: 'Start timer', onPress: start }]`. A screen reader cannot reach a button inside a tappable block, and some people cannot make a long press |
+Muted text inside a block takes the colour made for blocks (`onBlockMuted`), so it still reads on the block and on its corner shape. Text inside wraps rather than being cut short, and the block grows to fit it.
+
+**How a screen reader meets it.** What a block is depends on its handlers:
+
+- With `onPress`, it is one button named by `label`.
+- With only `onLongPress`, it can be pressed and held, but it is not called a button.
+- With neither, it is a plain view, never a disabled button, so a screen reader does not call it "dimmed". Given a `label`, it is still one stop read by that label, which can carry figures a narrow block leaves off the screen ("Steps today: 4,200, goal 6,000"). Without a `label`, each piece of text inside is read on its own.
+
+**Actions.** A screen reader cannot reach a button drawn inside a tappable block, and some people cannot make a long press. So `actions` offers each of those jobs in VoiceOver's and TalkBack's actions menu, named for what it does. Empty entries are skipped, so a job that only sometimes applies can be written inline:
+
+```tsx
+<Block area="feed" label="Feeds, 3 today" onPress={openFeeds} onLongPress={editCards}
+  actions={[running && { label: 'Stop timer', onPress: stop }, { label: 'Edit cards', onPress: editCards }]}>
+  …
+</Block>
+```
+
+<!-- example: block-actions -->
+
+**A thing with no picture.** `shape="dot"` is for something that has no picture of its own, such as an activity someone added without an icon. A block with it leaves its corner empty, and a `BlockTitle` given the same `shape` draws a plain dot before the name.
+
+<!-- example: block-dot -->
 
 ### Props
 
@@ -29,7 +43,7 @@ A card filled with its area's block colour, with the area's shape large in the b
 |---|---|---|---|
 | `area` | `Area` | required | The area whose block colour and shape the block takes. |
 | `children` | `ReactNode` | required | The block's content. |
-| `shape` | `Shape` | none | The corner picture when it is not the area's own shape. |
+| `shape` | `Shape` | the area's own | The corner picture when it is not the area's own shape. `'dot'` leaves the corner empty. |
 | `corner` | `boolean` | `true` | Draws the large shape in the corner. Turn it off for a block that carries a chart or a photo. |
 | `soft` | `boolean` | none | The paler block, for a guess or a suggestion rather than a fact. |
 | `outlined` | `boolean` | none | An ink outline, so a state such as "running" is not shown by colour alone. |
@@ -37,11 +51,12 @@ A card filled with its area's block colour, with the area's shape large in the b
 | `fill` | `boolean` | none | Fills the space its parent gives it, as a card in a grid does. |
 | `width` | `DimensionValue` | none | A fixed width. |
 | `minHeight` | `number` | none | The least height, in points. |
-| `onPress` | `() => void` | none | Makes the block a button. |
-| `onLongPress` | `() => void` | none | Called when the block is pressed and held. |
-| `delayLongPress` | `number` | none | How long a press is held before `onLongPress` is called, in milliseconds. |
-| `label` | `string` | none | What a screen reader says. Needed whenever `onPress` is given. |
+| `onPress` | `() => void` | none | Makes the block a button. Without it (and without `onLongPress`) the block is a plain view. |
+| `onLongPress` | `() => void` | none | Called when the block is pressed and held. Offer the same job in `actions` too. |
+| `delayLongPress` | `number` | React Native's 500 | How long a press is held before `onLongPress` is called, in milliseconds. |
+| `label` | `string` | none | What a screen reader says for the whole block. Needed whenever `onPress` is given. On a block with no handler it makes the block one stop read by this label. |
 | `hint` | `string` | none | A spoken line that says what a tap does. |
+| `actions` | `(SpokenAction \| null \| undefined \| false)[]` | none | Jobs offered in a screen reader's actions menu, for a button inside the block or its long press. Each is `{ label, onPress }`. Empty entries are skipped. |
 
 **Do**
 - Use `ink` and `muted` text on a block. The corner shape is a deeper tone of the block, so text over it still reaches 4.5:1.
@@ -50,6 +65,21 @@ A card filled with its area's block colour, with the area's shape large in the b
 **Don't**
 - Write text in the mark colour.
 - Put a chart on a block. Charts stay on a plain `Card`, with a `MarkBadge` beside the title.
+
+## spokenActions
+
+`spokenActions(actions)` gives a view of your own the same screen-reader actions as `Block actions`. It returns the `accessibilityActions` and `onAccessibilityAction` props to spread on the view, or `null` when every entry is empty. Like `actions`, it skips `null`, `undefined` and `false`, so `[canEdit && { label: 'Edit', onPress: edit }]` works.
+
+```tsx
+<Pressable onPress={open} accessibilityRole="button" accessibilityLabel="Basil, watered 08:10"
+  {...spokenActions([{ label: 'Water now', onPress: water }, canEdit && { label: 'Edit', onPress: edit }])}>
+  …
+</Pressable>
+```
+
+Each action is named and found by its `label`, so give the actions on one view different labels.
+
+**Types:** `SpokenAction` is `{ label: string; onPress: () => void }`.
 
 ## BlockTitle
 
@@ -60,8 +90,8 @@ A block's first row: the area's shape at 18 points, the name, and room on the ri
 | Prop | Type | Default | Use |
 |---|---|---|---|
 | `area` | `Area` | required | The area whose shape sits before the title. |
-| `title` | `string` | required | The block's name. |
-| `shape` | `Shape` | none | A picture in place of the area's own shape. |
+| `title` | `string` | required | The block's name, in muted section text. It wraps rather than being cut short. |
+| `shape` | `Shape` | the area's own | A picture in place of the area's own shape. `'dot'` draws a plain dot. |
 | `right` | `ReactNode` | none | A small button or an arrow on the right. |
 
 **Do** give the block's name in words, with one small button or an arrow on the right at most. **Don't** rely on the shape to name the block: it is decorative.
@@ -79,7 +109,14 @@ A block's first row: the area's shape at 18 points, the name, and room on the ri
 
 `shape="dot"` draws a plain dot, three fifths of the size across, for a thing with no picture of its own, such as an activity a family gave no icon.
 
-`spokenActions(actions)` gives any view of your own the same screen-reader actions as `Block actions`.
+`shape` also takes an app's own white-on-clear PNG, or the name of a shape in the theme's `shapes`. A name that is neither a theme shape nor a built-in one draws a `pebble`, with a warning in development, rather than crashing.
+
+`shapeImage(shape, shapes)` is the lookup `Mark` uses, for drawing a shape yourself: it returns the image for a shape name (a theme's own shape wins over a built-in one of the same name) and returns an image source as it is.
+
+```tsx
+const { shapes } = useTheme();
+<Image source={shapeImage('leaf', shapes)} tintColor={tint} style={{ width: 24, height: 24 }} />
+```
 
 ### Props
 
@@ -88,18 +125,18 @@ A block's first row: the area's shape at 18 points, the name, and room on the ri
 | Prop | Type | Default | Use |
 |---|---|---|---|
 | `area` | `Area` | none | The area whose shape and colour to draw. |
-| `shape` | `Shape` | none | A shape in place of the area's own. Without an `area` it is `pebble`. `dot` is a plain dot, for a thing with no picture. |
+| `shape` | `Shape` | the area's own | A shape in place of the area's own. Without an `area` it is `pebble`. `'dot'` is a plain dot, for a thing with no picture. |
 | `size` | `number` | `20` | The width and height, in points. |
 | `tint` | `string` | none | A colour in place of the area's mark colour. Without an `area` it is the muted colour. |
-| `turn` | `number` | none | Turns the shape by this many degrees. |
+| `turn` | `number` | none | Turns the shape by this many degrees. A dot is not turned. |
 
 **MarkBadge**
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
 | `area` | `Area` | required | The area whose shape and block colour the badge takes. |
-| `shape` | `Shape` | none | A picture in place of the area's own shape. |
-| `size` | `number` | `32` | The badge's width and height, in points. |
+| `shape` | `Shape` | the area's own | A picture in place of the area's own shape. |
+| `size` | `number` | `32` | The badge's width and height, in points. The shape inside is a little over half that. |
 
 **Do** put the area's name in words beside a mark or a badge. **Don't** use a shape alone to say which area something belongs to: a screen reader skips it.
 
@@ -135,6 +172,8 @@ A small label that marks something, such as "New" or "Due". Words, never a colou
   <PhotoTile source={null} title="Fern" subtitle="No photo yet" area="sow" onPress={open} />
 </PhotoGrid>
 ```
+
+A tile with `onPress` is a button at least 48 points tall, read by its `label` or else its title and subtitle. Without `onPress` it is a plain view read the same way, never a disabled button.
 
 Behind the photo is a placeholder, seen while it loads, if it fails, and when `source` is `null`: with `area`, that area's block with its shape in the corner, as on a `Block`; otherwise the quiet fill. The caption is never laid over the photo, so it reads on any picture. The photo is drawn with React Native's own `Image`, so it needs no native module.
 
