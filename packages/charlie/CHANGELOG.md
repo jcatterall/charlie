@@ -55,7 +55,7 @@ Chuckleberry's current controls become charlie's base look and behaviour (the ow
 - `ActionSheet`: the things that can be done to one item, from a "More" button.
 - `MoreButton`: a dashed, full-width row that invites more, such as "Add plant" under a list. A plus on a small badge, or three dots (`icon="more"`) for a row that opens a list.
 - `MenuTile`: a place to go, as a large row on its own surface with a symbol on a round badge, a title, one line on what is there and an arrow. `area` colours the badge.
-- `PhotoTile` and `PhotoGrid`: a photo with its caption under it, sized before it loads, and a grid of them two to a row. With `area`, the placeholder behind the photo is that area's block with its shape in the corner. They use React Native's own `Image` rather than `expo-image`, so they need no native module.
+- `PhotoTile` and `PhotoGrid`: a photo with its caption under it, sized before it loads, and a grid of them two to a row. `title` is optional, for a photo whose caption is only a credit. With `area`, the placeholder behind the photo is that area's block with its shape in the corner. They use React Native's own `Image` rather than `expo-image`, so they need no native module.
 - `GroupRow` takes `image`: a 44-point photo in place of the badge. `null` keeps the photo's space as a placeholder, so rows stay in line.
 - `Button` takes `loading`: a spinner in the button's text colour stands where the words were, the button keeps its size, takes no taps and is announced as busy.
 - `Spinner` takes `tint`, and with Reduce Motion on is three still dots of the same size.
@@ -101,8 +101,6 @@ Chuckleberry's current controls become charlie's base look and behaviour (the ow
 - `Tile` is read with its second line ("Morning, 06:00"), and a choice not chosen has an `outline` edge.
 - `IconLine` that goes nowhere is one plain stop rather than a disabled button, which a screen reader called "dimmed".
 - `Fact inline` starts at the left and wraps at the largest text sizes, rather than shrinking out of sight.
-- `PhotoTile`'s `title` is optional, for a photo whose page title already names it and whose caption is only a credit.
-- `StepList`: a step that wraps keeps its number beside its first line instead of centred on the whole step.
 - `checkThemeContrast` also checks each area's mark colour against the page, cards and quiet fills (3:1), because charts, range bars and timelines draw it there. Every built-in swatch passes. A theme with its own mark colours may see new failures in its contrast test: darken the mark in light mode, or lighten it in dark mode, until it passes.
 - `ChoiceSheet` and `ActionSheet` share one panel, with the keyboard closed as it opens, a screen reader moved to its title, and a backdrop that is no screen-reader stop.
 

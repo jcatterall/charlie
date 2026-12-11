@@ -135,7 +135,6 @@ For any app on 0.2:
 
 - **Read "Before upgrading" in the changelog first.** Tests need a worklets mock (`jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'))`), the app needs `react-native-sortables` 1.10 installed, every `Stepper` needs a `label`, and a `SwitchRow` no longer sits in a `ListGroup`.
 - **The controls now look and behave as Chuckleberry's do**: chips, fields and unchosen tiles have an `outline` edge, rows with no `onPress` are read as one sentence, and the toast is the `bar` colour. Look at each screen once in light and dark.
-- **`StepList` numbers sit beside the first line** of a step that wraps, where they were centred on the whole step. Nothing to change; look at any long steps once.
 - **A theme with its own mark colours** may fail the wider contrast check, which now reads each mark against the page and cards. Darken the mark in light mode, or lighten it in dark mode.
 - **Run `npx charlie skill` again**, so agents read the essence before they build.
 
@@ -143,7 +142,6 @@ For Chuckleberry, which charlie was made from. On 10 December 2026 it still draw
 
 | Take | Why | Where in Chuckleberry |
 |---|---|---|
-| `StepList`'s alignment | Its steps centre the number on a step that wraps, so the number of a three-line step sits by the second line | `packages/ui/src/patterns.tsx`: `alignItems: 'flex-start'`, and the offset charlie's `StepList` works out |
 | `shapeSvg`, `widgetPalette` and `widgetFonts` from `@jcatterall/charlie/widgets` | Its widgets carry their own copies, which must be changed by hand whenever a shape or a colour changes | `apps/mobile/src/widgets/shapes.ts` and `props.ts`; its own `bottle` shape goes in `shapeSvg`'s `own` |
 | Italic runs (`RichText`) | A medicine's or a book's name inside a row's title, without a second component | Any `GroupRow`, `ListRow` or `Header` subtitle |
 | `Button loading` | A button can hold its own spinner and keep its size while its action runs, where a page today hides the button and shows a `Spinner` in its place | `apps/mobile/src/app/import.tsx`, while it saves |

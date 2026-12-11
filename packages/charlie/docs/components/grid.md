@@ -10,7 +10,7 @@ Cards a person chooses, orders and sizes, like widgets on a phone's home screen.
 | The bar under the cards while editing: cards to add, and Done | `EditBar` |
 | A week of bars on a full-width card | `MiniBars` (see [Figures and charts](figures-and-charts.md)) |
 
-The grid needs `react-native-sortables` 1.10 or later, with `react-native-gesture-handler` and `react-native-reanimated`, and the app wrapped in `GestureRoot` (or its own `GestureHandlerRootView`). The rules subpath needs none of them.
+The grid needs `react-native-sortables` 1.10 or later (and because the package's main entry exports the grid, any app on 0.3.0 needs it installed), with `react-native-gesture-handler` and `react-native-reanimated`, and the app wrapped in `GestureRoot` (or its own `GestureHandlerRootView`). The rules subpath needs none of them.
 
 ## The layout
 
@@ -30,7 +30,7 @@ save(packCards(addCard(cards, 'rain', 'full')))
 
 ## BlockCard
 
-A `Block` at the grid's one height (`CARD_H`, 104), so the cards on a row line up. A half card is a title, a figure and one line; a full card adds up to three `facts` on the right, or anything in `wide`, such as `MiniBars`.
+A `Block` at the grid's one height (`CARD_H`, 104), so the cards on a row line up. A half card is a title, a figure and one line; a full card adds up to three `facts` on the right, or anything in `wide`, such as `MiniBars`. The figure and its line each shrink to fit one line at usual text sizes; at the largest they wrap and the card grows, so nothing is cut off.
 
 ```tsx
 <BlockCard size="half" title="Rain" area="water" value="14 mm" detail="Most on Thursday"
