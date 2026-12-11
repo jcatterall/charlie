@@ -14,13 +14,17 @@ Motion in charlie is small, quick and optional. It says that something happened;
 
 | Component | With motion | With Reduce Motion |
 |---|---|---|
-| Toast | Rises with the spring; its badge pops in; a line drains to show the time left | Appears in place; no draining line |
+| Toast | Rises with the spring; its badge pops in; a line drains to show the time left (not while a screen reader is on) | Appears in place; no draining line |
+| Toast swipe | Follows the finger down or sideways, then slides off; let go short, it springs back | Still follows the finger; leaves or returns with no animation |
 | ChoiceSheet | Fades in and slides up in 280 ms | Appears in place |
 | Skeleton | Breathes gently | Still, fully drawn |
 | GroupRow swipe | Follows the finger, slides away | Still follows the finger, settles at once |
 | ActionSheet | Fades in and slides up in 280 ms | Appears in place |
 | Disclosure | Its detail fades in, in 180 ms | The detail is there at once |
 | Meter | The bar moves to its new length in 180 ms | Drawn at its new length at once |
+| Spinner | Turns | Three still dots of the same size |
+| Screen and the keyboard | The page eases up with the keyboard on iPhone, and a focused field scrolls into view | The page moves at once; the field is shown with no scroll animation |
+| BlockGrid | A lifted card follows the finger and the others slide aside | The card still follows the finger; the others move with no slide (Reanimated's own Reduce Motion handling) |
 
 Charts, timelines and figure cards do not animate. They are read often, so by the rule above they do not move at all.
 

@@ -111,7 +111,7 @@ export default function Watering() {
         <ListGroup>
           {plants.map((p) => (
             <GroupRow key={p.id} title={p.name} subtitle={p.due} area="water"
-              label={`Water ${p.name}`} onPress={() => waterNow(p)} />
+              label={`Water ${p.name}`} chevron={false} onPress={() => waterNow(p)} />
           ))}
         </ListGroup>
       </Section>
