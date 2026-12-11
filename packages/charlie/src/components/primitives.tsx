@@ -655,5 +655,5 @@ export function Spinner({ label = 'Loading', tint }: {
       </View>
     );
   }
-  return <ActivityIndicator size="small" color={shade} accessibilityLabel={label} />;
+  return <ActivityIndicator color={shade} accessibilityLabel={label} />;
 }

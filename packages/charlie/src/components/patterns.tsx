@@ -33,18 +33,14 @@ export function IconLine({ icon, area, text, onPress, label }: { icon?: IconName
  */
 export function StepList({ steps, area }: { steps: string[]; area: Area }) {
   const { block } = useArea(area);
-  const { type } = useTheme();
-  const DOT = 32;
-  // A step that wraps keeps its number beside its first line, where reading starts, rather than halfway down.
-  const firstLine = Math.max(0, (DOT - type.body.lineHeight) / 2);
   return (
     <Card style={{ gap: space.md }}>
       {steps.map((step, i) => (
-        <View key={step} accessible accessibilityLabel={`Step ${i + 1}, ${step}`} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.md }}>
-          <View style={{ width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: block, alignItems: 'center', justifyContent: 'center' }}>
+        <View key={step} accessible accessibilityLabel={`Step ${i + 1}, ${step}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: block, alignItems: 'center', justifyContent: 'center' }}>
             <Text variant="bodyStrong">{i + 1}</Text>
           </View>
-          <Text style={{ flex: 1, paddingTop: firstLine }}>{step}</Text>
+          <Text style={{ flex: 1 }}>{step}</Text>
         </View>
       ))}
     </Card>

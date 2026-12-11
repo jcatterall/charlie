@@ -88,8 +88,8 @@ export function GroupRow({ title, subtitle, area, shape, tint, image, value, onP
 }) {
   const color = useColors();
   const shown = !!onRemove && !onPress;
-  const box = { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingLeft: space.lg, paddingRight: trailing ? 0 : space.lg, paddingVertical: space.sm,
-    flex: trailing || shown ? 1 : undefined } as const;
+  const box = { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingVertical: space.sm, flex: trailing || shown ? 1 : undefined,
+    ...(trailing ? { paddingLeft: space.lg, paddingRight: 0 } : { paddingHorizontal: space.lg }) } as const;
   const spoken = label ?? said(title, subtitle, trailing ? undefined : value);
   const actions = {
     accessibilityActions: onRemove ? [{ name: 'remove', label: 'Remove' }] : undefined,
