@@ -22,7 +22,7 @@ Screens only ever name the area: `<Block area="water">`, `toast({ area: 'water' 
    compost: { shape: 'scallop', label: 'Compost', ...swatches.sand },
    ```
 
-4. Run your contrast test. `checkThemeContrast(theme)` checks the new area in light and dark: ink and muted text on its block and over its corner shape, its paler `soft` block, and its mark against the block.
+4. Run your contrast test. `checkThemeContrast(theme)` checks the new area in light and dark: ink and muted text on its block and over its corner shape, its paler `soft` block, its mark against the block, and its mark on the page, cards and quiet fills, where charts and timelines draw it.
 
 That is all. Nothing else needs to change.
 
@@ -52,6 +52,8 @@ Then let the test decide. Never judge contrast by eye.
 ## Shapes
 
 Charlie ships eight shapes: `pebble`, `capsule`, `drop`, `moon`, `scallop`, `arch`, `squircle` and `leaf`.
+
+Any `shape` prop also takes `'dot'`: a plain round dot, for a thing given no picture of its own, such as an activity someone made with no icon. A `Block` with `shape="dot"` leaves its corner empty rather than drawing a large dot there. An area itself always has a real shape.
 
 Shapes are PNG masks, white on clear, that `Mark` tints at runtime. They are not SVGs, because an SVG renderer is a native library: adding one needs a new native build, which breaks over-the-air updates for every app that uses charlie.
 

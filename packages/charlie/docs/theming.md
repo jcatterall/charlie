@@ -129,3 +129,59 @@ function Badge({ area, label }: { area: Area; label: string }) {
 ```
 
 If it would help another app too, add it to charlie instead, with a test and a docs page.
+
+## Reference
+
+Everything the theme part of the package exports, in one place.
+
+**Making and giving a theme**
+
+| Export | What it is |
+|---|---|
+| `createTheme(options)` | Builds a `Theme` from `name`, `areas` and the optional `shapes`, `brand`, `type`, `radius` and `elevation`. |
+| `defaultTheme` | The Soft Blocks theme used when there is no `ThemeProvider`, and in the docs. Its eight areas are named after their swatches. |
+| `ThemeProvider` | Gives the theme to everything below it. `scheme` is `'system'` (the default), `'light'` or `'dark'`. |
+| `Register` | The interface you extend once so `Area` and `Shape` know your theme's names (see above). |
+| `swatches`, `SwatchName` | The 21 ready-made colour pairs and their names. |
+| `lightNeutrals`, `darkNeutrals` | The Soft Blocks neutrals for each scheme, as listed in [Tokens](tokens.md). |
+
+**Reading the theme in a component**
+
+| Export | What it gives |
+|---|---|
+| `useColors()` | The `Palette` for the current scheme: every neutral, and each area's block (`water`) and mark (`waterMark`). |
+| `useArea(area, soft?)` | An `AreaLook`: `block`, `mark`, `shape` (the deeper corner tone), `wash` and `source` (the picture). `soft` gives the paler block for a guess. |
+| `useOptionalArea(area, soft?)` | The same for an area that may be missing: `null` when it is. |
+| `useTheme()` | The whole `Theme`: `areaNames`, `palettes`, `neutrals`, `fonts`, `type`, `radius`, `elevation`, `shapes`. |
+| `useScheme()` | `'light'` or `'dark'`: the forced scheme, or the phone's. |
+| `SheetArea` | A context holding the area of the sheet or form around a component (set by `Screen area`), or `null`. Chosen chips and stepper tracks read it. |
+| `OnBlock` | A context that is `true` inside a block of colour, so `Text` picks `onBlockMuted` for muted text. Set it for a coloured surface of your own. |
+
+**Working outside a component**
+
+| Export | What it does |
+|---|---|
+| `areaLook(theme, scheme, area, soft?)` | What `useArea` returns, for code with no hooks, such as a widget or a test. |
+| `softBlock(colours, bg)` | The paler block: the area's own `soft`, or the block half way to `bg`. |
+| `mix(a, b, share)` | A colour `share` of the way from `a` to `b`, both `#RRGGBB`. For steps of one hue that must each stay visible. |
+| `isShapeName(value)` | True for one of the eight built-in shape names. `SHAPE_NAMES` lists them. |
+| `checkThemeContrast(theme)` | One sentence per failing pair in light and dark; an empty list passes. See [Linting and testing](linting-and-testing.md). |
+| `contrast(a, b)`, `luminance(hex)` | The WCAG contrast ratio (1 to 21) and relative luminance, for a check of your own. |
+| `TEXT_CONTRAST`, `SHAPE_CONTRAST` | 4.5 and 3: the least ratio for text, and for shapes, outlines and chosen controls. |
+
+**Types**
+
+| Type | What it describes |
+|---|---|
+| `Theme<A, S>` | A built theme with area names `A` and own shape names `S`. |
+| `RegisteredTheme` | Your registered theme's type, or `defaultTheme`'s when none is registered. |
+| `Area` | The registered theme's area names. |
+| `Shape` | What a `shape` prop takes: a built-in name, one of your `shapes`, `'dot'` or a PNG. |
+| `ShapeName`, `CustomShape`, `ShapeSource` | The built-in names; your theme's own shape names; any shape at run time (a name or a PNG). |
+| `AreaSpec`, `AreaColours`, `Swatch` | One area as given to `createTheme`; one scheme's `block`, `mark` and optional `soft`; a light and dark pair. |
+| `AreaLook` | What `useArea` returns. |
+| `Palette`, `Neutrals`, `NeutralName` | One scheme's colours; the neutrals alone; a neutral's name. |
+| `Brand`, `Scheme` | What `brand` may change (`light`, `dark`, `fonts`); `'light' \| 'dark'`. |
+| `Fonts`, `Face`, `Weight`, `TextWeight` | The `display`, `text` and optional `italic` faces; one face (files by weight, or `'system'`); `'400'` to `'800'`; the same without `'800'`. |
+| `TypeSpec`, `TypeScale`, `TypeOverrides`, `TypeVariant` | One step of the scale; the whole scale; what `type` may change; a variant's name. |
+| `Radii`, `Elevation`, `ElevationName`, `Space`, `Tone` | The corner radii; the shadow for each step; `'none' \| 'card' \| 'float'`; a spacing name; a `Text` colour. |

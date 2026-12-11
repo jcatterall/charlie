@@ -49,8 +49,10 @@ It checks, in light and dark:
 
 - ink and muted text on the page, cards and quiet controls (4.5:1),
 - accent, ok, warn and danger text on the page and cards (4.5:1),
-- button text on each filled button (4.5:1),
-- for every area: ink and muted text on its block, its soft block and over its corner shape (4.5:1), and its mark on its block (3:1),
+- the `placeholder` colour on a card (4.5:1), and the `outline` edge on the page and cards (3:1),
+- toast text on the `bar` colour, and button text on each filled button (4.5:1),
+- for every area: ink and muted text on its block, its soft block and over its corner shape (4.5:1), and its mark on its block and soft block (3:1),
+- for every area: its mark on the page, cards and quiet fills (3:1), because charts, range bars and timelines draw it there,
 - a chosen segment against its track (3:1).
 
 A failure reads like `dark: muted text on area "water" block is 4.12:1 (#B9B3CA on #3A4A80); needs 4.5:1`, so you know which colour to change. In development, `ThemeProvider` logs the same list once.

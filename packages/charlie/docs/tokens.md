@@ -81,6 +81,10 @@ Use `Text` with a `variant`; never set a font size or weight in a screen. The si
 | `timer` | 46 / 50 | display 800, fixed-width digits | A running timer |
 | `display` | 88 / 88 | display 800, fixed-width digits | One figure filling the screen |
 
+`TYPE_VARIANTS` lists the variant names, and `defaultType` is the scale above as data. Every variant grows with the phone's text size. `CAPPED_VARIANTS` names the only two an app may stop growing, `timer` and `display`, with `maxFontSizeMultiplier`. `Text` caps nothing by itself; only `Header`'s title stops at twice its size.
+
+`textStyle(variant, weight?, fonts?, type?)` gives the style `Text` uses, for a component that cannot use `Text`. `italicStyle(variant, weight?, fonts?, type?)` gives the style of an italic run in that line: the italic file when the text face has one, otherwise a slant. `defaultFonts` names the Soft Blocks files: Bricolage Grotesque for display, Figtree and Figtree Italic for text.
+
 `weight` changes the weight within the variant's typeface: `<Text weight="700">`. `tone` picks the colour: `ink`, `muted`, `subtle`, `accent`, `ok`, `warn`, `danger`, `onPrimary` or `onBar`.
 
 ## Size and touch
@@ -99,6 +103,6 @@ Use `Text` with a `variant`; never set a font size or weight in a screen. The si
 | `duration.quick` | 180 ms | A save, a press, a chip |
 | `duration.sheet` | 280 ms | A sheet or tab change |
 | `duration.fade` | 700 ms | A once-a-day colour change, with no movement |
-| `pressFade` | 0.5 to 0.85 | How far a control fades while pressed |
+| `pressFade` | `slight` 0.85, `light` 0.8, `medium` 0.7, `strong` 0.6, `strongest` 0.5 | How far a control fades while pressed: large surfaces least, text links most |
 
 See [Motion](motion.md).
