@@ -9,6 +9,9 @@ import { useState, type ComponentProps, type ComponentType, type ReactNode } fro
 import { View } from 'react-native';
 
 import { Verdict } from './docs-ui/Markdown';
+import { examplesA } from './examples-a';
+import { examplesB } from './examples-b';
+import { examplesC } from './examples-c';
 
 /** A theme with every swatch as an area, to show them all. */
 const everySwatch = createTheme({
@@ -489,7 +492,7 @@ function TimelineExample() {
   return (
     <Timeline>
       <TimelineItem time="07:40" title="Watered basil" subtitle="250 ml, by Ada" note="Leaves looking better" area="milk" onPress={() => {}} />
-      <TimelineItem title="Repot the fern" subtitle="Was due 08:00" kind="overdue" area="pea"
+      <TimelineItem time="08:00" title="Repot the fern" subtitle="Overdue" kind="overdue" area="pea"
         action={<Button label="Done" kind="ok" size="sm" onPress={() => toast({ message: 'Fern repotted', area: 'pea', undo: () => {} })} />} />
       <TimelineNow />
       <TimelineItem time="16:00" title="Feed tomatoes" kind="upcoming" area="marmalade" />
@@ -678,7 +681,7 @@ function PatternForm() {
     <SheetArea.Provider value="milk">
       <Stack gap="lg">
         <SheetHeader title="Watering" subtitle="Last: 250 ml, 08:10" onClose={() => {}} />
-        <Stepper value={String(ml)} unit="ml" label="water" onMinus={() => setMl((m) => Math.max(0, m - 50))} onPlus={() => setMl((m) => m + 50)} />
+        <Stepper value={String(ml)} unit="ml" label="Water" onMinus={() => setMl((m) => Math.max(0, m - 50))} onPlus={() => setMl((m) => m + 50)} />
         <Stack gap="sm">
           <Text variant="section" tone="muted">From</Text>
           <ChipGroup>{['Tap', 'Rainwater', 'Pond'].map((s) => <Chip key={s} label={s} selected={source === s} onPress={() => setSource(source === s ? null : s)} />)}</ChipGroup>
@@ -795,4 +798,7 @@ export const examples: Record<string, ComponentType> = {
   'pattern-form': PatternForm,
   'pattern-details': PatternDetails,
   'pattern-dashboard': PatternDashboard,
+  ...examplesA,
+  ...examplesB,
+  ...examplesC,
 };
