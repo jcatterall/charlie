@@ -78,6 +78,29 @@ A ref also moves the keyboard to a field from code: `pounds.current?.focus()`.
 
 **Do** keep labels to one or two words. **Don't** show an example value, which reads as a real one, or write "(optional)". **Don't** give `autoFocus` to more than one field on a screen.
 
+## AutoSaveField
+
+A `TextField` with no Save button, for a page of settings such as a name. What was typed is saved, trimmed, when the cursor leaves the field (the keyboard's Done key or a tap elsewhere), and when the field goes away with the keyboard still open, as it does when the page is left. Words the same as those last saved are not sent again.
+
+```tsx
+<AutoSaveField title="Garden name" initial={garden.name} onSave={(name) => saveGarden({ name })} />
+```
+
+When `onSave` returns a promise that rejects, the save is forgotten, so the words still in the box are sent again the next time the field is left. Saying why it failed is `onSave`'s job, for example with an alert.
+
+Give it a `key` that changes when the saved value changes elsewhere (`key={garden.name}`), so the box shows the new value.
+
+### Props
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `title` | `string` | required | Above the box, and the field's name aloud. |
+| `initial` | `string` | required | The saved value the box starts with. |
+| `onSave` | `(value: string) => unknown` | required | Saves the trimmed words. A promise that rejects means the save failed. |
+| `kind` | `FieldKind` | none | What the box holds, as on `TextField`. |
+
+**Do** use it where each field saves on its own. **Don't** use it in a form with a Save button: the form saves everything at once.
+
 ## FormError
 
 What a form still needs, in a few words, above its main button, after Save was tapped without it. It has an alert icon, so it never relies on red alone. It is one screen-reader stop with the alert role, and a screen reader says it when it appears or changes: Android through a polite live region, iPhone through `announce`.

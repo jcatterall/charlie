@@ -40,6 +40,18 @@ describe('Screen', () => {
     expect(aboveTabBar(34)).toBe(98);
     expect(aboveTabBar(83)).toBe(83);
   });
+  it('while loading draws the sheet in its area with nothing on it, then the content once read', async () => {
+    const { rerender } = await render(<Safe><Screen sheet area="pea" loading><SheetHeader title="Watering" onClose={() => {}} /><Text>content</Text></Screen></Safe>);
+    expect(screen.queryByText('Watering')).toBeNull();
+    expect(screen.queryByText('content')).toBeNull();
+    await rerender(<Safe><Screen sheet area="pea" loading={false}><SheetHeader title="Watering" onClose={() => {}} /><Text>content</Text></Screen></Safe>);
+    expect(screen.getByText('Watering')).toBeTruthy();
+    expect(screen.getByText('content')).toBeTruthy();
+  });
+  it('can be loading with no children at all', async () => {
+    await render(<Safe><Screen loading /></Safe>);
+    expect(screen.toJSON()).toBeTruthy();
+  });
 });
 
 describe('SheetHeader on a Screen with an area', () => {

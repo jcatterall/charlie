@@ -65,7 +65,7 @@ Two helpers go with these:
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
-| `children` | `ReactNode` | required | The page's content. |
+| `children` | `ReactNode` | none | The page's content. |
 | `scroll` | `boolean` | `true` | Puts the content in a scroll view. Turn it off for a page that fills a fixed height. |
 | `tabs` | `boolean` | none | A page inside a tab bar: extra room at the bottom so the last item clears the bar. |
 | `modal` | `boolean` | none | A full-screen form, with `header` pinned at the top and `footer` pinned at the bottom. |
@@ -77,8 +77,11 @@ Two helpers go with these:
 | `dock` | `ReactNode` | none | Floats over the bottom of the page, above the tab bar and within reach of a thumb. The page scrolls its last item clear of it, and its height is told to `DockSpace`. |
 | `area` | `Area` | none | Makes it a form for that area: its `SheetHeader`, chosen chips and steppers take the area's colour. |
 | `shape` | `Shape` | none | A picture for the header's corner in place of the area's shape. |
+| `loading` | `boolean` | none | The content is still being read: the page or sheet is drawn in its own colours with nothing on it, and its children appear once it is `false`. Nothing is drawn from a guess that then jumps. |
 
 A `sheet` draws only its children in a scroll view that fits them: `banner`, `header`, `footer`, `dock`, `onRefresh` and `scroll` are for full pages.
+
+While what a page shows is still being read, give it `loading` rather than drawing a guess: `<Screen sheet area="water" loading />`.
 
 **Do** start every page, sheet and form with `Screen`. **Don't** add safe-area padding or keyboard handling of your own.
 

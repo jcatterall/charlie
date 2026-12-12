@@ -147,7 +147,7 @@ const SPOKEN_TITLE_MS = 400;
 export const ScrollRefContext = createContext<AnimatedRef<Animated.ScrollView> | null>(null);
 
 type PageProps = {
-  children: ReactNode;
+  children?: ReactNode;
   scroll?: boolean;
   /** A page inside a tab bar: extra room at the bottom so the last item clears the bar. */
   tabs?: boolean;
@@ -175,14 +175,19 @@ type PageProps = {
  * open, the page is padded by however much of it the keyboard covers, so a pinned footer rides above it and a focused field
  * is scrolled into view with room for the button under it.
  */
-export function Screen({ area, shape, ...props }: PageProps & {
+export function Screen({ area, shape, loading, children, ...props }: PageProps & {
   area?: Area;
   /** A picture for the header's corner in place of the area's shape. */
   shape?: Shape;
+  /**
+   * The page's content is still being read: the page, sheet or form is drawn in its own colours with nothing on it, rather than
+   * with a guess that then jumps, and its children appear once it is false. `<Screen sheet area="water" loading />`.
+   */
+  loading?: boolean;
 }) {
   return (
     <SheetArea.Provider value={area ?? null}>
-      <SheetShape.Provider value={shape}><Page {...props} /></SheetShape.Provider>
+      <SheetShape.Provider value={shape}><Page {...props}>{loading ? null : children}</Page></SheetShape.Provider>
     </SheetArea.Provider>
   );
 }

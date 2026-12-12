@@ -14,7 +14,7 @@ npm install @jcatterall/charlie react-native-sortables@^1.10
 npx expo install react-native-reanimated react-native-worklets react-native-gesture-handler react-native-safe-area-context expo-symbols expo-font @expo-google-fonts/bricolage-grotesque @expo-google-fonts/figtree
 ```
 
-This is version 0.3.0. It needs Expo SDK 58 or later, and a `GestureHandlerRootView` at the app's root. `react-native-sortables` draws the card grid; the main entry exports it, so install it even if you never show a grid. Upgrading from 0.2.1? See [Upgrading from 0.2.1 to 0.3.0](docs/migrating.md).
+This is version 0.4.0. It needs Expo SDK 58 or later, and a `GestureHandlerRootView` at the app's root. `react-native-sortables` draws the card grid; the main entry exports it, so install it even if you never show a grid. Upgrading from 0.2.1? See [Upgrading from 0.2.1 to 0.3.0](docs/migrating.md).
 
 ## Use
 

@@ -5,7 +5,7 @@ import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 
 import { duration, pressFade, rowHeight, space, touch, useColors, useOptionalArea, type Area, type Shape, useTheme } from '../theme';
 import { Mark, MarkBadge } from './Mark';
-import { Chevron, Icon, plainText, Text, useStacked, type RichText } from './primitives';
+import { Chevron, Grow, Icon, plainText, Row, Text, useStacked, type RichText } from './primitives';
 
 /** The parts of a row as one spoken sentence, leaving out any it lacks: "Longest gap, 3h, Tue 00:53". */
 const said = (...parts: (RichText | undefined)[]) => parts.filter((p): p is RichText => !!p && p.length > 0).map(plainText).join(', ');
@@ -39,6 +39,20 @@ export function ListRow({ label, value, detail, onPress, children }: { label: Ri
     <Pressable onPress={onPress} accessibilityRole="button" testID={testID} style={({ pressed }) => ({ ...box, opacity: pressed ? pressFade.light : 1 })}>
       {inside}
     </Pressable>
+  );
+}
+
+/**
+ * A setting: its name on the left and the control that sets it on the right, each half the width, such as
+ * `<SettingRow label="Milk"><Segmented options={...} value={...} onChange={...} /></SettingRow>`. The name is plain text and the
+ * control keeps its own name, role and tap area. For a value that is only shown, use `ListRow`.
+ */
+export function SettingRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Row>
+      <Grow><Text tone="muted">{label}</Text></Grow>
+      <Grow>{children}</Grow>
+    </Row>
   );
 }
 

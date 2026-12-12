@@ -1,6 +1,6 @@
 # charlie
 
-**Soft Blocks**: a mobile-first, themeable, accessible design system for Expo and React Native apps, published as [`@jcatterall/charlie`](packages/charlie/README.md). The version in this repository is 0.3.0.
+**Soft Blocks**: a mobile-first, themeable, accessible design system for Expo and React Native apps, published as [`@jcatterall/charlie`](packages/charlie/README.md). The version in this repository is 0.4.0.
 
 ```bash
 npm install @jcatterall/charlie react-native-sortables@^1.10

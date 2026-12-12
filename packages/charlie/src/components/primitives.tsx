@@ -1,5 +1,5 @@
 import { SymbolView } from 'expo-symbols';
-import { isValidElement, useContext, useEffect, useId, useImperativeHandle, useRef, type ComponentRef, type ReactNode, type Ref, type RefObject } from 'react';
+import { isValidElement, useContext, useEffect, useId, useImperativeHandle, useRef, useState, type ComponentRef, type ReactNode, type Ref, type RefObject } from 'react';
 import { ActivityIndicator, InputAccessoryView, Keyboard, Platform, Pressable, ScrollView, Text as RNText, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type TextProps, type ViewInstance, type ViewProps, type ViewStyle } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
@@ -61,6 +61,11 @@ export function Row({ gap = 'md', align = 'center', wrap, style, children }: { g
 /** Takes the rest of the width in a `Row`, for example a field beside a button. */
 export function Grow({ children }: { children: ReactNode }) {
   return <View style={{ flex: 1 }}>{children}</View>;
+}
+
+/** The quiet line under a control or in a section that says what it does or what follows from it: "Changes are kept on this phone." */
+export function Hint({ children }: { children: ReactNode }) {
+  return <Text variant="secondary" tone="muted">{children}</Text>;
 }
 
 /**
@@ -527,6 +532,31 @@ export function TextField({ value, onChange, placeholder, multiline, onBlur, aut
       {box}
     </View>
   );
+}
+
+/**
+ * A `TextField` with no Save button, such as a name on a settings page. What was typed is saved, trimmed, when the cursor leaves the
+ * field (the keyboard's Done key or a tap elsewhere) and when the field goes away with the keyboard still open, as it does when the
+ * page is left. Nothing is saved when the words are the same as last saved. A save that fails (its promise rejects) is forgotten, so
+ * the words still in the box are sent again the next time the field is left; saying why it failed is `onSave`'s job.
+ */
+export function AutoSaveField({ initial, title, kind, onSave }: { initial: string; title: string; kind?: FieldKind; onSave: (value: string) => unknown }) {
+  const [value, setValue] = useState(initial);
+  const pending = useRef({ value: initial, saved: initial.trim(), onSave });
+  useEffect(() => {
+    pending.current = { ...pending.current, value, onSave };
+  });
+  const save = () => {
+    const now = pending.current;
+    const typed = now.value.trim();
+    if (typed === now.saved) return;
+    const before = now.saved;
+    now.saved = typed;
+    Promise.resolve(now.onSave(typed)).catch(() => { pending.current.saved = before; });
+  };
+  // Runs once, on the way out, with the latest words held in `pending`.
+  useEffect(() => save, []);
+  return <TextField title={title} kind={kind} value={value} onChange={setValue} onBlur={save} />;
 }
 
 /**

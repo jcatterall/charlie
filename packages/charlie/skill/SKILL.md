@@ -66,7 +66,7 @@ An **area** is one kind of thing the app tracks or shows. It has a block colour,
 
 | Need | Component |
 |---|---|
-| A page, sheet or form | `Screen` (`tabs`, `sheet`, or `modal` with `header` and `footer`; `area` for a form about one area) |
+| A page, sheet or form | `Screen` (`tabs`, `sheet`, or `modal` with `header` and `footer`; `area` for a form about one area; `loading` while its content is read) |
 | A title | `Header` (page), `SheetHeader` (sheet or form, always with its close button) |
 | A titled group | `Section` |
 | Text | `Text` with `variant` and `tone`; never a font size, weight or colour in a style. A botanical name is `RichText` runs, the genus and species `italic: true`, passed to `Text` or a row's `title`/`subtitle` |
@@ -84,7 +84,8 @@ An **area** is one kind of thing the app tracks or shows. It has a block colour,
 | Actions | `Button` (`primary`, `secondary`, `quiet`, `danger`, `destructive`, `ok`, `warn`; `icon` for a symbol before the words; `loading` while its action is under way), `IconButton`; `ActionSheet` for the rest, from a "More" button |
 | Pick one of a few | `Chip` in `ChipGroup`, `Segmented`, `Tile` with `selected` (and `image` to choose by photo), `ChoiceList` |
 | On or off | `SwitchRow`: a filled row on its own, never inside a `ListGroup` |
-| Typing | `TextField` (required: `title` above; `optional`: named inside); `SearchField` to filter a list |
+| A setting's name beside its control | `SettingRow` |
+| Typing | `TextField` (required: `title` above; `optional`: named inside); `SearchField` to filter a list; `AutoSaveField` for a field that saves on its own, with no Save button |
 | A day this week | `WeekStrip`, with `Pager` to change week |
 | A number | `Stepper` (always with a `label` naming what it sets; `less` and `more` for what one tap does), `StepperRow` |
 | A form is missing something | `FormError` above the main button |
@@ -94,7 +95,7 @@ An **area** is one kind of thing the app tracks or shows. It has a block colour,
 | Part of a page needs dealing with | `Notice` (`info`, `ok`, `warn`, `danger`) |
 | First load | `Skeleton`; a short wait: `Spinner` |
 | Nothing to show | `EmptyState` |
-| A quiet line, steps, small figures | `IconLine`, `StepList`, `Fact` in `FactRow` |
+| A quiet line, steps, small figures | `IconLine`, `StepList`, `Fact` in `FactRow`; `Hint` for the muted line under a control |
 | One figure | `FigureCard`, always with its `comparison` |
 | Progress against the person's own goal | `Meter` |
 | Parts of a whole | `SplitBar` |

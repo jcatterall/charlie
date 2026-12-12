@@ -8,6 +8,17 @@ All notable changes to `@jcatterall/charlie` are listed here. The format follows
 
 While the version is 0.x, a minor release may break things; each break is listed under **Changed** with what to do.
 
+## [0.4.0] - Unreleased
+
+Four small pieces lifted from Chuckleberry's Account page and sheets, where each was written out by hand.
+
+### Added
+
+- `Hint`: the muted secondary line under a control or at the end of a section.
+- `SettingRow`: a setting's name on the left and its control on the right, each half the width.
+- `AutoSaveField`: a `TextField` that saves its trimmed words when the cursor leaves it and when it goes away with the keyboard open, and sends them again after a save that failed.
+- `Screen loading`: the page or sheet is drawn in its own colours with nothing on it until its content is read. `children` is now optional, so `<Screen sheet area="water" loading />` needs none.
+
 ## [0.3.0] - Unreleased
 
 Chuckleberry's current controls become charlie's base look and behaviour (the owner's call, 11 Dec 2026). Trowel's 0.3.0 work (new components, photos, rich text, the card grid, widgets and a written design language) is merged on top; where both changed how a component looks or behaves, Chuckleberry's version is kept.

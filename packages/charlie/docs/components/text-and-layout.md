@@ -140,6 +140,23 @@ Other view props, such as `testID`, `onLayout` and accessibility props, and a `r
 
 <!-- example: card-options -->
 
+## Hint
+
+The quiet line under a control, or at the end of a section, that says what it does or what follows from it. It is muted secondary text, read as plain text.
+
+```tsx
+<SwitchRow label="Reminders" value={on} onChange={setOn} />
+<Hint>A notification when a plant is due, once a day at most.</Hint>
+```
+
+### Props
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `children` | `ReactNode` | required | The words. |
+
+**Do** keep it to one or two short sentences. **Don't** use it for an error, which is `FormError`, or for a value, which is a `ListRow`.
+
 ## Divider
 
 A thin rule, optionally with a short word in the middle, such as "or" between two ways to do one thing.

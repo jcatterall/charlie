@@ -137,6 +137,26 @@ A row that opens more detail under itself, in place, for something most people w
 
 **Do** keep what everyone needs outside it. **Don't** hide a form's required field, an error or the main action inside one.
 
+## SettingRow
+
+A setting: its name on the left and the control that sets it on the right, each taking half the width. The control keeps its own name, role and tap area.
+
+```tsx
+<Stack gap="xs">
+  <SettingRow label="Length"><Segmented options={[['cm', 'cm'], ['in', 'inches']]} value={units.length} onChange={setLength} /></SettingRow>
+  <SettingRow label="Temperature"><Segmented options={[['c', '°C'], ['f', '°F']]} value={units.temp} onChange={setTemp} /></SettingRow>
+</Stack>
+```
+
+### Props
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `label` | `string` | required | The setting's name, in muted text. |
+| `children` | `ReactNode` | required | The control, such as a `Segmented`. |
+
+**Do** use it for a short choice beside its name. **Don't** use it to show a value that cannot be changed here: that is a `ListRow`.
+
 ## MenuTile
 
 A place to go, as a large row on its own surface, at least 84 points tall: a symbol on a round badge, a title, one line on what is there, and an arrow. For the few destinations of a menu sheet, such as Settings, Notes and Help. It is read aloud as the title, then the line: "Notes. 3 this week".
