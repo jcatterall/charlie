@@ -122,7 +122,7 @@ Small pictures for actions and directions, drawn with the phone's own symbols: S
 
 `ICONS` holds one symbol per idea; `IconName` is any of its names:
 
-`plus`, `close`, `check` (a tick in a circle), `tick`, `minus`, `trash`, `alert`, `edit`, `search`, `settings`, `share`, `info`, `bell`, `filter`, `more`, `camera`, `photo`, `link`, `lock`, `resize`, `profile`, `calendar`, `clock`, `timeline` (the same clock), `note`, `up`, `down`, `same`, `play`, `pause`, `stop`, `sun`, `undo`, `offline`, `cloudOff` and `warning`.
+`plus`, `close`, `check` (a tick in a circle), `tick`, `minus`, `trash`, `alert`, `edit`, `search`, `settings`, `share`, `info`, `bell`, `filter`, `more`, `camera`, `photo`, `link`, `lock`, `resize`, `profile`, `calendar`, `clock`, `timeline` (the same clock), `timer` (a stopwatch), `history` (a clock turning back), `note`, `up`, `down`, `same`, `play`, `pause`, `stop`, `sun`, `undo`, `offline`, `cloudOff` and `warning`.
 
 A name that is not in `ICONS`, such as a typo or one from an older version, draws nothing, and in development logs a warning, rather than crashing the screen.
 

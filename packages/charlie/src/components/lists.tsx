@@ -4,6 +4,7 @@ import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/R
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 
 import { duration, pressFade, rowHeight, space, touch, useColors, useOptionalArea, type Area, type Shape, useTheme } from '../theme';
+import { spokenActions } from './Block';
 import { Mark, MarkBadge } from './Mark';
 import { Chevron, Grow, Icon, plainText, Row, Text, useStacked, type RichText } from './primitives';
 
@@ -231,4 +232,21 @@ function Thumb({ image, area, shape }: { image: ImageSourcePropType | null; area
 
 function Dot({ tint, size = 10 }: { tint: string; size?: number }) {
   return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: tint }} />;
+}
+
+/** A note in a `ListGroup`: its title, then when it was edited and the next line of its text. */
+export function NoteRow({ title, date, preview, onPress, onLongPress, longPressLabel = 'Delete' }: {
+  title: string; date: string; preview: string; onPress: () => void; onLongPress?: () => void;
+  /** What the long press does, offered to a screen reader as an action. */
+  longPressLabel?: string;
+}) {
+  const color = useColors();
+  return (
+    <Pressable onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityLabel={[title, date, preview].filter(Boolean).join(', ')}
+      {...spokenActions([onLongPress && { label: longPressLabel, onPress: onLongPress }])}
+      style={({ pressed }) => ({ paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.xxs, backgroundColor: pressed ? color.fill : color.surface })}>
+      <Text variant="bodyStrong" numberOfLines={1}>{title}</Text>
+      <Text variant="secondary" tone="muted" numberOfLines={1}><Text variant="secondary">{date}</Text>{'  '}{preview}</Text>
+    </Pressable>
+  );
 }

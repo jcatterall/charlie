@@ -21,6 +21,8 @@ npm install react-native-sortables@^1.10
 
 `react-native-sortables` draws the card grid (`BlockGrid`). It is listed as optional, but the package's main entry exports the grid, so an app without it fails to bundle even if it never shows a grid.
 
+The note editor (`@jcatterall/charlie/notes`) needs two more packages, and only an app that imports it does: see [Notes](components/notes.md).
+
 If you keep the default typefaces, install them too:
 
 ```bash

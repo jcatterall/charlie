@@ -22,6 +22,7 @@ Charlie is a mobile-first design system for Expo apps on iPhone and Android: sof
 | A toast, error, banner or loading state | `references/giving-feedback.md` |
 | A page with nothing on it | `references/empty-states.md` |
 | A home-screen widget (iPhone or Android) | `references/widgets.md`, and `@jcatterall/charlie/widgets` for its colours, shapes and fonts |
+| Notes people write: the list, the editor, saving as they type | `references/components/notes.md`, and `@jcatterall/charlie/notes` for the editor |
 | Spacing, density, large text | `references/layout.md` |
 | A colour or an area | `references/colour.md`, `references/areas-and-shapes.md` |
 | Anything that moves | `references/motion.md` |

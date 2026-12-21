@@ -47,6 +47,12 @@
       "types": "./lib/typescript/grid.d.ts",
       "default": "./lib/module/grid.js"
     },
+    "./notes": {
+      "source": "./src/notes.tsx",
+      "react-native": "./src/notes.tsx",
+      "types": "./lib/typescript/notes.d.ts",
+      "default": "./lib/module/notes.js"
+    },
     "./eslint": "./eslint/index.js",
     "./package.json": "./package.json"
   },
@@ -70,6 +76,7 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
+    "@10play/tentap-editor": ">=1.1.0",
     "@expo-google-fonts/bricolage-grotesque": ">=0.4.0",
     "@expo-google-fonts/figtree": ">=0.4.0",
     "expo-symbols": ">=58.0.0",
@@ -78,9 +85,13 @@
     "react-native-gesture-handler": ">=3.3.0",
     "react-native-reanimated": ">=4.7.0",
     "react-native-safe-area-context": ">=5.11.0",
-    "react-native-sortables": ">=1.10.0"
+    "react-native-sortables": ">=1.10.0",
+    "react-native-webview": ">=14.0.0"
   },
   "peerDependenciesMeta": {
+    "@10play/tentap-editor": {
+      "optional": true
+    },
     "@expo-google-fonts/bricolage-grotesque": {
       "optional": true
     },
@@ -88,6 +99,9 @@
       "optional": true
     },
     "react-native-sortables": {
+      "optional": true
+    },
+    "react-native-webview": {
       "optional": true
     }
   },
@@ -113,6 +127,8 @@
     ]
   },
   "devDependencies": {
-    "react-native-sortables": "^1.10.1"
+    "@10play/tentap-editor": "^1.1.0",
+    "react-native-sortables": "^1.10.1",
+    "react-native-webview": "14.0.1"
   }
 }

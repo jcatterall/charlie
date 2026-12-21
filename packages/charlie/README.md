@@ -55,7 +55,7 @@ Read [Getting started](docs/getting-started.md) for fonts, toasts, the lint conf
 | Theming | `createTheme`, `ThemeProvider`, typed areas, 21 swatches, eight shapes and your own, brand, type, corner and shadow overrides |
 | Components | Text with italic runs, layout, cards, blocks, buttons, chips, segmented, tiles, fields, search, steppers, switches, lists, disclosures, menu tiles, photos, screens, sheets, action sheets, toasts you can swipe away, notices, spinners, skeletons, empty states, figure cards, meters, split bars, bar charts, mini bars, range bars, timelines, avatars, week strips, and a card grid people arrange themselves |
 | Behaviour | 48-point touch targets; text wraps and is never cut off; a still version of every animation under Reduce Motion; rows with no action read as one sentence; `Screen` handles the keyboard |
-| Other entries | `@jcatterall/charlie/grid` (the card grid's rules as plain functions), `@jcatterall/charlie/widgets` (colours, shapes and fonts for home-screen widgets), `@jcatterall/charlie/fonts` |
+| Other entries | `@jcatterall/charlie/grid` (the card grid's rules as plain functions), `@jcatterall/charlie/widgets` (colours, shapes and fonts for home-screen widgets), `@jcatterall/charlie/fonts`, `@jcatterall/charlie/notes` (a note editor that saves as you type; needs `@10play/tentap-editor` and `react-native-webview`) |
 | Design language | Principles, wording, layout, colour, motion, feedback, data display, forms, empty states and accessibility, each with do and don't examples, and whole-screen patterns |
 | Checks | `checkThemeContrast`, `@jcatterall/charlie/eslint` |
 | Tools | `npx charlie marks` (shape PNGs), `npx charlie skill` (Claude skill) |

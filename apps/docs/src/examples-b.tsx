@@ -1,5 +1,5 @@
 import {
-  BackButton, Button, Card, ChoiceSheet, EmptyState, Fact, FactRow, GroupRow, Header, IconButton, ListGroup, ListRow, Pager, Section, SheetHeader, Spinner, Stack,
+  BackButton, Button, Card, ChoiceSheet, EmptyState, Fact, FactRow, GroupRow, Header, IconButton, ListGroup, ListRow, NoteRow, Pager, Section, SheetHeader, Spinner, Stack,
   space, Text, ToastBar, useConfirm, useToast, WarningBanner,
 } from '@jcatterall/charlie';
 import { useState, type ComponentType } from 'react';
@@ -146,6 +146,15 @@ function EmptyStatePlay() {
   return <EmptyState art="play" area="lilac" shapes={['leaf', 'scallop', 'pebble']} title="No activities yet" line="Add the things you do together." action={{ label: 'Add activity', onPress: () => {} }} />;
 }
 
+function NoteRows() {
+  return (
+    <ListGroup>
+      <NoteRow title="Seeds to buy" date="Tuesday" preview="Basil, two trays" onPress={() => {}} />
+      <NoteRow title="What to prune in March" date="12 Feb" preview="Climbing rose, back to two buds" onPress={() => {}} />
+    </ListGroup>
+  );
+}
+
 export const examplesB: Record<string, ComponentType> = {
   'header-and-section': HeaderAndSection,
   'sheet-header-close': SheetHeaderClose,
@@ -155,6 +164,7 @@ export const examplesB: Record<string, ComponentType> = {
   'toast-swipe': ToastSwipe,
   'list-row': ListRowExample,
   'group-row-remove': GroupRowRemove,
+  'note-rows': NoteRows,
   facts: Facts,
   spinner: SpinnerExample,
   'empty-state-play': EmptyStatePlay,

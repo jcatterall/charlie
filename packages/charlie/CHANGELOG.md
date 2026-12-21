@@ -10,7 +10,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 
 ## [0.4.0] - Unreleased
 
-Four small pieces lifted from Chuckleberry's Account page and sheets, where each was written out by hand.
+A note editor, and small pieces that were written out by hand on settings pages and sheets.
 
 ### Added
 
@@ -18,6 +18,14 @@ Four small pieces lifted from Chuckleberry's Account page and sheets, where each
 - `SettingRow`: a setting's name on the left and its control on the right, each half the width.
 - `AutoSaveField`: a `TextField` that saves its trimmed words when the cursor leaves it and when it goes away with the keyboard open, and sends them again after a save that failed.
 - `Screen loading`: the page or sheet is drawn in its own colours with nothing on it until its content is read. `children` is now optional, so `<Screen sheet area="water" loading />` needs none.
+
+- `@jcatterall/charlie/notes`: a note editor with a title, checklists, bulleted lists and bold, in the theme's colours ([Notes](docs/components/notes.md)). `useSavedNote` saves as you type, sends a failed save again and shows an edit made on another device; `NoteEditorView` is the screen; `useNoteEditor` is the editor alone. It needs `@10play/tentap-editor` 1.1 and `react-native-webview` 14, two optional peers with native code, and only an app that imports this entry does.
+- `NoteRow`: a note in a `ListGroup`, in the main import.
+- `Icon` names `timer` and `history`.
+
+### Fixed
+
+- `TextField multiline` on iPhone: the first control beside the field ignored every tap, from the second time any such field was opened. React Native leaves an empty, live view where the keyboard's Done bar is written; it is now held in a box with no size.
 
 ## [0.3.0] - Unreleased
 

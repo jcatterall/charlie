@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { createRef } from 'react';
 import * as ReactNative from 'react-native';
 import { StyleSheet } from 'react-native';
@@ -339,6 +339,13 @@ describe('TextField', () => {
     expect(note.props.inputAccessoryViewID).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
     expect(dismiss).toHaveBeenCalledTimes(1);
+    jest.restoreAllMocks();
+  });
+  it('holds the Done bar in a box with no size, so its hidden view never takes a tap meant for the control beside the field', async () => {
+    jest.replaceProperty(ReactNative.Platform, 'OS', 'ios');
+    await render(<TextField value="" onChange={() => {}} placeholder="Note" multiline />);
+    expect(screen.getByTestId('done-bar-clip')).toHaveStyle({ position: 'absolute', width: 0, height: 0, overflow: 'hidden' });
+    expect(within(screen.getByTestId('done-bar-clip')).getByRole('button', { name: 'Done' })).toBeTruthy();
     jest.restoreAllMocks();
   });
   it('opens the keyboard with the page only when asked', async () => {

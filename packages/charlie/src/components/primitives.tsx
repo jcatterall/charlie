@@ -208,6 +208,8 @@ export const ICONS = {
   calendar: { ios: 'calendar', android: 'calendar_month' },
   clock: { ios: 'clock', android: 'schedule' },
   timeline: { ios: 'clock', android: 'schedule' },
+  timer: { ios: 'stopwatch', android: 'timer' },
+  history: { ios: 'clock.arrow.circlepath', android: 'history' },
   note: { ios: 'note.text', android: 'description' },
   up: { ios: 'arrow.up', android: 'arrow_upward' },
   down: { ios: 'arrow.down', android: 'arrow_downward' },
@@ -458,6 +460,27 @@ export type FieldHandle = { focus: () => void };
 export const useFieldRef = () => useRef<FieldHandle>(null);
 
 /**
+ * The bar with Done that sits above an iPhone keyboard. React Native also leaves an empty view of the bar's size where it is
+ * written, at the top left of its parent, and from the second field a person opens that view takes every tap meant for what is
+ * under it. The box around it has no size and clips, so nothing on the page can be covered.
+ */
+function DoneBar({ id }: { id: string }) {
+  const color = useColors();
+  return (
+    <View testID="done-bar-clip" collapsable={false} style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden' }}>
+      <InputAccessoryView nativeID={id}>
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: space.lg, backgroundColor: color.surface, borderTopWidth: 1, borderTopColor: color.line }}>
+          <Pressable onPress={() => Keyboard.dismiss()} accessibilityRole="button" accessibilityLabel="Done" hitSlop={8}
+            style={({ pressed }) => ({ minHeight: controlSize, justifyContent: 'center', paddingHorizontal: space.sm, opacity: pressed ? pressFade.medium : 1 })}>
+            <Text variant="bodyStrong" tone="accent">Done</Text>
+          </Pressable>
+        </View>
+      </InputAccessoryView>
+    </View>
+  );
+}
+
+/**
  * A typed field, labelled one of two ways. A required field's `title` sits above the box, so it stays when typing starts.
  * An `optional` field shows its title inside the box instead, with no "Optional" tag. `unit` sits inside the box after the
  * value ("kg"). A field never shows an example value, which would read as a real one. Every field is named aloud: by `label`
@@ -513,16 +536,7 @@ export function TextField({ value, onChange, placeholder, multiline, onBlur, aut
           <Text tone="muted" accessible={false} accessibilityElementsHidden importantForAccessibility="no">{unit}</Text>
         </View>
       ) : field}
-      {withDoneBar ? (
-        <InputAccessoryView nativeID={doneBar}>
-          <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: space.lg, backgroundColor: color.surface, borderTopWidth: 1, borderTopColor: color.line }}>
-            <Pressable onPress={() => Keyboard.dismiss()} accessibilityRole="button" accessibilityLabel="Done" hitSlop={8}
-              style={({ pressed }) => ({ minHeight: controlSize, justifyContent: 'center', paddingHorizontal: space.sm, opacity: pressed ? pressFade.medium : 1 })}>
-              <Text variant="bodyStrong" tone="accent">Done</Text>
-            </Pressable>
-          </View>
-        </InputAccessoryView>
-      ) : null}
+      {withDoneBar ? <DoneBar id={doneBar} /> : null}
     </>
   );
   if (!title || optional) return box;
