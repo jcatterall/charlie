@@ -8,6 +8,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { BackButton } from './components/layout';
 import { Icon, Text } from './components/primitives';
+import { DOUBLE_TAP_MS } from './components/taps';
 import { controlSize, pressFade, space, touch, useColors, useTheme, type Neutrals, type NeutralName } from './theme';
 
 /** The formats a note needs, few enough that the bar fits on one line on a narrow phone, each with the name a screen reader says. */
@@ -197,20 +198,23 @@ export function NoteEditorView({ editor, backLabel, onBack, onDelete, deleteLabe
   const { isFocused } = useBridgeState(editor);
   const insets = useSafeAreaInsets();
   const hitSlop = (touch - controlSize) / 2;
+  // Done goes once tapped and Delete moves into its place, under the second tap of a double tap. Only a finger's tap counts.
+  const doneTouched = useRef(-Infinity);
+  const askDelete = () => { if (performance.now() - doneTouched.current >= DOUBLE_TAP_MS) onDelete?.(); };
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: color.bg }}>
       {/* Lined up at the foot, because `BackButton` has a margin above it. */}
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: space.lg, gap: space.lg, minHeight: touch + space.xs }}>
         <View style={{ flex: 1 }}><BackButton label={backLabel} onPress={onBack} /></View>
         {onDelete ? (
-          <Pressable onPress={onDelete} accessibilityRole="button" accessibilityLabel={deleteLabel} hitSlop={hitSlop}
+          <Pressable onPress={askDelete} accessibilityRole="button" accessibilityLabel={deleteLabel} hitSlop={hitSlop}
             style={({ pressed }) => ({ width: controlSize, height: controlSize, alignItems: 'center', justifyContent: 'center', opacity: pressed ? pressFade.strongest : 1 })}>
             <Icon name="trash" size={22} tint={color.accent} />
           </Pressable>
         ) : null}
         {/* The return key adds a line, so this is the way to put the keyboard away without leaving the note. */}
         {isFocused ? (
-          <Pressable onPress={() => editor.blur()} accessibilityRole="button" accessibilityLabel="Done" hitSlop={hitSlop}
+          <Pressable onPress={() => editor.blur()} onTouchEnd={() => { doneTouched.current = performance.now(); }} accessibilityRole="button" accessibilityLabel="Done" hitSlop={hitSlop}
             style={({ pressed }) => ({ minWidth: controlSize, minHeight: controlSize, alignItems: 'center', justifyContent: 'center', opacity: pressed ? pressFade.strongest : 1 })}>
             <Text variant="bodyStrong" tone="accent">Done</Text>
           </Pressable>

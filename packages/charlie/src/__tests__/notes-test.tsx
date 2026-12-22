@@ -198,3 +198,36 @@ describe('NoteRow', () => {
     expect([onPress.mock.calls.length, onLongPress.mock.calls.length]).toEqual([1, 1]);
   });
 });
+
+describe('a double tap on Done in a note', () => {
+  const view = (onDelete: () => void) => <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 800 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}><NoteEditorView editor={editor} backLabel="Notes" onBack={() => {}} onDelete={onDelete} /></SafeAreaProvider>;
+  const event = { nativeEvent: {}, persist: () => {}, stopPropagation: () => {} };
+  /** A finger's tap, or with `touch` false an action from a screen reader, a switch or a keyboard. */
+  const tap = (name: string, touch = true) => act(async () => {
+    const { props } = screen.getByRole('button', { name });
+    if (touch) props.onTouchEnd?.(event);
+    props.onClick(event);
+  });
+
+  it('does not delete the note, whose button takes the place of Done, and a later tap does', async () => {
+    const onDelete = jest.fn();
+    mockEditor.focused = true;
+    await render(view(onDelete));
+    await tap('Done');
+    await wait(505);
+    await tap('Delete note');
+    expect(onDelete).not.toHaveBeenCalled();
+    await wait(100);
+    await tap('Delete note');
+    expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it('holds nothing back from a screen reader, a switch or a keyboard', async () => {
+    const onDelete = jest.fn();
+    mockEditor.focused = true;
+    await render(view(onDelete));
+    await tap('Done', false);
+    await tap('Delete note', false);
+    expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+});
