@@ -20,7 +20,7 @@ const TOAST_SWIPE_DOWN = 40;
 const TOAST_FLICK = 600;
 
 /** Dropping away as it came up. The app has already forgotten a leaving toast, so nothing on it can be pressed. */
-const LEAVES = FadeOutDown.duration(duration.leave).easing(Easing.in(Easing.quad));
+const LEAVES = FadeOutDown.duration(duration.leave);
 
 /** How long a toast stays by default, which is the time there is to undo. */
 export const TOAST_LIFE_MS = 8000;

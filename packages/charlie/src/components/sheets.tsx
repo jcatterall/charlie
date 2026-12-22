@@ -121,15 +121,15 @@ function SheetModal({ visible, onCancel, cancelLabel, children }: { visible: boo
   const moved = useAnimatedStyle(() => ({ transform: [{ translateY: drop.get() }] }));
   const dim = useAnimatedStyle(() => ({ opacity: height.get() ? Math.max(0, 1 - drop.get() / height.get()) : 1 }));
   return (
-    // Once the panel has slid away an iPhone's own fade would only hold the page's taps up. Android draws a new window when this changes, so there it stays.
-    <Modal visible={visible || going} transparent animationType={still || (exit && Platform.OS === 'ios') ? 'none' : 'fade'} statusBarTranslucent navigationBarTranslucent onRequestClose={cancel}>
+    // Once the panel has slid away, a fade of the window's own would only hold the page's taps up. Android draws a new window when this changes, so there it stays.
+    <Modal visible={visible || going} transparent animationType={still || (exit && Platform.OS !== 'android') ? 'none' : 'fade'} statusBarTranslucent navigationBarTranslucent onRequestClose={cancel}>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <Animated.View testID="choice-scrim" pointerEvents="none" style={[{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: color.scrim }, dim]} />
         <Pressable testID="choice-backdrop" accessible={false} importantForAccessibility="no" accessibilityElementsHidden onPress={cancel} style={{ flex: 1 }} />
         <Animated.View entering={still ? undefined : SlideInDown.duration(duration.sheet).easing(Easing.out(Easing.cubic))}>
           <GestureDetector gesture={drag}>
             <Animated.View testID="choice-panel" accessibilityViewIsModal={!going} onAccessibilityEscape={cancel} onLayout={(e) => height.set(e.nativeEvent.layout.height)}
-              pointerEvents={going ? 'none' : 'auto'} accessibilityElementsHidden={going} importantForAccessibility={going ? 'no-hide-descendants' : 'auto'}
+              pointerEvents={visible ? 'auto' : 'none'} accessibilityElementsHidden={going} importantForAccessibility={going ? 'no-hide-descendants' : 'auto'}
               style={[{ backgroundColor: color.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.lg, gap: space.sm, paddingBottom: insets.bottom + space.lg }, moved]}>
               {children}
               <Button label={cancelLabel} kind="quiet" onPress={cancel} />
