@@ -370,7 +370,7 @@ function Badge({ icon, label, onPress, corner }: { icon: IconName; label: string
  * The bar docked at the foot of a screen while its cards are being edited (`Screen`'s `dock`), like a home screen's: the cards
  * that can be added, and Done. It stays put however far the cards are scrolled, so adding one never means scrolling to the end.
  */
-export function EditBar({ add, onAdd, onDrop, onHover, onDone, doneLabel = 'Done', addLabel = (label) => `Add ${label} card` }: {
+export function EditBar({ add, onAdd, onDrop, onHover, onDone, onReset, doneLabel = 'Done', resetLabel = 'Reset cards', addLabel = (label) => `Add ${label} card` }: {
   /**
    * The cards that can be added back. With none left the bar is only Done, at the right.
    * `preview` draws the card itself, at the `size` it would be added at, to be carried in place of its pill: the person sees
@@ -387,7 +387,9 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, doneLabel = 'Done
    */
   onHover?: (key: string, at: { x: number; y: number } | null) => void;
   onDone: () => void;
-  doneLabel?: string;
+  /** Puts the cards back as they first were. Reset and Done then share a row of their own under the cards that can be added. */
+  onReset?: () => void;
+  doneLabel?: string; resetLabel?: string;
   /** What a screen reader says for a pill. */
   addLabel?: (label: string) => string;
 }) {
@@ -404,13 +406,13 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, doneLabel = 'Done
   const card = held?.preview && barWidth ? held.preview() : null;
   const cardWidth = held?.size === 'half' ? Math.floor((barWidth - space.md) / 2) : barWidth;
   return (
-    <View ref={bar} testID="edit-bar" onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginHorizontal: space.lg, marginBottom: space.sm, paddingLeft: add.length ? space.md : space.sm, paddingRight: space.sm,
-      alignSelf: add.length ? undefined : 'flex-end',
+    <View ref={bar} testID="edit-bar" onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)} style={{ ...(onReset ? null : { flexDirection: 'row', alignItems: 'center' }), gap: space.sm, marginHorizontal: space.lg, marginBottom: space.sm, paddingLeft: add.length ? space.md : space.sm, paddingRight: space.sm,
+      alignSelf: add.length || onReset ? undefined : 'flex-end',
       paddingVertical: space.sm, borderRadius: radius.lg, backgroundColor: color.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: color.line,
       shadowColor: color.shadow, shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 8 }}>
       {add.length ? (
         // The pills wrap onto more rows, so every card that can be added is in view at once and none is cut off at the bar's edge.
-        <View testID="edit-bar-add" style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        <View testID="edit-bar-add" style={{ flex: onReset ? undefined : 1, flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
           {add.map((c) => (
             <AddPill key={c.key} label={c.label} spoken={addLabel(c.label)} onPress={() => onAdd(c.key)}
               onLift={onDrop ? (x, y) => bar.current?.measureInWindow((bx, by) => { origin.current = { x: bx, y: by }; carry(c.key, x, y); }) : undefined}
@@ -419,7 +421,12 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, doneLabel = 'Done
           ))}
         </View>
       ) : null}
-      <Button label={doneLabel} size="sm" onPress={onDone} />
+      {onReset ? (
+        <View testID="edit-bar-foot" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm }}>
+          <Button label={resetLabel} kind="quiet" size="sm" onPress={onReset} />
+          <Button label={doneLabel} size="sm" onPress={onDone} />
+        </View>
+      ) : <Button label={doneLabel} size="sm" onPress={onDone} />}
       {carried && held && card ? (
         // Centred on the finger and kept within the page's sides, lifted like a card picked up from the grid.
         <View pointerEvents="none" testID="edit-bar-carried-card" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"

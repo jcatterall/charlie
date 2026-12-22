@@ -1,11 +1,11 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { createRef } from 'react';
 import { Dimensions, Text } from 'react-native';
 
-import { BlockCard, BlockGrid, GestureRoot, type GridHandle } from '../components/grid';
+import { BlockCard, BlockGrid, EditBar, GestureRoot, type GridHandle } from '../components/grid';
 import { dropIndex } from '../grid';
 import { defaultTheme } from '../theme';
-import { styleOf } from './helpers';
+import { styleOf, tapHeight, TOUCH } from './helpers';
 
 // Lifted with the grid from the app it was first written for, so every app holds it to the same behaviour.
 // The drag library's worklets have no native runtime under jest.
@@ -145,6 +145,26 @@ describe('BlockGrid', () => {
     expect(screen.getByTestId('block-grid-gap')).toBeTruthy();
     await view.rerender(grid([...items, { key: 'weeds', size: 'half', label: 'Weeds', children: <Text>Weeds card</Text> }]));
     expect(screen.queryByTestId('block-grid-gap')).toBeNull();
+  });
+});
+
+describe('EditBar', () => {
+  const add = [{ key: 'rain', label: 'Rain' }];
+  it('with a reset has it beside Done, on a row of their own under the cards to add', async () => {
+    const onReset = jest.fn(), onDone = jest.fn();
+    await render(<EditBar add={add} onAdd={() => {}} onDone={onDone} onReset={onReset} />);
+    const foot = within(screen.getByTestId('edit-bar-foot'));
+    expect(foot.getAllByRole('button').map((b) => b.props.accessibilityLabel)).toEqual(['Reset cards', 'Done']);
+    expect(styleOf(screen.getByTestId('edit-bar')).flexDirection).toBeUndefined();
+    for (const b of foot.getAllByRole('button')) expect(tapHeight(b)).toBeGreaterThanOrEqual(TOUCH);
+    await fireEvent.press(foot.getByRole('button', { name: 'Reset cards' }));
+    expect([onReset, onDone].map((f) => f.mock.calls.length)).toEqual([1, 0]);
+  });
+  it('without one keeps Done at the end of the cards\' own row', async () => {
+    await render(<EditBar add={add} onAdd={() => {}} onDone={() => {}} />);
+    expect(screen.queryByTestId('edit-bar-foot')).toBeNull();
+    expect(styleOf(screen.getByTestId('edit-bar'))).toMatchObject({ flexDirection: 'row' });
+    expect(screen.queryByRole('button', { name: 'Reset cards' })).toBeNull();
   });
 });
 

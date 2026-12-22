@@ -16,6 +16,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `useOneTap(onPress)`: for a button of your own that leaves its page, so a double tap leaves once.
 - `useSwapGuard(shown)`: for a button whose place is taken by another once tapped, such as Start by Pause, so a double tap does not undo itself.
 - `AutoSaveField required`: an emptied box goes back to the words last saved.
+- `EditBar onReset` and `resetLabel`: a quiet "Reset cards" in the bar, on a row with Done, where the bar can never cover it.
 
 ### Fixed
 

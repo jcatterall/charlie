@@ -143,7 +143,7 @@ function BlockGridExample() {
         <View style={{ marginHorizontal: -space.lg }}>
           <EditBar add={hiddenCards(ALL, cards).map((id) => ({ key: id, label: CARD[id].title }))}
             onAdd={(key) => save(addCard(cards, asId(key), CARD[asId(key)].size))}
-            onDone={() => setEditing(false)} />
+            onReset={() => setCards(START)} onDone={() => setEditing(false)} />
         </View>
       ) : null}
     </Stack>

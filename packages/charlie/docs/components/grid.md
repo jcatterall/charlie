@@ -158,7 +158,7 @@ The screen keeps the layout. The grid only draws it and reports changes. Here is
 What the screen should do:
 
 1. Put an Edit button on the right of the header, hidden while editing, so editing does not depend on a long press.
-2. While editing, show only the cards, a quiet "Reset cards" button under them, and the `EditBar` in `Screen`'s `dock`. A second Done button beside the bar's Done would be tapped by mistake.
+2. While editing, show only the cards and the `EditBar` in `Screen`'s `dock`. Give the bar `onReset`, which puts the cards back as they first were. A second Done button beside the bar's Done would be tapped by mistake.
 3. End editing when the person leaves the tab, for example with your router's focus effect.
 
 ### Reduce Motion
@@ -194,7 +194,9 @@ charlie gives the grid no still version of its own.
 | `onDone` | `() => void` | required | Called by Done. End editing here. |
 | `onDrop` | `(key: string, x: number, y: number) => void` | none | Turns on carrying. A pill pulled up out of the bar by more than 40 points and let go over the page gives the point on screen. Less than that puts it back. Only an upward pull starts it, so a sideways slip does not. |
 | `onHover` | `(key: string, at: { x: number; y: number } \| null) => void` | none | Where a carried pill is, once it is far enough out to be placed, and `null` while it is in the bar or put back. Pass it to `BlockGrid`'s `hover`. |
+| `onReset` | `() => void` | none | Adds a quiet reset button. It and Done then have a row of their own under the pills. |
 | `doneLabel` | `string` | `'Done'` | The word on the Done button. |
+| `resetLabel` | `string` | `'Reset cards'` | The words on the reset button. |
 | `addLabel` | `(label: string) => string` | `` (label) => `Add ${label} card` `` | What a screen reader says for a pill. |
 
 Each pill is 40 points high with a 48-point tap area. A screen reader adds a card with a tap, and the carried copy is hidden from it.
