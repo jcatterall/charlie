@@ -272,7 +272,7 @@ describe('rows that come and go', () => {
   type Slides = Record<'layout' | 'entering' | 'exiting', unknown>;
   const wrap = (words: string) => {
     let node = screen.getByText(words).parent;
-    while (node && (node.props.style as { borderTopWidth?: number } | undefined)?.borderTopWidth === undefined) node = node.parent;
+    while (node && styleOf(node).borderTopWidth === undefined) node = node.parent;
     return node!.props as Slides;
   };
   const list = (names: string[], more: { glide?: boolean; onRemove?: () => void } = {}) => (
