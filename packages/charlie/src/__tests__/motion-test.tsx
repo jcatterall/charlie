@@ -77,6 +77,7 @@ describe('ToastProvider', () => {
     const undo = jest.fn(() => Promise.reject(new Error('offline')));
     await mount();
     await act(async () => show({ message: 'Entry deleted', undo }));
+    await act(async () => { jest.advanceTimersByTime(401); });
     await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Undo' })); });
     expect(undo).toHaveBeenCalled();
     expect(screen.queryByText('Entry deleted')).toBeNull();

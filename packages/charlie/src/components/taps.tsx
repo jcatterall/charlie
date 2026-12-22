@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 /** Longer than a double tap: second taps have been measured landing up to 513 ms after the first. */
 export const DOUBLE_TAP_MS = 600;
@@ -16,4 +16,29 @@ export function useOneTap(onPress: () => void): () => void {
     tapped.current = now;
     onPress();
   };
+}
+
+/** Shorter than anyone takes to read a button that has just appeared. */
+const SETTLES_MS = 400;
+
+/**
+ * For a button whose place is taken by another once tapped, such as Start by Pause: the second tap of a double tap lands on the new
+ * one and would undo the first. `shown` names what the button stands for now, or is undefined until that is known. The function
+ * returned says whether the button has been there long enough for a tap to be meant for it.
+ */
+export function useSwapGuard(shown: string | number | null | undefined): () => boolean {
+  const settled = useRef(true);
+  const before = useRef(shown);
+  useEffect(() => {
+    const swapped = before.current !== undefined && before.current !== shown;
+    before.current = shown;
+    if (!swapped) return;
+    settled.current = false;
+    const timer = setTimeout(() => { settled.current = true; }, SETTLES_MS);
+    return () => {
+      clearTimeout(timer);
+      settled.current = true;
+    };
+  }, [shown]);
+  return useCallback(() => settled.current, []);
 }

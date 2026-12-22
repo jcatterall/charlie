@@ -35,6 +35,7 @@ async function water(plant: Plant) {
 - `undo` adds an Undo button. If `undo` throws or its promise rejects, a "Could not undo" toast follows.
 - `actions` adds one more button, such as "Add note". Keep to two buttons in all.
 - Every button closes the toast first, then runs its action.
+- A double tap is safe both ways. A button does nothing for the toast's first 0.4 seconds, and the place it leaves takes taps for 0.6 seconds more, so neither tap lands on the wrong thing.
 - Each button is drawn 36 points tall but takes taps across 48.
 
 **Placing and pausing.**

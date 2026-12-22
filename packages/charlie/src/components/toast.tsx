@@ -9,6 +9,7 @@ import { spokenActions } from './Block';
 import { useKeyboardHeight } from './keyboard';
 import { MarkBadge } from './Mark';
 import { Text } from './primitives';
+import { DOUBLE_TAP_MS, useSwapGuard } from './taps';
 
 const TOAST_BADGE = 44;
 const TOAST_ACTION_H = 36;
@@ -198,7 +199,8 @@ export function useToast() {
 /**
  * Shows one toast at a time above the bottom of the screen. This is the app's replacement for "Are you sure?": everyday
  * actions happen at once and the toast offers Undo. `offset` lifts it clear of a tab bar, and it rests above an open keyboard.
- * A toast can be swiped away.
+ * A toast can be swiped away. A double tap on what raised it never presses its button, and one on its button never reaches what
+ * is under it.
  * It stays `lifeMs`, or longer where the phone's own setting asks for more time (Android's "Time to take action"). Its time
  * only runs while it can be used: not while `held`, as under a sheet that covers it, and, with a screen reader on, a toast
  * with a button stays until it is used, dismissed or replaced, because finding it and its Undo takes longer than any fixed time.
@@ -223,24 +225,43 @@ export function ToastProvider({ children, offset = 72, lifeMs = TOAST_LIFE_MS, h
     AccessibilityInfo.getRecommendedTimeoutMillis(lifeMs).then((ms) => setLife(Math.max(lifeMs, ms))).catch(() => setLife(lifeMs));
   }, [lifeMs]);
 
+  // The place a toast has just left still takes taps for a moment, so none reaches what was under it.
+  const height = useRef(0);
+  const [left, setLeft] = useState<{ bottom: number; height: number } | null>(null);
+  useEffect(() => {
+    if (!left) return;
+    const timer = setTimeout(() => setLeft(null), DOUBLE_TAP_MS);
+    return () => clearTimeout(timer);
+  }, [left]);
+  const clear = () => {
+    setToast(null);
+    setLeft({ bottom, height: height.current });
+  };
+  const settled = useSwapGuard(toast?.key ?? null);
+  const press = (then: () => void) => {
+    if (!settled()) return;
+    clear();
+    then();
+  };
   const actions: ToastAction[] = toast ? [
-    ...(toast.undo ? [{ label: 'Undo', onPress: () => {
-      const undo = toast.undo!;
-      setToast(null);
-      Promise.resolve().then(undo).catch(() => show({ message: 'Could not undo' }));
-    } }] : []),
-    ...(toast.actions ?? []).map((a) => ({ label: a.label, onPress: () => { setToast(null); a.onPress(); } })),
+    ...(toast.undo ? [{ label: 'Undo', onPress: () => press(() => { Promise.resolve().then(toast.undo).catch(() => show({ message: 'Could not undo' })); }) }] : []),
+    ...(toast.actions ?? []).map((a) => ({ label: a.label, onPress: () => press(a.onPress) })),
   ] : [];
   const waiting = held || (screenReader && !!toast && (!!toast.undo || !!toast.actions?.length));
-  useLife(toast?.key, life, waiting, () => setToast(null));
+  useLife(toast?.key, life, waiting, clear);
 
   return (
     <ToastContext.Provider value={show}>
       {children}
       {toast ? (
-        <ToastBar key={toast.key} message={toast.message} detail={toast.detail} area={toast.area} shape={toast.shape} lifeMs={waiting ? undefined : life}
-          actions={actions} bottom={bottom} onDismiss={() => setToast(null)} />
+        <View testID="toast-place" pointerEvents="box-none" onLayout={(e) => { height.current = e.nativeEvent.layout.height; }}
+          style={{ position: 'absolute', left: space.lg, right: space.lg, bottom }}>
+          <ToastBar key={toast.key} message={toast.message} detail={toast.detail} area={toast.area} shape={toast.shape} lifeMs={waiting ? undefined : life}
+            actions={actions} onDismiss={() => setToast(null)} />
+        </View>
       ) : null}
+      {/* Android leaves out a view that draws nothing, which would let the tap through, unless it is not collapsable. */}
+      {left ? <View testID="toast-left" collapsable={false} accessible={false} importantForAccessibility="no" style={{ position: 'absolute', left: space.lg, right: space.lg, ...left }} /> : null}
     </ToastContext.Provider>
   );
 }

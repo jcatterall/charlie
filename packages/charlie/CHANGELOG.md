@@ -14,12 +14,14 @@ While the version is 0.x, a minor release may break things; each break is listed
 
 - `useKeyboardHeight()`: how much of the foot of the screen the open keyboard covers, for a bar of your own that floats there.
 - `useOneTap(onPress)`: for a button of your own that leaves its page, so a double tap leaves once.
+- `useSwapGuard(shown)`: for a button whose place is taken by another once tapped, such as Start by Pause, so a double tap does not undo itself.
 
 ### Fixed
 
 - `ToastBar` and `ToastProvider` on Android: a swipe down now takes the toast away. The first update of a swipe there has not moved yet, and it was read as sideways.
 - `ToastProvider`: a toast now rests just above an open keyboard. It was drawn behind it, so its Undo could not be reached.
 - `SheetHeader` and `BackButton`: a double tap closes one page. The second tap used to close the page beneath as well.
+- `ToastProvider`: a double tap on Undo no longer presses what was under the toast, and a double tap on the button that raised a toast no longer presses its Undo.
 
 ## [0.4.0] - 2026-12-22
 

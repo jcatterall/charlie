@@ -247,4 +247,30 @@ describe('ToastProvider', () => {
     await act(async () => heard[hidden]!({}));
     expect(bottom()).toBe(34 + 72);
   });
+
+  const wait = (ms: number) => act(async () => { jest.advanceTimersByTime(ms); });
+
+  it('keeps taking taps in its place for a moment after its button is pressed, so a double tap never reaches what is under it', async () => {
+    await mount();
+    await act(async () => show({ message: 'Basil watered', undo: () => {} }));
+    await fireEvent(screen.getByTestId('toast-place'), 'layout', { nativeEvent: { layout: { height: 62 } } });
+    await wait(500);
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.queryByText('Basil watered')).toBeNull();
+    expect(styleOf(screen.getByTestId('toast-left', { includeHiddenElements: true }))).toMatchObject({ bottom: 34 + 72, height: 62 });
+    await wait(601);
+    expect(screen.queryByTestId('toast-left', { includeHiddenElements: true })).toBeNull();
+  });
+
+  it('does not take the second tap of the double tap that raised it for its Undo', async () => {
+    const undo = jest.fn();
+    await mount();
+    await act(async () => show({ message: 'Basil watered', undo }));
+    await wait(300);
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByText('Basil watered')).toBeTruthy();
+    await wait(200);
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(undo).toHaveBeenCalledTimes(1);
+  });
 });
