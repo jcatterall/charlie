@@ -551,6 +551,25 @@ function DoneBar({ id }: { id: string }) {
   );
 }
 
+const FIELD_EDGE = 1;
+const FIELD_EDGE_ON = 2;
+
+/**
+ * The edge of a typed field: a thin `outline`, and while it has the keyboard a thicker ink one. `inset` is what the thicker edge
+ * takes from the padding, so nothing inside moves. The web's own focus outline is left out, because this edge says the same.
+ */
+function useFieldEdge() {
+  const color = useColors();
+  const [on, setOn] = useState(false);
+  return {
+    edge: { borderWidth: on ? FIELD_EDGE_ON : FIELD_EDGE, borderColor: on ? color.ink : color.outline },
+    inset: on ? FIELD_EDGE_ON - FIELD_EDGE : 0,
+    onFocus: () => setOn(true),
+    onBlur: () => setOn(false),
+  };
+}
+const noWebOutline = Platform.OS === 'web' ? { outlineStyle: 'none' as never } : null;
+
 /**
  * A typed field, labelled one of two ways. A required field's `title` sits above the box, so it stays when typing starts.
  * An `optional` field shows its title inside the box instead, with no "Optional" tag. `unit` sits inside the box after the
@@ -583,16 +602,17 @@ export function TextField({ value, onChange, placeholder, multiline, onBlur, aut
   useImperativeHandle(ref, () => ({ focus: () => input.current?.focus() }), []);
   const doneBar = useId();
   const withDoneBar = multiline && Platform.OS === 'ios';
-  const frame = { backgroundColor: color.surface, borderRadius: radius.md, borderWidth: 1, borderColor: color.outline, paddingHorizontal: space.lg, minHeight: rowHeight };
+  const { edge, inset, ...focus } = useFieldEdge();
+  const frame = { backgroundColor: color.surface, borderRadius: radius.md, ...edge, paddingHorizontal: space.lg - inset, minHeight: rowHeight };
   const field = (
-    <TextInput ref={input} value={value} onChangeText={onChange} onBlur={onBlur} placeholder={optional && title ? title : placeholder} placeholderTextColor={color.placeholder}
+    <TextInput ref={input} value={value} onChangeText={onChange} onFocus={focus.onFocus} onBlur={() => { focus.onBlur(); onBlur?.(); }} placeholder={optional && title ? title : placeholder} placeholderTextColor={color.placeholder}
       multiline={multiline} autoCapitalize={fill?.autoCapitalize ?? autoCapitalize} maxLength={maxLength} keyboardType={fill?.keyboardType ?? keyboardType}
       accessibilityLabel={label ?? (title && unit ? `${title}, ${unit}` : title) ?? placeholder}
       autoComplete={fill?.autoComplete} textContentType={fill?.textContentType} secureTextEntry={fill?.secureTextEntry} autoCorrect={fill ? false : undefined} autoFocus={autoFocus}
       onSubmitEditing={onSubmit || next ? () => { onSubmit?.(); next?.current?.focus(); } : undefined}
       returnKeyType={returnKeyType ?? fill?.returnKeyType ?? (multiline ? undefined : onSubmit ? 'go' : next ? 'next' : 'done')} submitBehavior={next && !multiline ? 'submit' : undefined}
       inputAccessoryViewID={withDoneBar ? doneBar : undefined}
-      style={[textStyle('body', undefined, fonts, type), { color: color.ink, paddingVertical: space.md, textAlign: center ? 'center' : 'left' },
+      style={[textStyle('body', undefined, fonts, type), { color: color.ink, paddingVertical: space.md - inset, textAlign: center ? 'center' : 'left' }, noWebOutline,
         unit ? { flex: 1, paddingHorizontal: 0 } : frame]} />
   );
   const box = (
@@ -669,13 +689,14 @@ export function SearchField({ value, onChange, label, onSubmit, clearLabel = 'Cl
 }) {
   const color = useColors();
   const { fonts, type, radius } = useTheme();
+  const { edge, inset, ...focus } = useFieldEdge();
   const CLEAR = 32;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: rowHeight, paddingLeft: space.lg, paddingRight: space.sm,
-      backgroundColor: color.surface, borderRadius: radius.pill, borderWidth: 1, borderColor: color.outline }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: rowHeight, paddingLeft: space.lg - inset, paddingRight: space.sm - inset,
+      backgroundColor: color.surface, borderRadius: radius.pill, ...edge }}>
       <Icon name="search" size={18} />
-      <TextInput autoFocus={autoFocus} value={value} onChangeText={onChange} placeholder={label} placeholderTextColor={color.placeholder} accessibilityLabel={label} onSubmitEditing={onSubmit}
-        {...FIELD_KINDS.search} autoCorrect={false} style={[textStyle('body', undefined, fonts, type), { flex: 1, color: color.ink, paddingVertical: space.md, paddingHorizontal: 0 }]} />
+      <TextInput autoFocus={autoFocus} value={value} onChangeText={onChange} placeholder={label} placeholderTextColor={color.placeholder} accessibilityLabel={label} onSubmitEditing={onSubmit} {...focus}
+        {...FIELD_KINDS.search} autoCorrect={false} style={[textStyle('body', undefined, fonts, type), { flex: 1, color: color.ink, paddingVertical: space.md - inset, paddingHorizontal: 0 }, noWebOutline]} />
       {value ? (
         <Pressable onPress={() => onChange('')} accessibilityRole="button" accessibilityLabel={clearLabel} hitSlop={(touch - CLEAR) / 2}
           style={({ pressed }) => ({ width: CLEAR, height: CLEAR, borderRadius: radius.pill, backgroundColor: color.fill, alignItems: 'center', justifyContent: 'center', opacity: pressed ? pressFade.medium : 1 })}>

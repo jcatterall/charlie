@@ -402,6 +402,30 @@ describe('FormError', () => {
   });
 });
 
+describe('A field being typed in', () => {
+  it('takes a thicker ink edge, keeps its size, and still tells its owner when it is left', async () => {
+    const onBlur = jest.fn();
+    await render(<TextField title="Name" value="" onChange={() => {}} onBlur={onBlur} />);
+    const box = () => styleOf(screen.getByLabelText('Name')) as { borderWidth: number; borderColor: string; paddingVertical: number; paddingHorizontal: number };
+    const inside = () => [box().borderWidth + box().paddingVertical, box().borderWidth + box().paddingHorizontal];
+    const before = inside();
+    await fireEvent(screen.getByLabelText('Name'), 'focus');
+    expect(box()).toMatchObject({ borderWidth: 2, borderColor: color.ink });
+    expect(inside()).toEqual(before);
+    await fireEvent(screen.getByLabelText('Name'), 'blur');
+    expect(box()).toMatchObject({ borderWidth: 1, borderColor: color.outline });
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+  it('marks the whole box of a field with a unit and of a search field', async () => {
+    await render(<TextField title="Height" unit="cm" value="4" onChange={() => {}} />);
+    await fireEvent(screen.getByLabelText('Height, cm'), 'focus');
+    expect(styleOf(screen.getByTestId('field-box'))).toMatchObject({ borderWidth: 2, borderColor: color.ink });
+    await render(<SearchField label="Search plants" value="" onChange={() => {}} />);
+    await fireEvent(screen.getByLabelText('Search plants'), 'focus');
+    expect(styleOf(screen.getByLabelText('Search plants').parent!)).toMatchObject({ borderWidth: 2, borderColor: color.ink });
+  });
+});
+
 describe('SwitchRow', () => {
   it('is one switch with its label and state, toggled from anywhere on the row', async () => {
     const onChange = jest.fn();
