@@ -14,9 +14,9 @@ export default function Home() {
       <Article>
         <Header title="Charlie" subtitle="Soft Blocks for phone apps" />
         <Text>
-          A design system for Expo phone apps first: soft coloured blocks, one shape per kind of thing, two typefaces, pill buttons and a dim
-          dark mode. Every component is built for one thumb on a phone screen, is accessible by default, and is the same on iPhone and Android.
-          It also runs on the web, which is how you are seeing it here.
+          Charlie gives an Expo app the parts of a phone screen, ready-made: soft coloured blocks, pill buttons, lists, sheets, charts and a dim dark mode.
+          Every component works with one thumb, follows WCAG 2.2 AA by default, and looks the same on iPhone and Android. The examples here run on the
+          web, at phone width.
         </Text>
         <PhoneColumn>
           <Block area="milk" onPress={() => router.push('/getting-started')} label="Getting started" hint="Opens the guide">
@@ -36,7 +36,7 @@ export default function Home() {
           </Block>
         </PhoneColumn>
         <Section title="Install">
-          <Code lang="bash" text="npm install @jcatterall/charlie" />
+          <Code lang="bash" text="npm install @jcatterall/charlie react-native-sortables@^1.10" />
         </Section>
       </Article>
     </Screen>

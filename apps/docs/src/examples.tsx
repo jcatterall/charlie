@@ -48,14 +48,14 @@ function SchemePanel({ label, children }: { label: string; children: ReactNode }
 function ButtonKinds() {
   return (
     <Stack>
-      <Button label="Save entry" onPress={() => {}} />
+      <Button label="Save plant" onPress={() => {}} />
       <Wrap>
-        <Button label="Secondary" kind="secondary" size="sm" onPress={() => {}} />
-        <Button label="Quiet" kind="quiet" size="sm" onPress={() => {}} />
-        <Button label="Delete entry" kind="danger" size="sm" onPress={() => {}} />
+        <Button label="Add photo" kind="secondary" size="sm" onPress={() => {}} />
+        <Button label="Cancel" kind="quiet" size="sm" onPress={() => {}} />
+        <Button label="Delete plant" kind="danger" size="sm" onPress={() => {}} />
         <Button label="Delete" kind="destructive" size="sm" onPress={() => {}} />
         <Button label="Done" kind="ok" size="sm" onPress={() => {}} />
-        <Button label="Disabled" size="sm" disabled onPress={() => {}} />
+        <Button label="Not now" size="sm" disabled onPress={() => {}} />
       </Wrap>
     </Stack>
   );
@@ -406,7 +406,7 @@ function DarkMode() {
   return (
     <BothSchemes>
       <Block area="milk"><BlockTitle area="milk" title="Water" /><Text variant="heading">2h ago</Text><Text variant="secondary" tone="muted">3 times today</Text></Block>
-      <Button label="Save entry" onPress={() => {}} />
+      <Button label="Water basil" onPress={() => {}} />
     </BothSchemes>
   );
 }
