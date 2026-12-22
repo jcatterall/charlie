@@ -8,7 +8,7 @@ All notable changes to `@jcatterall/charlie` are listed here. The format follows
 
 While the version is 0.x, a minor release may break things; each break is listed under **Changed** with what to do.
 
-## [0.4.0] - Unreleased
+## [0.4.0] - 2026-12-22
 
 A note editor, and small pieces that were written out by hand on settings pages and sheets.
 
@@ -27,7 +27,7 @@ A note editor, and small pieces that were written out by hand on settings pages 
 
 - `TextField multiline` on iPhone: the first control beside the field ignored every tap, from the second time any such field was opened. React Native leaves an empty, live view where the keyboard's Done bar is written; it is now held in a box with no size.
 
-## [0.3.0] - Unreleased
+## [0.3.0] - 2026-12-11
 
 The controls of the first app built on charlie become its base look and behaviour (11 Dec 2026). A second app's 0.3.0 work (new components, photos, rich text, the card grid, widgets and a written design language) is merged on top; where both changed how a component looks or behaves, the first app's version is kept.
 
