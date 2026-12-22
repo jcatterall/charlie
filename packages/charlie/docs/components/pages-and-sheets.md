@@ -160,7 +160,7 @@ For a sheet of your own, `useSpokenTitle(open)` returns a ref to put on its titl
 
 ## Section
 
-A `Section` is a titled group, with an optional action on the right of the title, such as an "Add" button. The heading is in ink, one step stronger than a field label in `muted` just under it, so the two never look alike.
+A `Section` is a titled group, with an optional action on the right of the title, such as an "Add" button. On a page the heading is in the display face at 18 points, under a page title and over the cards. On a sheet with an `area` it names one field, so it is 15 points in the text face. It is always in ink, one step stronger than a field label in `muted` just under it, so the two never look alike.
 
 ```tsx
 <Section title="Due today" action={<Button label="Add" kind="quiet" size="sm" onPress={addTask} />}>

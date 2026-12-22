@@ -400,13 +400,22 @@ export function SheetHeader({ title, subtitle, onClose, closeLabel = 'Close' }: 
   return area ? <Block area={area} shape={shape}>{row}</Block> : row;
 }
 
-/** A titled group of content, with an optional action on the right of the title. */
+/** A section's title against the theme's `heading`: 18 points beside 21, so it stands under a page or card title. */
+const SECTION_SHARE = 6 / 7;
+
+/**
+ * A titled group of content, with an optional action on the right of the title. On a page the title is in the display face. On a
+ * sheet with an area it names one field, so it keeps the text face and stays well under the sheet's own title.
+ */
 export function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+  const { heading } = useTheme().type;
+  const onForm = useContext(SheetArea) !== null;
+  const size = { flex: 1, fontSize: Math.round(heading.fontSize * SECTION_SHARE), lineHeight: Math.ceil(heading.lineHeight * SECTION_SHARE) };
   return (
     <View style={{ gap: space.sm }}>
       <Row style={{ minHeight: 28 }}>
         {/* In ink, a step stronger than a field's label in `muted` just under it, so a heading and a label never read as two alike. */}
-        <Text variant="section" style={{ flex: 1 }} accessibilityRole="header">{title}</Text>
+        <Text variant={onForm ? 'section' : 'heading'} style={onForm ? { flex: 1 } : size} accessibilityRole="header">{title}</Text>
         {action}
       </Row>
       {children}

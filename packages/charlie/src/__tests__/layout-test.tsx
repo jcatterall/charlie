@@ -5,7 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { aboveTabBar, BackButton, BottomOverlay, ClearOfToast, DockSpace, Header, Notice, Pager, PageTop, Screen, ScrollRefContext, Section, SheetHeader, UnderSheet, UnderSheetHidden, WarningBanner } from '../components/layout';
 import { Button, Chip, Stepper, Text } from '../components/primitives';
 import { ActionSheet, ChoiceSheet, useConfirm } from '../components/sheets';
-import { areaLook, defaultTheme } from '../theme';
+import { areaLook, defaultTheme, SheetArea, textStyle } from '../theme';
 import { styleOf, tapHeight, TOUCH } from './helpers';
 
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
@@ -421,6 +421,15 @@ describe('Header, Section and WarningBanner', () => {
     await render(<><Header title="Today" /><Section title="Recent"><Text>row</Text></Section></>);
     expect(screen.getByRole('header', { name: 'Today' }).props.maxFontSizeMultiplier).toBe(2);
     expect(styleOf(screen.getByRole('header', { name: 'Recent' }))).toMatchObject({ color: color.ink });
+  });
+  it('a section heading is in the display face on a page, and one line of it fits the row it always had; on a sheet with an area it stays small', async () => {
+    const { heading, section } = defaultTheme.type;
+    await render(<><Section title="Recent"><Text>row</Text></Section><SheetArea.Provider value="milk"><Section title="Amount"><Text>row</Text></Section></SheetArea.Provider></>);
+    const page = styleOf(screen.getByRole('header', { name: 'Recent' })) as { fontSize: number; lineHeight: number };
+    expect(page).toMatchObject({ fontSize: 18, fontFamily: textStyle('heading').fontFamily });
+    expect(page.fontSize).toBeLessThan(heading.fontSize);
+    expect(page.lineHeight).toBeLessThanOrEqual(28);
+    expect(styleOf(screen.getByRole('header', { name: 'Amount' }))).toMatchObject({ fontSize: section.fontSize, fontFamily: textStyle('section').fontFamily });
   });
   it('a banner that leads nowhere is an alert, never a button switched off', async () => {
     await render(<WarningBanner message="You are offline" />);
