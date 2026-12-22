@@ -78,7 +78,7 @@ describe('Block', () => {
     const onPress = jest.fn();
     await render(<Block area="milk" onPress={onPress} label="Milk" hint="Opens milk"><BlockTitle area="milk" title="Milk" /></Block>);
     const block = screen.getByRole('button', { name: 'Milk' });
-    expect(styleOf(block)).toMatchObject({ backgroundColor: color.milk, overflow: 'hidden', borderColor: 'transparent', borderRadius: 28 });
+    expect(styleOf(block)).toMatchObject({ backgroundColor: color.milk, overflow: 'hidden', borderRadius: 28 });
     const marks = screen.getAllByTestId('mark-drop');
     expect(marks).toHaveLength(2);
     expect(marks[0]!.props.tintColor).toBe(areaLook(defaultTheme, 'light', 'milk').shape);
@@ -120,6 +120,16 @@ describe('Block', () => {
   it('an outline marks a state, so it is not shown by colour alone', async () => {
     await render(<Block area="pea" outlined><Text>Running</Text></Block>);
     expect(styleOf(screen.getByText('Running').parent!)).toMatchObject({ borderColor: color.ink });
+  });
+  it('is the same size with an outline and without, and without one its corner shape reaches the edge', async () => {
+    type Look = { borderWidth?: number; paddingVertical: number; paddingHorizontal: number };
+    const inside = (text: string) => {
+      const { borderWidth = 0, paddingVertical, paddingHorizontal } = styleOf(screen.getByText(text).parent!) as Look;
+      return { borderWidth, vertical: borderWidth + paddingVertical, horizontal: borderWidth + paddingHorizontal };
+    };
+    await render(<><Block area="pea" outlined><Text>Running</Text></Block><Block area="pea"><Text>Resting</Text></Block></>);
+    expect(inside('Running')).toEqual({ borderWidth: 2, vertical: 14, horizontal: 18 });
+    expect(inside('Resting')).toEqual({ borderWidth: 0, vertical: 14, horizontal: 18 });
   });
   it('secondary text inside a block takes the colour made for blocks', async () => {
     await render(<><Block area="milk"><Text tone="muted">Inside</Text></Block><Text tone="muted">Outside</Text></>);

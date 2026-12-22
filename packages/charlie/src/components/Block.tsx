@@ -23,6 +23,9 @@ export function spokenActions(actions: (SpokenAction | null | undefined | false)
   };
 }
 
+/** The outline's width. A block without one has it as padding, so both are the same size and the corner shape reaches the edge. */
+const OUTLINE = 2;
+
 /**
  * A card filled with its area's block colour, with the area's shape large in the bottom-right corner, cut off by the edge.
  * Blocks are for things you tap or glance at. Charts stay on a plain `Card`, with a `MarkBadge` beside the title.
@@ -53,12 +56,13 @@ export function Block({ area, shape, soft, outlined, corner = true, row, fill, w
   const color = useColors();
   const { block, shape: shapeColor } = useArea(area, soft);
   const { style: pressed, ...press } = usePress({ fade: 'slight' });
-  const look = { flex: fill ? 1 : undefined, width, minHeight, backgroundColor: block, borderRadius: radius.lg, borderWidth: 2, borderColor: outlined ? color.ink : 'transparent',
-    paddingVertical: space.md, paddingHorizontal: space.lg, flexDirection: row ? 'row' : 'column', gap: row ? space.lg : space.xs, overflow: 'hidden' } as const;
+  const inset = outlined ? 0 : OUTLINE;
+  const look = { flex: fill ? 1 : undefined, width, minHeight, backgroundColor: block, borderRadius: radius.lg, ...(outlined ? { borderWidth: OUTLINE, borderColor: color.ink } : null),
+    paddingVertical: space.md + inset, paddingHorizontal: space.lg + inset, flexDirection: row ? 'row' : 'column', gap: row ? space.lg : space.xs, overflow: 'hidden' } as const;
   const content = (
     <>
       {corner && shape !== 'dot' ? (
-        <View pointerEvents="none" style={{ position: 'absolute', right: -14, bottom: -18 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', right: inset - 14, bottom: inset - 18 }}>
           <Mark area={area} shape={shape} size={92} tint={shapeColor} turn={-8} />
         </View>
       ) : null}
