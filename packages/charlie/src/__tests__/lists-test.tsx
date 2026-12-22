@@ -44,12 +44,12 @@ describe('a row that does something', () => {
   it('is a button that says what it shows, unless given a label', async () => {
     const onPress = jest.fn();
     await render(<ListGroup>
-      <GroupRow title="Bottle" subtitle="120 ml" value="09:10" onPress={onPress} />
-      <GroupRow title="Wet" value="08:40" label="Wet nappy at 08:40" onPress={() => {}} />
+      <GroupRow title="Tomatoes" subtitle="2 litres" value="09:10" onPress={onPress} />
+      <GroupRow title="Basil" value="08:40" label="Basil watered at 08:40" onPress={() => {}} />
     </ListGroup>);
-    await fireEvent.press(screen.getByRole('button', { name: 'Bottle, 120 ml, 09:10' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Tomatoes, 2 litres, 09:10' }));
     expect(onPress).toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Wet nappy at 08:40' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Basil watered at 08:40' })).toBeTruthy();
   });
 });
 

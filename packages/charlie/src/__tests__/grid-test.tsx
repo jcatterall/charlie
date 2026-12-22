@@ -7,7 +7,7 @@ import { dropIndex } from '../grid';
 import { defaultTheme } from '../theme';
 import { styleOf } from './helpers';
 
-// Lifted from Chuckleberry's home-test.tsx with the grid, so both apps hold it to the same behaviour.
+// Lifted with the grid from the app it was first written for, so every app holds it to the same behaviour.
 // The drag library's worklets have no native runtime under jest.
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
 
@@ -56,11 +56,11 @@ describe('BlockCard', () => {
 
   it('shows its figures only when full width, where there is room for them', async () => {
     const facts = [{ label: 'Wet today', value: '4' }, { label: 'Dirty today', value: '3' }];
-    await render(<BlockCard size="full" title="Nappy" area="marmalade" value="1h ago" facts={facts} onPress={() => {}} />);
+    await render(<BlockCard size="full" title="Weeds" area="marmalade" value="1h ago" facts={facts} onPress={() => {}} />);
     expect(screen.getByLabelText('Wet today: 4')).toBeTruthy();
     // The figures take the corner, so only the small shape beside the title is drawn.
     expect(screen.getAllByTestId('mark-scallop')).toHaveLength(1);
-    await render(<BlockCard size="half" title="Nappy" area="marmalade" value="1h ago" facts={facts} onPress={() => {}} />);
+    await render(<BlockCard size="half" title="Weeds" area="marmalade" value="1h ago" facts={facts} onPress={() => {}} />);
     expect(screen.queryByLabelText('Wet today: 4')).toBeNull();
   });
 });
@@ -88,28 +88,28 @@ describe('BlockGrid', () => {
   it('draws two half-width cards on a row at the height of the taller, and follows the taller when it changes', async () => {
     const pair = [
       { key: 'feed', size: 'half' as const, label: 'Feed', children: <Text>Feed card</Text> },
-      { key: 'nappy', size: 'half' as const, label: 'Nappy', children: <Text>Nappy card</Text> },
+      { key: 'weeds', size: 'half' as const, label: 'Weeds', children: <Text>Weeds card</Text> },
       { key: 'sleep', size: 'full' as const, label: 'Sleep', children: <Text>Sleep card</Text> },
     ];
     await render(<GestureRoot><BlockGrid items={pair} editing={false} onEdit={() => {}} onMove={() => {}} onOrder={() => {}} onResize={() => {}} onRemove={() => {}} /></GestureRoot>);
     const laidOut = (key: string, height: number) => fireEvent(screen.getByTestId(`grid-card-${key}`), 'layout', { nativeEvent: { layout: { height } } });
     const minHeight = (key: string) => styleOf(screen.getByTestId(`grid-card-${key}`)).minHeight;
     await laidOut('feed', 104);
-    await laidOut('nappy', 160);
+    await laidOut('weeds', 160);
     await laidOut('sleep', 300);
     expect(minHeight('feed')).toBe(160);
     // The taller card is never held to a height, and a full-width card has no neighbour to match.
-    expect(minHeight('nappy')).toBeUndefined();
+    expect(minHeight('weeds')).toBeUndefined();
     expect(minHeight('sleep')).toBeUndefined();
     // A stretched card reporting the stretched height is not its own height, so nothing changes.
     await laidOut('feed', 160);
-    expect(minHeight('nappy')).toBeUndefined();
+    expect(minHeight('weeds')).toBeUndefined();
     // The taller card shrinks: both settle at the new taller height.
-    await laidOut('nappy', 120);
+    await laidOut('weeds', 120);
     expect(minHeight('feed')).toBe(120);
-    await laidOut('nappy', 90);
+    await laidOut('weeds', 90);
     expect(minHeight('feed')).toBeUndefined();
-    expect(minHeight('nappy')).toBe(104);
+    expect(minHeight('weeds')).toBe(104);
   });
 
   it('while editing, removes and resizes from the corner buttons, and moves through the screen reader actions', async () => {
@@ -143,7 +143,7 @@ describe('BlockGrid', () => {
     expect(at).toBeGreaterThanOrEqual(0);
     // Dropped: the gap holds the card's place until the screen adds it.
     expect(screen.getByTestId('block-grid-gap')).toBeTruthy();
-    await view.rerender(grid([...items, { key: 'nappy', size: 'half', label: 'Nappy', children: <Text>Nappy card</Text> }]));
+    await view.rerender(grid([...items, { key: 'weeds', size: 'half', label: 'Weeds', children: <Text>Weeds card</Text> }]));
     expect(screen.queryByTestId('block-grid-gap')).toBeNull();
   });
 });

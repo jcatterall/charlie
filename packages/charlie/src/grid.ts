@@ -1,6 +1,6 @@
 /**
  * The rules behind a grid of cards that each person chooses, orders and sizes on their own phone, like widgets on a phone's
- * home screen (`BlockGrid`, `EditBar`). Lifted from Chuckleberry's Today, where they were first written, so both apps share
+ * home screen (`BlockGrid`, `EditBar`). First written for one app's home screen, and lifted here so every app shares
  * one set: a layout is a list of `{ id, size }`, kept on the device as JSON, and these functions change it. This file imports
  * nothing, so a web app or a shared package can use it through its own entry:
  *

@@ -376,8 +376,8 @@ export type StepNames = {
 const stepNames = (label: string, { less, more }: StepNames) => ({ less: less ?? `${label}, less`, more: more ?? `${label}, more` });
 
 /**
- * One large number with minus and plus at each end of a track. `label` names what it sets, in a few words ("Gap between
- * doses"); `less` and `more` say what one tap on each button does, and each press announces the new figure. On a sheet with
+ * One large number with minus and plus at each end of a track. `label` names what it sets, in a few words ("Days between
+ * waterings"); `less` and `more` say what one tap on each button does, and each press announces the new figure. On a sheet with
  * an area, the track takes the area's wash.
  */
 export function Stepper({ label, value, unit, onMinus, onPlus, ...names }: { label: string; value: string; unit?: string; onMinus: () => void; onPlus: () => void } & StepNames) {

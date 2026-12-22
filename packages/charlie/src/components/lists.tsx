@@ -75,7 +75,7 @@ export function ListGroup({ children }: { children: ReactNode }) {
 
 /**
  * One row in a `ListGroup`: an area's badge (or a colour dot, or with `image` a small photo), a title, an optional detail line
- * and value, and an arrow when it opens something. A screen reader hears the row as one sentence: "Bottle, 120 ml, 09:10".
+ * and value, and an arrow when it opens something. A screen reader hears the row as one sentence: "Tomatoes, 2 litres, 09:10".
  * `trailing` puts a small control, such as a button, at the row's end in place of the value.
  *
  * With `onRemove` the row can be swiped left to remove it, and a screen reader gets "Remove" as an action. A row that opens

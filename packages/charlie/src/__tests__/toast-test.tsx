@@ -29,10 +29,10 @@ describe('a toast for a screen reader', () => {
   it('is spoken when it appears on both phones, and says Undo is there only when it is', async () => {
     const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions').mockImplementation(() => {});
     say.mockClear();
-    const { rerender } = await render(<ToastBar message="Wet nappy logged" actions={actions()} />);
-    expect(say).toHaveBeenCalledWith('Wet nappy logged. Undo available', { queue: true });
+    const { rerender } = await render(<ToastBar message="Basil watered" actions={actions()} />);
+    expect(say).toHaveBeenCalledWith('Basil watered. Undo available', { queue: true });
     // A small line added later is not a new toast, so nothing is said twice.
-    await rerender(<ToastBar message="Wet nappy logged" detail="Number 300." actions={actions()} />);
+    await rerender(<ToastBar message="Basil watered" detail="Number 300." actions={actions()} />);
     expect(say).toHaveBeenCalledTimes(1);
     await render(<ToastBar message="Undone" actions={[]} />);
     expect(say).toHaveBeenLastCalledWith('Undone.', { queue: true });
@@ -43,8 +43,8 @@ describe('a toast for a screen reader', () => {
     const undo = jest.fn();
     const note = jest.fn();
     const dismiss = jest.fn();
-    await render(<GestureHandlerRootView><ToastBar message="Wet nappy logged" detail="Number 300." onDismiss={dismiss} actions={actions(note, undo)} /></GestureHandlerRootView>);
-    const said = screen.getByLabelText('Wet nappy logged. Number 300.');
+    await render(<GestureHandlerRootView><ToastBar message="Basil watered" detail="Number 300." onDismiss={dismiss} actions={actions(note, undo)} /></GestureHandlerRootView>);
+    const said = screen.getByLabelText('Basil watered. Number 300.');
     expect(said.props.accessibilityActions.map((a: { label: string }) => a.label)).toEqual(['Note', 'Undo', 'Dismiss']);
     for (const name of ['Note', 'Undo', 'Dismiss']) await fireEvent(said, 'accessibilityAction', { nativeEvent: { actionName: name } });
     expect([note, undo, dismiss].map((f) => f.mock.calls.length)).toEqual([1, 1, 1]);
@@ -66,7 +66,7 @@ describe('swiping a toast away', () => {
   /** Shows a toast 300 points wide, drags it to `end` and lets go. */
   const swipe = async (end: End) => {
     const calls = { dismiss: jest.fn(), note: jest.fn(), undo: jest.fn() };
-    await render(<GestureHandlerRootView><ToastBar message="Wet nappy logged" onDismiss={calls.dismiss} actions={actions(calls.note, calls.undo)} /></GestureHandlerRootView>);
+    await render(<GestureHandlerRootView><ToastBar message="Basil watered" onDismiss={calls.dismiss} actions={actions(calls.note, calls.undo)} /></GestureHandlerRootView>);
     await fireEvent(screen.getByTestId('toast-swipe-bar'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 60 } } });
     const move = { translationX: 0, translationY: 0, velocityX: 0, velocityY: 0, ...end };
     await act(async () => {
@@ -102,7 +102,7 @@ describe('swiping a toast away', () => {
 
   it('still takes a tap on its buttons', async () => {
     const note = jest.fn(), undo = jest.fn(), dismiss = jest.fn();
-    await render(<GestureHandlerRootView><ToastBar message="Wet nappy logged" onDismiss={dismiss} actions={actions(note, undo)} /></GestureHandlerRootView>);
+    await render(<GestureHandlerRootView><ToastBar message="Basil watered" onDismiss={dismiss} actions={actions(note, undo)} /></GestureHandlerRootView>);
     await fireEvent.press(screen.getByRole('button', { name: 'Note' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
     expect([note, undo, dismiss].map((f) => f.mock.calls.length)).toEqual([1, 1, 0]);

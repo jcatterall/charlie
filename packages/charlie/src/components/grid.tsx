@@ -11,8 +11,8 @@ import { Fact } from './patterns';
 import { Button, Icon, Text, useOneLine, type IconName } from './primitives';
 
 /*
- * A grid of cards each person chooses, orders and sizes, like widgets on a phone's home screen. Lifted from Chuckleberry's
- * Today (its `HomeGrid`, `HomeCard` and `EditBar`), so Chuckleberry and Trowel share one. The rules it follows are in
+ * A grid of cards each person chooses, orders and sizes, like widgets on a phone's home screen. First written for one
+ * app's home screen (as `HomeGrid`, `HomeCard` and `EditBar`), and lifted here so every app shares one. The rules it follows are in
  * `../grid.ts`; the screen keeps the layout, here only drawn and changed.
  */
 
@@ -53,7 +53,7 @@ export function BlockCard({ size, title, area, shape, value, detail, facts, wide
   /** What a full-width card draws on its right in place of `facts`. */
   wide?: ReactNode;
   onPress?: () => void;
-  /** What a tap does, such as "Logs a nappy", read out after the label. */
+  /** What a tap does, such as "Waters the basil", read out after the label. */
   hint?: string;
   /** A long press starts editing the grid, as on a phone's home screen. */
   onLongPress?: () => void;

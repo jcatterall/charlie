@@ -308,7 +308,7 @@ describe('a sheet is modal for a screen reader', () => {
   it('moves a screen reader to the title once a sheet has opened', async () => {
     jest.useFakeTimers();
     const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => {});
-    await render(<SheetHeader title="Nappy" onClose={() => {}} />);
+    await render(<SheetHeader title="Weeds" onClose={() => {}} />);
     expect(focus).not.toHaveBeenCalled();
     await act(async () => { jest.advanceTimersByTime(400); });
     expect(focus).toHaveBeenCalledWith(expect.anything(), 'focus');
