@@ -1,38 +1,63 @@
 # Buttons and icons
 
+These components start an action: a pill `Button`, a dashed `MoreButton` that adds to a list, a round `IconButton`, and the `Icon` and `Chevron` pictures.
+
+| Need | Component |
+|---|---|
+| The main action of a screen or form: "Save plant" | `Button` |
+| Add one more to a list or grid: "Add plant" | `MoreButton` |
+| An action shown only as a picture, such as Close | `IconButton` |
+| A picture beside words, with no action of its own | `Icon` or `Chevron` |
+
 ## Button
 
-A pill button. One `primary` button per screen, at the bottom within reach of a thumb.
+A pill button. A screen has one `primary` button, at the bottom where a thumb reaches it.
 
 <!-- example: button-kinds -->
 
-| Kind | Use |
+| Kind | Use it for |
 |---|---|
-| `primary` | The one main action: "Save entry" |
-| `secondary` | A second action beside it |
-| `quiet` | A text button in the accent colour: "Cancel" |
-| `danger` | A quiet red button at the foot of a form: "Delete entry" |
-| `destructive` | The filled red answer to a question: "Delete note" |
-| `ok`, `warn` | A confirming or cautionary action |
+| `primary` | The one main action: "Save plant". |
+| `secondary` | A second action beside the main one: "Add photo". |
+| `quiet` | A text button in the accent colour: "Cancel". |
+| `danger` | A quiet red button at the foot of a form: "Delete plant". |
+| `destructive` | The filled red answer to a question: "Delete note". |
+| `ok`, `warn` | An action that confirms, or one that needs care. |
+
+A watering form ends with its main action. When it edits a plant that already exists, a quiet delete sits under it:
 
 ```tsx
-<Button label="Save entry" onPress={save} />
-<Button label="Delete entry" kind="danger" onPress={remove} />
-<Button label="Add" size="sm" onPress={add} />
-<Button label="Start timer" icon="play" onPress={start} />
+<Button label="Save plant" onPress={save} />
+{plant.id ? <Button label="Delete plant" kind="danger" onPress={remove} /> : null}
 ```
 
-`icon` sits before the label, in the label's colour. It is never read aloud: the label says it.
+Use `size="sm"` for a button in a title row or at the side of a card. Use `icon` for a symbol before the words:
+
+```tsx
+<Header title="Plants" right={<Button label="Add" size="sm" onPress={addPlant} />} />
+<Button label="Start timer" icon="play" onPress={startTimer} />
+```
+
+The `icon` sits before the label, in the label's colour. A screen reader never reads it, because the label already says what the button does.
 
 <!-- example: button-icons -->
 
-A `md` button is at least 54 points high. A `sm` button is 40 high and at least 72 wide, and its tap area reaches 6 points past each edge, so it is still 52 points to tap. A `disabled` button is faded to 40%, takes no taps and is announced as disabled.
+**Sizes.** A `md` button is at least 54 points high. A `sm` button is 40 points high and at least 72 wide. Its tap area reaches 6 points past each edge, so it is still 52 points to tap.
 
-While its action is under way, pass `loading`. A spinner in the button's text colour stands where the words were, the button keeps its size so nothing beside it moves, it takes no taps, and a screen reader hears it as busy. With Reduce Motion on, the spinner is three still dots.
+**Disabled.** A `disabled` button is faded to 40%, takes no taps and is announced as disabled.
+
+**Loading.** Pass `loading` while the button's action is under way. A spinner in the button's text colour replaces the words. The button keeps its size, so nothing beside it moves. It takes no taps, and a screen reader hears it as busy. With Reduce Motion on, the spinner is three still dots.
 
 <!-- example: button-loading -->
 
 ```tsx
+const [saving, setSaving] = useState(false);
+
+async function save() {
+  setSaving(true);
+  try { await savePlant(plant); } finally { setSaving(false); }
+}
+
 <Button label="Save plant" loading={saving} onPress={save} />
 ```
 
@@ -41,19 +66,19 @@ While its action is under way, pass `loading`. A spinner in the button's text co
 | Prop | Type | Default | Use |
 |---|---|---|---|
 | `label` | `string` | required | The words on the button. |
-| `onPress` | `() => void` | required | Called when the button is tapped. |
-| `onLongPress` | `() => void` | none | Called when the button is pressed and held. |
-| `kind` | `ButtonKind` | `'primary'` | Which of the kinds above the button is: `'primary' \| 'secondary' \| 'quiet' \| 'danger' \| 'destructive' \| 'ok' \| 'warn'`. |
+| `onPress` | `() => void` | required | Runs when the button is tapped. |
+| `onLongPress` | `() => void` | none | Runs when the button is pressed and held. |
+| `kind` | `ButtonKind` | `'primary'` | One of the kinds above: `'primary' \| 'secondary' \| 'quiet' \| 'danger' \| 'destructive' \| 'ok' \| 'warn'`. |
 | `size` | `'md' \| 'sm'` | `'md'` | `sm` is a smaller button, for a title row or the side of a card. |
-| `disabled` | `boolean` | none | Fades the button, stops taps and tells a screen reader it is disabled. Not for Save. |
+| `disabled` | `boolean` | none | Fades the button, stops taps and tells a screen reader it is disabled. Never use it on Save. |
 | `loading` | `boolean` | none | Shows a spinner in place of the words, at the same size, and stops taps. Announced as busy. |
-| `icon` | `IconName` | none | A symbol before the label, in the label's colour (18 points, or 16 on a `sm` button). Never read aloud. |
+| `icon` | `IconName` | none | A symbol before the label, in the label's colour: 18 points, or 16 on a `sm` button. Never read aloud. |
 | `accessibilityLabel` | `string` | none | What a screen reader says, when it should differ from `label`. |
 
 **Do**
-- Name it for what it does, in two or three words: "Save entry", "Add plant".
-- Keep Save enabled. If something is missing, show a `FormError` when it is tapped.
-- Use `loading` only for a wait the person can notice, such as a save sent over the network.
+- Name the button for what it does, in two or three words: "Save plant", "Add note".
+- Keep Save enabled. If something is missing when it is tapped, show a `FormError`.
+- Use `loading` only for a wait people notice, such as a save sent over the network.
 
 **Don't**
 - Disable Save until a form is complete. People cannot tell why it does nothing.
@@ -61,24 +86,28 @@ While its action is under way, pass `loading`. A spinner in the button's text co
 
 ## MoreButton
 
-A dashed, full-width row that invites more: "Add plant" under a list, "Log more" under a grid of blocks. The dashed outline says nothing is here yet, where a filled row would look like one more entry.
+A dashed, full-width row that adds one more thing: "Add plant" under a list, "Add task" under a grid of blocks. The dashed edge shows the row is not an entry. A filled row would look like one more entry.
 
 <!-- example: more-button -->
 
 ```tsx
-<MoreButton label="Add plant" onPress={add} />
-<MoreButton label="View more" icon="more" accessibilityLabel="View more notes" onPress={openAll} />
+<ListGroup>{plants.map((p) => <GroupRow key={p.id} title={p.name} onPress={() => open(p.id)} />)}</ListGroup>
+<MoreButton label="Add plant" onPress={addPlant} />
 ```
 
-The badge holds a plus when the row adds something, and three dots (`icon="more"`) when it opens a list to look at.
+Its round badge holds a plus when the row adds something. Use `icon="more"` for three dots when the row opens the rest of a list instead:
+
+```tsx
+<MoreButton label="View more" icon="more" accessibilityLabel="View more notes" onPress={openAllNotes} />
+```
 
 ### Props
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
 | `label` | `string` | required | The words on the row. |
-| `onPress` | `() => void` | required | Called when the row is tapped. |
-| `icon` | `'plus' \| 'more'` | `'plus'` | `more` draws three dots, for a row that opens a list rather than adds something. |
+| `onPress` | `() => void` | required | Runs when the row is tapped. |
+| `icon` | `'plus' \| 'more'` | `'plus'` | `more` draws three dots, for a row that opens a list rather than adds to it. |
 | `accessibilityLabel` | `string` | none | What a screen reader says, when it should say more than `label`. |
 
 **Do** put it at the end of the list or grid it adds to. **Don't** use it for a screen's main action: that is the `primary` button.
@@ -89,42 +118,50 @@ A round button that shows only a picture. Its `label` is what a screen reader sa
 
 ```tsx
 <IconButton icon="close" label="Close" onPress={close} />
+<IconButton icon="more" label="More" onPress={openActions} />
 ```
 
 <!-- example: icon-buttons -->
 
-It looks 40 points wide (`controlSize`) but its tap area reaches 8 points past each edge, so it is 56 to tap, past the 48-point minimum. A named icon is drawn at 16 points in ink; a picture of your own is drawn as given. Inside a `Block` the button switches to the surface colour so it stands out from the block.
+It is drawn 40 points wide (`controlSize`). Its tap area reaches 8 points past each edge, so it is 56 points to tap, above the 48-point minimum. A named icon is drawn at 16 points in ink. A picture of your own, such as a `Chevron`, is drawn as given. Inside a `Block`, the button takes the surface colour so it stands out from the block.
+
+Use an `IconButton` only where the picture is well known, such as close, more or edit. Anywhere else, a `Button` with words is clearer.
 
 ### Props
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
 | `icon` | `IconName \| Exclude<ReactNode, string>` | required | A name from `ICONS`, or a picture of your own such as a `Chevron`. |
-| `onPress` | `() => void` | required | Called when the button is tapped. |
+| `onPress` | `() => void` | required | Runs when the button is tapped. |
 | `label` | `string` | required | What a screen reader says: the action, such as "Close". |
 
 **Do** name the action in the `label`: "Close", "Add plant". **Don't** name the picture: "X", "Plus".
 
 ## Icon and Chevron
 
-Small pictures for actions and directions, drawn with the phone's own symbols: SF Symbols on iPhone, Material Symbols on Android and the web. They are decorative, so put the meaning in words or a label beside them. An area has its `Mark` instead.
+Small pictures for actions and directions, drawn with each phone's own symbols: SF Symbols on iPhone, Material Symbols on Android and the web. They are decoration, so put the meaning in words or a label beside them. An area uses its `Mark` instead.
 
 <!-- example: icons -->
 
 ```tsx
-<Icon name="calendar" />
+<Row gap="sm">
+  <Icon name="calendar" />
+  <Text tone="muted">Every 3 days</Text>
+</Row>
 <Chevron direction="right" />
 ```
 
-`Chevron` points `left`, `right`, `up` or `down`. On Android and the web it uses Material's `chevron_left` and `chevron_right`, and `keyboard_arrow_up` and `keyboard_arrow_down`, drawn a little larger than `size` so it matches the iPhone's. `play`, `pause` and `stop` are drawn solid from plain shapes rather than symbols, so they look the same on both phones: Android's symbol font only has thin outlines of them, which are faint inside a button. Those three are hidden from screen readers.
+`Chevron` points `left`, `right`, `up` or `down`. On Android and the web it uses Material's `chevron_left`, `chevron_right`, `keyboard_arrow_up` and `keyboard_arrow_down`, drawn a little larger than `size` so it matches the iPhone's.
+
+`play`, `pause` and `stop` are drawn solid from plain shapes, not symbols, so they look the same on both phones. Android's symbol font only has thin outlines of them, which are faint inside a button. These three are hidden from screen readers.
 
 ### Icon names
 
-`ICONS` holds one symbol per idea; `IconName` is any of its names:
+`ICONS` holds one symbol for each idea. `IconName` is any of its names:
 
 `plus`, `close`, `check` (a tick in a circle), `tick`, `minus`, `trash`, `alert`, `edit`, `search`, `settings`, `share`, `info`, `bell`, `filter`, `more`, `camera`, `photo`, `link`, `lock`, `resize`, `profile`, `calendar`, `clock`, `timeline` (the same clock), `timer` (a stopwatch), `history` (a clock turning back), `note`, `up`, `down`, `same`, `play`, `pause`, `stop`, `sun`, `undo`, `offline`, `cloudOff` and `warning`.
 
-A name that is not in `ICONS`, such as a typo or one from an older version, draws nothing, and in development logs a warning, rather than crashing the screen.
+A name that is not in `ICONS`, such as a typo or a name from an older version, draws nothing and logs a warning in development. It never crashes the screen.
 
 ### Props
 
@@ -134,7 +171,7 @@ A name that is not in `ICONS`, such as a typo or one from an older version, draw
 |---|---|---|---|
 | `name` | `IconName` | required | Which symbol to draw, by its name in `ICONS`. |
 | `size` | `number` | `18` | The width and height, in points. |
-| `tint` | `string` | none | A colour in place of the muted colour. |
+| `tint` | `string` | none | A colour to use in place of the muted colour. |
 
 **Chevron**
 
@@ -142,8 +179,8 @@ A name that is not in `ICONS`, such as a typo or one from an older version, draw
 |---|---|---|---|
 | `direction` | `'left' \| 'right' \| 'down' \| 'up'` | `'right'` | Which way the arrow points. |
 | `size` | `number` | `18` | The width and height, in points. |
-| `tint` | `string` | none | A colour in place of the subtle colour. |
+| `tint` | `string` | none | A colour to use in place of the subtle colour. |
 
-**Do** pick from `ICONS`, which holds one outlined symbol per idea that looks alike on both phones. **Don't** type a character such as "−" or "×" for an icon: Android may draw a hyphen.
+**Do** pick from `ICONS`: each is an outlined symbol that looks alike on both phones. **Don't** type a character such as "−" or "×" as an icon, because Android may draw a hyphen.
 
-To add an icon, add its SF Symbol and Material Symbol names to `ICONS` in `primitives.tsx`, check both look alike, and add it to the docs example.
+To add an icon, add its SF Symbol and Material Symbol names to `ICONS` in `primitives.tsx`. Check that both look alike, and add the icon to the docs example.

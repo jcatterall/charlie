@@ -1,32 +1,44 @@
 # Choices
 
-Pick the control by how many options there are and whether they show at once.
+These components let a person pick from options. Choose one by how many options there are and how much each one matters.
 
-| Need | Component |
-|---|---|
-| Two to four views of one thing | `Segmented` |
-| A few short options, one or several | `Chip` in a `ChipGroup` |
-| The one choice that matters on a form, made large | `Tile` with `selected` |
-| One from a longer list | `ChoiceList` |
-| A setting that is on or off | `SwitchRow` |
-| A question with consequences | `ChoiceSheet` (see [Pages and sheets](pages-and-sheets.md)) |
+| Need | Component | Example |
+|---|---|---|
+| Two to four views of one thing | `Segmented` | Week or Month on a chart |
+| A few short options, one or several | `Chip` in a `ChipGroup` | Pot size: Small, Medium, Large |
+| The one choice that matters on a form, made large | `Tile` with `selected` | Seed or Plant, at the top of a sowing form |
+| One from a longer list, or options that need a second line | `ChoiceList` | Export as Spreadsheet or Archive |
+| A setting that is on or off | `SwitchRow` | Reminders |
+| A question with consequences | `ChoiceSheet` (see [Pages and sheets](pages-and-sheets.md)) | Change this task, or this and later ones? |
 
 ## Chip and ChipGroup
+
+A chip is a short option that can be chosen. Use chips for a few options with short names, such as sizes or tags. When options need a second line, use a `ChoiceList`.
 
 <!-- example: chips -->
 
 ```tsx
-<ChipGroup>
-  <Chip label="Indoor" selected={place === 'in'} onPress={() => setPlace('in')} />
-  <Chip label="Outdoor" selected={place === 'out'} onPress={() => setPlace('out')} />
-</ChipGroup>
+const [place, setPlace] = useState<'in' | 'out'>('in');
+
+<Section title="Where it grows">
+  <ChipGroup>
+    <Chip label="Indoor" selected={place === 'in'} onPress={() => setPlace('in')} />
+    <Chip label="Outdoor" selected={place === 'out'} onPress={() => setPlace('out')} />
+  </ChipGroup>
+</Section>
 ```
 
-A chosen chip takes the one chosen look (`useChosen`, below). On a page it is filled in `primary` with `onPrimary` words. On a `Screen` with an `area`, it fills with that area's colour, outlined in ink and set bolder, so the choice never depends on colour alone. A chip that is not chosen is the surface colour with an `outline` edge, 3:1 on a card. A screen reader hears whether it is selected; on the web it is a toggle button (`aria-pressed`). A chip is drawn 40 points high and its tap area reaches 4 points above and below, so it is 48 to tap.
+**How a chosen chip looks.** It takes the one chosen look (`useChosen`, below):
 
-`ChipGroup` wraps its chips onto more rows, 8 points apart. `ChipGroup scroll` keeps chips on one row that scrolls sideways and runs to the screen's edges, so a chip cut off at the edge shows there are more; the row is as tall as a chip's tap area, so its edge cuts no touch off.
+- On a page, it is filled in `primary` with `onPrimary` words.
+- On a `Screen` with an `area`, it is filled with the area's colour, outlined in ink and set bolder. So the choice never depends on colour alone.
+- A chip that is not chosen is the surface colour with an `outline` edge, 3:1 on a card.
 
-Give `accessibilityLabel` when a chip's word is ambiguous out of context, such as "Large" in two rows of sizes: `<Chip label="Large" accessibilityLabel="Pot, large" … />`. Without it, a screen reader reads the chip's word.
+**Accessibility.** A screen reader hears whether a chip is selected. On the web it is a toggle button (`aria-pressed`). A chip is drawn 40 points high, and its tap area reaches 4 points above and below, so it is 48 points to tap.
+
+**Wrapping or scrolling.** `ChipGroup` wraps its chips onto more rows, 8 points apart. `ChipGroup scroll` keeps them on one row that scrolls sideways and runs to the screen's edges. A chip cut off at the edge shows there are more. The row is as tall as a chip's tap area, so its edge cuts off no part of a tap area.
+
+**A spoken name.** Give `accessibilityLabel` when a chip's word is unclear on its own, such as "Large" in two rows of sizes: `<Chip label="Large" accessibilityLabel="Pot, large" … />`. Without it, a screen reader reads the chip's word.
 
 <!-- example: chips-spoken-name -->
 
@@ -38,8 +50,8 @@ Give `accessibilityLabel` when a chip's word is ambiguous out of context, such a
 |---|---|---|---|
 | `label` | `string` | required | The words on the chip. |
 | `selected` | `boolean` | none | Shows the chip as chosen: filled and outlined. |
-| `onPress` | `() => void` | required | Called when the chip is tapped. |
-| `accessibilityLabel` | `string` | none | Names a chip whose word alone is ambiguous, such as "Large" in two rows of chips. |
+| `onPress` | `() => void` | required | Runs when the chip is tapped. |
+| `accessibilityLabel` | `string` | none | Names a chip whose word is unclear on its own, such as "Large" in two rows of chips. |
 
 **ChipGroup**
 
@@ -54,7 +66,7 @@ Give `accessibilityLabel` when a chip's word is ambiguous out of context, such a
 
 ## useChosen
 
-The one look of a chosen chip, segment or weekday, for a control of your own that marks a choice. `Chip` and `Segmented` use it, so a control built with it matches them.
+A hook that returns the colours of a chosen chip, segment or weekday. Use it to draw a control of your own that marks a choice. `Chip` and `Segmented` use it, so your control will match them.
 
 <!-- example: use-chosen -->
 
@@ -71,7 +83,7 @@ function Day({ label, on, onPress }: { label: string; on: boolean; onPress: () =
 }
 ```
 
-It returns four things:
+It returns four fields:
 
 | Field | Type | On a page | On a `Screen` with an `area` |
 |---|---|---|---|
@@ -84,13 +96,20 @@ It returns four things:
 
 ## Segmented
 
+Two to four views of the same thing, side by side, such as a chart by week or by month. Use it to change what a page shows, not to fill in a form; in a form, use chips.
+
 <!-- example: segmented -->
 
 ```tsx
+const [range, setRange] = useState<'week' | 'month'>('week');
+
 <Segmented options={[['week', 'Week'], ['month', 'Month']]} value={range} onChange={setRange} />
+<BarChart area="water" bars={range === 'week' ? weekBars : monthBars} />
 ```
 
-The chosen segment takes the same look as a chosen chip (`useChosen`), and a bold label; the others have muted labels. On a `Screen` with an `area` the chosen segment fills with that area's colour and an ink outline. The track is announced as a tab list, and each segment as a tab that says whether it is selected. Each segment is drawn 40 points high and tapped across the track's full 48. At the largest text sizes the segments stack, each 48 points high, so no label breaks mid-word.
+The chosen segment takes the same look as a chosen chip (`useChosen`) and a bold label. The others have muted labels. On a `Screen` with an `area`, the chosen segment is filled with the area's colour and outlined in ink.
+
+A screen reader hears the track as a tab list, and each segment as a tab that says whether it is selected. Each segment is drawn 40 points high and can be tapped across the track's full 48. At the largest text sizes the segments stack, each 48 points high, so no label breaks mid-word.
 
 <!-- example: segmented-area -->
 
@@ -100,15 +119,21 @@ The chosen segment takes the same look as a chosen chip (`useChosen`), and a bol
 |---|---|---|---|
 | `options` | `[T, string][]` | required | Each option as a pair: its value, then the label shown. |
 | `value` | `T` | required | The chosen option's value. |
-| `onChange` | `(v: T) => void` | required | Called with the value of the option that was tapped. |
+| `onChange` | `(v: T) => void` | required | Runs with the value of the option that was tapped. |
 
-`T` is any string type, so `value` and `onChange` are checked against the options.
+`T` is any string type, so TypeScript checks `value` and `onChange` against the options.
 
-**Do** use it for two to four views of one thing. **Don't** use it for a longer list: that is a `ChoiceList`.
+**Do** use it for two to four views of one thing. **Don't** use it for a longer list: use a `ChoiceList`.
 
 ## Tile
 
-A large tile. A tile that acts straight away is filled with its area's block colour. Used as a choice (`selected` given), it is plain with an `outline` edge until chosen, then filled with its area's colour, outlined in ink and ticked, and a screen reader hears whether it is selected. Without `area` the tile is the surface colour. A screen reader reads its title and second line ("Morning, 06:00").
+A large tile to tap. Use tiles for the one choice that matters most on a form, such as Seed or Plant at the top of a sowing form. A tile can also act straight away, as a large button.
+
+- **A tile that acts straight away** is filled with its area's block colour.
+- **A tile that is one of a choice** (`selected` is given) is plain with an `outline` edge until chosen. Then it is filled with its area's colour, outlined in ink and ticked. A screen reader hears whether it is selected.
+- **Without `area`**, the tile is the surface colour.
+
+A screen reader reads its title, then its second line: "Morning, 06:00".
 
 <!-- example: tiles -->
 
@@ -119,7 +144,7 @@ A large tile. A tile that acts straight away is filled with its area's block col
 </Row>
 ```
 
-With `image`, a square photo fills the tile's top and the title sits under it, for a grid of things chosen by sight. The chosen tile keeps its ink outline, and its tick sits on a round patch so it reads over any photo. Pass `null` for a tile with no photo yet: it keeps the photo's space, filled quietly, so the tiles of a grid stay the same size. The same fill shows while a photo loads.
+**With a photo.** Give `image` to choose things by sight. A square photo fills the tile's top, and the title sits under it. The chosen tile keeps its ink outline, and its tick sits on a round patch so it shows over any photo. Pass `null` for a tile with no photo yet: it keeps the photo's space, filled with a quiet colour, so every tile in a grid stays the same size. The same fill shows while a photo loads.
 
 <!-- example: tiles-photo -->
 
@@ -135,34 +160,41 @@ With `image`, a square photo fills the tile's top and the title sits under it, f
 | Prop | Type | Default | Use |
 |---|---|---|---|
 | `title` | `string` | required | The tile's words. A screen reader says the title, then the subtitle. |
-| `onPress` | `() => void` | required | Called when the tile is tapped. |
+| `onPress` | `() => void` | required | Runs when the tile is tapped. |
 | `subtitle` | `string` | none | A muted line under the title. |
-| `area` | `Area` | none | Fills the tile with that area's block colour. Without it the tile takes the surface colour. |
-| `height` | `number` | `104` | The least height, in points. |
+| `area` | `Area` | none | Fills the tile with the area's block colour. Without it, the tile is the surface colour. |
+| `height` | `number` | `104` | The smallest height, in points. |
 | `center` | `boolean` | none | Centres the title and subtitle. |
-| `fill` | `boolean` | none | Shares a row's width equally with sibling tiles. |
+| `fill` | `boolean` | none | Shares a row's width equally with the tiles beside it. |
 | `selected` | `boolean` | none | Makes the tile one of a choice: plain until chosen, then filled, outlined in ink and ticked. |
-| `image` | `ImageSourcePropType \| null` | none | A square photo across the tile's top, with the title under it. `null` keeps its space as a placeholder. |
+| `image` | `ImageSourcePropType \| null` | none | A square photo across the tile's top, with the title under it. `null` keeps its space empty. |
 
-**Do** pass `selected` to every tile of a choice, true or false, so each is announced as chosen or not. **Don't** pass it to a tile that acts straight away.
+**Do** pass `selected` to every tile of a choice, `true` or `false`, so each is announced as chosen or not. **Don't** pass it to a tile that acts straight away.
 
 ## ChoiceList
 
-One choice from a short list, as rows of one `ListGroup`. Each row is a radio that says whether it is checked, at least 52 points high, and the chosen row's label is bold. The empty ring is the `outline` colour, 3:1 on a card; the chosen ring is a thick ink ring. An option's third item is a muted line under its label. A row has no spoken name of its own, so a screen reader reads its label and its line.
+One choice from a list, as the rows of one `ListGroup`. Use it when there are too many options for chips, or when each option needs a second line.
+
+Each row is a radio button that says whether it is checked. Rows are at least 52 points high, and the chosen row's label is bold. The empty ring is the `outline` colour, 3:1 on a card. The chosen ring is a thick ink ring.
+
+An option's third item is a muted line under its label. A row has no spoken name of its own, so a screen reader reads its label and then its line.
 
 <!-- example: choice-list -->
 
 ```tsx
-<ChoiceList options={[['csv', 'Spreadsheet'], ['zip', 'Archive', 'Photos included']]} value={format} onChange={setFormat} />
+const [format, setFormat] = useState<'csv' | 'zip'>('csv');
+
+<ChoiceList value={format} onChange={setFormat}
+  options={[['csv', 'Spreadsheet'], ['zip', 'Archive', 'Photos included']]} />
 ```
 
-`mark="tick"` is for rows whose second line is a status, such as "Done 08:53": no row has a circle, and the chosen row is filled and ticked at its end, because an empty circle beside "Done" reads as a thing not yet done.
+**Ticks for a status.** Use `mark="tick"` when each row's second line is a status, such as "Done 08:53". No row has a circle, and the chosen row is filled and ticked at its end. An empty circle beside "Done" would read as a thing not yet done.
 
 <!-- example: choice-list-tick -->
 
 ```tsx
-<ChoiceList mark="tick" value={who} onChange={setWho}
-  options={[['sam', 'Sam', 'Done 08:53'], ['alex', 'Alex', 'Not yet']]} />
+<ChoiceList mark="tick" value={bed} onChange={setBed}
+  options={[['front', 'Front bed', 'Watered 08:53'], ['back', 'Back bed', 'Not yet']]} />
 ```
 
 ### Props
@@ -171,26 +203,33 @@ One choice from a short list, as rows of one `ListGroup`. Each row is a radio th
 |---|---|---|---|
 | `options` | `[T, string, string?][]` | required | Each option: its value, the label shown, and an optional muted line under the label. |
 | `value` | `T` | required | The chosen option's value. |
-| `onChange` | `(v: T) => void` | required | Called with the value of the option that was tapped. |
-| `mark` | `'ring' \| 'tick'` | `'ring'` | `tick` for rows whose second line is a status: the chosen row is filled and ticked, with no circles. |
+| `onChange` | `(v: T) => void` | required | Runs with the value of the option that was tapped. |
+| `mark` | `'ring' \| 'tick'` | `'ring'` | `tick` for rows whose second line is a status: the chosen row is filled and ticked, and no row has a circle. |
 
-`T` is any string type, so `value` and `onChange` are checked against the options.
+`T` is any string type, so TypeScript checks `value` and `onChange` against the options.
 
-**Do** use it for one choice from a list too long for chips. **Don't** use it for a setting that is on or off: that is a `SwitchRow`.
+**Do** use it for one choice from a list too long for chips. **Don't** use it for a setting that is on or off: use a `SwitchRow`.
 
 ## SwitchRow
 
-A setting that is on or off, as one filled row on its own: its name on the left and a switch on the right. It is not a row of a `ListGroup`; put it straight in the page, and take it out of any `ListGroup` it sat in before 0.3.0. The whole row toggles it, and a screen reader hears one switch with its label and state, and `detail` as the hint. The row is at least 52 points high.
+A setting that is on or off, as one filled row: its name on the left and a switch on the right. A tap anywhere on the row flips it. Use it for settings that act at once, such as reminders.
 
 <!-- example: switch-row -->
 
 ```tsx
-<SwitchRow label="Reminders" detail="At 08:00" value={on} onChange={setOn} />
+<Stack>
+  <SwitchRow label="Reminders" detail="At 08:00" value={reminders} onChange={setReminders} />
+  <SwitchRow label="Frost warnings" value={frost} onChange={setFrost} />
+</Stack>
 ```
 
-The switch is drawn by charlie, the same on both phones, rather than the phone's own. Off is a pale track with an `outline` edge and the knob at the left; on is a `primary` track with the knob at the right. So on and off differ by fill and by side, never by a faint colour alone. The knob moves at once, with no slide, so there is nothing to turn off for Reduce Motion. A `disabled` row is faded to 40%, takes no taps and is announced as disabled.
+**It is not a `ListGroup` row.** Put it straight on the page, and stack several with `Stack`. Before 0.3.0 it sat inside a `ListGroup`; take it out of one when upgrading.
 
-`switchLook(color, value)` gives the colours the switch is drawn in, `{ track, edge, knob, knobEdge, side }`, from a palette (`useColors()`) and the state. `side` is `'flex-start'` off and `'flex-end'` on. Use it to draw a matching switch of your own, or to check the colours in a test.
+**Accessibility.** A screen reader hears one switch with its label and state, and `detail` as the hint. The row is at least 52 points high. A `disabled` row is faded to 40%, takes no taps and is announced as disabled.
+
+**How the switch looks.** Charlie draws the switch itself, so it is the same on both phones. Off is a pale track with an `outline` edge and the knob at the left. On is a `primary` track with the knob at the right. So on and off differ by fill and by side, never by a faint colour alone. The knob moves at once with no slide, so there is nothing to change for Reduce Motion.
+
+**Your own switch.** `switchLook(color, value)` returns the switch's colours, `{ track, edge, knob, knobEdge, side }`, from a palette (`useColors()`) and the state. `side` is `'flex-start'` when off and `'flex-end'` when on. Use it to draw a matching switch, or to check the colours in a test.
 
 ### Props
 
@@ -198,8 +237,8 @@ The switch is drawn by charlie, the same on both phones, rather than the phone's
 |---|---|---|---|
 | `label` | `string` | required | The setting's name. |
 | `value` | `boolean` | required | Whether the setting is on. |
-| `onChange` | `(v: boolean) => void` | required | Called with the new state when the row or the switch is tapped. |
+| `onChange` | `(v: boolean) => void` | required | Runs with the new state when the row or the switch is tapped. |
 | `detail` | `string` | none | A muted line under the label, read by a screen reader as the hint. |
 | `disabled` | `boolean` | none | Dims the row and stops taps. |
 
-**Do** make a switch act at once. **Don't** use one inside a form that needs Save; use a chip or a `ChoiceList` there. **Don't** put a `SwitchRow` in a `ListGroup`: it is a filled row of its own.
+**Do** make a switch act at once. **Don't** use one in a form that has a Save button; use a chip or a `ChoiceList` there. **Don't** put a `SwitchRow` in a `ListGroup`.
