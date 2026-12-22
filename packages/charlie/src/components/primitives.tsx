@@ -148,7 +148,7 @@ export function Button({ label, onPress, onLongPress, kind = 'primary', size = '
       }, pressed]}>
       {/* The icon and words stay in place, unseen, so the button keeps its width while the spinner stands in for them. */}
       {icon ? (loading ? <View style={{ opacity: 0 }}><Icon name={icon} size={small ? 16 : 18} tint={fg} /></View> : <Icon name={icon} size={small ? 16 : 18} tint={fg} />) : null}
-      <Text variant={small ? 'secondary' : 'bodyStrong'} weight="700" style={loading ? { color: fg, opacity: 0 } : { color: fg }}>{label}</Text>
+      <Text variant={small ? 'secondary' : 'bodyStrong'} weight="700" align="center" style={[{ color: fg, flexShrink: 1 }, loading && { opacity: 0 }]}>{label}</Text>
       {loading ? (
         <View testID="button-spinner" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
           style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' }}>
@@ -457,7 +457,8 @@ export function Stepper({ label, value, unit, onMinus, onPlus, ...names }: { lab
     // A track with a round button at each end, so the figure between them reads as the thing being changed.
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: space.sm, backgroundColor: look ? look.wash : color.fill, borderRadius: radius.pill }}>
       <StepperEnd icon="minus" onPress={() => { stepped(); onMinus(); }} label={stepNames(label, names).less} />
-      <Text variant="number" accessibilityLabel={said}>{value}{unit ? <Text variant="secondary" tone="muted"> {unit}</Text> : null}</Text>
+      {/* The unit has its own spacing: the figure's tight tracking would run its small letters together. */}
+      <Text variant="number" accessibilityLabel={said}>{value}{unit ? <Text variant="secondary" tone="muted" style={{ letterSpacing: 0 }}> {unit}</Text> : null}</Text>
       <StepperEnd icon="plus" onPress={() => { stepped(); onPlus(); }} label={stepNames(label, names).more} />
     </View>
   );

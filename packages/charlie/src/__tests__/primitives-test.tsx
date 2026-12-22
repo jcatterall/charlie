@@ -615,3 +615,11 @@ describe('Disclosure', () => {
     expect(screen.getByText('Shown')).toBeTruthy();
   });
 });
+
+describe('Text details', () => {
+  it('centres a button\'s label that wraps, and gives a unit its own spacing beside a large figure', async () => {
+    await render(<><Button label="Save and add another" onPress={() => {}} /><Stepper label="Water" value="120" unit="ml" onMinus={() => {}} onPlus={() => {}} /></>);
+    expect(styleOf(screen.getByText('Save and add another'))).toMatchObject({ textAlign: 'center' });
+    expect(styleOf(screen.getByText(/^\s*ml$/))).toMatchObject({ letterSpacing: 0 });
+  });
+});

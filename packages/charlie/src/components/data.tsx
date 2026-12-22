@@ -50,7 +50,7 @@ export function FigureCard({ title, value, unit, comparison, direction, area, so
   const main = (
     <View style={{ flex: stacked ? undefined : 1, gap: space.xs }}>
       {area ? <BlockTitle area={area} title={title} /> : <Text variant="section" tone="muted">{title}</Text>}
-      <Text variant={size === 'lg' ? 'number' : 'heading'}>{value}{unit ? <Text variant="section" tone="muted"> {unit}</Text> : null}</Text>
+      <Text variant={size === 'lg' ? 'number' : 'heading'}>{value}{unit ? <Text variant="section" tone="muted" style={{ letterSpacing: 0 }}> {unit}</Text> : null}</Text>
       {comparison ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
           {direction ? <Icon name={direction} size={14} tint={area ? color.onBlockMuted : color.muted} /> : null}
