@@ -1,5 +1,5 @@
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, Keyboard, Platform } from 'react-native';
 import { GestureHandlerRootView, State } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -224,5 +224,27 @@ describe('ToastProvider', () => {
     expect(screen.getByText('Entry saved')).toBeTruthy();
     await act(async () => { jest.advanceTimersByTime(1001); });
     expect(screen.queryByText('Entry saved')).toBeNull();
+  });
+
+  // A question that closes gives the keyboard back to the field behind it, after the toast has come up.
+  it.each([
+    ['ios', 'keyboardWillShow', 'keyboardWillHide', 0],
+    ['android', 'keyboardDidShow', 'keyboardDidHide', 34],
+  ] as const)('on %s rests just above an open keyboard, and goes back down with it', async (os, shown, hidden, bar) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    const heard: Record<string, (e: unknown) => void> = {};
+    jest.spyOn(Keyboard, 'addListener').mockImplementation(((name: string, f: (e: unknown) => void) => { heard[name] = f; return { remove: () => {} }; }) as never);
+    await mount();
+    await act(async () => show({ message: 'Basil removed', undo: () => {} }));
+    const bottom = () => {
+      let node = screen.getByText('Basil removed') as { props: { style?: unknown }; parent: unknown } | null;
+      while (node && styleOf(node as never).bottom === undefined) node = node.parent as typeof node;
+      return styleOf(node as never).bottom;
+    };
+    expect(bottom()).toBe(34 + 72);
+    await act(async () => heard[shown]!({ endCoordinates: { height: 300 } }));
+    expect(bottom()).toBe(300 + bar + 8);
+    await act(async () => heard[hidden]!({}));
+    expect(bottom()).toBe(34 + 72);
   });
 });

@@ -39,6 +39,7 @@ async function water(plant: Plant) {
 
 **Placing and pausing.**
 - `offset` on `ToastProvider` lifts toasts above a tab bar.
+- While the keyboard is open, a toast rests just above it.
 - `held` pauses a toast's time while something covers it, such as a sheet. When `held` turns false, the time starts again from full.
 
 **Swiping away.** A toast can be swiped down or to either side, never up. It follows the finger. It leaves when dragged past a third of its width or 40 points down, or when flicked; a shorter drag springs back. A swipe starts only after 10 points of movement, so a tap on a button stays a tap, and a swipe never presses a button. Swiping needs the `GestureHandlerRootView` from [Getting started](../getting-started.md); `ToastProvider` does not add one.
@@ -54,6 +55,7 @@ async function water(plant: Plant) {
 
 **Building your own provider.** `ToastProvider` is made from these parts:
 - `ToastBar` is the bar on its own. Give it `onDismiss` to make it swipeable.
+- `useKeyboardHeight()` returns how much of the foot of the screen the open keyboard covers, or 0. Rest the bar above it.
 - `useLife(id, lifeMs, held, onEnd)` is the timer. It calls `onEnd` once `lifeMs` has passed for the item named by `id`. It pauses while `held` is true and starts again from full when let go. A new `id` starts a new timer.
 - `useScreenReader()` returns `true` while VoiceOver or TalkBack is on, and updates when either is turned on or off.
 

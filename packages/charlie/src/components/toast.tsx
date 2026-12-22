@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { mix, pressFade, SETTLE, space, touch, useColors, type Area, type Shape, useTheme } from '../theme';
 import { spokenActions } from './Block';
+import { useKeyboardHeight } from './keyboard';
 import { MarkBadge } from './Mark';
 import { Text } from './primitives';
 
@@ -196,7 +197,8 @@ export function useToast() {
 
 /**
  * Shows one toast at a time above the bottom of the screen. This is the app's replacement for "Are you sure?": everyday
- * actions happen at once and the toast offers Undo. `offset` lifts it clear of a tab bar. A toast can be swiped away.
+ * actions happen at once and the toast offers Undo. `offset` lifts it clear of a tab bar, and it rests above an open keyboard.
+ * A toast can be swiped away.
  * It stays `lifeMs`, or longer where the phone's own setting asks for more time (Android's "Time to take action"). Its time
  * only runs while it can be used: not while `held`, as under a sheet that covers it, and, with a screen reader on, a toast
  * with a button stays until it is used, dismissed or replaced, because finding it and its Undo takes longer than any fixed time.
@@ -207,6 +209,8 @@ export function ToastProvider({ children, offset = 72, lifeMs = TOAST_LIFE_MS, h
   held?: boolean;
 }) {
   const insets = useSafeAreaInsets();
+  const keyboard = useKeyboardHeight();
+  const bottom = Math.max(insets.bottom + offset, keyboard ? keyboard + space.sm : 0);
   const [toast, setToast] = useState<Shown | null>(null);
   const [life, setLife] = useState(lifeMs);
   const count = useRef(0);
@@ -235,7 +239,7 @@ export function ToastProvider({ children, offset = 72, lifeMs = TOAST_LIFE_MS, h
       {children}
       {toast ? (
         <ToastBar key={toast.key} message={toast.message} detail={toast.detail} area={toast.area} shape={toast.shape} lifeMs={waiting ? undefined : life}
-          actions={actions} bottom={insets.bottom + offset} onDismiss={() => setToast(null)} />
+          actions={actions} bottom={bottom} onDismiss={() => setToast(null)} />
       ) : null}
     </ToastContext.Provider>
   );

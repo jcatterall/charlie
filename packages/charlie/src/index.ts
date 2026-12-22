@@ -2,6 +2,7 @@ export * from './theme';
 export * from './components/Mark';
 export * from './components/primitives';
 export * from './components/announce';
+export * from './components/keyboard';
 export * from './components/lists';
 export * from './components/Block';
 export * from './components/layout';
