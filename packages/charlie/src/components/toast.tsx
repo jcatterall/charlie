@@ -89,7 +89,8 @@ export function ToastBar({ message, detail, area, shape, actions, bottom, lifeMs
   useEffect(() => {
     // Android's live region does not speak a view as it first appears, and iPhone has none, so the bar is announced on both.
     // Queued, so it waits for what the screen reader is already saying as a sheet closes.
-    AccessibilityInfo.announceForAccessibilityWithOptions(`${message}.${canUndo ? ' Undo available' : ''}`, { queue: true });
+    // react-native-web has no such function.
+    AccessibilityInfo.announceForAccessibilityWithOptions?.(`${message}.${canUndo ? ' Undo available' : ''}`, { queue: true });
   }, [message, canUndo]);
   const drain = useAnimatedStyle(() => ({ transform: [{ scaleX: left.get() }] }));
   const x = useSharedValue(0);
@@ -222,7 +223,8 @@ export function ToastProvider({ children, offset = 72, lifeMs = TOAST_LIFE_MS, h
     const key = ++count.current;
     setToast({ ...t, key });
     // Never shorter than the app's own time; a phone with no such setting, iPhone included, gives the same time back.
-    AccessibilityInfo.getRecommendedTimeoutMillis(lifeMs).then((ms) => setLife(Math.max(lifeMs, ms))).catch(() => setLife(lifeMs));
+    // react-native-web has no such function.
+    AccessibilityInfo.getRecommendedTimeoutMillis?.(lifeMs).then((ms) => setLife(Math.max(lifeMs, ms))).catch(() => setLife(lifeMs));
   }, [lifeMs]);
 
   // The place a toast has just left still takes taps for a moment, so none reaches what was under it.

@@ -36,6 +36,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `BlockGrid`: at 1.6 times the text size every card takes a full row, as other side-by-side things do. Half a row was too narrow for a figure.
 - `BlockCard`: its pill is offered as a screen-reader action on the card, since VoiceOver cannot reach a button inside a button. A double tap on the pill no longer presses the one that takes its place, such as Stop after Start.
 - `BlockGrid`: holding a `BlockCard` with a still finger starts editing. It opened the card.
+- On the web, a toast no longer blanks the whole page, and `SheetHeader` no longer logs an error as it opens. react-native-web lacks three of the accessibility functions they called.
 
 ## [0.4.0] - 2026-12-22
 

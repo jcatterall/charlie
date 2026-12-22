@@ -273,4 +273,18 @@ describe('ToastProvider', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
     expect(undo).toHaveBeenCalledTimes(1);
   });
+
+  it('shows, counts down and goes on the web, whose AccessibilityInfo cannot queue words or say how long to wait', async () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    const lacks = ['announceForAccessibilityWithOptions', 'getRecommendedTimeoutMillis'] as const;
+    const had = lacks.map((name) => AccessibilityInfo[name]);
+    for (const name of lacks) Object.assign(AccessibilityInfo, { [name]: undefined });
+    await mount();
+    await act(async () => show({ message: 'Basil watered' }));
+    const shown = screen.queryByText('Basil watered');
+    await wait(9000);
+    lacks.forEach((name, i) => Object.assign(AccessibilityInfo, { [name]: had[i] }));
+    expect(shown).toBeTruthy();
+    expect(screen.queryByText('Basil watered')).toBeNull();
+  });
 });

@@ -149,7 +149,7 @@ export function useSpokenTitle(open = true): RefObject<ComponentRef<typeof RNTex
   useEffect(() => {
     if (!open) return;
     // After the sheet has slid in: a title still moving is not yet where the focus ring would be drawn.
-    const timer = setTimeout(() => { if (title.current) AccessibilityInfo.sendAccessibilityEvent(title.current, 'focus'); }, SPOKEN_TITLE_MS);
+    const timer = setTimeout(() => { if (title.current) AccessibilityInfo.sendAccessibilityEvent?.(title.current, 'focus'); }, SPOKEN_TITLE_MS);
     return () => clearTimeout(timer);
   }, [open]);
   return title;
