@@ -5,6 +5,7 @@ export * from './components/announce';
 export * from './components/keyboard';
 export * from './components/press';
 export * from './components/Reveal';
+export * from './components/Breathing';
 export * from './components/taps';
 export * from './components/lists';
 export * from './components/Block';

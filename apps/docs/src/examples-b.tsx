@@ -1,5 +1,5 @@
 import {
-  BackButton, Button, Card, ChoiceSheet, EmptyState, Fact, FactRow, GroupRow, Header, IconButton, ListGroup, ListRow, Mark, NoteRow, Pager, Section, SheetHeader, Spinner, Stack,
+  BackButton, Breathing, Button, Card, ChoiceSheet, EmptyState, Fact, FactRow, GroupRow, Header, IconButton, ListGroup, ListRow, Mark, NoteRow, Pager, Section, SheetHeader, Spinner, Stack,
   space, Text, ToastBar, useConfirm, useToast, WarningBanner,
 } from '@jcatterall/charlie';
 import { useState, type ComponentType } from 'react';
@@ -115,6 +115,17 @@ function GroupRowRemove() {
   ) : <Button label="Put the plants back" size="sm" kind="secondary" onPress={() => setPlants(['Basil', 'Fern', 'Mint'])} />;
 }
 
+function BreathingExample() {
+  const [on, setOn] = useState(true);
+  return (
+    <View style={{ alignItems: 'center', gap: space.lg }}>
+      <Breathing on={on}><Mark area="milk" size={64} /></Breathing>
+      <Text>{on ? 'Watering, since 09:10' : 'Not watering'}</Text>
+      <Button label={on ? 'Stop' : 'Start'} size="sm" kind="secondary" onPress={() => setOn(!on)} />
+    </View>
+  );
+}
+
 function Facts() {
   return (
     <Stack>
@@ -178,6 +189,7 @@ export const examplesB: Record<string, ComponentType> = {
   'list-row': ListRowExample,
   'group-row-remove': GroupRowRemove,
   'note-rows': NoteRows,
+  breathing: BreathingExample,
   facts: Facts,
   spinner: SpinnerExample,
   'empty-state-play': EmptyStatePlay,

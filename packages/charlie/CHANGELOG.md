@@ -17,6 +17,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `usePress()` and `AnimatedPressable`: the shared answer to a finger, for a control of your own.
 - `Reveal open`: content that fades in when a choice brings it, for the parts of a form that come and go. `FormError` and `Disclosure` use it.
 - `ListGroup glide`: rows slide as others come and go. It is on by itself when a row has `onRemove`.
+- `Breathing on`: a picture that swells a little and falls back while something is being timed.
 
 ### Changed
 

@@ -35,6 +35,7 @@ In charlie, motion only shows that something happened. Nothing moves for decorat
 | Disclosure, FormError and `Reveal` | What appears fades in, in 180 ms; it goes at once | It is there at once |
 | Meter | The bar moves to its new length in 180 ms | Drawn at its new length at once |
 | Spinner | Turns | Three still dots of the same size |
+| Breathing | Swells and falls, 1.8 seconds each way, while something is timed; eases to rest in 400 ms | Still |
 | Screen and the keyboard | The page eases up with the keyboard on iPhone, and a focused field scrolls into view | The page moves at once; the field is shown with no scroll animation |
 | BlockGrid | A lifted card follows the finger and the others slide aside | The card still follows the finger; the others move with no slide (Reanimated's own Reduce Motion handling) |
 
@@ -49,7 +50,7 @@ Charts, timelines and figure cards do not animate. People look at them often, so
 - Pair every haptic with a change on screen.
 
 **Don't**
-- Bounce, shake, pulse to draw attention, or loop anything but a loading placeholder.
+- Bounce, shake, pulse to draw attention, or loop anything but a loading placeholder, a `Spinner`, or the picture of something being timed (`Breathing`).
 - Animate a list each time it is opened, or count a figure up from zero.
 - Make anyone wait for an animation before they can tap.
 - Hide content at opacity 0 until an animation runs: with Reduce Motion on it would never appear.
@@ -72,10 +73,29 @@ return <AnimatedPressable {...press} style={[look, style]} onPress={water}>{chil
 `Reveal` fades in what a choice brings, such as the amounts once a kind is picked:
 
 ```tsx
-<Reveal open={kind === 'feed'}><AmountChips /></Reveal>
+<Reveal open={kind === 'water'}><AmountChips /></Reveal>
 ```
 
 It never animates its height. A sheet already grows to fit what is in it, and two movements at once would fight. It goes at once, as what is below takes its place straight away.
+
+## Something being timed
+
+`Breathing` swells its picture a little and lets it back while a timer runs, so a glance tells that it does:
+
+<!-- example: breathing -->
+
+```tsx
+<Breathing on={running}><Mark area="water" size={64} /></Breathing>
+```
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `on` | `boolean` | required | Whether something is being timed. When it turns false the picture eases back to rest. |
+| `swell` | `number` | `0.04` | How much it grows: 0.04 is 4%. |
+| `tip` | `number` | `0` | How many degrees it turns as it grows. |
+| `children` | `ReactNode` | required | The picture. |
+
+It never moves with Reduce Motion on, so show the running time in words as well. Use it on one thing on a page.
 
 ## Writing an animated component
 
