@@ -19,6 +19,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `ListGroup glide`: rows slide as others come and go. It is on by itself when a row has `onRemove`.
 - `Breathing on`: a picture that swells a little and falls back while something is being timed.
 - `Highlight on`: scrolls the page to a thing just added and outlines it for two seconds.
+- `useStillRows(sorted)`: keeps the rows of a list that a tap sorts again where they are until the tapping stops.
 
 ### Changed
 

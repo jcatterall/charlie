@@ -8,6 +8,7 @@ export * from './components/Reveal';
 export * from './components/Breathing';
 export * from './components/taps';
 export * from './components/lists';
+export * from './components/stillRows';
 export * from './components/Block';
 export * from './components/layout';
 export * from './components/sheets';

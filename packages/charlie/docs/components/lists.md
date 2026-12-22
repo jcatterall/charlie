@@ -25,6 +25,30 @@ When a row is removed it fades, and the rows under it slide up into its place. A
 | `children` | `ReactNode` | required | The rows. A thin line is drawn above every row but the first. |
 | `glide` | `boolean` | on when a row has `onRemove` | Whether rows slide as others come and go. |
 
+## useStillRows
+
+A tap that sorts a list again, such as "Done" moving a task to the end, puts another row under the finger. A second tap then lands on the wrong one. `useStillRows` keeps the rows still while someone is tapping them.
+
+```tsx
+const { rows, hold, settled } = useStillRows(sortedIds);
+
+<ListGroup glide>
+  {rows.map((id) => (
+    <GroupRow key={id} title={tasks[id].name} onPress={() => { if (!settled(id)) return; hold(); finish(id); }} />
+  ))}
+</ListGroup>
+```
+
+- **`rows`** are the ids to draw, in order.
+- **`hold()`** keeps every row in its place until a second has passed with no further tap.
+- **`settled(id)`** is false for a moment after that row has moved, for whatever reason. Ignore a tap then.
+
+| Option | Type | Default | Use |
+|---|---|---|---|
+| `divider` | `string` | none | The id of a line among the rows, which keeps its place with them. |
+| `holdMs` | `number` | `1000` | How long the rows wait after the last tap. |
+| `movedMs` | `number` | `320` | How long a row that has moved is not settled. |
+
 ## GroupRow
 
 A `GroupRow` shows one thing in a list. It has an area's badge (or a colour dot, or a small photo), a title, an optional detail line and value, and an arrow when it opens something.

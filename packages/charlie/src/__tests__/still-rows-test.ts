@@ -1,0 +1,54 @@
+import { act, renderHook } from '@testing-library/react-native';
+
+import { useStillRows } from '../components/stillRows';
+
+beforeEach(() => { jest.useFakeTimers(); });
+afterEach(() => { jest.useRealTimers(); });
+
+const wait = (ms: number) => act(async () => { jest.advanceTimersByTime(ms); });
+
+describe('useStillRows', () => {
+  const sorted = ['basil', 'fern', 'done', 'mint'];
+  const start = async (options?: Parameters<typeof useStillRows>[1]) => {
+    const { result, rerender } = await renderHook(({ rows }: { rows: string[] }) => useStillRows(rows, options), { initialProps: { rows: sorted } });
+    return { now: () => result.current, sort: (rows: string[]) => rerender({ rows }) };
+  };
+
+  it('keeps every row where it was tapped until a second has passed with no further tap', async () => {
+    const list = await start({ divider: 'done' });
+    await act(async () => list.now().hold());
+    await list.sort(['fern', 'done', 'basil', 'mint']);
+    expect(list.now().rows).toEqual(sorted);
+    await wait(900);
+    await act(async () => list.now().hold());
+    await wait(900);
+    expect(list.now().rows).toEqual(sorted);
+    await wait(100);
+    expect(list.now().rows).toEqual(['fern', 'done', 'basil', 'mint']);
+  });
+  it('while held, drops a row that has gone and adds a new one at the end', async () => {
+    const list = await start({ divider: 'done' });
+    await act(async () => list.now().hold());
+    await list.sort(['rose', 'fern', 'done', 'mint']);
+    expect(list.now().rows).toEqual(['fern', 'done', 'mint', 'rose']);
+  });
+  it('says a row that has just moved is not settled, for a moment', async () => {
+    const list = await start();
+    await wait(400);
+    expect(list.now().settled('fern')).toBe(true);
+    await list.sort(['fern', 'basil', 'done', 'mint']);
+    expect(['fern', 'basil', 'mint'].map(list.now().settled)).toEqual([false, false, true]);
+    await wait(320);
+    expect(list.now().settled('fern')).toBe(true);
+  });
+  it('takes its times from you', async () => {
+    const list = await start({ holdMs: 200, movedMs: 50 });
+    await act(async () => list.now().hold());
+    await list.sort(['fern', 'basil', 'done', 'mint']);
+    await wait(200);
+    expect(list.now().rows[0]).toBe('fern');
+    expect(list.now().settled('fern')).toBe(false);
+    await wait(50);
+    expect(list.now().settled('fern')).toBe(true);
+  });
+});
