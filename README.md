@@ -119,7 +119,7 @@ apps/docs/             the docs site: an Expo Router app exported as static web 
 | `npm run docs` | Serves the docs site locally. `npm run docs:export` exports it as static pages. |
 | `npm run build` | Builds the package into `packages/charlie/lib`. |
 
-The version in this repository is 0.4.0. See the [changelog](packages/charlie/CHANGELOG.md), and [contributing and releasing](CONTRIBUTING.md).
+The version in this repository is 0.5.0. See the [changelog](packages/charlie/CHANGELOG.md), and [contributing and releasing](CONTRIBUTING.md).
 
 ## Licence
 

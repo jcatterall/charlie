@@ -14,7 +14,7 @@ npm install @jcatterall/charlie react-native-sortables@^1.10
 npx expo install react-native-reanimated react-native-worklets react-native-gesture-handler react-native-safe-area-context expo-symbols expo-font @expo-google-fonts/bricolage-grotesque @expo-google-fonts/figtree
 ```
 
-This is version 0.4.0. It needs:
+This is version 0.5.0. It needs:
 
 - **Expo SDK 58 or later.**
 - **A `GestureHandlerRootView` at the app's root.**

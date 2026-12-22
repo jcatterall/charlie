@@ -8,7 +8,9 @@ All notable changes to `@jcatterall/charlie` are listed here. The format follows
 
 While the version is 0.x, a minor release may break things; each break is listed under **Changed** with what to do.
 
-## [Unreleased]
+## [0.5.0] - 2026-12-22
+
+Taps, swipes and sheets that did the wrong thing, mostly on Android, and small pieces an app had to write for itself.
 
 ### Added
 

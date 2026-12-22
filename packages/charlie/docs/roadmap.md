@@ -29,6 +29,10 @@ If an app needs one of these now, build it in charlie rather than in the app.
 | `CodeDisplay` | A code someone else will type, read aloud one character at a time. |
 | `BottomBar` | A bar for something running, such as a timer, kept above the tab bar. |
 
+## Added in 0.5.0
+
+`EmptyState picture`, `EditBar onReset`, `AutoSaveField required`, `ClearOfToast`, `PageTop`, `useKeyboardHeight`, `useOneTap` and `useSwapGuard`.
+
 ## Added in 0.4.0
 
 `Hint`, `SettingRow`, `AutoSaveField`, `Screen loading`, `NoteRow`, and the note editor in `@jcatterall/charlie/notes`. See the package's `CHANGELOG.md`.
