@@ -4,7 +4,7 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-g
 import Sortable from 'react-native-sortables';
 
 import { controlSize, pressFade, space, touch, useColors, useTheme, type Area, type Shape } from '../theme';
-import { dropIndex, resizeTarget, rowPartners, type CardRect, type CardSize } from '../grid';
+import { dropIndex, packCards, resizeTarget, rowPartners, type CardRect, type CardSize } from '../grid';
 import { Block, BlockTitle } from './Block';
 import { ScrollRefContext } from './layout';
 import { Fact } from './patterns';
@@ -22,6 +22,8 @@ export const CARD_H = 104;
 /** How long a press is held before a card lifts for editing, and the shorter hold once editing. */
 const LIFT_MS = 350;
 const EDIT_LIFT_MS = 150;
+/** How long the cards wait in the order they were dropped in for it to be saved, before going back. */
+const UNSAVED_MS = 1500;
 
 /** Wraps the whole app once, so cards can be dragged. */
 export function GestureRoot({ children }: { children: ReactNode }) {
@@ -206,6 +208,24 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
       return dropIndex(await measure(), x, y);
     },
   }));
+  // The drag layout keeps the order a card was dropped in, and takes another only when the order of its children changes. So the
+  // cards are drawn in the dropped order until the saved one arrives. When packing puts them back as they were, none ever does,
+  // and drawing them in the dropped order first is what makes the way back a change, which the cards then slide through.
+  const saved = keys.join();
+  const [dropped, setDropped] = useState<{ from: string; order: string[] } | null>(null);
+  const drawn = dropped?.from === saved && !ghost ? dropped.order : keys;
+  useEffect(() => {
+    if (!dropped) return;
+    const packed = packCards(dropped.order.map((k) => items[keys.indexOf(k)]).filter((i) => i != null)).map((i) => i.key).join();
+    if (dropped.from !== saved || packed === saved) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the dropped order has to be drawn before the saved one
+      setDropped(null);
+      return;
+    }
+    // In case the drop could not be saved.
+    const timer = setTimeout(() => setDropped(null), UNSAVED_MS);
+    return () => clearTimeout(timer);
+  }, [dropped, saved]); // eslint-disable-line react-hooks/exhaustive-deps
   // Widths in points once the grid is measured: the drag layout places each card itself, so it needs real sizes.
   const widthOf = (size: CardSize): DimensionValue => (gridWidth ? (size === 'half' ? Math.floor((gridWidth - gap) / 2) : gridWidth) : size === 'half' ? '48%' : '100%');
 
@@ -215,6 +235,7 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
       minHeight={stretchTo(index)} onHeight={(h) => setNatural((n) => (Math.abs((n[tag(item)] ?? 0) - h) < 0.5 ? n : { ...n, [tag(item)]: h }))}
       onMoveBy={(by) => onMove(index, index + by)} onResize={() => onResize(item.key)} onRemove={() => onRemove(item.key)} />
   ));
+  if (drawn !== keys) cards.sort((a, b) => drawn.indexOf(String(a.key)) - drawn.indexOf(String(b.key)));
   if (ghost) {
     cards.splice(Math.min(ghost.index, cards.length), 0, (
       <View key={GHOST} pointerEvents="none" testID="block-grid-gap" style={{ width: widthOf(ghost.size), height: CARD_H, borderRadius: radius.lg, borderWidth: 2, borderStyle: 'dashed',
@@ -232,8 +253,10 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
         onDragStart={() => { onLift?.(); if (!editing) onEdit(); }}
         onOrderChange={() => onLift?.()}
         onDragEnd={({ order }) => {
-          const next = order(keys);
-          if (next.join() !== keys.join()) onOrder(next);
+          const next = order(drawn);
+          if (next.join() === drawn.join()) return;
+          setDropped({ from: saved, order: next });
+          onOrder(next);
         }}>
         {cards}
       </Sortable.Flex>

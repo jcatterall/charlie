@@ -27,6 +27,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `Screen sheet` on Android: the main button can always be reached. A sheet taller than the screen could not be scrolled, and the keyboard covered its button. It is now never taller than the screen, scrolls whatever does not fit, and keeps the button in sight as a note grows. A sheet that already fitted looks the same.
 - `AutoSaveField` shows a new `initial`, such as a name saved on another device, unless something else has been typed. Key it by whose value it is rather than by the value, which saved half-typed words.
 - `NoteEditorView`: a double tap on Done no longer presses Delete, which moves into its place.
+- `BlockGrid`: after every drop the cards settle into the saved order. When packing gave back the order there was, or the save failed, they stayed where they were dropped, with gaps beside them.
 
 ## [0.4.0] - 2026-12-22
 
