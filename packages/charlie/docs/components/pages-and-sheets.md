@@ -105,6 +105,7 @@ While a page's data is still being read, pass `loading` rather than drawing a gu
 
 - **`Header` text size**: it is already the largest text on the page, so it grows to at most twice its size.
 - **Screen reader focus**: once a sheet has opened, a screen reader moves to its title, so the first words heard say what the sheet is.
+- **A double tap** on the close button closes one page. The second tap, within 0.6 seconds, does nothing.
 - **No title**: leave out `title` for a sheet whose rows name themselves. Only the close button shows.
 - **With an area**: on a `Screen` with `area`, `SheetHeader` is a block of that colour, with the area's shape (or the screen's `shape`) in its corner.
 
@@ -157,7 +158,9 @@ A `Section` is a titled group, with an optional action on the right of the title
 
 ## BackButton and Pager
 
-`BackButton` is a text link back, for a pushed page without a native header. It shows an arrow and words in the accent colour. Name where it goes: a label of "Settings" is read as "Back to Settings".
+`BackButton` is a text link back, for a pushed page without a native header. It shows an arrow and words in the accent colour. Name where it goes: a label of "Settings" is read as "Back to Settings". A double tap goes back one page.
+
+For a button of your own that leaves its page, wrap its handler in `useOneTap`, so a double tap does not leave the page beneath as well: `const close = useOneTap(() => router.back())`. `DOUBLE_TAP_MS` (600) is how long the second tap is ignored.
 
 `Pager` puts previous and next arrows around a label, such as a day. Leave out a handler to hide that arrow. A hidden arrow keeps its space, so the label stays centred.
 

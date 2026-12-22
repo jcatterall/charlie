@@ -123,6 +123,27 @@ describe('BackButton and Pager', () => {
   });
 });
 
+describe('a double tap on a button that leaves the page', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+  const wait = (ms: number) => act(async () => { jest.advanceTimersByTime(ms); });
+  it.each([
+    ['Close', (leave: () => void) => <SheetHeader title="Edit plant" onClose={leave} />],
+    ['Back to Settings', (leave: () => void) => <BackButton label="Settings" onPress={leave} />],
+  ])('%s leaves once, and works again a moment later', async (name, draw) => {
+    const leave = jest.fn();
+    await render(draw(leave));
+    const button = () => screen.getByRole('button', { name });
+    await fireEvent.press(button());
+    await wait(505);
+    await fireEvent.press(button());
+    expect(leave).toHaveBeenCalledTimes(1);
+    await wait(100);
+    await fireEvent.press(button());
+    expect(leave).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('ChoiceSheet and useConfirm', () => {
   it('runs a choice after closing, and Cancel only closes', async () => {
     const onClose = jest.fn();
@@ -308,6 +329,7 @@ describe('a sheet is modal for a screen reader', () => {
   it('moves a screen reader to the title once a sheet has opened', async () => {
     jest.useFakeTimers();
     const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => {});
+    focus.mockClear();
     await render(<SheetHeader title="Weeds" onClose={() => {}} />);
     expect(focus).not.toHaveBeenCalled();
     await act(async () => { jest.advanceTimersByTime(400); });

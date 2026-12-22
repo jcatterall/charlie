@@ -6,6 +6,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { controlSize, pressFade, SheetArea, space, useColors, type Area, type Shape, useTheme } from '../theme';
 import { Block } from './Block';
 import { Button, Chevron, Icon, IconButton, Row, Text, type IconName, type RichText } from './primitives';
+import { useOneTap } from './taps';
 
 /** The height of the iPhone's floating tab bar. Android's tab bar is not drawn over the page, so a docked bar there needs no offset. */
 const TAB_BAR = 64;
@@ -347,19 +348,20 @@ export function Header({ title, subtitle, right }: { title: string; subtitle?: R
 /**
  * Every sheet and form's title, with the same round close button on the right. On a `Screen` with an `area` it is a block of
  * that colour. Without a `title` only the close button shows, for a sheet whose rows name themselves. Once the sheet has
- * opened, a screen reader is moved to the title.
+ * opened, a screen reader is moved to the title. A double tap on the close button closes one page, not the one beneath as well.
  */
 export function SheetHeader({ title, subtitle, onClose, closeLabel = 'Close' }: { title?: string; subtitle?: string; onClose: () => void; closeLabel?: string }) {
   const area = useContext(SheetArea);
   const shape = useContext(SheetShape);
   const spoken = useSpokenTitle();
+  const close = useOneTap(onClose);
   const row = (
     <Row>
       <View style={{ flex: 1 }}>
         {title ? <Text ref={spoken} variant="heading" accessibilityRole="header">{title}</Text> : null}
         {subtitle ? <Text variant="secondary" tone="muted">{subtitle}</Text> : null}
       </View>
-      <IconButton icon="close" label={closeLabel} onPress={onClose} />
+      <IconButton icon="close" label={closeLabel} onPress={close} />
     </Row>
   );
   return area ? <Block area={area} shape={shape}>{row}</Block> : row;
@@ -379,12 +381,13 @@ export function Section({ title, action, children }: { title: string; action?: R
   );
 }
 
-/** A text link back to the previous screen, for pushed screens without a native header. Say where it goes: "Settings". */
+/** A text link back to the previous screen, for pushed screens without a native header. Say where it goes: "Settings". A double tap goes back one page. */
 export function BackButton({ label, onPress }: { label: string; onPress: () => void }) {
   const color = useColors();
+  const back = useOneTap(onPress);
   return (
     <View style={{ alignSelf: 'flex-start', marginTop: space.sm }}>
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Back to ${label}`} hitSlop={12}
+      <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={`Back to ${label}`} hitSlop={12}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.xxs, minHeight: controlSize, opacity: pressed ? pressFade.strongest : 1 })}>
         <Chevron direction="left" size={20} tint={color.accent} />
         <Text variant="bodyStrong" tone="accent">{label}</Text>
