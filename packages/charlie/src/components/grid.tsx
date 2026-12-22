@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentRef, type ReactNode, type Ref, type RefObject } from 'react';
+import { createContext, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentRef, type ReactNode, type Ref, type RefObject } from 'react';
 import { Pressable, StyleSheet, View, type DimensionValue } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import Sortable from 'react-native-sortables';
 
 import { controlSize, pressFade, space, touch, useColors, useTheme, type Area, type Shape } from '../theme';
@@ -376,19 +377,29 @@ const BADGE = 28;
 function ResizeHandle({ label, size, gridWidth, onPreview, onResize }: {
   label: string; size: CardSize; gridWidth: number; onPreview: (size: CardSize | null) => void; onResize: () => void;
 }) {
-  const handlers = useRef({ size, gridWidth, onPreview, onResize });
+  const handlers = useRef({ onPreview, onResize });
   useEffect(() => {
-    handlers.current = { size, gridWidth, onPreview, onResize };
+    handlers.current = { onPreview, onResize };
   });
+  const preview = useCallback((to: CardSize | null) => handlers.current.onPreview(to), []);
+  const resize = useCallback(() => handlers.current.onResize(), []);
+  // The size last shown, so the page draws again only when it changes and not at every step of the finger.
+  const shown = useSharedValue<CardSize | null>(null);
   // The handlers read the ref when the gesture fires, never while drawing; the rule cannot tell a builder's callbacks from a render.
   /* eslint-disable react-hooks/refs */
-  const gesture = useMemo(() => Gesture.Pan().minDistance(4).runOnJS(true)
-    .onUpdate((e) => handlers.current.onPreview(resizeTarget(handlers.current.size, e.translationX, handlers.current.gridWidth)))
-    .onEnd((e) => {
-      const h = handlers.current;
-      if (resizeTarget(h.size, e.translationX, h.gridWidth) !== h.size) h.onResize();
+  const gesture = useMemo(() => Gesture.Pan().withTestId(`resize-${label}`).minDistance(4)
+    .onUpdate((e) => {
+      const to = resizeTarget(size, e.translationX, gridWidth);
+      if (to === shown.get()) return;
+      shown.set(to);
+      runOnJS(preview)(to);
     })
-    .onFinalize(() => handlers.current.onPreview(null)), []);
+    .onEnd((e, ok) => { if (ok && resizeTarget(size, e.translationX, gridWidth) !== size) runOnJS(resize)(); })
+    .onFinalize(() => {
+      if (shown.get() === null) return;
+      shown.set(null);
+      runOnJS(preview)(null);
+    }), [label, size, gridWidth, shown, preview, resize]);
   /* eslint-enable react-hooks/refs */
   return (
     <GestureDetector gesture={gesture}>
@@ -445,15 +456,26 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, onReset, doneLabe
   const color = useColors();
   const { radius } = useTheme();
   const bar = useRef<ComponentRef<typeof View>>(null);
-  const origin = useRef({ x: 0, y: 0 });
-  // The pill being carried, at the finger, in the bar's own coordinates.
-  const [carried, setCarried] = useState<{ key: string; x: number; y: number } | null>(null);
-  const carry = (key: string, x: number, y: number) => setCarried({ key, x: x - origin.current.x, y: y - origin.current.y });
+  const origin = useSharedValue<{ x: number; y: number } | null>(null);
+  // The pill being carried. It follows the finger without the page being drawn again: `finger` is where it is on the screen, and
+  // `origin` where the bar is, null until that is known.
+  const [carried, setCarried] = useState<string | null>(null);
+  const finger = useSharedValue({ x: 0, y: 0 });
   // The bar is as wide as the page's cards, so a carried card is drawn at the width it will have once placed.
   const [barWidth, setBarWidth] = useState(0);
-  const held = carried ? add.find((c) => c.key === carried.key) : undefined;
+  const held = carried ? add.find((c) => c.key === carried) : undefined;
   const card = held?.preview && barWidth ? held.preview() : null;
   const cardWidth = held?.size === 'half' ? Math.floor((barWidth - space.md) / 2) : barWidth;
+  const asCard = !!card;
+  const follows = useAnimatedStyle(() => {
+    const o = origin.get(), f = finger.get();
+    const x = f.x - (o?.x ?? 0), y = f.y - (o?.y ?? 0);
+    return {
+      opacity: o ? 1 : 0,
+      // A card is centred on the finger and kept within the page's sides; a pill sits just above it.
+      transform: [{ translateX: asCard ? Math.max(0, Math.min(barWidth - cardWidth, x - cardWidth / 2)) : x - 60 }, { translateY: asCard ? y : y - controlSize - 8 }],
+    };
+  });
   return (
     <View ref={bar} testID="edit-bar" onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)} style={{ ...(onReset ? null : { flexDirection: 'row', alignItems: 'center' }), gap: space.sm, marginHorizontal: space.lg, marginBottom: space.sm, paddingLeft: add.length ? space.md : space.sm, paddingRight: space.sm,
       alignSelf: add.length || onReset ? undefined : 'flex-end',
@@ -464,8 +486,13 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, onReset, doneLabe
         <View testID="edit-bar-add" style={{ flex: onReset ? undefined : 1, flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
           {add.map((c) => (
             <AddPill key={c.key} label={c.label} spoken={addLabel(c.label)} onPress={() => onAdd(c.key)}
-              onLift={onDrop ? (x, y) => bar.current?.measureInWindow((bx, by) => { origin.current = { x: bx, y: by }; carry(c.key, x, y); }) : undefined}
-              onCarry={(x, y, out) => { carry(c.key, x, y); onHover?.(c.key, out ? { x, y } : null); }}
+              finger={finger}
+              onLift={onDrop ? () => {
+                origin.set(null);
+                bar.current?.measureInWindow((x, y) => origin.set({ x, y }));
+                setCarried(c.key);
+              } : undefined}
+              onCarry={(x, y, out) => onHover?.(c.key, out ? { x, y } : null)}
               onLetGo={(x, y, dropped) => { setCarried(null); if (dropped) onDrop?.(c.key, x, y); else onHover?.(c.key, null); }} />
           ))}
         </View>
@@ -477,20 +504,21 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, onReset, doneLabe
         </View>
       ) : <Button label={doneLabel} size="sm" onPress={onDone} />}
       {carried && held && card ? (
-        // Centred on the finger and kept within the page's sides, lifted like a card picked up from the grid.
-        <View pointerEvents="none" testID="edit-bar-carried-card" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-          style={{ position: 'absolute', width: cardWidth, left: Math.max(0, Math.min(barWidth - cardWidth, carried.x - cardWidth / 2)), top: carried.y,
-            transform: [{ translateY: '-50%' }, { scale: 1.04 }], borderRadius: radius.lg,
+        <Animated.View pointerEvents="none" testID="edit-bar-carried-card" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+          style={[{ position: 'absolute', left: 0, top: 0, width: cardWidth }, follows]}>
+          {/* Lifted like a card picked up from the grid. */}
+          <View style={{ transform: [{ translateY: '-50%' }, { scale: 1.04 }], borderRadius: radius.lg,
             shadowColor: color.shadow, shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 12 }}>
-          {card}
-        </View>
+            {card}
+          </View>
+        </Animated.View>
       ) : carried && held ? (
-        <View pointerEvents="none" testID="edit-bar-carried" style={{ position: 'absolute', left: carried.x - 60, top: carried.y - controlSize - 8, minHeight: controlSize, flexDirection: 'row', alignItems: 'center',
+        <Animated.View pointerEvents="none" testID="edit-bar-carried" style={[{ position: 'absolute', left: 0, top: 0, minHeight: controlSize, flexDirection: 'row', alignItems: 'center',
           gap: space.xs, paddingHorizontal: space.md, borderRadius: radius.pill, backgroundColor: color.primary,
-          shadowColor: color.shadow, shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 12 }}>
+          shadowColor: color.shadow, shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 12 }, follows]}>
           <Icon name="plus" size={14} tint={color.onPrimary} />
           <Text variant="bodyStrong" style={{ color: color.onPrimary }}>{held.label}</Text>
-        </View>
+        </Animated.View>
       ) : null}
     </View>
   );
@@ -500,9 +528,11 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, onReset, doneLabe
 const PULL_OUT = 40;
 
 /** One card that can be added: a tap adds it at the end, and pulling it up out of the bar carries it to a chosen place. */
-function AddPill({ label, spoken, onPress, onLift, onCarry, onLetGo }: {
+function AddPill({ label, spoken, finger, onPress, onLift, onCarry, onLetGo }: {
   label: string; spoken: string; onPress: () => void;
-  onLift?: (x: number, y: number) => void;
+  /** Where the finger is on the screen, kept up to date while the pill is carried. */
+  finger: SharedValue<{ x: number; y: number }>;
+  onLift?: () => void;
   /** `out` is true once the pill is pulled far enough out of the bar that letting go would place it. */
   onCarry: (x: number, y: number, out: boolean) => void;
   onLetGo: (x: number, y: number, dropped: boolean) => void;
@@ -513,13 +543,27 @@ function AddPill({ label, spoken, onPress, onLift, onCarry, onLetGo }: {
   useEffect(() => {
     handlers.current = { onLift, onCarry, onLetGo };
   });
+  const lift = useCallback(() => handlers.current.onLift?.(), []);
+  const carry = useCallback((x: number, y: number, out: boolean) => handlers.current.onCarry(x, y, out), []);
+  const letGo = useCallback((x: number, y: number, dropped: boolean) => handlers.current.onLetGo(x, y, dropped), []);
+  const wasOut = useSharedValue(false);
   // Only an upward pull starts it, so a sideways slip of the finger on a pill does not carry it off.
   /* eslint-disable react-hooks/refs -- the handlers read the ref when the gesture fires, never while drawing */
-  const gesture = useMemo(() => Gesture.Pan().withTestId(`add-${label}`).activeOffsetY(-10).failOffsetX([-16, 16]).runOnJS(true)
-    .onStart((e) => handlers.current.onLift?.(e.absoluteX, e.absoluteY))
-    .onUpdate((e) => handlers.current.onCarry(e.absoluteX, e.absoluteY, e.translationY < -PULL_OUT))
-    .onEnd((e) => handlers.current.onLetGo(e.absoluteX, e.absoluteY, e.translationY < -PULL_OUT))
-    .onFinalize((e, ok) => { if (!ok) handlers.current.onLetGo(e.absoluteX, e.absoluteY, false); }), [label]);
+  const gesture = useMemo(() => Gesture.Pan().withTestId(`add-${label}`).activeOffsetY(-10).failOffsetX([-16, 16])
+    .onStart((e) => {
+      finger.set({ x: e.absoluteX, y: e.absoluteY });
+      wasOut.set(false);
+      runOnJS(lift)();
+    })
+    .onUpdate((e) => {
+      finger.set({ x: e.absoluteX, y: e.absoluteY });
+      const out = e.translationY < -PULL_OUT;
+      // Still in the bar, there is nothing to say.
+      if (out || wasOut.get()) runOnJS(carry)(e.absoluteX, e.absoluteY, out);
+      wasOut.set(out);
+    })
+    .onEnd((e, ok) => { if (ok) runOnJS(letGo)(e.absoluteX, e.absoluteY, e.translationY < -PULL_OUT); })
+    .onFinalize((e, ok) => { if (!ok) runOnJS(letGo)(e.absoluteX, e.absoluteY, false); }), [label, finger, wasOut, lift, carry, letGo]);
   /* eslint-enable react-hooks/refs */
   const pill = (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={spoken} hitSlop={4}

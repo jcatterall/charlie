@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { createRef } from 'react';
 import { Dimensions, Text } from 'react-native';
+import { State } from 'react-native-gesture-handler';
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
 import { BlockCard, BlockGrid, EditBar, GestureRoot, type GridHandle } from '../components/grid';
 import { dropIndex } from '../grid';
@@ -263,5 +265,44 @@ describe('BlockGrid drawn after another', () => {
 
     await render(grid(['c', 'd']));
     expect(styleOf(screen.getByTestId('grid-card-c'))).toMatchObject({ width: 179 });
+  });
+});
+
+describe('a finger on the grid', () => {
+  const send = async (id: string, events: object[]) => {
+    await act(async () => { fireGestureHandler(getByGestureTestId(id), events as never); });
+  };
+  it('draws the outline of the new size once as a resize handle passes the point, and resizes when let go', async () => {
+    const onResize = jest.fn();
+    const rain = { key: 'rain', size: 'half' as const, label: 'Rain', children: <Text>Rain card</Text> };
+    await render(<GestureRoot><BlockGrid items={[rain]} editing onEdit={() => {}} onMove={() => {}} onOrder={() => {}} onResize={onResize} onRemove={() => {}} /></GestureRoot>);
+    await fireEvent(screen.getByTestId('grid-card-rain').parent!.parent!, 'layout', { nativeEvent: { layout: { width: 370, height: 104 } } });
+    const id = 'resize-Make Rain full width';
+    await send(id, [{ state: State.BEGAN }, { state: State.ACTIVE, translationX: 20 }, { translationX: 40 }, { state: State.END, translationX: 40 }]);
+    expect(onResize).not.toHaveBeenCalled();
+    await send(id, [{ state: State.BEGAN }, { state: State.ACTIVE, translationX: 50 }, { translationX: 120 }, { translationX: 140 }, { state: State.END, translationX: 140 }]);
+    expect(onResize).toHaveBeenCalledTimes(1);
+    expect(onResize).toHaveBeenCalledWith('rain');
+    expect(screen.queryByTestId('resize-preview-rain')).toBeNull();
+  });
+  it('carries a pill out of the bar, says where it is, and drops it there', async () => {
+    const onDrop = jest.fn(), onHover = jest.fn(), onAdd = jest.fn();
+    await render(<GestureRoot><EditBar add={[{ key: 'rain', label: 'Rain' }]} onAdd={onAdd} onDrop={onDrop} onHover={onHover} onDone={() => {}} /></GestureRoot>);
+    const at = (up: number) => ({ translationX: 0, translationY: -up, absoluteX: 100, absoluteY: 700 - up });
+    await send('add-Rain', [{ state: State.BEGAN, ...at(0) }, { state: State.ACTIVE, ...at(12) }, at(20), at(200), { state: State.END, ...at(200) }]);
+    expect(onHover).toHaveBeenCalledWith('rain', { x: 100, y: 500 });
+    expect(onDrop).toHaveBeenCalledWith('rain', 100, 500);
+    expect(onAdd).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('edit-bar-carried')).toBeNull();
+  });
+  it('puts a pill back when it is let go still in the bar, or the touch is taken away', async () => {
+    const onDrop = jest.fn(), onHover = jest.fn();
+    await render(<GestureRoot><EditBar add={[{ key: 'rain', label: 'Rain' }]} onAdd={() => {}} onDrop={onDrop} onHover={onHover} onDone={() => {}} /></GestureRoot>);
+    const at = (up: number) => ({ translationX: 0, translationY: -up, absoluteX: 100, absoluteY: 700 - up });
+    await send('add-Rain', [{ state: State.BEGAN, ...at(0) }, { state: State.ACTIVE, ...at(12) }, at(30), { state: State.END, ...at(30) }]);
+    await send('add-Rain', [{ state: State.BEGAN, ...at(0) }, { state: State.ACTIVE, ...at(12) }, at(200), { state: State.CANCELLED, ...at(200) }]);
+    expect(onDrop).not.toHaveBeenCalled();
+    expect(onHover).toHaveBeenLastCalledWith('rain', null);
+    expect(screen.queryByTestId('edit-bar-carried')).toBeNull();
   });
 });

@@ -91,6 +91,7 @@ export function packCards<T extends { size: CardSize }>(cards: T[]): T[] {
  * a quarter shrinks it. Anything less snaps back, so a small slip changes nothing.
  */
 export function resizeTarget(size: CardSize, dx: number, gridWidth: number): CardSize {
+  'worklet';
   const step = gridWidth / 4;
   if (size === 'half') return Math.abs(dx) > step ? 'full' : 'half';
   return dx < -step ? 'half' : 'full';

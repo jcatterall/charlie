@@ -27,12 +27,14 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `ToastBar` and `ToastProvider`: a toast drops away when it leaves, where it used to vanish, and a new one rises as the old one drops. A swipe keeps up with the finger while the app is busy, and the toast leaves as fast as it was thrown.
 - `ListGroup`: a removed row fades and the rows under it slide up, where they used to jump, and slide back for an Undo.
 - `Meter`: its bar slides to a new length without the page being laid out again on every frame. It looks the same.
+- `BlockGrid` and `EditBar`: the resize handle and a card carried out of the bar follow the finger without the page being drawn again at every step.
 
 ### Fixed
 
 - Switching Reduce Motion on or off now takes effect at once. It was read only when the app started, so a phone that was asked to stop moving things carried on until the app was closed.
 - `Segmented` and `WeekStrip`: a segment or day fades while it is pressed. It showed nothing until the finger lifted.
 - `ListGroup`: an open `Disclosure`, or a row half swiped, stays with its own row when one above it is removed. It used to pass to the next row.
+- `EditBar`: a card being carried goes back in the bar when the phone takes the touch away, such as for a call. It was dropped on the page.
 
 ## [0.5.0] - 2026-12-22
 
