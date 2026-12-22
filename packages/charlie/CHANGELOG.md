@@ -27,6 +27,7 @@ Taps, swipes and sheets that did the wrong thing, mostly on Android, and small p
 - `spring` (`press`, `move`, `arrive`), `duration.pressIn` and `duration.leave`: one shared set of speeds, so nothing writes its own.
 - `useStill()`: whether Reduce Motion is on, kept up to date.
 - `usePress()` and `AnimatedPressable`: the shared answer to a finger, for a control of your own.
+- `Reveal open`: content that fades in when a choice brings it, for the parts of a form that come and go. `FormError` and `Disclosure` use it.
 
 ### Changed
 

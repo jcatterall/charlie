@@ -31,7 +31,7 @@ In charlie, motion only shows that something happened. Nothing moves for decorat
 | Skeleton | Slowly fades between full and lighter, over and over | Still, fully drawn |
 | GroupRow swipe | Follows the finger, slides away | Still follows the finger, settles at once |
 | ActionSheet | Fades in and slides up in 280 ms | Appears in place |
-| Disclosure | Its detail fades in, in 180 ms | The detail is there at once |
+| Disclosure, FormError and `Reveal` | What appears fades in, in 180 ms; it goes at once | It is there at once |
 | Meter | The bar moves to its new length in 180 ms | Drawn at its new length at once |
 | Spinner | Turns | Three still dots of the same size |
 | Screen and the keyboard | The page eases up with the keyboard on iPhone, and a focused field scrolls into view | The page moves at once; the field is shown with no scroll animation |
@@ -65,6 +65,16 @@ return <AnimatedPressable {...press} style={[look, style]} onPress={water}>{chil
 - `fade` is how far it fades, from `pressFade`: large surfaces least.
 - `shrink: false` is for a part of a larger control or a row of a list, which would come away from its neighbours.
 - The tap is never held up. Only the look waits for the spring.
+
+## Content that appears
+
+`Reveal` fades in what a choice brings, such as the amounts once a kind is picked:
+
+```tsx
+<Reveal open={kind === 'feed'}><AmountChips /></Reveal>
+```
+
+It never animates its height. A sheet already grows to fit what is in it, and two movements at once would fight. It goes at once, as what is below takes its place straight away.
 
 ## Writing an animated component
 

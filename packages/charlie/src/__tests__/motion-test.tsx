@@ -4,7 +4,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Disclosure } from '../components/lists';
-import { Button, Segmented, Spinner, Text } from '../components/primitives';
+import { Reveal } from '../components/Reveal';
+import { Button, FormError, Segmented, Spinner, Text } from '../components/primitives';
 import { ActionSheet, ChoiceSheet } from '../components/sheets';
 import { Skeleton } from '../components/Skeleton';
 import { ToastBar, ToastProvider, useToast, type ToastInput } from '../components/toast';
@@ -124,6 +125,35 @@ describe('Segmented', () => {
     still.mockRestore();
     expect(screen.queryByTestId('segment-fill')).toBeNull();
     expect(filled('Year')).toBe(true);
+  });
+});
+
+describe('Reveal', () => {
+  const entering = () => screen.getByTestId('more').props.entering;
+  const more = (open: boolean) => <Reveal open={open} testID="more"><Text>How much</Text></Reveal>;
+  it('fades in when it opens, is there at once when open from the start, and goes at once', async () => {
+    const { rerender } = await render(more(true));
+    expect(entering()).toBeUndefined();
+    await rerender(more(false));
+    expect(screen.queryByText('How much')).toBeNull();
+    await rerender(more(true));
+    expect(entering()).toBeDefined();
+  });
+  it('is there at once with Reduce Motion on', async () => {
+    const still = stillMotion();
+    const { rerender } = await render(more(false));
+    await rerender(more(true));
+    still.mockRestore();
+    expect(screen.getByText('How much')).toBeTruthy();
+    expect(entering()).toBeUndefined();
+  });
+  it('brings in a form\'s error, and leaves nothing behind when it is put right', async () => {
+    const { rerender } = await render(<FormError />);
+    expect(screen.toJSON()).toBeNull();
+    await rerender(<FormError message="Enter a name" />);
+    expect(screen.getByRole('alert', { name: 'Enter a name' })).toBeTruthy();
+    await rerender(<FormError message={null} />);
+    expect(screen.toJSON()).toBeNull();
   });
 });
 

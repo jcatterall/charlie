@@ -1,12 +1,12 @@
 import { Children, useRef, useState, type ReactNode } from 'react';
 import { type AccessibilityActionEvent, Image, Pressable, View, type ImageSourcePropType } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
-import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { duration, pressFade, rowHeight, space, touch, useColors, useOptionalArea, useStill, type Area, type Shape, useTheme } from '../theme';
+import { pressFade, rowHeight, space, touch, useColors, useOptionalArea, type Area, type Shape, useTheme } from '../theme';
 import { spokenActions } from './Block';
 import { Mark, MarkBadge } from './Mark';
 import { Chevron, Grow, Icon, plainText, Row, Text, useStacked, type RichText } from './primitives';
+import { Reveal } from './Reveal';
 
 /** The parts of a row as one spoken sentence, leaving out any it lacks: "Longest gap, 3h, Tue 00:53". */
 const said = (...parts: (RichText | undefined)[]) => parts.filter((p): p is RichText => !!p && p.length > 0).map(plainText).join(', ');
@@ -164,7 +164,6 @@ export function Disclosure({ title, detail, children, open, onChange, defaultOpe
   open?: boolean; onChange?: (open: boolean) => void; defaultOpen?: boolean;
 }) {
   const color = useColors();
-  const still = useStill();
   const [own, setOwn] = useState(defaultOpen);
   const shown = open ?? own;
   const toggle = () => { setOwn(!shown); onChange?.(!shown); };
@@ -179,11 +178,7 @@ export function Disclosure({ title, detail, children, open, onChange, defaultOpe
         </View>
         <Chevron direction={shown ? 'up' : 'down'} />
       </Pressable>
-      {shown ? (
-        <Animated.View testID="disclosure-detail" entering={still ? undefined : FadeIn.duration(duration.quick)} style={{ paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.sm }}>
-          {children}
-        </Animated.View>
-      ) : null}
+      <Reveal open={shown} testID="disclosure-detail" style={{ paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.sm }}>{children}</Reveal>
     </View>
   );
 }

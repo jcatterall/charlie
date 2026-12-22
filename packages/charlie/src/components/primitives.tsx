@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 
 import { announce, useSayChange } from './announce';
 import { AnimatedPressable, usePress } from './press';
+import { Reveal } from './Reveal';
 import { controlSize, italicStyle, OnBlock, pressFade, rowHeight, SheetArea, space, spring, textStyle, touch, useColors, useOptionalArea, useStill, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
 
 /**
@@ -671,7 +672,7 @@ export function SearchField({ value, onChange, label, onSubmit, clearLabel = 'Cl
 
 /**
  * What a form still needs, in a few words ("Enter a name"), shown above its main button after a save was tapped without it.
- * It has an icon, so it never relies on red alone, and a screen reader says it when it appears or changes.
+ * It has an icon, so it never relies on red alone, and a screen reader says it when it appears or changes. It fades in quickly.
  */
 export function FormError({ message }: { message?: string | null }) {
   const color = useColors();
@@ -680,13 +681,12 @@ export function FormError({ message }: { message?: string | null }) {
   useEffect(() => {
     if (message && Platform.OS === 'ios') announce(message);
   }, [message]);
-  if (!message) return null;
   return (
-    <View accessible accessibilityRole="alert" accessibilityLiveRegion="polite" accessibilityLabel={message} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.sm }}>
+    <Reveal open={!!message} accessible accessibilityRole="alert" accessibilityLiveRegion="polite" accessibilityLabel={message ?? undefined} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.sm }}>
       {/* The icon sits level with the first line of the words. */}
       <View style={{ height: textStyle('secondary', undefined, fonts, type).lineHeight, justifyContent: 'center' }}><Icon name="alert" size={16} tint={color.danger} /></View>
       <Text variant="secondary" tone="danger" style={{ flex: 1 }}>{message}</Text>
-    </View>
+    </Reveal>
   );
 }
 
