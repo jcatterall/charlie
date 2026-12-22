@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } fr
 import { announce, useSayChange } from './announce';
 import { AnimatedPressable, usePress } from './press';
 import { Reveal } from './Reveal';
-import { controlSize, duration, italicStyle, OnBlock, pressFade, rowHeight, SheetArea, space, spring, textStyle, touch, useColors, useOptionalArea, useStill, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
+import { controlSize, duration, italicStyle, OnBlock, pressFade, rowHeight, SheetArea, space, spring, textStyle, touch, useColors, useOptionalArea, useRaised, useStill, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
 
 /**
  * Spread onto a line of text on a card of fixed height: it stays on one line and shrinks to fit, so the card never grows and
@@ -133,6 +133,8 @@ export function Button({ label, onPress, onLongPress, kind = 'primary', size = '
 }) {
   const { radius } = useTheme();
   const color = useColors();
+  const raised = useRaised();
+  const onBlock = useContext(OnBlock);
   const { bg, fg } = buttonColors(color)[kind];
   const small = size === 'sm';
   const { style: pressed, ...press } = usePress({ rest: disabled ? 0.4 : 1 });
@@ -140,7 +142,8 @@ export function Button({ label, onPress, onLongPress, kind = 'primary', size = '
     <AnimatedPressable {...press} onPress={onPress} onLongPress={onLongPress} disabled={disabled || loading} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={loading ? { disabled: true, busy: true } : disabled ? { disabled: true } : undefined} hitSlop={small ? 6 : 0}
       style={[{
-        backgroundColor: bg, borderRadius: radius.pill, minHeight: small ? 40 : 54, minWidth: small ? 72 : undefined,
+        // A quiet fill on a block of colour, or on a panel in the same fill, would not read as a button.
+        backgroundColor: kind === 'secondary' && onBlock ? raised : bg, borderRadius: radius.pill, minHeight: small ? 40 : 54, minWidth: small ? 72 : undefined,
         paddingHorizontal: small ? space.lg : space.xl, flexDirection: 'row', gap: space.xs, alignItems: 'center', justifyContent: 'center',
       }, pressed]}>
       {/* The icon and words stay in place, unseen, so the button keeps its width while the spinner stands in for them. */}
@@ -283,11 +286,12 @@ export function Icon({ name, size = 18, tint }: { name: IconName; size?: number;
 export function IconButton({ icon, onPress, label }: { icon: IconName | Exclude<ReactNode, string>; onPress: () => void; label: string }) {
   const { radius } = useTheme();
   const color = useColors();
+  const raised = useRaised();
   const onBlock = useContext(OnBlock);
   const { style: pressed, ...press } = usePress({ fade: 'medium' });
   return (
     <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={8}
-      style={[{ width: controlSize, height: controlSize, borderRadius: radius.pill, backgroundColor: onBlock ? color.surface : color.fill, alignItems: 'center', justifyContent: 'center' }, pressed]}>
+      style={[{ width: controlSize, height: controlSize, borderRadius: radius.pill, backgroundColor: onBlock ? raised : color.fill, alignItems: 'center', justifyContent: 'center' }, pressed]}>
       {typeof icon === 'string' ? <Icon name={icon as IconName} size={16} tint={color.ink} /> : icon}
     </AnimatedPressable>
   );
@@ -463,10 +467,11 @@ export function Stepper({ label, value, unit, onMinus, onPlus, ...names }: { lab
 function StepperEnd({ icon, onPress, label }: { icon: 'minus' | 'plus'; onPress: () => void; label: string }) {
   const { radius } = useTheme();
   const color = useColors();
+  const raised = useRaised();
   const { style: pressed, ...press } = usePress({ fade: 'medium' });
   return (
     <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
-      style={[{ width: 56, height: 56, borderRadius: radius.pill, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center' }, pressed]}>
+      style={[{ width: 56, height: 56, borderRadius: radius.pill, backgroundColor: raised, alignItems: 'center', justifyContent: 'center' }, pressed]}>
       <Icon name={icon} size={22} tint={color.ink} />
     </AnimatedPressable>
   );

@@ -260,7 +260,7 @@ A notice is a message that stays on the page, next to the content it is about, u
 <Notice message="Photos are kept on this phone only." onDismiss={hide} />
 ```
 
-It is a plain outlined panel. The `tone` changes only the symbol and its colour; the words stay in ink, so it reads the same without colour.
+It is a plain outlined panel, and its buttons are raised from it (`useRaised`). The `tone` changes only the symbol and its colour; the words stay in ink, so it reads the same without colour.
 
 | Tone | Symbol | Read aloud as | For |
 |---|---|---|---|

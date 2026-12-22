@@ -14,6 +14,7 @@ Every colour in charlie has one job, called its role. A screen never picks a col
 | An edge | `outline` | The edge of a control not chosen: a field, chip, option tile, radio ring or switch track. 3:1 on a card and the page |
 | Decoration | `subtle` | Rules and quiet chevrons only: it does not reach 4.5:1 |
 | The main action | `primary`, `onPrimary` | The one filled button on a screen, and a chosen chip, segment or day on a page (`useChosen`). On a sheet with an area, a chosen one takes the area's block with an ink outline instead |
+| A raised control | `useRaised()` | A button on a block, or on a `fill` panel or track. `surface` on light; a 16% veil of ink on dark, where `surface` would look like a hole |
 | A floating bar | `bar`, `onBar` | A bar over the page, such as a toast. Dark on light; a dim raised surface on dark |
 | The accent | `accent` | Links, quiet buttons and "now" markers. One accent, and nothing else stands in for it |
 | An area | `<area>`, `<area>Mark` | Which kind of thing this is: its block and the shape drawn on it |

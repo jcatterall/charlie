@@ -75,6 +75,18 @@ export function useColors(): Palette<Area> {
   return (theme as Theme<Area>).palettes[useScheme()];
 }
 
+/** How strongly a raised control stands off its ground in dark mode, as a hex alpha byte (16%). */
+const RAISED_DARK = '29';
+
+/**
+ * The fill of a control that stands on a coloured or `fill` ground, such as a stepper's buttons on their track. In light mode it
+ * is the surface colour; in dark mode, where the surface is darker than what it sits on and would look like a hole, a veil of ink.
+ */
+export function useRaised(): string {
+  const color = useColors();
+  return useScheme() === 'dark' ? `${color.ink}${RAISED_DARK}` : color.surface;
+}
+
 /** An area's colours and shape in the current scheme. `soft` gives the paler block for a guess or a suggestion. */
 export function useArea(area: Area, soft?: boolean): AreaLook {
   const theme = useTheme();

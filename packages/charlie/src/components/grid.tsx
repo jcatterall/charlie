@@ -4,7 +4,7 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-g
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import Sortable from 'react-native-sortables';
 
-import { controlSize, pressFade, space, touch, useColors, useTheme, type Area, type Shape } from '../theme';
+import { controlSize, pressFade, space, touch, useColors, useRaised, useTheme, type Area, type Shape } from '../theme';
 import { dropIndex, packCards, resizeTarget, rowPartners, type CardRect, type CardSize } from '../grid';
 import { Block, BlockTitle } from './Block';
 import { ScrollRefContext } from './layout';
@@ -100,6 +100,7 @@ export function BlockCard({ size, title, area, shape, value, detail, facts, wide
 
 function CardPill({ label, onPress, strong, accessibilityLabel, icon }: CardAction) {
   const color = useColors();
+  const raised = useRaised();
   const { radius } = useTheme();
   const ink = strong ? color.onPrimary : color.ink;
   const { style: pressed, ...press } = usePress();
@@ -107,7 +108,7 @@ function CardPill({ label, onPress, strong, accessibilityLabel, icon }: CardActi
     <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} hitSlop={(touch - PILL_H) / 2}
       // The negative margin keeps the title row at the title's height, so the pill costs the card no height.
       style={[{ minHeight: PILL_H, marginVertical: -(PILL_H - 20) / 2, paddingHorizontal: space.md, borderRadius: radius.pill, justifyContent: 'center',
-        backgroundColor: strong ? color.primary : color.surface }, pressed]}>
+        backgroundColor: strong ? color.primary : raised }, pressed]}>
       {icon ? <Icon name={icon} size={14} tint={ink} /> : <Text variant="secondary" weight="700" style={{ color: ink }}>{label}</Text>}
     </AnimatedPressable>
   );

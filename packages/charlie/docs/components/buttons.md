@@ -18,7 +18,7 @@ A pill button. A screen has one `primary` button, at the bottom where a thumb re
 | Kind | Use it for |
 |---|---|
 | `primary` | The one main action: "Save plant". |
-| `secondary` | A second action beside the main one: "Add photo". |
+| `secondary` | A second action beside the main one: "Add photo". On a block or a notice it is raised, so it still reads as a button. |
 | `quiet` | A text button in the accent colour: "Cancel". |
 | `danger` | A quiet red button at the foot of a form: "Delete plant". |
 | `destructive` | The filled red answer to a question: "Delete note". |
@@ -136,7 +136,7 @@ A round button that shows only a picture. Its `label` is what a screen reader sa
 
 <!-- example: icon-buttons -->
 
-It is drawn 40 points wide (`controlSize`). Its tap area reaches 8 points past each edge, so it is 56 points to tap, above the 48-point minimum. A named icon is drawn at 16 points in ink. A picture of your own, such as a `Chevron`, is drawn as given. Inside a `Block`, the button takes the surface colour so it stands out from the block.
+It is drawn 40 points wide (`controlSize`). Its tap area reaches 8 points past each edge, so it is 56 points to tap, above the 48-point minimum. A named icon is drawn at 16 points in ink. A picture of your own, such as a `Chevron`, is drawn as given. Inside a `Block` or a `Notice`, it is raised (`useRaised`) so it stands out: the surface colour in light mode, a pale veil in dark.
 
 Use an `IconButton` only where the picture is well known, such as close, more or edit. Anywhere else, a `Button` with words is clearer.
 

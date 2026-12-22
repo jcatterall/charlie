@@ -1,8 +1,10 @@
 import { render, screen } from '@testing-library/react-native';
 import * as ReactNative from 'react-native';
 
+import { Block } from '../components/Block';
 import { MarkBadge } from '../components/Mark';
-import { Text } from '../components/primitives';
+import { Notice } from '../components/layout';
+import { Button, IconButton, Stepper, Text } from '../components/primitives';
 import {
   areaLook, checkThemeContrast, contrast, createTheme, defaultTheme, mix, space, swatches, SHAPE_NAMES, textStyle, ThemeProvider, touch, TYPE_VARIANTS,
   type Theme,
@@ -142,5 +144,29 @@ describe('scales', () => {
   });
   it('figures that change keep fixed-width digits', () => {
     for (const v of ['number', 'timer', 'display'] as const) expect(textStyle(v).fontVariant).toEqual(['tabular-nums']);
+  });
+});
+
+describe('a control raised off a block or a panel', () => {
+  const dark = defaultTheme.neutrals.dark;
+  const fillOf = (name: string) => (styleOf(screen.getByRole('button', { name })) as { backgroundColor: string }).backgroundColor;
+  const controls = (
+    <>
+      <Block area={'sky' as never}><IconButton icon="close" label="Close" onPress={() => {}} /><Button kind="secondary" label="Add" onPress={() => {}} /></Block>
+      <Notice message="Not uploaded" action={{ label: 'Try again', onPress: () => {} }} onDismiss={() => {}} dismissLabel="Hide" />
+      <Stepper label="Water" value="120" onMinus={() => {}} onPlus={() => {}} />
+    </>
+  );
+
+  it('is the surface colour in light mode and a veil of ink in dark, where the surface would look like a hole', async () => {
+    await render(<ThemeProvider theme={everySwatch} scheme="light">{controls}</ThemeProvider>);
+    for (const name of ['Close', 'Add', 'Try again', 'Hide', 'Water, less']) expect(fillOf(name)).toBe(defaultTheme.neutrals.light.surface);
+    await render(<ThemeProvider theme={everySwatch} scheme="dark">{controls}</ThemeProvider>);
+    for (const name of ['Close', 'Add', 'Try again', 'Hide', 'Water, less']) expect(fillOf(name)).toBe(`${dark.ink}29`);
+  });
+
+  it('keeps ink at 4.5:1 on the veil, over every swatch in dark mode', () => {
+    const grounds = everySwatch.areaNames.flatMap((area) => { const look = areaLook(everySwatch, 'dark', area); return [look.block, look.wash, look.shape]; });
+    for (const ground of [...grounds, dark.fill]) expect(contrast(dark.ink, mix(ground, dark.ink, 0x29 / 255))).toBeGreaterThanOrEqual(4.5);
   });
 });

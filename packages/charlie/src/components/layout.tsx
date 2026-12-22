@@ -3,7 +3,7 @@ import { AccessibilityInfo, Keyboard, LayoutAnimation, Platform, Pressable, Refr
 import Animated, { useAnimatedRef, type AnimatedRef } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { controlSize, pressFade, SheetArea, space, useColors, useStill, type Area, type Shape, useTheme } from '../theme';
+import { controlSize, OnBlock, pressFade, SheetArea, space, useColors, useStill, type Area, type Shape, useTheme } from '../theme';
 import { Block } from './Block';
 import { Button, Chevron, Icon, IconButton, Row, Text, type IconName, type RichText } from './primitives';
 import { SheetFoot, SheetRoom } from './sheetRoom';
@@ -356,9 +356,10 @@ export function Notice({ title, message, tone = 'info', action, onDismiss, dismi
           {title ? <Text variant="bodyStrong">{title}</Text> : null}
           <Text variant="secondary">{message}</Text>
         </View>
-        {action ? <View style={{ alignSelf: 'flex-start' }}><Button label={action.label} kind="secondary" size="sm" onPress={action.onPress} /></View> : null}
+        {/* The panel is the same fill as a secondary button, so its controls are drawn raised, as on a block. */}
+        {action ? <OnBlock.Provider value><View style={{ alignSelf: 'flex-start' }}><Button label={action.label} kind="secondary" size="sm" onPress={action.onPress} /></View></OnBlock.Provider> : null}
       </View>
-      {onDismiss ? <IconButton icon="close" label={dismissLabel} onPress={onDismiss} /> : null}
+      {onDismiss ? <OnBlock.Provider value><IconButton icon="close" label={dismissLabel} onPress={onDismiss} /></OnBlock.Provider> : null}
     </View>
   );
 }
