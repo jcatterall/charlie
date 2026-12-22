@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { AccessibilityInfo, Keyboard, LayoutAnimation, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text as RNText, TextInput, View, type KeyboardEvent } from 'react-native';
 import Animated, { useAnimatedRef, useReducedMotion, type AnimatedRef } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -112,6 +112,17 @@ export const BottomOverlay = createContext(0);
  */
 export const DockSpace = createContext<(height: number) => void>(() => {});
 
+/** Wraps the buttons in a page's pinned `footer`, so a toast shown on that page rests above them, as it does above a `dock`. */
+export function ClearOfToast({ children }: { children: ReactNode }) {
+  const report = useContext(DockSpace);
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    report(height);
+    return () => report(0);
+  }, [height, report]);
+  return <View testID="clear-of-toast" onLayout={(e) => setHeight(e.nativeEvent.layout.height)} style={{ gap: space.sm }}>{children}</View>;
+}
+
 /**
  * True while a bottom sheet is open. A sheet is modal: every `Screen` under it is then hidden from screen readers, so TalkBack
  * and Voice Access cannot reach a card the sheet covers. iPhone does this itself for its own sheets. Set it in the app.
@@ -147,6 +158,21 @@ const SPOKEN_TITLE_MS = 400;
 
 /** The page's scroll view, for a child that needs to scroll it, such as a card dragged near the edge. */
 export const ScrollRefContext = createContext<AnimatedRef<Animated.ScrollView> | null>(null);
+
+/**
+ * Takes the page it sits on to its top, with no slide, each time `opened` changes: for a page whose content is swapped for
+ * something else from part way down it, which would otherwise be opened part way down too. Draws nothing.
+ */
+export function PageTop({ opened }: { opened: number | string }) {
+  const scroll = useContext(ScrollRefContext);
+  const last = useRef(opened);
+  useLayoutEffect(() => {
+    if (last.current === opened) return;
+    last.current = opened;
+    scroll?.current?.scrollTo({ y: 0, animated: false });
+  }, [opened, scroll]);
+  return null;
+}
 
 type PageProps = {
   children?: ReactNode;

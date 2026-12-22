@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { AccessibilityInfo, Keyboard, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { aboveTabBar, BackButton, BottomOverlay, DockSpace, Header, Notice, Pager, Screen, Section, SheetHeader, UnderSheet, UnderSheetHidden, WarningBanner } from '../components/layout';
+import { aboveTabBar, BackButton, BottomOverlay, ClearOfToast, DockSpace, Header, Notice, Pager, PageTop, Screen, ScrollRefContext, Section, SheetHeader, UnderSheet, UnderSheetHidden, WarningBanner } from '../components/layout';
 import { Button, Chip, Stepper, Text } from '../components/primitives';
 import { ActionSheet, ChoiceSheet, useConfirm } from '../components/sheets';
 import { areaLook, defaultTheme } from '../theme';
@@ -121,6 +121,25 @@ describe('BackButton and Pager', () => {
     expect(screen.getByRole('button', { name: 'Previous day' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Next day' })).toBeNull();
   });
+});
+
+it('ClearOfToast tells the app how tall a page\'s pinned buttons are, and that they have gone', async () => {
+  const report = jest.fn();
+  const view = await render(<DockSpace.Provider value={report}><ClearOfToast><Text>Share</Text></ClearOfToast></DockSpace.Provider>);
+  await fireEvent(screen.getByTestId('clear-of-toast'), 'layout', { nativeEvent: { layout: { height: 104 } } });
+  expect(report).toHaveBeenLastCalledWith(104);
+  await view.unmount();
+  expect(report).toHaveBeenLastCalledWith(0);
+});
+
+it('PageTop takes the page to its top only when what it shows has changed', async () => {
+  const scrollTo = jest.fn();
+  const at = (opened: string) => <ScrollRefContext.Provider value={{ current: { scrollTo } } as never}><PageTop opened={opened} /></ScrollRefContext.Provider>;
+  const view = await render(at('beds'));
+  await view.rerender(at('beds'));
+  expect(scrollTo).not.toHaveBeenCalled();
+  await view.rerender(at('pots'));
+  expect(scrollTo.mock.calls).toEqual([[{ y: 0, animated: false }]]);
 });
 
 describe('a double tap on a button that leaves the page', () => {

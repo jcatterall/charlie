@@ -62,10 +62,12 @@ Set these three contexts once, around all pages, in the app's root layout.
 </BottomOverlay.Provider>
 ```
 
-Two helpers go with these:
+Four helpers go with these:
 
 - **`aboveTabBar(bottomInset)`** returns how far above the bottom of an iPhone screen a docked bar sits, so it rests just above the floating tab bar. Inside a tab, the bottom inset already reaches the tab bar. If the inset is only the home indicator's (40 points or less), the tab bar's 64 points are added. `Screen` uses it for `dock`. On Android the tab bar is not drawn over the page, so a dock there sits at the bottom.
 - **`ScrollRefContext`** holds the page's scroll view, for a child that needs to scroll it, such as a card dragged near the edge. It is `null` outside a scrolling `Screen`, and on a `sheet`.
+- **`ClearOfToast`** wraps the buttons in a page's pinned `footer`. It reports their height to `DockSpace`, so a toast rests above them too.
+- **`PageTop`** takes the page it sits on to its top, with no slide, each time its `opened` changes. Use it where one page swaps its content for something else: `<PageTop opened={bed.id} />`.
 
 ### Props
 
