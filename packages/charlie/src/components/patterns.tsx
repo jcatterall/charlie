@@ -4,6 +4,7 @@ import { Image, Pressable, View, type ImageSourcePropType } from 'react-native';
 import { pressFade, rowHeight, space, touch, useArea, useColors, useOptionalArea, useTheme, type Area } from '../theme';
 import { ListGroup } from './lists';
 import { Mark } from './Mark';
+import { AnimatedPressable, usePress } from './press';
 import { Card, Chevron, Icon, Text, useOneLine, type IconName } from './primitives';
 
 /** One quiet line with an icon, or with `area` that area's shape. Tapping it goes to the thing it names. */
@@ -108,11 +109,12 @@ export function Tile({ title, subtitle, area, onPress, height = 104, center, fil
   const choice = selected !== undefined;
   const fillColor = choice && !selected ? color.surface : tint;
   const photo = image !== undefined;
+  const { style: pressed, ...press } = usePress({ fade: 'slight' });
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')} accessibilityState={choice ? { selected } : undefined}
-      style={({ pressed }) => ({ flex: fill ? 1 : undefined, minHeight: height, backgroundColor: fillColor, borderRadius: radius.md, padding: photo ? TILE_PHOTO_GAP : space.lg, gap: photo ? space.sm : undefined,
+    <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')} accessibilityState={choice ? { selected } : undefined}
+      style={[{ flex: fill ? 1 : undefined, minHeight: height, backgroundColor: fillColor, borderRadius: radius.md, padding: photo ? TILE_PHOTO_GAP : space.lg, gap: photo ? space.sm : undefined,
         borderWidth: choice ? 2 : 3, borderColor: selected ? color.ink : choice ? color.outline : 'transparent',
-        justifyContent: photo ? 'flex-start' : center ? 'center' : 'space-between', alignItems: center && !photo ? 'center' : 'stretch', opacity: pressed ? pressFade.slight : 1 })}>
+        justifyContent: photo ? 'flex-start' : center ? 'center' : 'space-between', alignItems: center && !photo ? 'center' : 'stretch' }, pressed]}>
       {photo ? (
         <>
           {/* The fill shows while the photo loads and stays if there is none. Its corner is the tile's less the gap round it. */}
@@ -137,7 +139,7 @@ export function Tile({ title, subtitle, area, onPress, height = 104, center, fil
           {subtitle ? <Text variant="secondary" tone="muted">{subtitle}</Text> : null}
         </>
       )}
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
@@ -186,15 +188,16 @@ export function MoreButton({ label, onPress, icon = 'plus', accessibilityLabel }
 }) {
   const { radius } = useTheme();
   const color = useColors();
+  const { style: pressed, ...press } = usePress({ fade: 'strong' });
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: space.sm,
-        borderRadius: radius.lg, borderWidth: 1.5, borderColor: color.line, borderStyle: 'dashed', opacity: pressed ? pressFade.strong : 1 })}>
+    <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
+      style={[{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: space.sm,
+        borderRadius: radius.lg, borderWidth: 1.5, borderColor: color.line, borderStyle: 'dashed' }, pressed]}>
       <View testID="more-badge" style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: color.primary, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} size={14} tint={color.onPrimary} />
       </View>
       <Text variant="bodyStrong" style={{ flex: 1 }}>{label}</Text>
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
@@ -207,10 +210,11 @@ export function MenuTile({ icon, title, line, onPress, area, hint }: { icon: Ico
   const { radius } = useTheme();
   const color = useColors();
   const look = useOptionalArea(area);
+  const { style: pressed, ...press } = usePress();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}. ${line}`} accessibilityHint={hint}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 84, paddingHorizontal: space.lg, paddingVertical: space.md,
-        backgroundColor: color.surface, borderRadius: radius.lg, opacity: pressed ? pressFade.light : 1 })}>
+    <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}. ${line}`} accessibilityHint={hint}
+      style={[{ flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 84, paddingHorizontal: space.lg, paddingVertical: space.md,
+        backgroundColor: color.surface, borderRadius: radius.lg }, pressed]}>
       <View testID="menu-badge" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: look?.block ?? color.fill, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} size={26} tint={look?.mark ?? color.ink} />
       </View>
@@ -219,6 +223,6 @@ export function MenuTile({ icon, title, line, onPress, area, hint }: { icon: Ico
         <Text variant="secondary" tone="muted">{line}</Text>
       </View>
       <Chevron />
-    </Pressable>
+    </AnimatedPressable>
   );
 }

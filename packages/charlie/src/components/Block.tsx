@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { Pressable, View, type AccessibilityActionEvent, type DimensionValue } from 'react-native';
+import { View, type AccessibilityActionEvent, type DimensionValue } from 'react-native';
 
-import { OnBlock, pressFade, space, useArea, useColors, type Area, type Shape, useTheme } from '../theme';
+import { OnBlock, space, useArea, useColors, type Area, type Shape, useTheme } from '../theme';
 import { Mark } from './Mark';
+import { AnimatedPressable, usePress } from './press';
 import { Text } from './primitives';
 
 /** A job a screen reader offers on a card or row, beside its tap: a button drawn inside it, or what a long press does. */
@@ -51,6 +52,7 @@ export function Block({ area, shape, soft, outlined, corner = true, row, fill, w
   const { radius } = useTheme();
   const color = useColors();
   const { block, shape: shapeColor } = useArea(area, soft);
+  const { style: pressed, ...press } = usePress({ fade: 'slight' });
   const look = { flex: fill ? 1 : undefined, width, minHeight, backgroundColor: block, borderRadius: radius.lg, borderWidth: 2, borderColor: outlined ? color.ink : 'transparent',
     paddingVertical: space.md, paddingHorizontal: space.lg, flexDirection: row ? 'row' : 'column', gap: row ? space.lg : space.xs, overflow: 'hidden' } as const;
   const content = (
@@ -70,11 +72,11 @@ export function Block({ area, shape, soft, outlined, corner = true, row, fill, w
     return <View style={look} accessible={label ? true : undefined} accessibilityLabel={label} accessibilityHint={hint} {...spokenActions(actions ?? [])}>{content}</View>;
   }
   return (
-    <Pressable onPress={onPress} onLongPress={onLongPress} delayLongPress={delayLongPress}
+    <AnimatedPressable {...press} onPress={onPress} onLongPress={onLongPress} delayLongPress={delayLongPress}
       accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={label} accessibilityHint={hint} {...spokenActions(actions ?? [])}
-      style={({ pressed }) => ({ ...look, opacity: pressed ? pressFade.slight : 1 })}>
+      style={[look, pressed]}>
       {content}
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 

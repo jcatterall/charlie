@@ -48,7 +48,6 @@ The card grid: `BlockGrid`, `BlockCard`, `EditBar` and `GestureRoot`, with its r
 ## Ideas, not planned
 
 - Shapes that turn once after a save.
-- A pressed block or button that scales to 0.97, in place of fading.
 - A header colour that changes with the time of day.
 
 ## Where candidates come from

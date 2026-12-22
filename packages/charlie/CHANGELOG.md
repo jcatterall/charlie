@@ -26,6 +26,11 @@ Taps, swipes and sheets that did the wrong thing, mostly on Android, and small p
 - `EmptyState picture`: a drawing of your own, such as an illustration or a mascot, on the same coloured panel in place of `art`.
 - `spring` (`press`, `move`, `arrive`), `duration.pressIn` and `duration.leave`: one shared set of speeds, so nothing writes its own.
 - `useStill()`: whether Reduce Motion is on, kept up to date.
+- `usePress()` and `AnimatedPressable`: the shared answer to a finger, for a control of your own.
+
+### Changed
+
+- `Block`, `Card`, `Tile`, `MenuTile`, `PhotoTile`, `Button`, `IconButton`, `Chip`, `MoreButton`, the steppers and a `BlockCard`'s pill give way to 0.97 under a finger and spring back, as well as fading. A `Chip` showed nothing before. With Reduce Motion on they only fade.
 
 ### Fixed
 

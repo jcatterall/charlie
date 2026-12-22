@@ -8,6 +8,7 @@ import { dropIndex, packCards, resizeTarget, rowPartners, type CardRect, type Ca
 import { Block, BlockTitle } from './Block';
 import { ScrollRefContext } from './layout';
 import { Fact } from './patterns';
+import { AnimatedPressable, usePress } from './press';
 import { Button, Icon, Text, useOneLine, useStacked, type IconName } from './primitives';
 import { useSwapGuard } from './taps';
 
@@ -100,13 +101,14 @@ function CardPill({ label, onPress, strong, accessibilityLabel, icon }: CardActi
   const color = useColors();
   const { radius } = useTheme();
   const ink = strong ? color.onPrimary : color.ink;
+  const { style: pressed, ...press } = usePress();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} hitSlop={(touch - PILL_H) / 2}
+    <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} hitSlop={(touch - PILL_H) / 2}
       // The negative margin keeps the title row at the title's height, so the pill costs the card no height.
-      style={({ pressed }) => ({ minHeight: PILL_H, marginVertical: -(PILL_H - 20) / 2, paddingHorizontal: space.md, borderRadius: radius.pill, justifyContent: 'center',
-        backgroundColor: strong ? color.primary : color.surface, opacity: pressed ? pressFade.light : 1 })}>
+      style={[{ minHeight: PILL_H, marginVertical: -(PILL_H - 20) / 2, paddingHorizontal: space.md, borderRadius: radius.pill, justifyContent: 'center',
+        backgroundColor: strong ? color.primary : color.surface }, pressed]}>
       {icon ? <Icon name={icon} size={14} tint={ink} /> : <Text variant="secondary" weight="700" style={{ color: ink }}>{label}</Text>}
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 

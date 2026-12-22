@@ -3,6 +3,7 @@ export * from './components/Mark';
 export * from './components/primitives';
 export * from './components/announce';
 export * from './components/keyboard';
+export * from './components/press';
 export * from './components/taps';
 export * from './components/lists';
 export * from './components/Block';

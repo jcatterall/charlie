@@ -3,6 +3,7 @@ import { isValidElement, useContext, useEffect, useId, useImperativeHandle, useR
 import { ActivityIndicator, InputAccessoryView, Keyboard, Platform, Pressable, ScrollView, Text as RNText, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type TextProps, type ViewInstance, type ViewProps, type ViewStyle } from 'react-native';
 
 import { announce, useSayChange } from './announce';
+import { AnimatedPressable, usePress } from './press';
 import { controlSize, italicStyle, OnBlock, pressFade, rowHeight, SheetArea, space, textStyle, touch, useColors, useOptionalArea, useStill, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
 
 /**
@@ -89,15 +90,16 @@ export function Card({ children, onPress, style, label, hint, center, fill, padd
 }) {
   const color = useColors();
   const { radius, elevation } = useTheme();
+  const { style: pressed, ...press } = usePress();
   const body = [
     { backgroundColor: color[tone], borderRadius: radius.lg }, padded && { padding: space.lg }, outlined && { borderWidth: 1, borderColor: color.line },
     elevation[step], fill && { flex: 1 }, center && { alignItems: 'center' as const, gap: space.xs }, style,
   ];
   if (!onPress) return <View {...rest} ref={ref} style={body}>{children}</View>;
   return (
-    <Pressable {...rest} ref={ref} onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} style={({ pressed }) => [body, pressed && { opacity: pressFade.light }]}>
+    <AnimatedPressable {...rest} {...press} ref={ref} onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} style={[body, pressed]}>
       {children}
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
@@ -131,13 +133,14 @@ export function Button({ label, onPress, onLongPress, kind = 'primary', size = '
   const color = useColors();
   const { bg, fg } = buttonColors(color)[kind];
   const small = size === 'sm';
+  const { style: pressed, ...press } = usePress({ rest: disabled ? 0.4 : 1 });
   return (
-    <Pressable onPress={onPress} onLongPress={onLongPress} disabled={disabled || loading} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
+    <AnimatedPressable {...press} onPress={onPress} onLongPress={onLongPress} disabled={disabled || loading} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={loading ? { disabled: true, busy: true } : disabled ? { disabled: true } : undefined} hitSlop={small ? 6 : 0}
-      style={({ pressed }) => ({
+      style={[{
         backgroundColor: bg, borderRadius: radius.pill, minHeight: small ? 40 : 54, minWidth: small ? 72 : undefined,
-        paddingHorizontal: small ? space.lg : space.xl, flexDirection: 'row', gap: space.xs, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : pressed ? pressFade.light : 1,
-      })}>
+        paddingHorizontal: small ? space.lg : space.xl, flexDirection: 'row', gap: space.xs, alignItems: 'center', justifyContent: 'center',
+      }, pressed]}>
       {/* The icon and words stay in place, unseen, so the button keeps its width while the spinner stands in for them. */}
       {icon ? (loading ? <View style={{ opacity: 0 }}><Icon name={icon} size={small ? 16 : 18} tint={fg} /></View> : <Icon name={icon} size={small ? 16 : 18} tint={fg} />) : null}
       <Text variant={small ? 'secondary' : 'bodyStrong'} weight="700" style={loading ? { color: fg, opacity: 0 } : { color: fg }}>{label}</Text>
@@ -147,7 +150,7 @@ export function Button({ label, onPress, onLongPress, kind = 'primary', size = '
           <Spinner tint={fg} />
         </View>
       ) : null}
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
@@ -263,11 +266,12 @@ export function IconButton({ icon, onPress, label }: { icon: IconName | Exclude<
   const { radius } = useTheme();
   const color = useColors();
   const onBlock = useContext(OnBlock);
+  const { style: pressed, ...press } = usePress({ fade: 'medium' });
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={8}
-      style={({ pressed }) => ({ width: controlSize, height: controlSize, borderRadius: radius.pill, backgroundColor: onBlock ? color.surface : color.fill, alignItems: 'center', justifyContent: 'center', opacity: pressed ? pressFade.medium : 1 })}>
+    <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={8}
+      style={[{ width: controlSize, height: controlSize, borderRadius: radius.pill, backgroundColor: onBlock ? color.surface : color.fill, alignItems: 'center', justifyContent: 'center' }, pressed]}>
       {typeof icon === 'string' ? <Icon name={icon as IconName} size={16} tint={color.ink} /> : icon}
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
@@ -292,12 +296,13 @@ export function Chip({ label, selected, onPress, accessibilityLabel }: { label: 
   const { radius } = useTheme();
   const color = useColors();
   const chosen = useChosen();
+  const { style: pressed, ...press } = usePress();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ selected: !!selected }} {...pressedOnWeb(!!selected)} hitSlop={(touch - controlSize) / 2}
-      style={{ minHeight: controlSize, paddingHorizontal: space.lg, borderRadius: radius.pill, justifyContent: 'center',
-        borderWidth: 1.5, borderColor: selected ? chosen.line : color.outline, backgroundColor: selected ? chosen.fill : color.surface }}>
+    <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ selected: !!selected }} {...pressedOnWeb(!!selected)} hitSlop={(touch - controlSize) / 2}
+      style={[{ minHeight: controlSize, paddingHorizontal: space.lg, borderRadius: radius.pill, justifyContent: 'center',
+        borderWidth: 1.5, borderColor: selected ? chosen.line : color.outline, backgroundColor: selected ? chosen.fill : color.surface }, pressed]}>
       <Text variant="section" weight={selected && chosen.onArea ? '700' : undefined} style={{ color: selected ? chosen.text : color.ink }}>{label}</Text>
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
@@ -385,19 +390,26 @@ export function Stepper({ label, value, unit, onMinus, onPlus, ...names }: { lab
   const look = useOptionalArea(useContext(SheetArea));
   const said = stepperSaid(label, value, unit);
   const stepped = useSayChange(said);
-  const btn = (icon: 'minus' | 'plus', onPress: () => void, a11y: string) => (
-    <Pressable onPress={() => { stepped(); onPress(); }} accessibilityRole="button" accessibilityLabel={a11y}
-      style={({ pressed }) => ({ width: 56, height: 56, borderRadius: radius.pill, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center', opacity: pressed ? pressFade.medium : 1 })}>
-      <Icon name={icon} size={22} tint={color.ink} />
-    </Pressable>
-  );
   return (
     // A track with a round button at each end, so the figure between them reads as the thing being changed.
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: space.sm, backgroundColor: look ? look.wash : color.fill, borderRadius: radius.pill }}>
-      {btn('minus', onMinus, stepNames(label, names).less)}
+      <StepperEnd icon="minus" onPress={() => { stepped(); onMinus(); }} label={stepNames(label, names).less} />
       <Text variant="number" accessibilityLabel={said}>{value}{unit ? <Text variant="secondary" tone="muted"> {unit}</Text> : null}</Text>
-      {btn('plus', onPlus, stepNames(label, names).more)}
+      <StepperEnd icon="plus" onPress={() => { stepped(); onPlus(); }} label={stepNames(label, names).more} />
     </View>
+  );
+}
+
+/** The round button at each end of a `Stepper`. */
+function StepperEnd({ icon, onPress, label }: { icon: 'minus' | 'plus'; onPress: () => void; label: string }) {
+  const { radius } = useTheme();
+  const color = useColors();
+  const { style: pressed, ...press } = usePress({ fade: 'medium' });
+  return (
+    <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
+      style={[{ width: 56, height: 56, borderRadius: radius.pill, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center' }, pressed]}>
+      <Icon name={icon} size={22} tint={color.ink} />
+    </AnimatedPressable>
   );
 }
 
@@ -411,13 +423,14 @@ const STEP_PILL_W = 64;
 export function StepButton({ icon, onPress, label, amount }: { icon: 'minus' | 'plus'; onPress: () => void; label: string; amount?: string }) {
   const { radius } = useTheme();
   const color = useColors();
+  const { style: pressed, ...press } = usePress({ fade: 'medium' });
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
-      style={({ pressed }) => ({ minWidth: amount ? STEP_PILL_W : 44, minHeight: 44, borderRadius: radius.pill, backgroundColor: color.fill, flexDirection: 'row', gap: space.xxs,
-        paddingHorizontal: amount ? space.md : 0, alignItems: 'center', justifyContent: 'center', opacity: pressed ? pressFade.medium : 1 })}>
+    <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
+      style={[{ minWidth: amount ? STEP_PILL_W : 44, minHeight: 44, borderRadius: radius.pill, backgroundColor: color.fill, flexDirection: 'row', gap: space.xxs,
+        paddingHorizontal: amount ? space.md : 0, alignItems: 'center', justifyContent: 'center' }, pressed]}>
       <Icon name={icon} size={amount ? 14 : 20} tint={color.ink} />
       {amount ? <Text variant="section" style={{ fontVariant: ['tabular-nums'] }}>{amount}</Text> : null}
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 

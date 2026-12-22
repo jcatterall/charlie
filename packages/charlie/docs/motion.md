@@ -25,6 +25,7 @@ In charlie, motion only shows that something happened. Nothing moves for decorat
 | Toast | Rises with the spring; its badge grows in; a line shrinks to show the time left (not while a screen reader is on) | Appears in place; no shrinking line |
 | Toast swipe | Follows the finger down or sideways, then slides off; let go too soon and it springs back | Still follows the finger; leaves or returns with no animation |
 | ChoiceSheet | Fades in and slides up in 280 ms | Appears in place |
+| A pressed block, card, tile, button or chip | Fades a little and shrinks to 0.97 in 90 ms, then springs back | Only fades, at once |
 | Skeleton | Slowly fades between full and lighter, over and over | Still, fully drawn |
 | GroupRow swipe | Follows the finger, slides away | Still follows the finger, settles at once |
 | ActionSheet | Fades in and slides up in 280 ms | Appears in place |
@@ -49,6 +50,19 @@ Charts, timelines and figure cards do not animate. People look at them often, so
 - Animate a list each time it is opened, or count a figure up from zero.
 - Make anyone wait for an animation before they can tap.
 - Hide content at opacity 0 until an animation runs: with Reduce Motion on it would never appear.
+
+## Things that are pressed
+
+Every charlie control answers a finger as it lands. For a control of your own, use `usePress` on an `AnimatedPressable`:
+
+```tsx
+const { style, ...press } = usePress();
+return <AnimatedPressable {...press} style={[look, style]} onPress={water}>{children}</AnimatedPressable>;
+```
+
+- `fade` is how far it fades, from `pressFade`: large surfaces least.
+- `shrink: false` is for a part of a larger control or a row of a list, which would come away from its neighbours.
+- The tap is never held up. Only the look waits for the spring.
 
 ## Writing an animated component
 

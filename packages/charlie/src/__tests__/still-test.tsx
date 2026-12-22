@@ -1,11 +1,12 @@
 import { act, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
-import Animated, { getAnimatedStyle, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useEffect } from 'react';
 
 import { Skeleton } from '../components/Skeleton';
 import { Text } from '../components/primitives';
 import { defaultTheme, ThemeProvider, useStill } from '../theme';
+import { styleNow } from './helpers';
 
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
 
@@ -15,9 +16,7 @@ const listen = jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementat
   return { remove: () => {} };
 }) as never);
 
-// The mock of worklets gives this helper no arguments in its types.
-const animated = getAnimatedStyle as unknown as (node: unknown) => { opacity?: number };
-const opacity = (node: unknown) => animated(node).opacity;
+const opacity = (node: Parameters<typeof styleNow>[0]) => styleNow(node).opacity;
 const wait = (ms: number) => act(async () => { jest.advanceTimersByTime(ms); });
 
 function Says() {
@@ -61,7 +60,7 @@ describe('switching Reduce Motion while the app is open', () => {
     expect(opacity(bar())).toBeLessThan(0.95);
     await act(async () => setReduceMotion(true));
     await wait(450);
-    expect(opacity(bar()) ?? 1).toBe(1);
+    expect(opacity(bar())).toBe(1);
     await act(async () => setReduceMotion(false));
     await wait(450);
     expect(opacity(bar())).toBeLessThan(0.95);

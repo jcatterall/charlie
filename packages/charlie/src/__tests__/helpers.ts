@@ -19,3 +19,8 @@ export function tapHeight(node: TestInstance | { props: Record<string, unknown> 
 }
 
 export const TOUCH = touch;
+
+/** An animated element's style as it stands at this moment of its movement. Reanimated's own helper trips over an undefined value. */
+export function styleNow(node: { props: Record<string, unknown> }): Record<string, unknown> {
+  return { ...styleOf(node), ...(node.props.jestAnimatedStyle as { value?: object } | undefined)?.value };
+}

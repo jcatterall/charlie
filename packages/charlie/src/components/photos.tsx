@@ -1,8 +1,9 @@
 import { Children, type ReactNode } from 'react';
-import { Image, Pressable, View, type ImageSourcePropType } from 'react-native';
+import { Image, View, type ImageSourcePropType } from 'react-native';
 
-import { pressFade, space, touch, useColors, useOptionalArea, useTheme, type Area } from '../theme';
+import { space, touch, useColors, useOptionalArea, useTheme, type Area } from '../theme';
 import { Mark } from './Mark';
+import { AnimatedPressable, usePress } from './press';
 import { plainText, Text, useStacked, type RichText } from './primitives';
 
 /**
@@ -33,6 +34,7 @@ export function PhotoTile({ source, title, subtitle, aspect = 1, area, onPress, 
   const look = useOptionalArea(area);
   const spoken = label ?? [title, subtitle].filter((part): part is RichText => part !== undefined).map(plainText).join(', ');
   const big = size === 'lg';
+  const { style: pressed, ...press } = usePress({ fade: 'slight' });
   const content = (
     <>
       <View testID="photo-frame" style={{ width: '100%', aspectRatio: aspect, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: look?.block ?? color.fill }}>
@@ -53,10 +55,10 @@ export function PhotoTile({ source, title, subtitle, aspect = 1, area, onPress, 
   );
   if (!onPress) return <View accessible accessibilityLabel={spoken} style={{ gap: space.sm }}>{content}</View>;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={spoken}
-      style={({ pressed }) => ({ gap: space.sm, minHeight: touch, opacity: pressed ? pressFade.slight : 1 })}>
+    <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={spoken}
+      style={[{ gap: space.sm, minHeight: touch }, pressed]}>
       {content}
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
