@@ -227,7 +227,7 @@ A setting that is on or off, as one filled row: its name on the left and a switc
 
 **Accessibility.** A screen reader hears one switch with its label and state, and `detail` as the hint. The row is at least 52 points high. A `disabled` row is faded to 40%, takes no taps and is announced as disabled.
 
-**How the switch looks.** Charlie draws the switch itself, so it is the same on both phones. Off is a pale track with an `outline` edge and the knob at the left. On is a `primary` track with the knob at the right. So on and off differ by fill and by side, never by a faint colour alone. The knob moves at once with no slide, so there is nothing to change for Reduce Motion.
+**How the switch looks.** Charlie draws the switch itself, so it is the same on both phones. Off is a pale track with an `outline` edge and a knob of the same colour at the left. On is a `primary` track with the knob at the right. So on and off differ by fill and by side, never by a faint colour alone. The knob moves at once with no slide, so there is nothing to change for Reduce Motion.
 
 **Your own switch.** `switchLook(color, value)` returns the switch's colours, `{ track, edge, knob, knobEdge, side }`, from a palette (`useColors()`) and the state. `side` is `'flex-start'` when off and `'flex-end'` when on. Use it to draw a matching switch, or to check the colours in a test.
 

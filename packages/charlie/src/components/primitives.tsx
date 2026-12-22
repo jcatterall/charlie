@@ -733,13 +733,13 @@ const KNOB = 24;
 const EDGE = 1.5;
 
 /**
- * How the switch is drawn, the same on both phones. Off is a pale track with an `outline` edge, 3:1 on a row, and the knob at
- * the left; on is a `primary` track with the knob at the right. So on and off differ by fill and by side, and an off switch is
+ * How the switch is drawn, the same on both phones. Off is a pale track with an `outline` edge, 3:1 on a row, and a knob of
+ * the same colour at the left; on is a `primary` track with the knob at the right. So on and off differ by fill and by side, and an off switch is
  * never a dot on a track that cannot be seen (Android's own) or grey on grey (the iPhone's).
  */
 export const switchLook = (color: Palette, value: boolean) => value
   ? { track: color.primary, edge: color.primary, knob: color.onPrimary, knobEdge: color.onPrimary, side: 'flex-end' as const }
-  : { track: color.fill, edge: color.outline, knob: color.surface, knobEdge: color.outline, side: 'flex-start' as const };
+  : { track: color.fill, edge: color.outline, knob: color.outline, knobEdge: color.outline, side: 'flex-start' as const };
 
 /**
  * A setting that is on or off, as one filled row: its name on the left and a switch on the right. A tap anywhere on the row

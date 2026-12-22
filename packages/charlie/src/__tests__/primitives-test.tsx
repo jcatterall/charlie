@@ -8,7 +8,7 @@ import {
   Button, Card, Chevron, Chip, ChipGroup, Divider, FormError, Icon, IconButton, SearchField, Segmented, Spinner, Stack, StepButton, Stepper, StepperRow, SwitchRow, switchLook, Tag, Text, TextField,
   useOneLine, useStacked,
 } from '../components/primitives';
-import { SheetArea, defaultTheme } from '../theme';
+import { contrast, SheetArea, defaultTheme } from '../theme';
 import { styleOf, tapHeight, TOUCH } from './helpers';
 
 const color = defaultTheme.palettes.light;
@@ -446,7 +446,8 @@ describe('SwitchRow', () => {
   });
   it.each(['light', 'dark'] as const)('off and on differ by fill and by side in %s', (scheme) => {
     const c = defaultTheme.palettes[scheme];
-    expect(switchLook(c, false)).toMatchObject({ track: c.fill, edge: c.outline, side: 'flex-start' });
+    expect(switchLook(c, false)).toMatchObject({ track: c.fill, edge: c.outline, knob: c.outline, side: 'flex-start' });
+    expect(contrast(c.outline, c.fill)).toBeGreaterThanOrEqual(3);
     expect(switchLook(c, true)).toMatchObject({ track: c.primary, side: 'flex-end' });
   });
   it('can be switched off, and says so', async () => {
