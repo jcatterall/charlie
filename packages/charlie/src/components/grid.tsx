@@ -1,4 +1,4 @@
-import { useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentRef, type ReactNode, type Ref, type RefObject } from 'react';
+import { createContext, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentRef, type ReactNode, type Ref, type RefObject } from 'react';
 import { Pressable, StyleSheet, View, type DimensionValue } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Sortable from 'react-native-sortables';
@@ -9,6 +9,7 @@ import { Block, BlockTitle } from './Block';
 import { ScrollRefContext } from './layout';
 import { Fact } from './patterns';
 import { Button, Icon, Text, useOneLine, useStacked, type IconName } from './primitives';
+import { useSwapGuard } from './taps';
 
 /*
  * A grid of cards each person chooses, orders and sizes, like widgets on a phone's home screen. First written for one
@@ -33,6 +34,9 @@ export function GestureRoot({ children }: { children: ReactNode }) {
 /** The drawn height of a card's one-tap button. It sits in the title row without making the row taller; hitSlop brings its tap area to 48. */
 const PILL_H = 30;
 
+/** Starts editing the grid a card is on. */
+const StartEditing = createContext<(() => void) | undefined>(undefined);
+
 /** A one-tap job on a card that needs no sheet, such as starting a sleep. `strong` fills it, for the job that ends a running timer. */
 export type CardAction = {
   label: string; onPress: () => void; strong?: boolean; accessibilityLabel?: string;
@@ -44,9 +48,9 @@ export type CardAction = {
  * One card on a grid, filled with its area's block colour. Half and full width share one height and one left side: the title
  * row, the main figure and its line. A full-width card adds figures down its right side as compact one-line pairs, or
  * `wide`, anything else that uses the width, such as a week of bars. Tapping the card opens what it stands for.
- * `action` is a small button at the end of the title row for a one-tap job.
+ * `action` is a small button at the end of the title row for a one-tap job, which a screen reader is also offered on the card itself.
  */
-export function BlockCard({ size, title, area, shape, value, detail, facts, wide: wideContent, action, onPress, onLongPress, outlined, label, hint }: {
+export function BlockCard({ size, title, area, shape, value, detail, facts, wide: wideContent, action, onPress, onLongPress, longPressLabel, outlined, label, hint }: {
   size: CardSize; title: string; area: Area; value: ReactNode; detail?: string; action?: CardAction;
   /** A picture drawn beside the title and large in the corner in place of the area's shape. */
   shape?: Shape;
@@ -57,8 +61,10 @@ export function BlockCard({ size, title, area, shape, value, detail, facts, wide
   onPress?: () => void;
   /** What a tap does, such as "Waters the basil", read out after the label. */
   hint?: string;
-  /** A long press starts editing the grid, as on a phone's home screen. */
+  /** What a long press does. On a `BlockGrid` it starts editing without being given. */
   onLongPress?: () => void;
+  /** Offers the long press to a screen reader as an action, in a word or two: "Edit". */
+  longPressLabel?: string;
   /** An ink outline, so a state such as a running timer is not shown by colour alone. */
   outlined?: boolean;
   label?: string;
@@ -71,11 +77,17 @@ export function BlockCard({ size, title, area, shape, value, detail, facts, wide
   // The figure and its line each stay on one line and shrink to fit, so a long one neither makes the card taller nor is cut off.
   // At the largest text sizes they wrap, and the card grows.
   const fit = useOneLine();
+  // A press held quite still reaches only the card, never the drag layout around it, so without this it would open the card.
+  const startEditing = useContext(StartEditing);
+  const longPress = onLongPress ?? startEditing;
+  // Start gives way to Stop in the same place, where the second tap of a double tap would undo the first.
+  const settled = useSwapGuard(action?.label);
   return (
     // The corner shape gives way to whatever fills the right of a full-width card.
-    <Block area={area} shape={shape} outlined={outlined} corner={!right} row fill minHeight={CARD_H} onPress={onPress} onLongPress={onLongPress} delayLongPress={LIFT_MS} label={label ?? title} hint={hint}>
+    <Block area={area} shape={shape} outlined={outlined} corner={!right} row fill minHeight={CARD_H} onPress={onPress} onLongPress={longPress} delayLongPress={LIFT_MS} label={label ?? title} hint={hint}
+      actions={[action && { label: action.accessibilityLabel ?? action.label, onPress: action.onPress }, longPress && longPressLabel ? { label: longPressLabel, onPress: longPress } : null]}>
       <View style={{ flex: 1, gap: space.xs }}>
-        <BlockTitle area={area} shape={shape} title={title} right={action ? <CardPill {...action} /> : null} />
+        <BlockTitle area={area} shape={shape} title={title} right={action ? <CardPill {...action} onPress={() => { if (settled()) action.onPress(); }} /> : null} />
         {typeof value === 'string' ? <Text variant="heading" {...fit}>{value}</Text> : value}
         {detail ? <Text variant="secondary" tone="muted" {...fit}>{detail}</Text> : null}
       </View>
@@ -254,6 +266,7 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
   }
 
   return (
+    <StartEditing.Provider value={editing ? undefined : () => { onLift?.(); onEdit(); }}>
     <View ref={grid} onLayout={(e) => { lastGridWidth = e.nativeEvent.layout.width; setGridWidth(lastGridWidth); }}>
       {gridWidth ? (
         <Sortable.Flex flexDirection="row" flexWrap="wrap" gap={gap} overflow="visible"
@@ -272,6 +285,7 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
       </Sortable.Flex>
       ) : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>{cards}</View>}
     </View>
+    </StartEditing.Provider>
   );
 }
 

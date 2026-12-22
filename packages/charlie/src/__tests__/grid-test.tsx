@@ -65,6 +65,42 @@ describe('BlockCard', () => {
   });
 });
 
+describe('BlockCard and the ways to reach its jobs', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('offers its pill and its long press to a screen reader, which cannot reach a button inside a button', async () => {
+    const stop = jest.fn(), edit = jest.fn();
+    await render(<BlockCard size="half" title="Rain" area="milk" value="14 mm" onPress={() => {}} onLongPress={edit} longPressLabel="Edit"
+      action={{ label: 'Stop', accessibilityLabel: 'Stop timer', onPress: stop }} />);
+    const card = screen.getByLabelText('Rain');
+    expect(card.props.accessibilityActions.map((a: { label: string }) => a.label)).toEqual(['Stop timer', 'Edit']);
+    for (const actionName of ['Stop timer', 'Edit']) await fireEvent(card, 'accessibilityAction', { nativeEvent: { actionName } });
+    expect([stop, edit].map((f) => f.mock.calls.length)).toEqual([1, 1]);
+  });
+
+  it('ignores the second tap of a double tap on its pill when another has taken its place', async () => {
+    const start = jest.fn(), stop = jest.fn();
+    const card = (label: string, onPress: () => void) => <BlockCard size="half" title="Rain" area="milk" value="14 mm" onPress={() => {}} action={{ label, onPress }} />;
+    const view = await render(card('Start', start));
+    await fireEvent.press(screen.getByRole('button', { name: 'Start' }));
+    await view.rerender(card('Stop', stop));
+    await fireEvent.press(screen.getByRole('button', { name: 'Stop' }));
+    expect([start, stop].map((f) => f.mock.calls.length)).toEqual([1, 0]);
+    await act(async () => { jest.advanceTimersByTime(401); });
+    await fireEvent.press(screen.getByRole('button', { name: 'Stop' }));
+    expect(stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('on a grid starts editing on a press held quite still, and does not open', async () => {
+    const onEdit = jest.fn(), onLift = jest.fn(), open = jest.fn();
+    const rain = { key: 'rain', size: 'half' as const, label: 'Rain', children: <BlockCard size="half" title="Rain" area="milk" value="14 mm" onPress={open} /> };
+    await render(<GestureRoot><BlockGrid items={[rain]} editing={false} onEdit={onEdit} onLift={onLift} onMove={() => {}} onOrder={() => {}} onResize={() => {}} onRemove={() => {}} /></GestureRoot>);
+    await fireEvent(screen.getByLabelText('Rain'), 'longPress');
+    expect([onEdit, onLift, open].map((f) => f.mock.calls.length)).toEqual([1, 1, 0]);
+  });
+});
+
 describe('BlockGrid', () => {
   const items = [
     { key: 'feed', size: 'half' as const, label: 'Feed', children: <Text>Feed card</Text> },

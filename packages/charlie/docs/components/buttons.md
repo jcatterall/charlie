@@ -84,6 +84,19 @@ async function save() {
 - Disable Save until a form is complete. People cannot tell why it does nothing.
 - Write "OK", "Submit" or "Yes".
 
+### Double taps
+
+Many people tap twice. Two hooks keep the second tap from doing something of its own:
+
+- **`useOneTap(onPress)`** is for a button that leaves its page. It ignores a second tap within 0.6 seconds, which would leave the page beneath as well. `SheetHeader` and `BackButton` have it already.
+- **`useSwapGuard(shown)`** is for a button whose place is taken by another once tapped, such as Start by Pause. The function it returns says whether the new button has been there for 0.4 seconds, so a tap is meant for it. `BlockCard`'s pill and toasts have it already.
+
+```tsx
+const settled = useSwapGuard(watering ? 'pause' : 'start');
+
+<Button label={watering ? 'Pause' : 'Start'} onPress={() => { if (settled()) toggle(); }} />
+```
+
 ## MoreButton
 
 A dashed, full-width row that adds one more thing: "Add plant" under a list, "Add task" under a grid of blocks. The dashed edge shows the row is not an entry. A filled row would look like one more entry.

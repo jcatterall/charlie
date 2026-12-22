@@ -86,7 +86,7 @@ At usual text sizes, the figure and its line each stay on one line and shrink to
 
 The card is one screen-reader stop, read by `label`. When `label` is left out, it is the `title` alone, so put the figure in `label` ("Rain: 14 mm, most on Thursday") or a screen reader will not hear it. A long press waits 350 ms, the grid's lift time.
 
-The `action` pill is drawn 30 points high, so it adds no height to the title row, and its tap area is 48 points. `BlockCard` does not offer the pill or its long press as screen-reader actions. Inside a card with `onPress`, VoiceOver cannot reach the pill on its own. So make sure the screen the card opens can do the same job.
+The `action` pill is drawn 30 points high, so it adds no height to the title row, and its tap area is 48 points. Inside a card with `onPress`, VoiceOver cannot reach the pill on its own, so the card offers it as an action too. When one pill takes another's place, such as Stop after Start, it ignores taps for 0.4 seconds, so a double tap does not undo itself.
 
 ### Props
 
@@ -103,7 +103,8 @@ The `action` pill is drawn 30 points high, so it adds no height to the title row
 | `shape` | `Shape` | the area's own | The shape beside the title and large in the corner. `'dot'` draws a dot beside the title and leaves the corner empty. |
 | `onPress` | `() => void` | none | Opens what the card stands for. |
 | `hint` | `string` | none | What a tap does, such as "Opens the weather", read after the label. |
-| `onLongPress` | `() => void` | none | A long press, which on a grid starts editing. Inside a `BlockGrid`, the grid's own long press does this already. |
+| `onLongPress` | `() => void` | starts editing on a `BlockGrid` | What a long press does. |
+| `longPressLabel` | `string` | none | Offers the long press to a screen reader as an action, in a word or two: "Edit". |
 | `outlined` | `boolean` | none | Adds an ink outline, so a state such as a running timer is not shown by colour alone. |
 | `label` | `string` | `title` | What a screen reader says for the card. Include the figure. |
 
@@ -159,6 +160,7 @@ The screen keeps the layout. The grid only draws it and reports changes. Here is
 What the screen should do:
 
 1. Put an Edit button on the right of the header, hidden while editing, so editing does not depend on a long press.
+   A card of your own that is not a `BlockCard` needs an `onLongPress` that calls the same function as `onEdit`: a press held quite still reaches only the card.
 2. While editing, show only the cards and the `EditBar` in `Screen`'s `dock`. Give the bar `onReset`, which puts the cards back as they first were. A second Done button beside the bar's Done would be tapped by mistake.
 3. End editing when the person leaves the tab, for example with your router's focus effect.
 

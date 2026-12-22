@@ -18,6 +18,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `AutoSaveField required`: an emptied box goes back to the words last saved.
 - `EditBar onReset` and `resetLabel`: a quiet "Reset cards" in the bar, on a row with Done, where the bar can never cover it.
 - `BlockGrid`: `removable: false` on an item that is always there, and `cardHeight` for a grid of your own cards.
+- `BlockCard longPressLabel`, which offers its long press to a screen reader.
 
 ### Fixed
 
@@ -30,6 +31,8 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `NoteEditorView`: a double tap on Done no longer presses Delete, which moves into its place.
 - `BlockGrid`: after every drop the cards settle into the saved order. When packing gave back the order there was, or the save failed, they stayed where they were dropped, with gaps beside them.
 - `BlockGrid`: at 1.6 times the text size every card takes a full row, as other side-by-side things do. Half a row was too narrow for a figure.
+- `BlockCard`: its pill is offered as a screen-reader action on the card, since VoiceOver cannot reach a button inside a button. A double tap on the pill no longer presses the one that takes its place, such as Stop after Start.
+- `BlockGrid`: holding a `BlockCard` with a still finger starts editing. It opened the card.
 
 ## [0.4.0] - 2026-12-22
 
