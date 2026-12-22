@@ -1,12 +1,17 @@
 # Motion
 
-Motion in charlie is small, quick and optional. It says that something happened; it never decorates.
+Animate a change the charlie way: small, quick, and with a complete still version for people who turn motion off.
+
+In charlie, motion only shows that something happened. Nothing moves for decoration.
 
 ## Rules
 
-- **Every animation has a complete still version.** With the phone's Reduce Motion setting on, the thing appears in its final place, fully drawn. Nothing waits at opacity 0 for an animation that will not run.
+- **Every animation has a complete still version.** With the phone's Reduce Motion setting on, the thing appears in its final place, fully drawn. Nothing waits at opacity 0 for an animation that will never run.
 - **One spring, `SETTLE`.** A damping ratio of 0.78: one small overshoot, never a bounce.
-- **The more often something happens, the smaller its movement.** A save animates in under 200 ms (`duration.quick`); a sheet or tab change takes 250 to 400 ms (`duration.sheet`); a once-a-day change is a 600 to 800 ms colour fade with no movement (`duration.fade`).
+- **The more often something happens, the smaller its movement.**
+  - A save animates in under 200 ms (`duration.quick`, 180 ms).
+  - A sheet or tab change takes 250 to 400 ms (`duration.sheet`, 280 ms).
+  - A once-a-day change is a 600 to 800 ms colour fade with no movement (`duration.fade`, 700 ms).
 - **Every haptic comes with a change on screen**, because Low Power Mode silences haptics.
 - **No sound of its own** unless the person switches it on.
 
@@ -14,10 +19,10 @@ Motion in charlie is small, quick and optional. It says that something happened;
 
 | Component | With motion | With Reduce Motion |
 |---|---|---|
-| Toast | Rises with the spring; its badge pops in; a line drains to show the time left (not while a screen reader is on) | Appears in place; no draining line |
-| Toast swipe | Follows the finger down or sideways, then slides off; let go short, it springs back | Still follows the finger; leaves or returns with no animation |
+| Toast | Rises with the spring; its badge grows in; a line shrinks to show the time left (not while a screen reader is on) | Appears in place; no shrinking line |
+| Toast swipe | Follows the finger down or sideways, then slides off; let go too soon and it springs back | Still follows the finger; leaves or returns with no animation |
 | ChoiceSheet | Fades in and slides up in 280 ms | Appears in place |
-| Skeleton | Breathes gently | Still, fully drawn |
+| Skeleton | Slowly fades between full and lighter, over and over | Still, fully drawn |
 | GroupRow swipe | Follows the finger, slides away | Still follows the finger, settles at once |
 | ActionSheet | Fades in and slides up in 280 ms | Appears in place |
 | Disclosure | Its detail fades in, in 180 ms | The detail is there at once |
@@ -26,12 +31,12 @@ Motion in charlie is small, quick and optional. It says that something happened;
 | Screen and the keyboard | The page eases up with the keyboard on iPhone, and a focused field scrolls into view | The page moves at once; the field is shown with no scroll animation |
 | BlockGrid | A lifted card follows the finger and the others slide aside | The card still follows the finger; the others move with no slide (Reanimated's own Reduce Motion handling) |
 
-Charts, timelines and figure cards do not animate. They are read often, so by the rule above they do not move at all.
+Charts, timelines and figure cards do not animate. People look at them often, so by the rule above they do not move at all.
 
 ## Do and don't
 
 **Do**
-- Show the new state at once, then let the movement follow. After a save, the figure is already the new one.
+- Show the new state at once, then let the movement follow. After a save, the figure already shows the new value.
 - Move only what changed.
 - Use `duration.quick`, `duration.sheet` and `duration.fade`, and the `SETTLE` spring; do not invent timings.
 - Pair every haptic with a change on screen.
@@ -44,7 +49,7 @@ Charts, timelines and figure cards do not animate. They are read often, so by th
 
 ## Writing an animated component
 
-Use Reanimated's layout animations and read the setting with `useReducedMotion()`:
+Use Reanimated's layout animations, and read the Reduce Motion setting with `useReducedMotion()`:
 
 ```tsx
 const still = useReducedMotion();
@@ -55,4 +60,6 @@ return (
 );
 ```
 
-For anything driven by hand, such as a progress line, skip the animation when `still` is true and draw the final state. Then test both: render once with Reduce Motion off and once with it on, and check the still version is complete. `motion-test.tsx` in charlie shows how.
+For anything you animate by hand, such as a progress line, skip the animation when `still` is true and draw the final state.
+
+Then test both versions. Render once with Reduce Motion off and once with it on, and check that the still version is complete. `motion-test.tsx` in charlie's tests shows how.

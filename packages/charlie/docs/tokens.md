@@ -1,10 +1,12 @@
 # Tokens
 
-Tokens are the named values every component uses. Refer to them by name, such as `space.lg` or `color.muted`; the values may change between versions.
+Look up the named colours, spacing, corners, type sizes and timings that every charlie component uses.
+
+These named values are called tokens. Refer to them by name, such as `space.lg` or `color.muted`, because the values may change between versions.
 
 ## Colours
 
-Read colours with `const color = useColors()` inside a component. Each name exists in light and dark.
+Read colours with `const color = useColors()` inside a component. Each name has a light and a dark value.
 
 | Name | Light | Dark | Use |
 |---|---|---|---|
@@ -28,7 +30,7 @@ Read colours with `const color = useColors()` inside a component. Each name exis
 | `scrim` | 35% black | 60% black | The dimmed page behind a sheet |
 | `shadow`, `press` | | | Shadows and Android press ripples |
 
-Each area adds two more: its block (`water`) and its mark (`waterMark`). `useArea(area)` also gives `shape`, the deeper tone of the corner shape, and `wash`, the block most of the way to the page.
+Each area adds two more names: its block (`water`) and its mark (`waterMark`). `useArea(area)` also gives two more colours: `shape`, the deeper tone of the corner shape, and `wash`, the block most of the way to the page colour.
 
 ## Spacing
 
@@ -42,7 +44,7 @@ Each area adds two more: its block (`water`) and its mark (`waterMark`). `useAre
 | `space.xl` | 24 |
 | `space.xxl` | 32 |
 
-Pages have `lg` side padding and `lg` gaps between items.
+Pages have `lg` (16 points) of side padding and `lg` gaps between items.
 
 ## Corners
 
@@ -55,15 +57,15 @@ Pages have `lg` side padding and `lg` gaps between items.
 | `radius.sheet` | 34 | The top of a sheet |
 | `radius.pill` | 999 | Buttons, chips, steppers |
 
-These are the Soft Blocks values. A theme can change any of them (`createTheme({ radius })`, see [Theming](theming.md)), so a component reads them from `useTheme().radius`, not from this table.
+These are the Soft Blocks values. A theme can change any of them with `createTheme({ radius })` (see [Theming](theming.md)). So a component reads them from `useTheme().radius`, not from this table.
 
 ## Shadows
 
-`elevation` has three steps: `none`, `card` (a surface in the page) and `float` (something over the page, such as the toast). Soft Blocks cards are flat and only `float` has a shadow. A theme can give each step its own (`createTheme({ elevation })`), and a component reads them from `useTheme().elevation`.
+`elevation` has three steps: `none`, `card` (a surface in the page) and `float` (something over the page, such as the toast). In Soft Blocks, cards are flat and only `float` has a shadow. A theme can give each step its own shadow with `createTheme({ elevation })`, so a component reads them from `useTheme().elevation`.
 
 ## Type
 
-Use `Text` with a `variant`; never set a font size or weight in a screen. The sizes below are the Soft Blocks scale; a theme can change any step (`createTheme({ type })`).
+Use `Text` with a `variant`. Never set a font size or weight in a screen. The sizes below are the Soft Blocks scale, and a theme can change any step with `createTheme({ type })`.
 
 <!-- example: text-variants -->
 
@@ -81,11 +83,24 @@ Use `Text` with a `variant`; never set a font size or weight in a screen. The si
 | `timer` | 46 / 50 | display 800, fixed-width digits | A running timer |
 | `display` | 88 / 88 | display 800, fixed-width digits | One figure filling the screen |
 
-`TYPE_VARIANTS` lists the variant names, and `defaultType` is the scale above as data. Every variant grows with the phone's text size. `CAPPED_VARIANTS` names the only two an app may stop growing, `timer` and `display`, with `maxFontSizeMultiplier`. `Text` caps nothing by itself; only `Header`'s title stops at twice its size.
+`TYPE_VARIANTS` lists the variant names, and `defaultType` is the scale above as data.
 
-`textStyle(variant, weight?, fonts?, type?)` gives the style `Text` uses, for a component that cannot use `Text`. `italicStyle(variant, weight?, fonts?, type?)` gives the style of an italic run in that line: the italic file when the text face has one, otherwise a slant. `defaultFonts` names the Soft Blocks files: Bricolage Grotesque for display, Figtree and Figtree Italic for text.
+Every variant grows with the phone's text size. `CAPPED_VARIANTS` names the only two that an app may stop growing, with `maxFontSizeMultiplier`: `timer` and `display`. `Text` caps nothing by itself. Only `Header`'s title stops growing, at twice its size.
+
+For a component that cannot use `Text`:
+
+- `textStyle(variant, weight?, fonts?, type?)` gives the style `Text` uses.
+- `italicStyle(variant, weight?, fonts?, type?)` gives the style of italic words in that line: the italic file when the text face has one, otherwise a slant.
+
+`defaultFonts` names the Soft Blocks files: Bricolage Grotesque for display, and Figtree and Figtree Italic for text.
 
 `weight` changes the weight within the variant's typeface: `<Text weight="700">`. `tone` picks the colour: `ink`, `muted`, `subtle`, `accent`, `ok`, `warn`, `danger`, `onPrimary` or `onBar`.
+
+```tsx
+<Text variant="heading">Tomatoes</Text>
+<Text variant="secondary" tone="muted">Greenhouse · Sown 4 Mar</Text>
+<Text variant="number">12</Text>
+```
 
 ## Size and touch
 

@@ -1,8 +1,8 @@
 # Getting started
 
-Charlie is a design system for Expo apps. It gives you one set of colours, type, shapes and components, so every screen looks and behaves the same, in light and dark, and passes the accessibility checks by default.
+Set up charlie in a new Expo app and build your first themed screen, in about 15 minutes.
 
-This page takes a new Expo app from nothing to its first themed screen in about 15 minutes.
+Charlie is a design system for Expo apps. It gives every screen the same colours, type, shapes and components, in light and dark. Its components pass the accessibility checks without extra work.
 
 ## 1. Install
 
@@ -12,18 +12,18 @@ Charlie needs Expo SDK 58 or later.
 npm install @jcatterall/charlie
 ```
 
-Then install the native libraries it draws with. `npx expo install` picks the versions that match your SDK:
+Then install the native libraries charlie draws with. `npx expo install` picks the versions that match your SDK:
 
 ```bash
 npx expo install react-native-reanimated react-native-worklets react-native-gesture-handler react-native-safe-area-context expo-symbols expo-font
 npm install react-native-sortables@^1.10
 ```
 
-`react-native-sortables` draws the card grid (`BlockGrid`). It is listed as optional, but the package's main entry exports the grid, so an app without it fails to bundle even if it never shows a grid.
+Install `react-native-sortables` even if you never show a card grid. It draws the grid (`BlockGrid`), and charlie's main entry exports the grid, so the app fails to bundle without it. The package lists it as optional, but in practice it is required.
 
-The note editor (`@jcatterall/charlie/notes`) needs two more packages, and only an app that imports it does: see [Notes](components/notes.md).
+Only an app that imports the note editor (`@jcatterall/charlie/notes`) needs two more packages. See [Notes](components/notes.md).
 
-If you keep the default typefaces, install them too:
+To keep the default typefaces, install them too:
 
 ```bash
 npx expo install @expo-google-fonts/bricolage-grotesque @expo-google-fonts/figtree
@@ -31,7 +31,9 @@ npx expo install @expo-google-fonts/bricolage-grotesque @expo-google-fonts/figtr
 
 ## 2. Make your theme
 
-Every app gives charlie its own **areas**: the kinds of thing it tracks or shows. Each area has a block colour, a mark colour and a shape. Start from the ready-made swatches, which already pass the contrast checks.
+Every app gives charlie its own **areas**. An area is one kind of thing the app tracks or shows, such as watering in a gardening app. Each area has a block colour, a mark colour and a shape.
+
+Start from the ready-made swatches. They already pass the contrast checks.
 
 ```tsx
 // src/theme.ts
@@ -53,11 +55,11 @@ declare module '@jcatterall/charlie' {
 }
 ```
 
-The `declare module` block makes every `area` prop typed with your names, so `<Block area="water">` compiles and `<Block area="typo">` does not.
+The `declare module` block types every `area` prop with your area names. `<Block area="water">` compiles, and a typo such as `<Block area="watr">` does not.
 
 ## 3. Wrap the app
 
-Load the fonts before the first screen, then give the theme to everything below it.
+Load the fonts before the first screen. Then give the theme to everything below it.
 
 ```tsx
 // src/app/_layout.tsx
@@ -87,13 +89,13 @@ export default function Layout() {
 }
 ```
 
-`GestureHandlerRootView` must stay at the root: a toast's swipe, a row's swipe to remove and the card grid all need it.
+Keep `GestureHandlerRootView` at the root. Swiping a toast away, swiping a row to remove it and dragging grid cards all need it.
 
-`ThemeProvider` follows the phone's light or dark setting. Pass `scheme="light"` or `scheme="dark"` to force one, for example from a setting.
+`ThemeProvider` follows the phone's light or dark setting. To force one, for example from a setting in your app, pass `scheme="light"` or `scheme="dark"`.
 
 ## 4. Build a screen
 
-Screens only compose charlie components. They never style anything themselves.
+A screen only puts charlie components together. It never styles anything itself.
 
 ```tsx
 // src/app/index.tsx
@@ -114,9 +116,11 @@ export default function Today() {
 }
 ```
 
+Tapping the block shows the toast "Basil watered" with an Undo button.
+
 ## 5. Turn on the checks
 
-Add the lint rules, so a screen that styles itself fails the build:
+Add the lint rules. A screen that styles itself then fails the lint run:
 
 ```js
 // eslint.config.js
@@ -139,7 +143,7 @@ test('every colour pair in the theme reads, in light and dark', () => {
 });
 ```
 
-Charlie ships modern JavaScript, so tell Jest to compile it. Add `@jcatterall/charlie` to the `transformIgnorePatterns` list from the [Expo testing guide](https://docs.expo.dev/develop/unit-testing/):
+Charlie ships modern JavaScript, so Jest must compile it. Add `@jcatterall/charlie` to the `transformIgnorePatterns` list from the [Expo testing guide](https://docs.expo.dev/develop/unit-testing/):
 
 ```json
 "transformIgnorePatterns": [
@@ -147,7 +151,10 @@ Charlie ships modern JavaScript, so tell Jest to compile it. Add `@jcatterall/ch
 ]
 ```
 
-Charlie loads `react-native-gesture-handler` and Reanimated as soon as it is imported, so a test that imports it needs their test setup too. List gesture handler's setup file in `setupFiles`, and mock the worklets library in your own setup file:
+Charlie loads `react-native-gesture-handler` and Reanimated as soon as it is imported. So a test that imports charlie needs their test setup too:
+
+1. List gesture handler's setup file in `setupFiles`.
+2. Mock the worklets library in your own setup file.
 
 ```json
 "setupFiles": ["./node_modules/react-native-gesture-handler/jestSetup.js", "./jest.setup.js"]
@@ -160,16 +167,16 @@ jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock
 
 Without the mock, every test that imports charlie fails on import. Charlie's own tests use Reanimated's resolver instead (`"resolver": "react-native-reanimated/jest/resolver"`), which also works.
 
-## 6. Teach Claude the rules
+## 6. Give Claude the design rules
 
 ```bash
 npx charlie skill
 ```
 
-This copies the design rules into `.claude/skills/charlie-design/`, matched to the version you installed. Run it again after each upgrade. See [AI agents](ai-agents.md).
+This copies charlie's design rules into `.claude/skills/charlie-design/`, matched to the version you installed. Run it again after each upgrade. See [AI agents](ai-agents.md).
 
 ## Next
 
 - [Theming](theming.md): your own neutrals, accent and typefaces.
-- [Areas and shapes](areas-and-shapes.md): adding an area, drawing a shape.
+- [Areas and shapes](areas-and-shapes.md): adding an area, drawing your own shape.
 - [Principles](principles.md): the rules every screen follows.
