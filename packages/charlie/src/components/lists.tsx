@@ -5,7 +5,7 @@ import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/R
 import { pressFade, rowHeight, space, touch, useColors, useOptionalArea, type Area, type Shape, useTheme } from '../theme';
 import { spokenActions } from './Block';
 import { Mark, MarkBadge } from './Mark';
-import { Chevron, Grow, Icon, plainText, Row, Text, useStacked, type RichText } from './primitives';
+import { Chevron, Grow, Icon, plainText, Row, Text, TurningChevron, useStacked, type RichText } from './primitives';
 import { Reveal } from './Reveal';
 
 /** The parts of a row as one spoken sentence, leaving out any it lacks: "Longest gap, 3h, Tue 00:53". */
@@ -176,7 +176,7 @@ export function Disclosure({ title, detail, children, open, onChange, defaultOpe
           <Text variant="bodyStrong">{title}</Text>
           {detail ? <Text variant="secondary" tone="muted">{detail}</Text> : null}
         </View>
-        <Chevron direction={shown ? 'up' : 'down'} />
+        <TurningChevron open={shown} />
       </Pressable>
       <Reveal open={shown} testID="disclosure-detail" style={{ paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.sm }}>{children}</Reveal>
     </View>

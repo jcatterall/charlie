@@ -31,6 +31,7 @@ In charlie, motion only shows that something happened. Nothing moves for decorat
 | Skeleton | Slowly fades between full and lighter, over and over | Still, fully drawn |
 | GroupRow swipe | Follows the finger, slides away | Still follows the finger, settles at once |
 | ActionSheet | Fades in and slides up in 280 ms | Appears in place |
+| Disclosure's arrow | Turns to point up in 180 ms | Points up at once |
 | Disclosure, FormError and `Reveal` | What appears fades in, in 180 ms; it goes at once | It is there at once |
 | Meter | The bar moves to its new length in 180 ms | Drawn at its new length at once |
 | Spinner | Turns | Three still dots of the same size |

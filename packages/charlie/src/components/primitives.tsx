@@ -1,12 +1,12 @@
 import { SymbolView } from 'expo-symbols';
 import { isValidElement, useContext, useEffect, useId, useImperativeHandle, useRef, useState, type ComponentRef, type ReactNode, type Ref, type RefObject } from 'react';
 import { ActivityIndicator, InputAccessoryView, Keyboard, Platform, Pressable, ScrollView, Text as RNText, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type TextProps, type ViewInstance, type ViewProps, type ViewStyle, type LayoutRectangle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 import { announce, useSayChange } from './announce';
 import { AnimatedPressable, usePress } from './press';
 import { Reveal } from './Reveal';
-import { controlSize, italicStyle, OnBlock, pressFade, rowHeight, SheetArea, space, spring, textStyle, touch, useColors, useOptionalArea, useStill, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
+import { controlSize, duration, italicStyle, OnBlock, pressFade, rowHeight, SheetArea, space, spring, textStyle, touch, useColors, useOptionalArea, useStill, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
 
 /**
  * Spread onto a line of text on a card of fixed height: it stays on one line and shrinks to fit, so the card never grows and
@@ -171,12 +171,28 @@ export function Divider({ label }: { label?: string }) {
 }
 
 /** The phone's own chevron, used for every "go" and "back" arrow so they all look and size the same. */
-export function Chevron({ direction = 'right', size = 18, tint }: { direction?: 'left' | 'right' | 'down' | 'up'; size?: number; tint?: string }) {
+export function Chevron({ direction = 'right', ...look }: { direction?: 'left' | 'right' | 'down' | 'up'; size?: number; tint?: string }) {
+  return <ChevronGlyph direction={direction} testID={`chevron-${direction}`} {...look} />;
+}
+
+/** The arrow of a row that opens under itself: down when closed, turning to point up as it opens. With Reduce Motion on it is turned at once. */
+export function TurningChevron({ open, ...look }: { open: boolean; size?: number; tint?: string }) {
+  const still = useStill();
+  const turn = useSharedValue(open ? 180 : 0);
+  useEffect(() => {
+    const to = open ? 180 : 0;
+    turn.set(still ? to : withTiming(to, { duration: duration.quick }));
+  }, [open, still, turn]);
+  const turned = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.get()}deg` }] }));
+  return <Animated.View testID="chevron-turn" style={turned}><ChevronGlyph direction="down" testID={open ? 'chevron-up' : 'chevron-down'} {...look} /></Animated.View>;
+}
+
+function ChevronGlyph({ direction, testID, size = 18, tint }: { direction: 'left' | 'right' | 'down' | 'up'; testID: string; size?: number; tint?: string }) {
   const color = useColors();
   // Material names its up and down chevrons differently from its left and right ones.
   const material = direction === 'up' || direction === 'down' ? `keyboard_arrow_${direction}` : `chevron_${direction}`;
   return (
-    <SymbolView testID={`chevron-${direction}`} name={{ ios: `chevron.${direction}`, android: material, web: material } as never}
+    <SymbolView testID={testID} name={{ ios: `chevron.${direction}`, android: material, web: material } as never}
       // Material's chevron sits small inside its box, so Android and web draw it a little larger to match the iPhone one.
       size={Platform.OS === 'ios' ? size : Math.round(size * 1.35)} tintColor={tint ?? color.subtle} weight={Platform.OS === 'ios' ? 'semibold' : undefined} />
   );

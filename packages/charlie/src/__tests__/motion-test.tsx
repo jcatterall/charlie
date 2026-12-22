@@ -128,6 +128,31 @@ describe('Segmented', () => {
   });
 });
 
+describe('a disclosure\'s arrow', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+  const row = (open: boolean) => <Disclosure title="More" open={open}><Text>Detail</Text></Disclosure>;
+  const turn = () => parseFloat((styleNow(screen.getByTestId('chevron-turn')).transform as { rotate: string }[])[0]!.rotate);
+  it('turns to point up as the row opens', async () => {
+    const { rerender } = await render(row(false));
+    expect(turn()).toBe(0);
+    await rerender(row(true));
+    await act(async () => { jest.advanceTimersByTime(80); });
+    expect(turn()).toBeGreaterThan(0);
+    expect(turn()).toBeLessThan(180);
+    await act(async () => { jest.advanceTimersByTime(300); });
+    expect(turn()).toBe(180);
+  });
+  it('points up at once with Reduce Motion on', async () => {
+    const still = stillMotion();
+    const { rerender } = await render(row(false));
+    await rerender(row(true));
+    still.mockRestore();
+    await act(async () => { jest.advanceTimersByTime(16); });
+    expect(turn()).toBe(180);
+  });
+});
+
 describe('Reveal', () => {
   const entering = () => screen.getByTestId('more').props.entering;
   const more = (open: boolean) => <Reveal open={open} testID="more"><Text>How much</Text></Reveal>;
