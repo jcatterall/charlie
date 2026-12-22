@@ -106,7 +106,9 @@ function SheetModal({ visible, onCancel, cancelLabel, children }: { visible: boo
   const drag = Gesture.Pan().withTestId('sheet-drag').enabled(Platform.OS !== 'web').activeOffsetY(10).failOffsetX([-20, 20])
     .onStart(() => { from.set(drop.get()); })
     .onUpdate((e) => { drop.set(Math.max(0, from.get() + e.translationY)); })
-    .onEnd((e) => {
+    .onEnd((e, ok) => {
+      // Also called when the phone takes the touch away, which `onFinalize` puts right.
+      if (!ok) return;
       const down = drop.get();
       if (down > height.get() * DRAGGED_AWAY || (down > 0 && e.velocityY > FLICK)) {
         const rest = Math.max(0, height.get() - down);

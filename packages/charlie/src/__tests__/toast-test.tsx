@@ -137,10 +137,10 @@ describe('swiping a toast away', () => {
     await act(async () => { jest.advanceTimersByTime(duration.leave); });
     expect(dismiss).toHaveBeenCalledTimes(1);
   });
-  it('springs back when let go too soon, or when something else takes the touch', async () => {
-    for (const end of [State.END, State.CANCELLED]) {
+  it('springs back when let go too soon, or when something else takes the touch, however far it was', async () => {
+    for (const [end, far] of [[State.END, 60], [State.CANCELLED, 60], [State.CANCELLED, 200]] as const) {
       const dismiss = await shown();
-      await send([{ state: State.BEGAN }, { state: State.ACTIVE, translationX: 30 }, { translationX: 60 }, { state: end, translationX: 60 }]);
+      await send([{ state: State.BEGAN }, { state: State.ACTIVE, translationX: 30 }, { translationX: far }, { state: end, translationX: far }]);
       expect(at().translateX).toBeGreaterThan(0);
       await act(async () => { jest.advanceTimersByTime(1500); });
       expect(at().translateX).toBeCloseTo(0);

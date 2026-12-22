@@ -190,9 +190,9 @@ describe('a choice sheet on its way out', () => {
     await fireEvent(screen.getByTestId('choice-panel'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 300 } } });
   };
   const drop = () => (styleNow(screen.getByTestId('choice-panel', hidden)).transform as { translateY: number }[])[0]!.translateY;
-  const drag = async (down: number, velocityY = 0) => {
+  const drag = async (down: number, velocityY = 0, end: State = State.END) => {
     await act(async () => {
-      fireGestureHandler(getByGestureTestId('sheet-drag'), [{ state: State.BEGAN }, { state: State.ACTIVE, translationY: down / 2 }, { translationY: down, velocityY }, { state: State.END, translationY: down, velocityY }]);
+      fireGestureHandler(getByGestureTestId('sheet-drag'), [{ state: State.BEGAN }, { state: State.ACTIVE, translationY: down / 2 }, { translationY: down, velocityY }, { state: end, translationY: down, velocityY }]);
     });
     // What the finger did reaches the screen a moment later.
     await wait(1);
@@ -230,6 +230,13 @@ describe('a choice sheet on its way out', () => {
   it.each([['a short way down', 40], ['up', -200]])('stays when dragged %s, and comes back to its place', async (_how, down) => {
     await show();
     await drag(down);
+    await wait(1000);
+    expect(calls.cancel).not.toHaveBeenCalled();
+    expect(drop()).toBeCloseTo(0);
+  });
+  it('stays when something else takes the touch, however far down it was', async () => {
+    await show();
+    await drag(250, 1200, State.CANCELLED);
     await wait(1000);
     expect(calls.cancel).not.toHaveBeenCalled();
     expect(drop()).toBeCloseTo(0);

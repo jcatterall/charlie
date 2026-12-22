@@ -139,7 +139,9 @@ export function ToastBar({ message, detail, area, shape, actions, bottom, lifeMs
         x.set(side ? from.get().x + e.translationX : 0);
         y.set(side ? 0 : Math.max(0, from.get().y + e.translationY));
       })
-      .onEnd((e) => {
+      .onEnd((e, ok) => {
+        // Also called when the phone takes the touch away, which `onFinalize` puts right.
+        if (!ok) return;
         const side = axis.get() === 'x';
         const way = toastSwipe(x.get(), y.get(), e.velocityX, e.velocityY, width.get());
         if (!way) return back(side ? e.velocityX : 0, side ? 0 : e.velocityY);
