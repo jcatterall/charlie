@@ -175,7 +175,7 @@ charlie gives the grid no still version of its own.
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
-| `items` | `GridItem[]` | required | The cards in order. Each has a `key`, a `size`, a `label` (its name, read while editing and in the badges' labels), `children` (the card, usually a `BlockCard`) and `resizable`. |
+| `items` | `GridItem[]` | required | The cards in order. Each has a `key`, a `size`, a `label` (its name, read while editing and in the badges' labels), `children` (the card, usually a `BlockCard`), `resizable` and `removable`. |
 | `editing` | `boolean` | required | Whether the cards are being edited. Badges and outlines show, and the cards' own taps are off. |
 | `onEdit` | `() => void` | required | Called when a long press picks a card up while not editing. Set `editing` to true here. |
 | `onMove` | `(from: number, to: number) => void` | required | Moves one card by one place, for the screen reader's Move earlier and Move later. |
@@ -183,6 +183,7 @@ charlie gives the grid no still version of its own.
 | `onResize` | `(key: string) => void` | required | Switches a card between half and full width. |
 | `onRemove` | `(key: string) => void` | required | Removes a card. |
 | `onLift` | `() => void` | none | Called as a card is picked up, each time it changes place, and each time a carried card's gap moves. Use it for a haptic tap. |
+| `cardHeight` | `number` | `CARD_H` (104) | How tall the gap for a carried card is, for cards of your own at another height. |
 | `ref` | `Ref<GridHandle>` | none | Gives `hover` and `indexAt`, for placing a card carried in from the `EditBar`. |
 
 **EditBar**
@@ -207,6 +208,6 @@ Each pill is 40 points high with a 48-point tap area. A screen reader adds a car
 |---|---|---|---|
 | `children` | `ReactNode` | required | The whole app. Wrap it once, at the root. |
 
-**Types:** `GridItem` is `{ key, size, label, children, resizable? }`. Set `resizable: false` for a card that only makes sense at one width. It has no resize badge or resize action, and can still be removed. `GridHandle` is `{ indexAt(x, y): Promise<number>; hover(at: { x, y, size } | null): void }`.
+**Types:** `GridItem` is `{ key, size, label, children, resizable?, removable? }`. Set `resizable: false` for a card that only makes sense at one width. It has no resize badge or resize action, and can still be removed. Set `removable: false` for a card that is always there. `GridHandle` is `{ indexAt(x, y): Promise<number>; hover(at: { x, y, size } | null): void }`.
 
 **Do** keep each card to one figure and one line, and give a new card the width that shows it best. **Don't** put a list, a control or a second figure in a card. Those belong on the screen the card opens.

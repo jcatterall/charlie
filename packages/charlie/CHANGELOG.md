@@ -17,6 +17,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `useSwapGuard(shown)`: for a button whose place is taken by another once tapped, such as Start by Pause, so a double tap does not undo itself.
 - `AutoSaveField required`: an emptied box goes back to the words last saved.
 - `EditBar onReset` and `resetLabel`: a quiet "Reset cards" in the bar, on a row with Done, where the bar can never cover it.
+- `BlockGrid`: `removable: false` on an item that is always there, and `cardHeight` for a grid of your own cards.
 
 ### Fixed
 

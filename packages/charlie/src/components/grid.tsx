@@ -98,8 +98,11 @@ function CardPill({ label, onPress, strong, accessibilityLabel, icon }: CardActi
   );
 }
 
-/** `resizable: false` is a card that only makes sense at one width, so it has no resize handle. */
-export type GridItem = { key: string; size: CardSize; label: string; children: ReactNode; resizable?: boolean };
+/**
+ * `resizable: false` is a card that only makes sense at one width, so it has no resize handle. `removable: false` is a card that is
+ * always there, so it has no remove badge.
+ */
+export type GridItem = { key: string; size: CardSize; label: string; children: ReactNode; resizable?: boolean; removable?: boolean };
 
 /**
  * Lets a screen place a card carried in from the edit bar. `hover` opens a dashed gap where it would land, with the other cards
@@ -117,7 +120,7 @@ export type GridHandle = {
  * land, and the page scrolls when it nears the top or bottom. Cards can also be made half or full width, or removed. Every
  * change can also be made without dragging, through the screen reader's actions on each card.
  */
-export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, onRemove, onLift, ref }: {
+export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, onRemove, onLift, cardHeight = CARD_H, ref }: {
   ref?: Ref<GridHandle>;
   items: GridItem[]; editing: boolean;
   onEdit: () => void;
@@ -129,6 +132,8 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
   onRemove: (key: string) => void;
   /** Called as a card is picked up and each time it changes place, for a haptic tap. */
   onLift?: () => void;
+  /** How tall the gap for a carried card is, for a grid of cards of your own that are not `CARD_H` high. */
+  cardHeight?: number;
 }) {
   const color = useColors();
   const { radius } = useTheme();
@@ -238,7 +243,7 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
   if (drawn !== keys) cards.sort((a, b) => drawn.indexOf(String(a.key)) - drawn.indexOf(String(b.key)));
   if (ghost) {
     cards.splice(Math.min(ghost.index, cards.length), 0, (
-      <View key={GHOST} pointerEvents="none" testID="block-grid-gap" style={{ width: widthOf(ghost.size), height: CARD_H, borderRadius: radius.lg, borderWidth: 2, borderStyle: 'dashed',
+      <View key={GHOST} pointerEvents="none" testID="block-grid-gap" style={{ width: widthOf(ghost.size), height: cardHeight, borderRadius: radius.lg, borderWidth: 2, borderStyle: 'dashed',
         borderColor: color.accent, backgroundColor: color.press }} />
     ));
   }
@@ -302,7 +307,7 @@ function Cell({ item, index, count, editing, width, minHeight, gridWidth, grid, 
     ...(index > 0 ? [{ name: 'earlier', label: 'Move earlier' }] : []),
     ...(index < count - 1 ? [{ name: 'later', label: 'Move later' }] : []),
     ...(item.resizable === false ? [] : [{ name: 'resize', label: half ? 'Make full width' : 'Make half width' }]),
-    { name: 'remove', label: 'Remove' },
+    ...(item.removable === false ? [] : [{ name: 'remove', label: 'Remove' }]),
   ];
 
   return (
@@ -326,7 +331,7 @@ function Cell({ item, index, count, editing, width, minHeight, gridWidth, grid, 
         <>
           <View pointerEvents="none" style={{ position: 'absolute', top: -3, left: -3, right: -3, bottom: -3, borderRadius: radius.lg + 3, borderWidth: 2,
             borderStyle: 'dashed', borderColor: color.subtle }} />
-          <Badge icon="minus" label={`Remove ${item.label}`} onPress={onRemove} corner="topLeft" />
+          {item.removable === false ? null : <Badge icon="minus" label={`Remove ${item.label}`} onPress={onRemove} corner="topLeft" />}
           {item.resizable === false ? null : (
             <ResizeHandle label={half ? `Make ${item.label} full width` : `Make ${item.label} half width`} size={item.size} gridWidth={gridWidth}
               onPreview={showPreview} onResize={onResize} />

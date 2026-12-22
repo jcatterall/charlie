@@ -78,6 +78,20 @@ describe('BlockGrid', () => {
     expect(screen.getByLabelText('Remove Sleep')).toBeTruthy();
   });
 
+  it('gives a card that is always there no way to remove it', async () => {
+    await render(<GestureRoot><BlockGrid items={[{ ...items[1]!, removable: false }]} editing onEdit={() => {}} onMove={() => {}} onOrder={() => {}} onResize={() => {}} onRemove={() => {}} /></GestureRoot>);
+    expect(screen.queryByLabelText('Remove Sleep')).toBeNull();
+    expect(screen.getByLabelText('Make Sleep half width')).toBeTruthy();
+    expect(screen.getByTestId('grid-card-sleep').props.accessibilityActions.map((a: { label: string }) => a.label)).toEqual(['Make half width']);
+  });
+
+  it('draws the gap for a carried card as tall as the grid\'s own cards', async () => {
+    const ref = createRef<GridHandle>();
+    await render(<GestureRoot><BlockGrid ref={ref} cardHeight={122} items={items} editing onEdit={() => {}} onMove={() => {}} onOrder={() => {}} onResize={() => {}} onRemove={() => {}} /></GestureRoot>);
+    await act(async () => { await ref.current!.hover({ x: 10, y: 10, size: 'half' }); });
+    expect(styleOf(screen.getByTestId('block-grid-gap'))).toMatchObject({ height: 122 });
+  });
+
   it('sizes each card by its width, and shows no editing controls until editing', async () => {
     await render(<GestureRoot><BlockGrid items={items} editing={false} onEdit={() => {}} onMove={() => {}} onOrder={() => {}} onResize={() => {}} onRemove={() => {}} /></GestureRoot>);
     expect(styleOf(screen.getByTestId('grid-card-feed'))).toMatchObject({ width: '48%' });
