@@ -1,7 +1,7 @@
 import { Children, createContext, useContext, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { pressFade, rowHeight, space, useColors, useOptionalArea, type Area } from '../theme';
+import { pressFade, rowHeight, space, useColors, useOptionalArea, useTheme, type Area } from '../theme';
 import { Text, useStacked } from './primitives';
 
 /** `done` has happened, `upcoming` is still to come, `overdue` was due and has not happened. */
@@ -37,12 +37,34 @@ function Node({ kind, tint }: { kind: TimelineKind; tint: string }) {
   if (kind === 'done') return <View testID="node-done" style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: tint }} />;
   if (kind === 'overdue') {
     return (
-      <View testID="node-overdue" style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: tint, alignItems: 'center', justifyContent: 'center', backgroundColor: color.bg, marginTop: -3 }}>
+      <View testID="node-overdue" style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: tint, alignItems: 'center', justifyContent: 'center', backgroundColor: color.bg }}>
         <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: tint }} />
       </View>
     );
   }
   return <View testID="node-upcoming" style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: color.bg, borderWidth: 2, borderColor: tint }} />;
+}
+
+/**
+ * The rail beside one item, with its node level with the item's first line. An unseen line of the same text gives that line's
+ * height, so the node stays level however large the phone draws text. The rail joins one node to the next; an item alone in its
+ * list has nothing to join, so it draws none.
+ */
+function Rail({ above, below, line, children }: { above: boolean; below: boolean; line: 'secondary' | 'bodyStrong'; children: ReactNode }) {
+  const color = useColors();
+  const rail = (shown: boolean) => ({ width: 2, backgroundColor: shown ? color.line : undefined });
+  return (
+    <View testID={above || below ? 'timeline-rail' : undefined} style={{ width: RAIL, alignItems: 'center' }}>
+      <View style={[{ height: space.md }, rail(above)]} />
+      <View style={{ alignItems: 'center' }}>
+        <Text variant={line} aria-hidden style={{ opacity: 0 }}> </Text>
+        <View style={[{ position: 'absolute', top: 0, height: '50%' }, rail(above)]} />
+        <View style={[{ position: 'absolute', bottom: 0, height: '50%' }, rail(below)]} />
+        <View style={{ position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' }}>{children}</View>
+      </View>
+      <View style={[{ flex: 1 }, rail(below)]} />
+    </View>
+  );
 }
 
 /**
@@ -69,16 +91,14 @@ export function TimelineItem({ time, title, subtitle, note, kind = 'done', area,
   const look = useOptionalArea(area);
   const stacked = useStacked();
   const { first, last } = useContext(Place);
-  const timeText = time != null ? <Text variant="secondary" tone="muted" style={{ fontVariant: ['tabular-nums'] }}>{time}</Text> : null;
+  const { type } = useTheme();
+  // Beside the title the time takes the title's line height, so the two and the node between them are level on the first line.
+  const timeText = time != null ? <Text variant="secondary" tone="muted" style={{ fontVariant: ['tabular-nums'], ...(stacked ? null : { lineHeight: type.bodyStrong.lineHeight }) }}>{time}</Text> : null;
   const spoken = label ?? [time, title, subtitle, note].filter(Boolean).join(', ');
   const body = (
     <>
       {timeText && !stacked ? <View style={{ width: wideTime ? TIME_WIDE : TIME, paddingTop: space.md }}>{timeText}</View> : null}
-      <View style={{ width: RAIL, alignItems: 'center' }}>
-        {/* The rail joins one node to the next; an item alone in its list has nothing to join, so it draws none. */}
-        {first && last ? null : <View testID="timeline-rail" style={{ position: 'absolute', top: first ? 20 : 0, bottom: last ? undefined : 0, height: last ? 20 : undefined, width: 2, backgroundColor: color.line }} />}
-        <View style={{ marginTop: space.lg }}><Node kind={kind} tint={look ? look.mark : color.muted} /></View>
-      </View>
+      <Rail above={!first} below={!last} line={stacked && time != null ? 'secondary' : 'bodyStrong'}><Node kind={kind} tint={look ? look.mark : color.muted} /></Rail>
       <View style={{ flex: 1, paddingVertical: space.md, gap: space.xxs }}>
         {stacked ? timeText : null}
         <Text variant="bodyStrong">{title}</Text>

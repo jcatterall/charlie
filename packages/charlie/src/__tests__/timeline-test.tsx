@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as ReactNative from 'react-native';
 
 import { WeekStrip } from '../components/days';
@@ -11,6 +11,17 @@ import { styleOf, tapHeight, TOUCH } from './helpers';
 const color = defaultTheme.palettes.light;
 
 describe('Timeline', () => {
+  it('sets the time and the node level with the title, whose line height all three share', async () => {
+    const window = ReactNative.Dimensions.get('window');
+    ReactNative.Dimensions.set({ window: { ...window, fontScale: 1 } });
+    await render(<Timeline><TimelineItem time="08:00" title="Watered basil" /><TimelineItem time="10:30" title="Prune roses" kind="upcoming" /></Timeline>);
+    const { lineHeight } = defaultTheme.type.bodyStrong;
+    expect(styleOf(screen.getByText('08:00'))).toMatchObject({ lineHeight });
+    const unseen = screen.getAllByText(' ', { includeHiddenElements: true, normalizer: (t) => t });
+    expect(unseen).toHaveLength(2);
+    expect(styleOf(unseen[0]!)).toMatchObject({ lineHeight, opacity: 0 });
+    await act(async () => ReactNative.Dimensions.set({ window }));
+  });
   it('reads each row as one sentence, and a tappable row is a button at least 48 points tall', async () => {
     const onPress = jest.fn();
     await render(
