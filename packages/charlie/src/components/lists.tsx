@@ -5,6 +5,7 @@ import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/R
 
 import { duration, pressFade, rowHeight, space, touch, useColors, useStill, useOptionalArea, type Area, type Shape, useTheme } from '../theme';
 import { spokenActions } from './Block';
+import { ArrowAtEdge } from './edge';
 import { Mark, MarkBadge } from './Mark';
 import { Chevron, Grow, Icon, plainText, Row, Text, TurningChevron, useStacked, type RichText } from './primitives';
 import { Reveal } from './Reveal';
@@ -79,7 +80,11 @@ export function ListGroup({ children, glide }: {
     <LayoutAnimationConfig skipEntering skipExiting>
       <View style={{ backgroundColor: color.surface, borderRadius: radius.lg, overflow: 'hidden' }}>
         {rows.map((row, i) => (
-          <Animated.View key={isValidElement(row) ? row.key : `text-${i}`} {...(moves ? SLIDES : null)} style={{ borderTopWidth: i === 0 ? 0 : 1, borderTopColor: color.line }}>{row}</Animated.View>
+          <Animated.View key={isValidElement(row) ? row.key : `text-${i}`} testID="list-row" {...(moves ? SLIDES : null)}>
+            {/* Set in to the rows' own margin, so the rows read as one list rather than a stack of boxes. */}
+            {i === 0 ? null : <View testID="list-divider" style={{ height: 1, marginHorizontal: space.lg, backgroundColor: color.line }} />}
+            {row}
+          </Animated.View>
         ))}
       </View>
     </LayoutAnimationConfig>
@@ -133,7 +138,7 @@ export function GroupRow({ title, subtitle, area, shape, tint, image, value, onP
         {subtitle ? <Text variant="secondary" tone="muted">{subtitle}</Text> : null}
       </View>
       {value && !trailing ? <Text tone="muted">{value}</Text> : null}
-      {chevron ? <Chevron /> : null}
+      {chevron ? (trailing ? <Chevron /> : <ArrowAtEdge><Chevron /></ArrowAtEdge>) : null}
     </>
   );
   // A row that opens nothing is plain text read as one stop, never a button switched off.
@@ -191,7 +196,7 @@ export function Disclosure({ title, detail, children, open, onChange, defaultOpe
           <Text variant="bodyStrong">{title}</Text>
           {detail ? <Text variant="secondary" tone="muted">{detail}</Text> : null}
         </View>
-        <TurningChevron open={shown} />
+        <ArrowAtEdge turns><TurningChevron open={shown} /></ArrowAtEdge>
       </Pressable>
       <Reveal open={shown} testID="disclosure-detail" style={{ paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.sm }}>{children}</Reveal>
     </View>

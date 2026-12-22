@@ -2,7 +2,7 @@
 
 Lists show several things of the same kind, such as plants, settings or recent notes, as rows on one rounded card.
 
-A `ListGroup` holds the rows, with thin lines between them, like a grouped iOS list. Its rows are `GroupRow`, `ListRow`, `Disclosure` or rows of your own. Use a `ListGroup` for things of one kind, and a `Card` for mixed content.
+A `ListGroup` holds the rows, with thin lines between them, set in to the rows' margin, like a grouped iOS list. Its rows are `GroupRow`, `ListRow`, `Disclosure` or rows of your own. Use a `ListGroup` for things of one kind, and a `Card` for mixed content.
 
 | Row | Use it for | Example |
 |---|---|---|

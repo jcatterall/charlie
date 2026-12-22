@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Image, Pressable, View, type ImageSourcePropType } from 'react-native';
 
 import { pressFade, rowHeight, space, touch, useArea, useColors, useOptionalArea, useTheme, type Area } from '../theme';
+import { ArrowAtEdge } from './edge';
 import { ListGroup } from './lists';
 import { Mark } from './Mark';
 import { AnimatedPressable, usePress } from './press';
@@ -14,7 +15,7 @@ export function IconLine({ icon, area, text, onPress, label }: { icon?: IconName
     <>
       {area ? <Mark area={area} size={16} /> : icon ? <Icon name={icon} size={16} /> : null}
       <Text variant="secondary" tone="muted" style={{ flex: 1 }}>{text}</Text>
-      {onPress ? <Chevron size={14} /> : null}
+      {onPress ? <ArrowAtEdge size={14}><Chevron size={14} /></ArrowAtEdge> : null}
     </>
   );
   // A line that goes nowhere is plain text, never a button switched off, which a screen reader would call "dimmed".
@@ -199,7 +200,7 @@ export function MoreButton({ label, onPress, icon = 'plus', accessibilityLabel }
   return (
     <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
       style={[{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: space.sm,
-        borderRadius: radius.lg, borderWidth: 1.5, borderColor: color.line, borderStyle: 'dashed' }, pressed]}>
+        borderRadius: radius.lg, borderWidth: 1.5, borderColor: color.subtle, borderStyle: 'dashed' }, pressed]}>
       <View testID="more-badge" style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: color.primary, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} size={14} tint={color.onPrimary} />
       </View>
@@ -229,7 +230,7 @@ export function MenuTile({ icon, title, line, onPress, area, hint }: { icon: Ico
         <Text variant="heading">{title}</Text>
         <Text variant="secondary" tone="muted">{line}</Text>
       </View>
-      <Chevron />
+      <ArrowAtEdge><Chevron /></ArrowAtEdge>
     </AnimatedPressable>
   );
 }

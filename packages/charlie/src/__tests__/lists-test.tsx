@@ -53,6 +53,21 @@ describe('a row that does something', () => {
   });
 });
 
+describe('the lines and arrows of a list', () => {
+  it('has a line between rows, set in to their margin, and none above the first', async () => {
+    await render(<ListGroup><GroupRow title="Basil" /><GroupRow title="Fern" /><GroupRow title="Moss" /></ListGroup>);
+    const lines = screen.getAllByTestId('list-divider');
+    expect(lines).toHaveLength(2);
+    expect(styleOf(lines[0]!)).toMatchObject({ height: 1, marginHorizontal: 16 });
+  });
+  it('pulls an arrow at the end of a row out to the margin, but not one with a control after it', async () => {
+    await render(<ListGroup><GroupRow title="Basil" onPress={() => {}} /></ListGroup>);
+    expect((styleOf(screen.getByTestId('arrow-at-edge')) as { marginRight: number }).marginRight).toBeLessThan(0);
+    await render(<ListGroup><GroupRow title="Basil" onPress={() => {}} trailing={<ListRow label="Add" />} /></ListGroup>);
+    expect(screen.queryByTestId('arrow-at-edge')).toBeNull();
+  });
+});
+
 describe('GroupRow onRemove', () => {
   it('shows Remove as a named 48-point button on a row that opens nothing, and keeps the swipe and the action', async () => {
     const onRemove = jest.fn();

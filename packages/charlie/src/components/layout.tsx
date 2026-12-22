@@ -5,6 +5,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { controlSize, OnBlock, pressFade, SheetArea, space, useColors, useStill, type Area, type Shape, useTheme } from '../theme';
 import { Block } from './Block';
+import { ArrowAtEdge } from './edge';
 import { Button, Chevron, Icon, IconButton, Row, Text, type IconName, type RichText } from './primitives';
 import { SheetFoot, SheetRoom } from './sheetRoom';
 import { useOneTap } from './taps';
@@ -431,7 +432,7 @@ export function BackButton({ label, onPress }: { label: string; onPress: () => v
     <View style={{ alignSelf: 'flex-start', marginTop: space.sm }}>
       <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={`Back to ${label}`} hitSlop={12}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.xxs, minHeight: controlSize, opacity: pressed ? pressFade.strongest : 1 })}>
-        <Chevron direction="left" size={20} tint={color.accent} />
+        <ArrowAtEdge edge="left" size={20}><Chevron direction="left" size={20} tint={color.accent} /></ArrowAtEdge>
         <Text variant="bodyStrong" tone="accent">{label}</Text>
       </Pressable>
     </View>
