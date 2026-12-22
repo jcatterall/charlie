@@ -1,10 +1,10 @@
 # Giving feedback
 
-Every action gets an answer, and the answer is in proportion: small for what happens often, plain when something fails. The components are on the [Feedback](components/feedback.md) page; this page is about when to use which, and what to say.
+Use this page to pick how the app answers an action: a toast, an error, a notice, a banner or a loading state, and what each one says. Small answers suit things that happen often; failures get plain words. The components themselves are on the [Feedback](components/feedback.md) page.
 
 ## Save first, offer Undo
 
-Everyday actions happen at once. A toast then says what happened and offers Undo for at least 8 seconds. This is the replacement for "Are you sure?": a question before every action teaches people to tap through it, and stops nobody.
+Everyday actions happen at once. A toast then says what happened and offers Undo for at least 8 seconds. This replaces "Are you sure?": people learn to tap through a question asked before every action, so it stops nobody.
 
 ```tsx
 async function remove(plant: Plant) {
@@ -14,7 +14,7 @@ async function remove(plant: Plant) {
 }
 ```
 
-Ask first only when Undo cannot put it right: a permanent delete, or a choice of scope such as "Change which dates?". Ask in a sheet, with what will happen in a sentence and the action as the answer.
+Ask first only when Undo cannot put it right: a permanent delete, or a choice of scope such as "Change which dates?". Ask in a sheet with `useConfirm`. Say in one sentence what will happen, and make the answer the action itself.
 
 ```tsx
 const [ask, sheet] = useConfirm();
@@ -27,9 +27,9 @@ async function deleteForGood(plant: Plant) {
 }
 ```
 
-**Do** make everything that can be undone undoable, then never ask about it. **Don't** ask "Are you sure?", use the system alert, or label answers "Yes" and "No".
+**Do** make everything that can be undone undoable, and then never ask about it. **Don't** ask "Are you sure?", use the system alert, or label the answers "Yes" and "No".
 
-## Which answer
+## Which answer to use
 
 | Moment | Answer | Example |
 |---|---|---|
@@ -43,11 +43,11 @@ async function deleteForGood(plant: Plant) {
 | A short wait | `Spinner`, with a spoken label | "Connecting" |
 | Nothing to show | `EmptyState` | "No plants yet" |
 
-One signal for one state. If the banner says the app is offline, no page says it again.
+Show one signal for one state. If the banner says the app is offline, no page says it again.
 
 ## Say what happened
 
-A toast states the fact, in the past, in a few words, with the thing's own name.
+A toast states the fact in the past tense, in a few words, with the thing's own name.
 
 | Do | Don't |
 |---|---|
@@ -55,7 +55,7 @@ A toast states the fact, in the past, in a few words, with the thing's own name.
 | "Plant removed" | "Your plant has been successfully removed." |
 | "Reminder set for 08:00" | "Done" |
 
-Its second line holds the detail ("250 ml"), and it carries two buttons at most: Undo, and one more such as "Note".
+Its second line holds the detail, such as "250 ml". It carries two buttons at most: Undo, and one more such as "Note".
 
 ## When something fails
 
@@ -63,7 +63,7 @@ Its second line holds the detail ("250 ml"), and it carries two buttons at most:
 - **Say what to do next**, if there is something: "Check the connection, then try again."
 - **Keep what was typed.** A form that fails to save stays open with everything in it.
 - **Never show a raw error message or code.**
-- **A failed Undo says so**: the toast shows "Could not undo" by itself.
+- **A failed Undo says so**: the toast shows "Could not undo" on its own.
 
 ```tsx
 try {
@@ -75,12 +75,12 @@ try {
 }
 ```
 
-**Do** treat a failure as the app's, in the app's words. **Don't** blame ("You entered an invalid name") or go quiet.
+**Do** treat a failure as the app's, in the app's words. **Don't** blame the person ("You entered an invalid name") or show nothing at all.
 
 ## Loading
 
-- **Show the page's shape, not a spinner**, for a first load, so nothing jumps when content arrives.
-- **Nothing draws its first frame from a guess.** A screen that mounts again starts from the last value it read, so it does not flash a default and then jump.
+- **Show the page's shape for a first load**, not a spinner, so nothing jumps when the content arrives.
+- **Never draw a first frame from a guess.** A screen that mounts again starts from the last value it read, so it does not flash a default and then change. While a page or sheet's content is still being read, `Screen loading` draws it empty in its own colours.
 - **Never block the whole screen** for something that can finish in the background.
 
 ```tsx
@@ -89,12 +89,12 @@ try {
 
 ## Touch and sound
 
-- **Every haptic comes with a change on screen**, because Low Power Mode silences haptics.
+- **Every haptic comes with a change on screen**, because Low Power Mode turns haptics off.
 - **Match the haptic to the moment**: a light tap for a save, a selection tick for each step of a stepper, a warning with a form error.
 - **No sound of its own** unless the person switches it on.
 
 ## Calm
 
 - **Never sell or ask for a rating in the middle of a task.**
-- **No streaks, scores or badges**, and no list of what was achieved: a list with gaps reads as a list of failures.
-- **A notification states a fact** and can be turned off where it is set.
+- **No streaks, scores or badges**, and no list of what was achieved. A list with gaps in it shows people what they did not do.
+- **A notification states a fact**, and can be turned off where it is set.

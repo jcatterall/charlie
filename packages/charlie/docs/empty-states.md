@@ -1,13 +1,13 @@
 # Empty states
 
-A page with nothing on it is still a page. It says what is missing, in a few words, and carries the button that adds it. The component is `EmptyState`, on the [Feedback](components/feedback.md) page.
+Use this page to design a page or section that has nothing on it yet. It says what is missing in a few words and carries the button that adds it. The component is `EmptyState`, on the [Feedback](components/feedback.md) page.
 
-## The shape of an empty page
+## What an empty page holds
 
 1. **A still drawing on a block of the area's colour**, made from the app's own shapes in outline.
-2. **What is missing and for when**, in a few words: "No plants yet", "Nothing watered this week".
-3. **One short line**, dry rather than cute, or none.
-4. **The button that adds it**, where the page is a place to add things.
+2. **What is missing, and for when**, in a few words: "No plants yet", "Nothing watered this week".
+3. **One short line**, plain rather than cute, or none.
+4. **The button that adds it**, when the page is a place to add things.
 
 <!-- example: empty-state -->
 
@@ -18,7 +18,20 @@ A page with nothing on it is still a page. It says what is missing, in a few wor
 )}
 ```
 
-`art` picks one of eight drawings, by what is missing: `day` (an empty day), `trend` (too little to compare), `round` (something that repeats), `month` (a calendar), `sheets` (notes or documents), `wait` (not yet), `move` (importing) and `play` (things people make for themselves). Leave it out to draw the area's own shape. `day`, `move` and `play` are made of three shapes, the theme's first three areas unless given `shapes`. The drawing is still, so it is the same with Reduce Motion on.
+`art` picks one of eight drawings, by what is missing. Leave it out to draw the area's own shape.
+
+| `art` | Shows | Use it for |
+|---|---|---|
+| `day` | An empty day | "Nothing watered today" |
+| `trend` | Too little to compare | "Not enough history yet" |
+| `round` | Something that repeats | "No jobs repeat yet" |
+| `month` | A calendar | "Nothing planned this month" |
+| `sheets` | Notes or documents | "No notes yet" |
+| `wait` | Not yet | "No seedlings up yet" |
+| `move` | Importing | "Nothing imported yet" |
+| `play` | Things people make for themselves | "No recipes yet" |
+
+`day`, `move` and `play` are made of three shapes: the theme's first three areas' shapes, unless you pass three in `shapes`. The drawing is still, so it looks the same with Reduce Motion on.
 
 ## What to say
 
@@ -26,7 +39,7 @@ A page with nothing on it is still a page. It says what is missing, in a few wor
 |---|---|---|
 | Nothing has ever been added | "No plants yet" | "Add one to start watering." |
 | Nothing in this period | "Nothing watered this week" | "The rain did the work." |
-| A filter matches nothing | "No plants match" | none; keep the filter on screen |
+| A filter matches nothing | "No plants match" | None; keep the filter on screen |
 | Not enough history for a chart | "Not enough history yet" | "Charts start after three days." |
 | It could not load | Not an empty state: a `Notice` that starts "Could not" | |
 
@@ -35,17 +48,17 @@ A page with nothing on it is still a page. It says what is missing, in a few wor
 ## What never to show
 
 - **No sample entries.** A made-up "Basil, watered today" reads as real.
-- **No empty charts or rows of zeros.** A chart with nothing in it is a drawing of failure.
-- **No spinner that never ends.** If loading finished with nothing, say nothing is there.
+- **No empty charts or rows of zeros.** They show nothing but how little there is.
+- **No spinner that never ends.** If loading finished with nothing, say that nothing is there.
 - **No faces on the shapes**, and no mascot.
 
 <!-- example: do-dont-empty -->
 
 ## One way to add
 
-- **A page that lists things has one Add**, in the same place on every such page: the top right of the header.
+- **A page that lists things has one Add button**, in the same place on every such page: the top right of the header.
 - **Its empty state carries the same action as a button**, so the first thing can be added from the middle of the screen.
-- **A page that only reads has no Add**, and its empty state has no button.
+- **A page that only shows things has no Add**, and its empty state has no button.
 
 ```tsx
 <Screen tabs>
@@ -56,9 +69,9 @@ A page with nothing on it is still a page. It says what is missing, in a few wor
 </Screen>
 ```
 
-## Each part of a page
+## An empty part of a full page
 
-A section that is empty inside a full page gets one muted line, not a drawing: "Nothing due today". A filtered list gets a line for the filter it is on: "No herbs". Leave out a section that is never useful empty.
+A section that is empty inside a full page gets one muted line, not a drawing: "Nothing due today". A filtered list gets a line for the filter it is on: "No herbs". Leave out a section that is never useful when empty.
 
 ```tsx
 <Section title="Due today">
@@ -66,6 +79,8 @@ A section that is empty inside a full page gets one muted line, not a drawing: "
 </Section>
 ```
 
+Use `EmptyState` when the whole page is empty, and one muted `Text` line when only one section is.
+
 ## Motion
 
-The drawing is still. If an app's own drawing moves, it moves slowly, and has a complete still version for Reduce Motion.
+The drawing is still. If an app draws its own moving picture, it moves slowly and has a complete still version for Reduce Motion.
