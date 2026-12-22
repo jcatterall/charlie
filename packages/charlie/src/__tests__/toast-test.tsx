@@ -89,6 +89,22 @@ describe('swiping a toast away', () => {
     expect(calls.note).not.toHaveBeenCalled();
   });
 
+  // Android starts counting from the point the swipe began, so its first update has not moved.
+  it.each([
+    ['down', { translationY: 50 }],
+    ['left', { translationX: -120 }],
+  ])('goes when swiped %s on Android, whose first update has not moved', async (_name, end) => {
+    const dismiss = jest.fn();
+    await render(<GestureHandlerRootView><ToastBar message="Basil watered" onDismiss={dismiss} actions={[]} /></GestureHandlerRootView>);
+    await fireEvent(screen.getByTestId('toast-swipe-bar'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 60 } } });
+    const at = (share: number) => ({ translationX: ('translationX' in end ? end.translationX : 0) * share, translationY: ('translationY' in end ? end.translationY : 0) * share, velocityX: 0, velocityY: 0 });
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId('toast-swipe'), [{ state: State.BEGAN, ...at(0) }, { state: State.ACTIVE, ...at(0) }, at(0), at(0.5), at(1), { state: State.END, ...at(1) }]);
+    });
+    await act(async () => { jest.advanceTimersByTime(1000); });
+    expect(dismiss).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     ['a short way sideways', { translationX: 60 }],
     ['a short way down', { translationY: 20 }],

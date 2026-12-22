@@ -8,6 +8,12 @@ All notable changes to `@jcatterall/charlie` are listed here. The format follows
 
 While the version is 0.x, a minor release may break things; each break is listed under **Changed** with what to do.
 
+## [Unreleased]
+
+### Fixed
+
+- `ToastBar` and `ToastProvider` on Android: a swipe down now takes the toast away. The first update of a swipe there has not moved yet, and it was read as sideways.
+
 ## [0.4.0] - 2026-12-22
 
 A note editor, and small pieces that were written out by hand on settings pages and sheets.

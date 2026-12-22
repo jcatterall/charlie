@@ -110,6 +110,8 @@ export function ToastBar({ message, detail, area, shape, actions, bottom, lifeMs
       .onStart(() => { sideways.current = null; })
       .onUpdate((e) => {
         if (leaving.current) return;
+        // Android measures from where the swipe started, so its first update has not moved yet and says nothing of the direction.
+        if (sideways.current === null && !e.translationX && !e.translationY) return;
         sideways.current ??= Math.abs(e.translationX) >= Math.abs(e.translationY);
         x.set(sideways.current ? e.translationX : 0);
         y.set(sideways.current ? 0 : Math.max(0, e.translationY));
