@@ -212,7 +212,7 @@ A `ChoiceSheet` asks a short question from the bottom of the screen. It has a fu
 
 - **Answers**: each is a `secondary` button on the quiet fill, or a filled red button with `danger`.
 - **On opening**, it closes any open keyboard and moves a screen reader to its question. VoiceOver stays inside the panel.
-- **To leave without answering**, tap the dimmed page above it. That page is not a stop for a screen reader; Cancel, VoiceOver's two-finger scrub and Android's back do the same job.
+- **To leave without answering**, tap the dimmed page above it or drag the panel down. It slides back down the way it came. The dimmed page is not a stop for a screen reader; Cancel, VoiceOver's two-finger scrub and Android's back do the same job.
 - **With Reduce Motion on**, it appears without sliding or fading.
 
 `useConfirm` covers the most common case: a question with one red answer.
@@ -247,7 +247,7 @@ Use `useConfirm` before a permanent delete. Use `ChoiceSheet` when there are two
 
 **useConfirm**
 
-The hook takes nothing and returns `[ask, sheet]`. Render `sheet` once anywhere in the screen. `ask` takes one `Question` object with the fields below. It resolves `true` for the red answer, and `false` for Cancel, a tap above the sheet or Android's back. The sheet keeps its words while it fades out.
+The hook takes nothing and returns `[ask, sheet]`. Render `sheet` once anywhere in the screen. `ask` takes one `Question` object with the fields below. It resolves `true` for the red answer, and `false` for Cancel, a tap above the sheet, a drag down or Android's back. The sheet keeps its words while it goes.
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
@@ -276,7 +276,7 @@ const [more, setMore] = useState(false);
 ]} />
 ```
 
-It uses the same panel as `ChoiceSheet`. So it also closes the keyboard as it opens and moves a screen reader to its `title`. It closes on a tap above it, Cancel, VoiceOver's two-finger scrub or Android's back. A `danger` action's symbol and words are in the danger colour.
+It uses the same panel as `ChoiceSheet`. So it also closes the keyboard as it opens and moves a screen reader to its `title`. It closes on a tap above it, a drag down, Cancel, VoiceOver's two-finger scrub or Android's back. A `danger` action's symbol and words are in the danger colour.
 
 ### Props
 

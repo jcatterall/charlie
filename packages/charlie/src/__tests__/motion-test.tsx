@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { GestureHandlerRootView, State } from 'react-native-gesture-handler';
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Disclosure } from '../components/lists';
@@ -150,6 +152,107 @@ describe('a disclosure\'s arrow', () => {
     still.mockRestore();
     await act(async () => { jest.advanceTimersByTime(16); });
     expect(turn()).toBe(180);
+  });
+});
+
+describe('a choice sheet on its way out', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+  const hidden = { includeHiddenElements: true };
+  const wait = (ms: number) => act(async () => { jest.advanceTimersByTime(ms); });
+  const calls = { choose: jest.fn(), cancel: jest.fn() };
+  let open: (visible: boolean) => void = () => {};
+  function Page({ keeps }: { keeps?: boolean }) {
+    const [visible, setVisible] = useState(true);
+    open = setVisible;
+    return (
+      <SafeAreaProvider initialMetrics={METRICS}>
+        <ChoiceSheet visible={visible} title="Pick" choices={[{ label: 'Rose', onPress: calls.choose }]} onClose={() => { if (!keeps) setVisible(false); }} onCancel={calls.cancel} />
+      </SafeAreaProvider>
+    );
+  }
+  const show = async (keeps?: boolean) => {
+    calls.choose.mockClear();
+    calls.cancel.mockClear();
+    await render(<Page keeps={keeps} />);
+    await fireEvent(screen.getByTestId('choice-panel'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 300 } } });
+  };
+  const drop = () => (styleNow(screen.getByTestId('choice-panel', hidden)).transform as { translateY: number }[])[0]!.translateY;
+  const drag = async (down: number, velocityY = 0) => {
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId('sheet-drag'), [{ state: State.BEGAN }, { state: State.ACTIVE, translationY: down / 2 }, { translationY: down, velocityY }, { state: State.END, translationY: down, velocityY }]);
+    });
+    // What the finger did reaches the screen a moment later.
+    await wait(1);
+  };
+  const cancelButton = () => screen.getByRole('button', { name: 'Cancel' });
+
+  it('slides back down when left without a choice, telling the screen at once and taking no more taps', async () => {
+    await show();
+    await fireEvent.press(cancelButton());
+    expect(calls.cancel).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Pick')).toBeNull();
+    expect(screen.getByTestId('choice-panel', hidden).props.pointerEvents).toBe('none');
+    await wait(100);
+    expect(drop()).toBeGreaterThan(0);
+    await wait(100);
+    expect(screen.queryByTestId('choice-panel', hidden)).toBeNull();
+  });
+  it('closes at once for a choice, and holds nothing up', async () => {
+    await show();
+    await fireEvent.press(screen.getByRole('button', { name: 'Rose' }));
+    expect(calls.choose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('choice-panel', hidden)).toBeNull();
+  });
+  it.each([
+    ['a third of its height', 120, 0],
+    ['a short way with a flick', 30, 1200],
+  ])('closes when dragged down %s, which chooses nothing', async (_how, down, speed) => {
+    await show();
+    await drag(down, speed);
+    await wait(300);
+    expect(calls.cancel).toHaveBeenCalledTimes(1);
+    expect(calls.choose).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('choice-panel', hidden)).toBeNull();
+  });
+  it.each([['a short way down', 40], ['up', -200]])('stays when dragged %s, and comes back to its place', async (_how, down) => {
+    await show();
+    await drag(down);
+    await wait(1000);
+    expect(calls.cancel).not.toHaveBeenCalled();
+    expect(drop()).toBeCloseTo(0);
+  });
+  it('can be opened again before it has gone', async () => {
+    await show();
+    await fireEvent.press(cancelButton());
+    await wait(80);
+    await act(async () => open(true));
+    await wait(1000);
+    expect(screen.getByText('Pick')).toBeTruthy();
+    expect(drop()).toBe(0);
+    await fireEvent.press(cancelButton());
+    expect(calls.cancel).toHaveBeenCalledTimes(2);
+  });
+  it('comes back when the screen keeps it open', async () => {
+    await show(true);
+    await drag(200);
+    await wait(1000);
+    expect(drop()).toBeCloseTo(0);
+    await fireEvent.press(cancelButton());
+    expect(calls.cancel).toHaveBeenCalledTimes(2);
+  });
+  it('goes at once with Reduce Motion on, and can still be dragged away', async () => {
+    const still = stillMotion();
+    await show();
+    await drag(200);
+    expect(calls.cancel).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('choice-panel', hidden)).toBeNull();
+    await act(async () => open(true));
+    await wait(16);
+    expect(drop()).toBe(0);
+    await fireEvent.press(cancelButton());
+    expect(screen.queryByTestId('choice-panel', hidden)).toBeNull();
+    still.mockRestore();
   });
 });
 

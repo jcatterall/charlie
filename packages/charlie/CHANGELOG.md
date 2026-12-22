@@ -22,6 +22,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `Block`, `Card`, `Tile`, `MenuTile`, `PhotoTile`, `Button`, `IconButton`, `Chip`, `MoreButton`, the steppers and a `BlockCard`'s pill give way to 0.97 under a finger and spring back, as well as fading. A `Chip` showed nothing before. With Reduce Motion on they only fade.
 - `Segmented`: the chosen fill slides to the new choice.
 - `Disclosure`: its arrow turns as it opens, where one arrow used to replace the other. `TurningChevron open` is that arrow, for a row of your own.
+- `ChoiceSheet` and `ActionSheet`: left without a choice, the panel slides back down, where it used to fade, and it can be dragged down to close. Nothing on it can be pressed as it goes. A choice still closes it at once.
 
 ### Fixed
 
