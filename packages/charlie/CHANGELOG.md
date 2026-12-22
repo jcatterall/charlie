@@ -29,6 +29,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `AutoSaveField` shows a new `initial`, such as a name saved on another device, unless something else has been typed. Key it by whose value it is rather than by the value, which saved half-typed words.
 - `NoteEditorView`: a double tap on Done no longer presses Delete, which moves into its place.
 - `BlockGrid`: after every drop the cards settle into the saved order. When packing gave back the order there was, or the save failed, they stayed where they were dropped, with gaps beside them.
+- `BlockGrid`: at 1.6 times the text size every card takes a full row, as other side-by-side things do. Half a row was too narrow for a figure.
 
 ## [0.4.0] - 2026-12-22
 

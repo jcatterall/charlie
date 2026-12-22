@@ -154,6 +154,7 @@ The screen keeps the layout. The grid only draws it and reports changes. Here is
 - **Every change can be made without dragging.** While editing, each card is one screen-reader stop ("Rain, half width"). Its actions are Move earlier, Move later, Make full width or Make half width, and Remove. The first card has no Move earlier, and the last has no Move later. When not editing, each card is read as its own content.
 - **A card carried in from the edit bar gets a gap.** As `EditBar`'s `onHover` passes the point to the grid's `hover`, a dashed gap opens where the card would land, and the other cards move aside. `indexAt(x, y)` then gives the place to add it. The gap stays until the new card arrives in `items`, or for 1.5 seconds if it never does.
 - **Two half-width cards on a row are drawn at the height of the taller**, and follow it when it changes.
+- **At 1.6 times the usual text size**, every card takes a full row.
 
 What the screen should do:
 

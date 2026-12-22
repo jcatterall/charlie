@@ -99,6 +99,13 @@ describe('BlockGrid', () => {
     expect(screen.queryByLabelText('Remove Feed')).toBeNull();
   });
 
+  it('gives every card a full row at 1.6 times the text size, where half a row is too narrow for a figure', async () => {
+    Dimensions.set({ window: { ...usualText, fontScale: 1.6 }, screen: { ...usualText, fontScale: 1.6 } });
+    await render(<GestureRoot><BlockGrid items={items} editing={false} onEdit={() => {}} onMove={() => {}} onOrder={() => {}} onResize={() => {}} onRemove={() => {}} /></GestureRoot>);
+    expect(styleOf(screen.getByTestId('grid-card-feed'))).toMatchObject({ width: '100%' });
+    await act(async () => Dimensions.set({ window: { ...usualText, fontScale: 1 }, screen: { ...usualText, fontScale: 1 } }));
+  });
+
   it('draws two half-width cards on a row at the height of the taller, and follows the taller when it changes', async () => {
     const pair = [
       { key: 'feed', size: 'half' as const, label: 'Feed', children: <Text>Feed card</Text> },

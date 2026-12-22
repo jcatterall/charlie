@@ -8,7 +8,7 @@ import { dropIndex, packCards, resizeTarget, rowPartners, type CardRect, type Ca
 import { Block, BlockTitle } from './Block';
 import { ScrollRefContext } from './layout';
 import { Fact } from './patterns';
-import { Button, Icon, Text, useOneLine, type IconName } from './primitives';
+import { Button, Icon, Text, useOneLine, useStacked, type IconName } from './primitives';
 
 /*
  * A grid of cards each person chooses, orders and sizes, like widgets on a phone's home screen. First written for one
@@ -137,6 +137,8 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
 }) {
   const color = useColors();
   const { radius } = useTheme();
+  // At the largest text sizes half a row is too narrow for a figure, so every card takes a full row.
+  const stacked = useStacked();
   const scrollRef = useContext(ScrollRefContext);
   const grid = useRef<ComponentRef<typeof View>>(null);
   const [gridWidth, setGridWidth] = useState(lastGridWidth);
@@ -146,7 +148,7 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
   // Each card's own height, by key and size, as last laid out without being stretched.
   const [natural, setNatural] = useState<Record<string, number>>({});
   const tag = (item: GridItem) => `${item.key}:${item.size}`;
-  const partners = rowPartners(items);
+  const partners = stacked ? new Map<number, number>() : rowPartners(items);
   // Two half-width cards on a row are drawn at the height of the taller. The drag layout places each card at its own measured
   // height and cannot stretch one, so the shorter card is given the taller one's height. The taller is left alone, which is
   // how a change in its height is noticed.
@@ -232,7 +234,10 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
     return () => clearTimeout(timer);
   }, [dropped, saved]); // eslint-disable-line react-hooks/exhaustive-deps
   // Widths in points once the grid is measured: the drag layout places each card itself, so it needs real sizes.
-  const widthOf = (size: CardSize): DimensionValue => (gridWidth ? (size === 'half' ? Math.floor((gridWidth - gap) / 2) : gridWidth) : size === 'half' ? '48%' : '100%');
+  const widthOf = (asked: CardSize): DimensionValue => {
+    const size = stacked ? 'full' : asked;
+    return gridWidth ? (size === 'half' ? Math.floor((gridWidth - gap) / 2) : gridWidth) : size === 'half' ? '48%' : '100%';
+  };
 
   // Until the grid's width is known the cards sit in a plain wrapping row: the drag layout measures each card once, and a card first measured at a guessed width keeps that wrong height.
   const cards = items.map((item, index) => (
