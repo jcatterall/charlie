@@ -6,6 +6,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { controlSize, pressFade, SheetArea, space, useColors, type Area, type Shape, useTheme } from '../theme';
 import { Block } from './Block';
 import { Button, Chevron, Icon, IconButton, Row, Text, type IconName, type RichText } from './primitives';
+import { SheetFoot, SheetRoom } from './sheetRoom';
 import { useOneTap } from './taps';
 
 /** The height of the iPhone's floating tab bar. Android's tab bar is not drawn over the page, so a docked bar there needs no offset. */
@@ -229,12 +230,17 @@ function Page({ children, scroll = true, tabs, modal, sheet, onRefresh, banner, 
   const content = { flexGrow: 1, paddingHorizontal: space.lg, paddingTop: (modal || sheet) && !header ? space.lg : 0, paddingBottom: (tabs ? 120 : space.xxl + (floating ? insets.bottom : 0)) + (dock ? dockHeight : 0) + floating, gap: space.lg };
   if (sheet) {
     // No flex: 1 here, so a fit-to-contents sheet can measure its content. iOS adds the bottom inset to the sheet itself.
-    const bottom = Platform.OS === 'android' ? insets.bottom + space.lg : space.lg;
-    return (
+    const android = Platform.OS === 'android';
+    const bottom = android ? insets.bottom + space.lg : space.lg;
+    const fitted = (
       <ScrollView ref={sheetScroll} style={{ flexGrow: 0, backgroundColor: color.bg }} contentContainerStyle={{ ...content, flexGrow: 0, paddingBottom: bottom + keyboardCover }}
         keyboardShouldPersistTaps="handled" keyboardDismissMode={DRAG_CLOSES_KEYBOARD} automaticallyAdjustKeyboardInsets
-        contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false}>{children}</ScrollView>
+        contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false}>
+        {children}
+        {android ? <SheetFoot scroll={sheetScroll} /> : null}
+      </ScrollView>
     );
+    return android ? <SheetRoom>{fitted}</SheetRoom> : fitted;
   }
   // The top edge counts for a modal too: one the phone shows full height (as when it opens first, from a link, or under another
   // sheet) would otherwise put its title under the clock.

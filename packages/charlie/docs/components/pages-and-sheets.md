@@ -37,7 +37,9 @@ A modal's safe area always includes the top edge. Without it, a modal opened fir
 
 - **While the keyboard is open**, the page is padded by however much of it the keyboard covers. A pinned `footer` moves up above the keyboard. A focused field that is out of sight scrolls up, with room for the button under it.
 - **To close the keyboard**, drag the page, or tap an empty part of a pinned header or footer.
-- **A `sheet` too tall to clear the keyboard** scrolls to its end on iPhone, so its main button shows above the keyboard. On Android, it grows when the keyboard grows after the sheet has risen, as when a number pad turns into letters.
+- **A `sheet` too tall to clear the keyboard** scrolls to its end on iPhone, so its main button shows above the keyboard. On Android, the part behind the keyboard is given up, the rest scrolls, and the main button stays in sight as a note grows. Someone who scrolls up is left there.
+- **A `sheet` is never taller than the screen**: whatever does not fit scrolls.
+- **An Android `sheet`** grows when the keyboard grows after the sheet has risen, as when a number pad turns into letters.
 - **With Reduce Motion on**, the page makes room and scrolls to the field at once, with no animation.
 
 ### What floats over the page
