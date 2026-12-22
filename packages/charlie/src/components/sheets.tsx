@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Keyboard, Modal, Pressable, View } from 'react-native';
-import Animated, { Easing, SlideInDown, useReducedMotion } from 'react-native-reanimated';
+import Animated, { Easing, SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { duration, rowHeight, space, useColors, type Area, useTheme } from '../theme';
+import { duration, rowHeight, space, useColors, useStill, type Area, useTheme } from '../theme';
 import { Block } from './Block';
 import { useSpokenTitle } from './layout';
 import { ListGroup } from './lists';
@@ -54,7 +54,7 @@ function SheetModal({ visible, onCancel, cancelLabel, children }: { visible: boo
   const { radius } = useTheme();
   const color = useColors();
   const insets = useSafeAreaInsets();
-  const still = useReducedMotion();
+  const still = useStill();
   // An open keyboard would stay up over the panel's buttons.
   useEffect(() => {
     if (visible) Keyboard.dismiss();

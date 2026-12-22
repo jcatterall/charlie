@@ -7,6 +7,7 @@ In charlie, motion only shows that something happened. Nothing moves for decorat
 ## Rules
 
 - **Every animation has a complete still version.** With the phone's Reduce Motion setting on, the thing appears in its final place, fully drawn. Nothing waits at opacity 0 for an animation that will never run.
+- **The setting takes effect at once**, both ways, with the app open. `ThemeProvider` passes a change on to Reanimated, so your own animations follow it too.
 - **Three springs, and no others.** `spring.press` for a control coming back after a press, `spring.move` for something changing place, `spring.arrive` for something new. Only an arrival overshoots, once and slightly (`SETTLE`, a damping ratio of 0.78). Nothing bounces.
 - **A spring where a finger is involved.** It can be caught half way and sent somewhere else, and it can take on the finger's speed (`velocity`).
 - **What arrives with a movement leaves with one**, and quicker: `duration.leave`, 160 ms.
@@ -51,10 +52,10 @@ Charts, timelines and figure cards do not animate. People look at them often, so
 
 ## Writing an animated component
 
-Use Reanimated's layout animations, and read the Reduce Motion setting with `useReducedMotion()`:
+Use Reanimated's layout animations, and read the Reduce Motion setting with `useStill()`. It follows the setting as it is switched, while Reanimated's own `useReducedMotion()` keeps the value the app started with:
 
 ```tsx
-const still = useReducedMotion();
+const still = useStill();
 return (
   <Animated.View entering={still ? undefined : FadeInDown.springify(spring.arrive.duration).dampingRatio(spring.arrive.dampingRatio)}>
     {children}

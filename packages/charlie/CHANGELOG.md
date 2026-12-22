@@ -25,6 +25,7 @@ Taps, swipes and sheets that did the wrong thing, mostly on Android, and small p
 - `PageTop opened`: takes its page to the top each time `opened` changes, for a page whose content is swapped part way down.
 - `EmptyState picture`: a drawing of your own, such as an illustration or a mascot, on the same coloured panel in place of `art`.
 - `spring` (`press`, `move`, `arrive`), `duration.pressIn` and `duration.leave`: one shared set of speeds, so nothing writes its own.
+- `useStill()`: whether Reduce Motion is on, kept up to date.
 
 ### Fixed
 
@@ -40,6 +41,7 @@ Taps, swipes and sheets that did the wrong thing, mostly on Android, and small p
 - `BlockCard`: its pill is offered as a screen-reader action on the card, since VoiceOver cannot reach a button inside a button. A double tap on the pill no longer presses the one that takes its place, such as Stop after Start.
 - `BlockGrid`: holding a `BlockCard` with a still finger starts editing. It opened the card.
 - On the web, a toast no longer blanks the whole page, and `SheetHeader` no longer logs an error as it opens. react-native-web lacks three of the accessibility functions they called.
+- Switching Reduce Motion on or off now takes effect at once. It was read only when the app started, so a phone that was asked to stop moving things carried on until the app was closed.
 
 ## [0.4.0] - 2026-12-22
 

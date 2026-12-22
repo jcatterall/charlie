@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { View, type DimensionValue } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
-import { space, textStyle, useColors, useTheme } from '../theme';
+import { space, textStyle, useColors, useStill, useTheme } from '../theme';
 
 /**
  * A quiet placeholder in the shape of what is loading, for a page's first load. It breathes gently; with Reduce Motion on it
@@ -20,10 +20,11 @@ export function Skeleton({ lines, height, width = '100%', label = 'Loading', car
 }) {
   const { radius, fonts, type } = useTheme();
   const color = useColors();
-  const still = useReducedMotion();
+  const still = useStill();
   const level = useSharedValue(1);
   useEffect(() => {
-    if (!still) level.set(withRepeat(withTiming(0.55, { duration: 900, easing: Easing.inOut(Easing.quad) }), -1, true));
+    if (still) level.set(1);
+    else level.set(withRepeat(withTiming(0.55, { duration: 900, easing: Easing.inOut(Easing.quad) }), -1, true));
   }, [level, still]);
   const breathe = useAnimatedStyle(() => ({ opacity: level.get() }));
   const bar = { backgroundColor: color.fill, borderRadius: radius.xs * 2 };
@@ -37,7 +38,7 @@ export function Skeleton({ lines, height, width = '100%', label = 'Loading', car
     <View testID="skeleton-block" style={[bar, { height: height ?? 104, borderRadius: card ? radius.lg : radius.sm }]} />
   );
   return (
-    <Animated.View accessible accessibilityRole="progressbar" accessibilityLabel={label} style={[{ width }, still ? null : breathe]}>
+    <Animated.View accessible accessibilityRole="progressbar" accessibilityLabel={label} style={[{ width }, breathe]}>
       {body}
     </Animated.View>
   );

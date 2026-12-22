@@ -1,9 +1,9 @@
 import { Children, useRef, useState, type ReactNode } from 'react';
 import { type AccessibilityActionEvent, Image, Pressable, View, type ImageSourcePropType } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
-import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { duration, pressFade, rowHeight, space, touch, useColors, useOptionalArea, type Area, type Shape, useTheme } from '../theme';
+import { duration, pressFade, rowHeight, space, touch, useColors, useOptionalArea, useStill, type Area, type Shape, useTheme } from '../theme';
 import { spokenActions } from './Block';
 import { Mark, MarkBadge } from './Mark';
 import { Chevron, Grow, Icon, plainText, Row, Text, useStacked, type RichText } from './primitives';
@@ -164,7 +164,7 @@ export function Disclosure({ title, detail, children, open, onChange, defaultOpe
   open?: boolean; onChange?: (open: boolean) => void; defaultOpen?: boolean;
 }) {
   const color = useColors();
-  const still = useReducedMotion();
+  const still = useStill();
   const [own, setOwn] = useState(defaultOpen);
   const shown = open ?? own;
   const toggle = () => { setOwn(!shown); onChange?.(!shown); };

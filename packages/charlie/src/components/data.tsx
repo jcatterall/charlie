@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { areaLook, duration, space, useColors, useOptionalArea, useScheme, useTheme, type Area } from '../theme';
+import { areaLook, duration, space, useColors, useOptionalArea, useScheme, useStill, useTheme, type Area } from '../theme';
 import { Block, BlockTitle } from './Block';
 import { Mark } from './Mark';
 import { Fact } from './patterns';
@@ -95,7 +95,7 @@ export function Meter({ label, value, goal, text, area }: {
   const color = useColors();
   const { radius } = useTheme();
   const look = useOptionalArea(area);
-  const still = useReducedMotion();
+  const still = useStill();
   const share = goal > 0 ? Math.min(1, Math.max(0, value / goal)) : 0;
   const shown = useSharedValue(share);
   useEffect(() => {

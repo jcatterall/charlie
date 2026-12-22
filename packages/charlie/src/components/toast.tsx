@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Pressable, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { Easing, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, ZoomIn } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withSpring, withTiming, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { duration, mix, pressFade, space, spring, touch, useColors, type Area, type Shape, useTheme } from '../theme';
+import { duration, mix, pressFade, space, spring, touch, useColors, useStill, type Area, type Shape, useTheme } from '../theme';
 import { spokenActions } from './Block';
 import { useKeyboardHeight } from './keyboard';
 import { MarkBadge } from './Mark';
@@ -77,7 +77,7 @@ export function ToastBar({ message, detail, area, shape, actions, bottom, lifeMs
 }) {
   const { radius, elevation } = useTheme();
   const color = useColors();
-  const still = useReducedMotion();
+  const still = useStill();
   const left = useSharedValue(1);
   useEffect(() => {
     // A countdown that was held starts again from full.

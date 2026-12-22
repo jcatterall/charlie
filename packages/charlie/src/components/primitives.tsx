@@ -1,10 +1,9 @@
 import { SymbolView } from 'expo-symbols';
 import { isValidElement, useContext, useEffect, useId, useImperativeHandle, useRef, useState, type ComponentRef, type ReactNode, type Ref, type RefObject } from 'react';
 import { ActivityIndicator, InputAccessoryView, Keyboard, Platform, Pressable, ScrollView, Text as RNText, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type TextProps, type ViewInstance, type ViewProps, type ViewStyle } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
 
 import { announce, useSayChange } from './announce';
-import { controlSize, italicStyle, OnBlock, pressFade, rowHeight, SheetArea, space, textStyle, touch, useColors, useOptionalArea, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
+import { controlSize, italicStyle, OnBlock, pressFade, rowHeight, SheetArea, space, textStyle, touch, useColors, useOptionalArea, useStill, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
 
 /**
  * Spread onto a line of text on a card of fixed height: it stays on one line and shrinks to fit, so the card never grows and
@@ -703,7 +702,7 @@ export function Spinner({ label = 'Loading', tint }: {
   tint?: string;
 }) {
   const color = useColors();
-  const still = useReducedMotion();
+  const still = useStill();
   const shade = tint ?? color.muted;
   if (still) {
     return (

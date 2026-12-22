@@ -185,7 +185,7 @@ Use `EmptyState` with what is missing and for when ("No plants yet", "Nothing wa
 
 ## Motion
 
-- **Every animation has a complete still version for Reduce Motion.** Nothing waits at opacity 0 for an animation that never runs.
+- **Every animation has a complete still version for Reduce Motion.** Nothing waits at opacity 0 for an animation that never runs. Read the setting with `useStill()`, never Reanimated's `useReducedMotion()`, which keeps the value the app started with.
 - **Three springs**: `spring.press` for a control coming back, `spring.move` for a change of place, `spring.arrive` for something new. Only an arrival overshoots, once. Lengths come from `duration`; never write one by hand.
 - **The more often something happens, the smaller its movement**: a save animates in under 200 ms, a sheet in 250 to 400 ms.
 

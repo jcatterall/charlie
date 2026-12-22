@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Keyboard, TextInput, useWindowDimensions, View, type HostInstance, type ScrollView } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { space, useColors } from '../theme';
+import { space, useColors, useStill } from '../theme';
 
 /**
  * Longer than the keyboard takes to slide away. A sheet that grows before then, by what was typed, is held by Android to the room
@@ -63,7 +62,7 @@ export function SheetRoom({ children }: { children: ReactNode }) {
  * typed in, as far as both fit, and as the field grows. A person who has scrolled away from the foot is left where they are.
  */
 export function SheetFoot({ scroll }: { scroll: RefObject<ComponentRef<typeof ScrollView> | null> }) {
-  const still = useReducedMotion();
+  const still = useStill();
   // Where the sheet was last put, while the keyboard is open.
   const last = useRef<number | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

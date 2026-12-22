@@ -3,6 +3,7 @@ import { useColorScheme, type ImageSourcePropType } from 'react-native';
 
 import { checkThemeContrast } from './contrast';
 import { defaultTheme } from './defaultTheme';
+import { FollowReduceMotion } from './still';
 import { areaLook, type AreaLook, type Palette, type Scheme, type ShapeName, type Theme } from './theme';
 
 /**
@@ -36,7 +37,7 @@ const warned = new WeakSet<Theme>();
 
 /**
  * Gives every component below it the app's theme. `scheme` follows the phone by default; pass `light` or `dark` to force one,
- * for example from a setting.
+ * for example from a setting. It also has every animation follow the phone's Reduce Motion setting as it is switched.
  */
 export function ThemeProvider({ theme, scheme = 'system', children }: { theme: Theme<string>; scheme?: Scheme | 'system'; children: ReactNode }) {
   if (typeof __DEV__ !== 'undefined' && __DEV__ && !warned.has(theme)) {
@@ -45,7 +46,12 @@ export function ThemeProvider({ theme, scheme = 'system', children }: { theme: T
     if (failures.length) console.warn(`charlie: the theme "${theme.name}" has ${failures.length} colour pairs below WCAG AA:\n${failures.join('\n')}`);
   }
   const value = useMemo(() => ({ theme, scheme }), [theme, scheme]);
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={value}>
+      <FollowReduceMotion />
+      {children}
+    </ThemeContext.Provider>
+  );
 }
 
 /** The theme in use. */

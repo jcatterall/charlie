@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { AccessibilityInfo, Keyboard, LayoutAnimation, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text as RNText, TextInput, View, type KeyboardEvent } from 'react-native';
-import Animated, { useAnimatedRef, useReducedMotion, type AnimatedRef } from 'react-native-reanimated';
+import Animated, { useAnimatedRef, type AnimatedRef } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { controlSize, pressFade, SheetArea, space, useColors, type Area, type Shape, useTheme } from '../theme';
+import { controlSize, pressFade, SheetArea, space, useColors, useStill, type Area, type Shape, useTheme } from '../theme';
 import { Block } from './Block';
 import { Button, Chevron, Icon, IconButton, Row, Text, type IconName, type RichText } from './primitives';
 import { SheetFoot, SheetRoom } from './sheetRoom';
@@ -38,7 +38,7 @@ type KeyboardScroller = Partial<Measurable> & { getInnerViewRef?: () => unknown;
 function useKeyboardCover(body: { current: Measurable | null }, scroll: { current: unknown }, sheet: boolean, gap: number): number {
   const [cover, setCover] = useState(0);
   const opened = useRef<number | null>(null);
-  const still = useReducedMotion();
+  const still = useStill();
   useEffect(() => {
     const ios = Platform.OS === 'ios';
     const move = (e: KeyboardEvent | null, to: number) => {

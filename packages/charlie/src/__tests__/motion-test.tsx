@@ -100,7 +100,7 @@ describe('Reduce Motion: every animation has a complete still version', () => {
     await render(<Skeleton lines={3} />);
     still.mockRestore();
     const group = screen.getByRole('progressbar', { name: 'Loading' });
-    expect(styleOf(group).opacity).toBeUndefined();
+    expect(styleOf(group).opacity ?? 1).toBe(1);
     expect(screen.getAllByTestId('skeleton-line', { includeHiddenElements: true })).toHaveLength(3);
   });
   it('an action sheet appears without sliding or fading', async () => {
