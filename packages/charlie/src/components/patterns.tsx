@@ -120,12 +120,6 @@ export function Tile({ title, subtitle, area, onPress, height = 104, center, fil
           {/* The fill shows while the photo loads and stays if there is none. Its corner is the tile's less the gap round it. */}
           <View testID="tile-photo-frame" style={{ width: '100%', aspectRatio: 1, borderRadius: Math.max(radius.md - TILE_PHOTO_GAP, 0), overflow: 'hidden', backgroundColor: color.fill }}>
             {image ? <Image testID="tile-photo" source={image} accessible={false} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} /> : null}
-            {selected ? (
-              // On its own round patch, so the tick reads over any photo.
-              <View testID="tile-tick" style={{ position: 'absolute', top: space.sm, right: space.sm, width: 28, height: 28, borderRadius: radius.pill, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="check" size={18} tint={color.ink} />
-              </View>
-            ) : null}
           </View>
           <View style={{ paddingHorizontal: space.xs, paddingBottom: space.xs, gap: space.xxs, alignItems: center ? 'center' : 'stretch' }}>
             <Text variant="bodyStrong" align={center ? 'center' : undefined}>{title}</Text>
@@ -134,12 +128,25 @@ export function Tile({ title, subtitle, area, onPress, height = 104, center, fil
         </>
       ) : (
         <>
-          {selected ? <View style={{ position: 'absolute', top: space.sm, right: space.sm }}><Icon name="check" size={20} tint={color.ink} /></View> : null}
           <Text variant="heading">{title}</Text>
           {subtitle ? <Text variant="secondary" tone="muted">{subtitle}</Text> : null}
         </>
       )}
+      {selected ? <TileTick /> : null}
     </AnimatedPressable>
+  );
+}
+
+const TICK = 24;
+
+/** The mark of a chosen tile: an ink badge that sits on the tile's corner, part of its outline, so it never covers a long title or a photo. */
+function TileTick() {
+  const color = useColors();
+  const { radius } = useTheme();
+  return (
+    <View testID="tile-tick" pointerEvents="none" style={{ position: 'absolute', top: -space.sm, right: -space.sm, width: TICK, height: TICK, borderRadius: radius.pill, backgroundColor: color.ink, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name="tick" size={14} tint={color.surface} />
+    </View>
   );
 }
 

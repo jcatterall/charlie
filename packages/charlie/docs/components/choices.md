@@ -144,7 +144,7 @@ A screen reader reads its title, then its second line: "Morning, 06:00".
 </Row>
 ```
 
-**With a photo.** Give `image` to choose things by sight. A square photo fills the tile's top, and the title sits under it. The chosen tile keeps its ink outline, and its tick sits on a round patch so it shows over any photo. Pass `null` for a tile with no photo yet: it keeps the photo's space, filled with a quiet colour, so every tile in a grid stays the same size. The same fill shows while a photo loads.
+**With a photo.** Give `image` to choose things by sight. A square photo fills the tile's top, and the title sits under it. The chosen tile keeps its ink outline, and its tick is an ink badge on the tile's corner, so it covers neither the photo nor the title. Pass `null` for a tile with no photo yet: it keeps the photo's space, filled with a quiet colour, so every tile in a grid stays the same size. The same fill shows while a photo loads.
 
 <!-- example: tiles-photo -->
 

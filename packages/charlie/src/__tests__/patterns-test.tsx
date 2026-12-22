@@ -65,7 +65,7 @@ describe('Tile', () => {
     expect(screen.getByRole('button', { name: 'Wet', selected: true })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Dry', selected: false })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Log' }).props.accessibilityState?.selected).toBeUndefined();
-    expect(screen.getAllByTestId('icon-check')).toHaveLength(1);
+    expect(screen.getAllByTestId('icon-tick')).toHaveLength(1);
     expect(styleOf(screen.getByRole('button', { name: 'Dry' })).backgroundColor).toBe(color.surface);
     expect(styleOf(screen.getByRole('button', { name: 'Wet' }))).toMatchObject({ backgroundColor: color.milk, borderColor: color.ink });
   });
@@ -97,8 +97,8 @@ describe('Tile', () => {
     const other = screen.getByRole('button', { name: 'Fern', selected: false });
     expect(styleOf(chosen)).toMatchObject({ borderWidth: 2, borderColor: color.ink });
     expect(styleOf(other)).toMatchObject({ borderWidth: 2, borderColor: color.outline });
-    expect(screen.getAllByTestId('icon-check')).toHaveLength(1);
-    expect(styleOf(screen.getByTestId('tile-tick'))).toMatchObject({ backgroundColor: color.surface });
+    expect(screen.getAllByTestId('icon-tick')).toHaveLength(1);
+    expect(styleOf(screen.getByTestId('tile-tick'))).toMatchObject({ backgroundColor: color.ink });
     // No photo yet: the frame keeps its space, so the two tiles are the same size.
     expect(screen.getAllByTestId('tile-photo-frame')).toHaveLength(2);
     expect(screen.getAllByTestId('tile-photo', { includeHiddenElements: true })).toHaveLength(1);
