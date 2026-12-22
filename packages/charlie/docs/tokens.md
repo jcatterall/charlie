@@ -114,8 +114,13 @@ For a component that cannot use `Text`:
 
 | Name | Value | Use |
 |---|---|---|
-| `SETTLE` | 0.78 | The one spring's damping ratio: one small overshoot, never a bounce |
-| `duration.quick` | 180 ms | A save, a press, a chip |
+| `spring.press` | 180 ms, no overshoot | A control coming back after a press |
+| `spring.move` | 280 ms, no overshoot | Something changing place |
+| `spring.arrive` | 450 ms, `SETTLE` | Something new, such as a toast |
+| `SETTLE` | 0.78 | The damping ratio of an arrival: one small overshoot, never a bounce |
+| `duration.pressIn` | 90 ms | A control giving way under a finger |
+| `duration.leave` | 160 ms | Something going away |
+| `duration.quick` | 180 ms | A save, a chip, something fading in |
 | `duration.sheet` | 280 ms | A sheet or tab change |
 | `duration.fade` | 700 ms | A once-a-day colour change, with no movement |
 | `pressFade` | `slight` 0.85, `light` 0.8, `medium` 0.7, `strong` 0.6, `strongest` 0.5 | How far a control fades while pressed: large surfaces least, text links most |

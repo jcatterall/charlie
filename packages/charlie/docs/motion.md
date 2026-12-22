@@ -7,7 +7,9 @@ In charlie, motion only shows that something happened. Nothing moves for decorat
 ## Rules
 
 - **Every animation has a complete still version.** With the phone's Reduce Motion setting on, the thing appears in its final place, fully drawn. Nothing waits at opacity 0 for an animation that will never run.
-- **One spring, `SETTLE`.** A damping ratio of 0.78: one small overshoot, never a bounce.
+- **Three springs, and no others.** `spring.press` for a control coming back after a press, `spring.move` for something changing place, `spring.arrive` for something new. Only an arrival overshoots, once and slightly (`SETTLE`, a damping ratio of 0.78). Nothing bounces.
+- **A spring where a finger is involved.** It can be caught half way and sent somewhere else, and it can take on the finger's speed (`velocity`).
+- **What arrives with a movement leaves with one**, and quicker: `duration.leave`, 160 ms.
 - **The more often something happens, the smaller its movement.**
   - A save animates in under 200 ms (`duration.quick`, 180 ms).
   - A sheet or tab change takes 250 to 400 ms (`duration.sheet`, 280 ms).
@@ -38,7 +40,7 @@ Charts, timelines and figure cards do not animate. People look at them often, so
 **Do**
 - Show the new state at once, then let the movement follow. After a save, the figure already shows the new value.
 - Move only what changed.
-- Use `duration.quick`, `duration.sheet` and `duration.fade`, and the `SETTLE` spring; do not invent timings.
+- Use the names in `duration` and `spring`; do not invent timings.
 - Pair every haptic with a change on screen.
 
 **Don't**
@@ -54,7 +56,7 @@ Use Reanimated's layout animations, and read the Reduce Motion setting with `use
 ```tsx
 const still = useReducedMotion();
 return (
-  <Animated.View entering={still ? undefined : FadeInDown.springify().dampingRatio(SETTLE)}>
+  <Animated.View entering={still ? undefined : FadeInDown.springify(spring.arrive.duration).dampingRatio(spring.arrive.dampingRatio)}>
     {children}
   </Animated.View>
 );

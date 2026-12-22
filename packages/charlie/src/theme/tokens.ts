@@ -47,12 +47,30 @@ export const SETTLE = 0.78;
 
 /** How long movements take. The more often something happens, the smaller and quicker its movement. */
 export const duration = {
-  /** A save, a press, a chip being chosen. */
+  /** A control giving way under a finger. */
+  pressIn: 90,
+  /** Something going away. Always quicker than it came. */
+  leave: 160,
+  /** A save, a chip being chosen, something fading in. */
   quick: 180,
   /** A sheet sliding up, a tab change. */
   sheet: 280,
   /** A once-a-day change such as a colour shift: a fade with no movement. */
   fade: 700,
+} as const;
+
+/**
+ * The springs, for `withSpring(to, spring.move)`. Use one wherever a finger may be involved, as a spring can be caught and sent
+ * another way at any moment. Only something new overshoots; a thing that changes place stops exactly where it should. The
+ * lengths are how long a spring seems to take; the last trace of it runs about half as long again.
+ */
+export const spring = {
+  /** A control coming back after a press. */
+  press: { duration: 180, dampingRatio: 1 },
+  /** Something changing place: a chosen segment's fill, a panel let go of, a row. */
+  move: { duration: 280, dampingRatio: 1 },
+  /** Something new, such as a toast. */
+  arrive: { duration: 450, dampingRatio: SETTLE },
 } as const;
 
 /** The weights a typeface file can be named for. */

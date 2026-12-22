@@ -4,7 +4,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { mix, pressFade, SETTLE, space, touch, useColors, type Area, type Shape, useTheme } from '../theme';
+import { duration, mix, pressFade, space, spring, touch, useColors, type Area, type Shape, useTheme } from '../theme';
 import { spokenActions } from './Block';
 import { useKeyboardHeight } from './keyboard';
 import { MarkBadge } from './Mark';
@@ -17,7 +17,6 @@ const TOAST_ACTION_H = 36;
 const TOAST_SWIPE_DOWN = 40;
 /** A flick this fast, in points a second, takes the toast away however short it was. */
 const TOAST_FLICK = 600;
-const TOAST_LEAVE_MS = 160;
 
 /** How long a toast stays by default, which is the time there is to undo. */
 export const TOAST_LIFE_MS = 8000;
@@ -126,17 +125,17 @@ export function ToastBar({ message, detail, area, shape, actions, bottom, lifeMs
         const side = sideways.current ?? Math.abs(e.translationX) >= Math.abs(e.translationY);
         const way = toastSwipe(side ? e.translationX : 0, side ? 0 : e.translationY, e.velocityX, e.velocityY, w);
         if (!way || !dismiss) {
-          x.set(noMotion ? 0 : withSpring(0, { duration: 450, dampingRatio: SETTLE }));
-          y.set(noMotion ? 0 : withSpring(0, { duration: 450, dampingRatio: SETTLE }));
+          x.set(noMotion ? 0 : withSpring(0, spring.arrive));
+          y.set(noMotion ? 0 : withSpring(0, spring.arrive));
           return;
         }
         if (noMotion) return dismiss();
-        const out = { duration: TOAST_LEAVE_MS, easing: Easing.in(Easing.quad) };
+        const out = { duration: duration.leave, easing: Easing.in(Easing.quad) };
         if (way === 'down') y.set(withTiming(y.get() + 120, out));
         else x.set(withTiming(way === 'left' ? -w * 1.2 : w * 1.2, out));
         fade.set(withTiming(0, out));
         // The same call as when its time runs out. The provider keys it by its toast, so a newer toast is never the one dismissed.
-        leaving.current = setTimeout(() => now.current.onDismiss?.(), TOAST_LEAVE_MS);
+        leaving.current = setTimeout(() => now.current.onDismiss?.(), duration.leave);
       })
       .onFinalize((_e, ok) => {
         if (ok || leaving.current) return;
@@ -147,10 +146,10 @@ export function ToastBar({ message, detail, area, shape, actions, bottom, lifeMs
   /* eslint-enable react-hooks/refs */
   const moved = useAnimatedStyle(() => ({ opacity: fade.get(), transform: [{ translateX: x.get() }, { translateY: y.get() }] }));
   const bar = (
-    <Animated.View entering={still ? undefined : FadeInDown.springify(450).dampingRatio(SETTLE)} onAccessibilityEscape={onDismiss}
+    <Animated.View entering={still ? undefined : FadeInDown.springify(spring.arrive.duration).dampingRatio(spring.arrive.dampingRatio)} onAccessibilityEscape={onDismiss}
       style={{ backgroundColor: color.bar, borderRadius: radius.lg, borderWidth: 1, borderColor: mix(color.bar, color.onBar, 0.2), padding: space.sm, paddingRight: space.md,
         minHeight: TOAST_BADGE + space.sm * 2, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', gap: space.md, shadowColor: color.shadow, ...elevation.float }}>
-      {area ? <Animated.View entering={still ? undefined : ZoomIn.springify(450).dampingRatio(SETTLE).delay(80)}><MarkBadge area={area} shape={shape} size={TOAST_BADGE} /></Animated.View> : <View style={{ width: space.xs }} />}
+      {area ? <Animated.View entering={still ? undefined : ZoomIn.springify(spring.arrive.duration).dampingRatio(spring.arrive.dampingRatio).delay(80)}><MarkBadge area={area} shape={shape} size={TOAST_BADGE} /></Animated.View> : <View style={{ width: space.xs }} />}
       <View accessible accessibilityLabel={[message, detail].filter(Boolean).join('. ')} style={{ flex: 1 }}
         {...spokenActions([...actions, onDismiss ? { label: 'Dismiss', onPress: onDismiss } : null])}>
         <Text variant="secondary" weight="700" tone="onBar">{message}</Text>
