@@ -6,8 +6,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Text } from '../components/primitives';
 import { ToastBar, ToastProvider, useLife, useScreenReader, useToast, type ToastInput } from '../components/toast';
-import { defaultTheme } from '../theme';
-import { styleOf } from './helpers';
+import { defaultTheme, duration } from '../theme';
+import { throwMs } from '../components/throw';
+import { styleNow, styleOf } from './helpers';
 
 // The gesture library's worklets have no native runtime under jest.
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
@@ -114,6 +115,43 @@ describe('swiping a toast away', () => {
     const calls = await swipe(end);
     expect(calls.dismiss).not.toHaveBeenCalled();
     expect(calls.undo).not.toHaveBeenCalled();
+  });
+
+  const bar = () => screen.getByTestId('toast-swipe-bar', { includeHiddenElements: true });
+  const at = () => Object.assign({}, ...(styleNow(bar()).transform as object[])) as { translateX: number; translateY: number };
+  const send = async (events: object[]) => {
+    await act(async () => { fireGestureHandler(getByGestureTestId('toast-swipe'), events as never); });
+    await act(async () => { jest.advanceTimersByTime(1); });
+  };
+  const shown = async () => {
+    const dismiss = jest.fn();
+    await render(<GestureHandlerRootView><ToastBar message="Basil watered" onDismiss={dismiss} actions={actions()} /></GestureHandlerRootView>);
+    await fireEvent(bar(), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 60 } } });
+    return dismiss;
+  };
+
+  it('takes no more taps once it is thrown, and is gone within its leaving time', async () => {
+    const dismiss = await shown();
+    await send([{ state: State.BEGAN }, { state: State.ACTIVE, translationX: 60 }, { translationX: 120 }, { state: State.END, translationX: 120 }]);
+    expect(bar().props.pointerEvents).toBe('none');
+    await act(async () => { jest.advanceTimersByTime(duration.leave); });
+    expect(dismiss).toHaveBeenCalledTimes(1);
+  });
+  it('springs back when let go too soon, or when something else takes the touch', async () => {
+    for (const end of [State.END, State.CANCELLED]) {
+      const dismiss = await shown();
+      await send([{ state: State.BEGAN }, { state: State.ACTIVE, translationX: 30 }, { translationX: 60 }, { state: end, translationX: 60 }]);
+      expect(at().translateX).toBeGreaterThan(0);
+      await act(async () => { jest.advanceTimersByTime(1500); });
+      expect(at().translateX).toBeCloseTo(0);
+      expect(dismiss).not.toHaveBeenCalled();
+      await screen.unmount();
+    }
+  });
+  it('leaves as fast as it was thrown, and never slower than its longest time', () => {
+    expect(throwMs(200, 0, 160)).toBe(160);
+    expect(throwMs(200, -4000, 160)).toBe(100);
+    expect(throwMs(200, 90000, 160)).toBe(60);
   });
 
   it('still takes a tap on its buttons', async () => {

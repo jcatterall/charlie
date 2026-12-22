@@ -56,6 +56,18 @@ describe('ToastBar', () => {
   });
 });
 
+describe('a leaving toast', () => {
+  const exit = () => screen.getByText('Saved').parent!.parent!.props.exiting;
+  it('drops away, and with Reduce Motion on is simply gone', async () => {
+    const { rerender } = await render(<ToastBar message="Saved" actions={[]} />);
+    expect(exit()).toBeDefined();
+    const still = stillMotion();
+    await rerender(<ToastBar key="still" message="Saved" actions={[]} />);
+    expect(exit()).toBeUndefined();
+    still.mockRestore();
+  });
+});
+
 describe('ToastProvider', () => {
   let show: (t: ToastInput) => void = () => {};
   function Trigger() {

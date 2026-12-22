@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Pressable, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withSpring, withTiming, ZoomIn } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, FadeOutDown, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { duration, mix, pressFade, space, spring, touch, useColors, useStill, type Area, type Shape, useTheme } from '../theme';
@@ -10,6 +10,7 @@ import { useKeyboardHeight } from './keyboard';
 import { MarkBadge } from './Mark';
 import { Text } from './primitives';
 import { DOUBLE_TAP_MS, useSwapGuard } from './taps';
+import { thrown, throwMs } from './throw';
 
 const TOAST_BADGE = 44;
 const TOAST_ACTION_H = 36;
@@ -18,6 +19,9 @@ const TOAST_SWIPE_DOWN = 40;
 /** A flick this fast, in points a second, takes the toast away however short it was. */
 const TOAST_FLICK = 600;
 
+/** Dropping away as it came up. The app has already forgotten a leaving toast, so nothing on it can be pressed. */
+const LEAVES = FadeOutDown.duration(duration.leave).easing(Easing.in(Easing.quad));
+
 /** How long a toast stays by default, which is the time there is to undo. */
 export const TOAST_LIFE_MS = 8000;
 
@@ -25,6 +29,7 @@ export type ToastAction = { label: string; onPress: () => void };
 
 /** Whether a pan that ended at `x`, `y` with speed `vx`, `vy` takes the toast away, and which way it leaves. Up never does. */
 function toastSwipe(x: number, y: number, vx: number, vy: number, width: number): 'left' | 'right' | 'down' | null {
+  'worklet';
   if (Math.abs(x) >= Math.abs(y)) {
     // A flick only counts the way the bar was already going, so a finger that reverses to bring it back does not throw it.
     if (Math.abs(x) > width / 3 || (Math.abs(vx) > TOAST_FLICK && vx * x > 0)) return x < 0 ? 'left' : 'right';
@@ -67,7 +72,7 @@ export function useLife(id: number | string | null | undefined, lifeMs: number, 
  * It is spoken when it appears on both phones ("Entry saved. Undo available"), and its message offers each button, and
  * Dismiss, as a screen reader's actions. Pass `bottom` to float it above a tab bar.
  * With `onDismiss` it can be swiped away, down or to either side: it follows the finger, and leaves past a third of its
- * width, 40 points down or a flick; a shorter drag springs back. A swipe only ever calls `onDismiss`, never a button.
+ * width, 40 points down or a flick, as fast as it was thrown; a shorter drag springs back. A swipe only ever calls `onDismiss`, never a button.
  * Swiping needs a `GestureHandlerRootView` around the app.
  */
 export function ToastBar({ message, detail, area, shape, actions, bottom, lifeMs, onDismiss }: {
@@ -95,58 +100,65 @@ export function ToastBar({ message, detail, area, shape, actions, bottom, lifeMs
   const x = useSharedValue(0);
   const y = useSharedValue(0);
   const fade = useSharedValue(1);
-  const width = useRef(0);
-  const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const width = useSharedValue(320);
   // The axis is chosen by the first movement and kept, so the bar slides one way and not diagonally.
-  const sideways = useRef<boolean | null>(null);
-  const now = useRef({ onDismiss, still });
-  useEffect(() => {
-    now.current = { onDismiss, still };
-  });
+  const axis = useSharedValue<'x' | 'y' | null>(null);
+  const from = useSharedValue({ x: 0, y: 0 });
+  // Once a finger has thrown the bar away it is on its way out, and takes no more taps.
+  const [away, setAway] = useState(false);
+  const dismiss = useRef(onDismiss);
+  useEffect(() => { dismiss.current = onDismiss; });
+  const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(leaving.current), []);
-  // The refs are read only inside the gesture's callbacks, which run on a touch, never during render.
+  const throwAway = useCallback((ms: number) => {
+    setAway(true);
+    // The same call as when its time runs out. The provider keys it by its toast, so a newer toast is never the one dismissed.
+    leaving.current = setTimeout(() => dismiss.current?.(), ms);
+  }, []);
+  // It runs beside the finger rather than with the rest of the app, which is busiest just after a save.
+  // `throwAway` reads its refs only once a finger lets go, never during render.
   /* eslint-disable react-hooks/refs */
   const swipe = useMemo(() => {
+    const back = (speedX: number, speedY: number) => {
+      'worklet';
+      x.set(still ? 0 : withSpring(0, { ...spring.arrive, velocity: speedX }));
+      y.set(still ? 0 : withSpring(0, { ...spring.arrive, velocity: speedY }));
+    };
     // Ten points before it starts, so a tap on a button is still a tap. An upward drag is not a swipe at all.
-    return Gesture.Pan().withTestId('toast-swipe').activeOffsetX([-10, 10]).activeOffsetY(10).runOnJS(true)
-      .onStart(() => { sideways.current = null; })
+    return Gesture.Pan().withTestId('toast-swipe').enabled(!away).activeOffsetX([-10, 10]).activeOffsetY(10)
+      .onStart(() => {
+        axis.set(null);
+        // A bar still springing back is caught where it is.
+        from.set({ x: x.get(), y: y.get() });
+      })
       .onUpdate((e) => {
-        if (leaving.current) return;
         // Android measures from where the swipe started, so its first update has not moved yet and says nothing of the direction.
-        if (sideways.current === null && !e.translationX && !e.translationY) return;
-        sideways.current ??= Math.abs(e.translationX) >= Math.abs(e.translationY);
-        x.set(sideways.current ? e.translationX : 0);
-        y.set(sideways.current ? 0 : Math.max(0, e.translationY));
+        if (axis.get() === null && !e.translationX && !e.translationY) return;
+        if (axis.get() === null) axis.set(Math.abs(e.translationX) >= Math.abs(e.translationY) ? 'x' : 'y');
+        const side = axis.get() === 'x';
+        x.set(side ? from.get().x + e.translationX : 0);
+        y.set(side ? 0 : Math.max(0, from.get().y + e.translationY));
       })
       .onEnd((e) => {
-        if (leaving.current) return;
-        const { onDismiss: dismiss, still: noMotion } = now.current;
-        const w = width.current || 320;
-        const side = sideways.current ?? Math.abs(e.translationX) >= Math.abs(e.translationY);
-        const way = toastSwipe(side ? e.translationX : 0, side ? 0 : e.translationY, e.velocityX, e.velocityY, w);
-        if (!way || !dismiss) {
-          x.set(noMotion ? 0 : withSpring(0, spring.arrive));
-          y.set(noMotion ? 0 : withSpring(0, spring.arrive));
-          return;
-        }
-        if (noMotion) return dismiss();
-        const out = { duration: duration.leave, easing: Easing.in(Easing.quad) };
+        const side = axis.get() === 'x';
+        const way = toastSwipe(x.get(), y.get(), e.velocityX, e.velocityY, width.get());
+        if (!way) return back(side ? e.velocityX : 0, side ? 0 : e.velocityY);
+        if (still) return runOnJS(throwAway)(0);
+        const far = width.get() * 1.2;
+        const ms = way === 'down' ? throwMs(120, e.velocityY, duration.leave) : throwMs(far - Math.abs(x.get()), e.velocityX, duration.leave);
+        const out = { duration: ms, easing: thrown };
         if (way === 'down') y.set(withTiming(y.get() + 120, out));
-        else x.set(withTiming(way === 'left' ? -w * 1.2 : w * 1.2, out));
+        else x.set(withTiming(way === 'left' ? -far : far, out));
         fade.set(withTiming(0, out));
-        // The same call as when its time runs out. The provider keys it by its toast, so a newer toast is never the one dismissed.
-        leaving.current = setTimeout(() => now.current.onDismiss?.(), duration.leave);
+        runOnJS(throwAway)(ms);
       })
-      .onFinalize((_e, ok) => {
-        if (ok || leaving.current) return;
-        x.set(0);
-        y.set(0);
-      });
-  }, [x, y, fade]);
+      // Taken over by something else, such as a call coming in.
+      .onFinalize((_e, ok) => { if (!ok && (x.get() || y.get())) back(0, 0); });
+  }, [x, y, fade, axis, from, width, still, away, throwAway]);
   /* eslint-enable react-hooks/refs */
   const moved = useAnimatedStyle(() => ({ opacity: fade.get(), transform: [{ translateX: x.get() }, { translateY: y.get() }] }));
   const bar = (
-    <Animated.View entering={still ? undefined : FadeInDown.springify(spring.arrive.duration).dampingRatio(spring.arrive.dampingRatio)} onAccessibilityEscape={onDismiss}
+    <Animated.View entering={still ? undefined : FadeInDown.springify(spring.arrive.duration).dampingRatio(spring.arrive.dampingRatio)} exiting={still || away ? undefined : LEAVES} onAccessibilityEscape={onDismiss}
       style={{ backgroundColor: color.bar, borderRadius: radius.lg, borderWidth: 1, borderColor: mix(color.bar, color.onBar, 0.2), padding: space.sm, paddingRight: space.md,
         minHeight: TOAST_BADGE + space.sm * 2, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', gap: space.md, shadowColor: color.shadow, ...elevation.float }}>
       {area ? <Animated.View entering={still ? undefined : ZoomIn.springify(spring.arrive.duration).dampingRatio(spring.arrive.dampingRatio).delay(80)}><MarkBadge area={area} shape={shape} size={TOAST_BADGE} /></Animated.View> : <View style={{ width: space.xs }} />}
@@ -170,7 +182,7 @@ export function ToastBar({ message, detail, area, shape, actions, bottom, lifeMs
   );
   // The swipe moves a view of its own, because the bar's own transform belongs to its entering animation.
   const held = (
-    <Animated.View testID="toast-swipe-bar" onLayout={(e) => { width.current = e.nativeEvent.layout.width; }}
+    <Animated.View testID="toast-swipe-bar" pointerEvents={away ? 'none' : 'auto'} onLayout={(e) => width.set(e.nativeEvent.layout.width)}
       style={[bottom == null ? null : { position: 'absolute', left: space.lg, right: space.lg, bottom }, moved]}>{bar}</Animated.View>
   );
   return onDismiss ? <GestureDetector gesture={swipe}>{held}</GestureDetector> : held;

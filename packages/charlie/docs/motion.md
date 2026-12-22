@@ -22,8 +22,8 @@ In charlie, motion only shows that something happened. Nothing moves for decorat
 
 | Component | With motion | With Reduce Motion |
 |---|---|---|
-| Toast | Rises with the spring; its badge grows in; a line shrinks to show the time left (not while a screen reader is on) | Appears in place; no shrinking line |
-| Toast swipe | Follows the finger down or sideways, then slides off; let go too soon and it springs back | Still follows the finger; leaves or returns with no animation |
+| Toast | Rises with the spring; its badge grows in; a line shrinks to show the time left (not while a screen reader is on). It drops away in 160 ms, also when another takes its place | Appears in place and goes at once; no shrinking line |
+| Toast swipe | Follows the finger down or sideways, then leaves as fast as it was thrown; let go too soon and it springs back, and can be caught on the way | Still follows the finger; leaves or returns with no animation |
 | ChoiceSheet and ActionSheet | Slides up in 280 ms as the page dims. Left without a choice, it slides back down, or follows a finger that drags it down. A choice closes it at once | Comes and goes at once. It still follows a finger |
 | A pressed block, card, tile, button or chip | Fades a little and shrinks to 0.97 in 90 ms, then springs back | Only fades, at once |
 | A pressed segment | Fades | Fades, at once |

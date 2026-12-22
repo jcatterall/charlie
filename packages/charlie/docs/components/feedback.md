@@ -43,7 +43,7 @@ async function water(plant: Plant) {
 - While the keyboard is open, a toast rests just above it.
 - `held` pauses a toast's time while something covers it, such as a sheet. When `held` turns false, the time starts again from full.
 
-**Swiping away.** A toast can be swiped down or to either side, never up. It follows the finger. It leaves when dragged past a third of its width or 40 points down, or when flicked; a shorter drag springs back. A swipe starts only after 10 points of movement, so a tap on a button stays a tap, and a swipe never presses a button. Swiping needs the `GestureHandlerRootView` from [Getting started](../getting-started.md); `ToastProvider` does not add one.
+**Swiping away.** A toast can be swiped down or to either side, never up. It follows the finger. It leaves when dragged past a third of its width or 40 points down, or when flicked, as fast as it was thrown; a shorter drag springs back. A swipe starts only after 10 points of movement, so a tap on a button stays a tap, and a swipe never presses a button. Swiping needs the `GestureHandlerRootView` from [Getting started](../getting-started.md); `ToastProvider` does not add one.
 
 **Screen readers.**
 - Every toast is announced as it appears, after whatever is already being said: "Basil watered. Undo available". "Undo available" is said only when there is an Undo.
