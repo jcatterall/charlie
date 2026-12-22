@@ -100,4 +100,27 @@ describe('AutoSaveField', () => {
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledWith('Alex');
   });
+
+  it('shows a new saved value, unless something else has been typed', async () => {
+    const onSave = jest.fn();
+    const view = await render(<AutoSaveField initial="Sam" title="Name" onSave={onSave} />);
+    await view.rerender(<AutoSaveField initial="Samuel" title="Name" onSave={onSave} />);
+    expect(field().props.value).toBe('Samuel');
+    await fireEvent(field(), 'blur');
+    expect(onSave).not.toHaveBeenCalled();
+    await fireEvent.changeText(field(), 'Alex');
+    await view.rerender(<AutoSaveField initial="Sam James" title="Name" onSave={onSave} />);
+    expect(field().props.value).toBe('Alex');
+    await fireEvent(field(), 'blur');
+    expect(onSave.mock.calls).toEqual([['Alex']]);
+  });
+
+  it('goes back to the words last saved when a required one is left empty, and saves nothing', async () => {
+    const onSave = jest.fn();
+    await render(<AutoSaveField initial="Sam" title="Name" required onSave={onSave} />);
+    await fireEvent.changeText(field(), '  ');
+    await fireEvent(field(), 'blur');
+    expect(field().props.value).toBe('Sam');
+    expect(onSave).not.toHaveBeenCalled();
+  });
 });

@@ -121,7 +121,9 @@ Words that match the last saved words are not sent again.
 
 If `onSave` returns a promise that rejects, the save is forgotten. The words still in the box are sent again the next time the field is left. Telling the person why it failed is `onSave`'s job, for example with an alert.
 
-Give it a `key` that changes when the saved value changes somewhere else (`key={garden.name}`). The box then shows the new value.
+When `initial` changes, such as after an edit on another device, the box shows the new value, unless something else has been typed in it. If the field can move to a different garden, give it `key={garden.id}`. Never key it by the value itself: a new key closes the field, which saves half-typed words.
+
+With `required`, an emptied box goes back to the words last saved, and nothing is saved.
 
 ### Props
 
@@ -131,6 +133,7 @@ Give it a `key` that changes when the saved value changes somewhere else (`key={
 | `initial` | `string` | required | The saved value the box starts with. |
 | `onSave` | `(value: string) => unknown` | required | Saves the trimmed words. A promise that rejects means the save failed. |
 | `kind` | `FieldKind` | none | What the box holds, as on `TextField`. |
+| `required` | `boolean` | none | An emptied box goes back to the words last saved. |
 
 **Do** use it where each field saves on its own. **Don't** use it in a form with a Save button, which saves everything at once.
 

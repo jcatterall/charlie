@@ -15,6 +15,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `useKeyboardHeight()`: how much of the foot of the screen the open keyboard covers, for a bar of your own that floats there.
 - `useOneTap(onPress)`: for a button of your own that leaves its page, so a double tap leaves once.
 - `useSwapGuard(shown)`: for a button whose place is taken by another once tapped, such as Start by Pause, so a double tap does not undo itself.
+- `AutoSaveField required`: an emptied box goes back to the words last saved.
 
 ### Fixed
 
@@ -23,6 +24,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `SheetHeader` and `BackButton`: a double tap closes one page. The second tap used to close the page beneath as well.
 - `ToastProvider`: a double tap on Undo no longer presses what was under the toast, and a double tap on the button that raised a toast no longer presses its Undo.
 - `Screen sheet` on Android: the main button can always be reached. A sheet taller than the screen could not be scrolled, and the keyboard covered its button. It is now never taller than the screen, scrolls whatever does not fit, and keeps the button in sight as a note grows. A sheet that already fitted looks the same.
+- `AutoSaveField` shows a new `initial`, such as a name saved on another device, unless something else has been typed. Key it by whose value it is rather than by the value, which saved half-typed words.
 
 ## [0.4.0] - 2026-12-22
 

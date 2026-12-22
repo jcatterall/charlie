@@ -553,17 +553,31 @@ export function TextField({ value, onChange, placeholder, multiline, onBlur, aut
  * field (the keyboard's Done key or a tap elsewhere) and when the field goes away with the keyboard still open, as it does when the
  * page is left. Nothing is saved when the words are the same as last saved. A save that fails (its promise rejects) is forgotten, so
  * the words still in the box are sent again the next time the field is left; saying why it failed is `onSave`'s job.
+ * A new `initial`, such as a name saved on another device, fills the box unless something else has been typed in it. So key the
+ * field by whose name it is, never by the name: a new key closes the field, which saves a half-typed name.
  */
-export function AutoSaveField({ initial, title, kind, onSave }: { initial: string; title: string; kind?: FieldKind; onSave: (value: string) => unknown }) {
+export function AutoSaveField({ initial, title, kind, required, onSave }: {
+  initial: string; title: string; kind?: FieldKind;
+  /** An emptied box goes back to the words last saved, and nothing is saved. */
+  required?: boolean;
+  onSave: (value: string) => unknown;
+}) {
   const [value, setValue] = useState(initial);
-  const pending = useRef({ value: initial, saved: initial.trim(), onSave });
+  const pending = useRef({ value: initial, saved: initial.trim(), required, onSave });
   useEffect(() => {
-    pending.current = { ...pending.current, value, onSave };
+    pending.current = { ...pending.current, value, required, onSave };
   });
+  useEffect(() => {
+    const now = pending.current;
+    if (now.value.trim() !== now.saved) return;
+    now.saved = initial.trim();
+    setValue(initial);
+  }, [initial]);
   const save = () => {
     const now = pending.current;
     const typed = now.value.trim();
     if (typed === now.saved) return;
+    if (now.required && !typed) return setValue(now.saved);
     const before = now.saved;
     now.saved = typed;
     Promise.resolve(now.onSave(typed)).catch(() => { pending.current.saved = before; });
