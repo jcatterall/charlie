@@ -8,6 +8,26 @@ All notable changes to `@jcatterall/charlie` are listed here. The format follows
 
 While the version is 0.x, a minor release may break things; each break is listed under **Changed** with what to do.
 
+## [Unreleased]
+
+### Added
+
+- `spring` (`press`, `move`, `arrive`), `duration.pressIn` and `duration.leave`: one shared set of speeds, so nothing writes its own.
+- `useStill()`: whether Reduce Motion is on, kept up to date.
+- `usePress()` and `AnimatedPressable`: the shared answer to a finger, for a control of your own.
+- `Reveal open`: content that fades in when a choice brings it, for the parts of a form that come and go. `FormError` and `Disclosure` use it.
+
+### Changed
+
+- `Block`, `Card`, `Tile`, `MenuTile`, `PhotoTile`, `Button`, `IconButton`, `Chip`, `MoreButton`, the steppers and a `BlockCard`'s pill give way to 0.97 under a finger and spring back, as well as fading. A `Chip` showed nothing before. With Reduce Motion on they only fade.
+- `Segmented`: the chosen fill slides to the new choice.
+- `Disclosure`: its arrow turns as it opens, where one arrow used to replace the other. `TurningChevron open` is that arrow, for a row of your own.
+
+### Fixed
+
+- Switching Reduce Motion on or off now takes effect at once. It was read only when the app started, so a phone that was asked to stop moving things carried on until the app was closed.
+- `Segmented` and `WeekStrip`: a segment or day fades while it is pressed. It showed nothing until the finger lifted.
+
 ## [0.5.0] - 2026-12-22
 
 Taps, swipes and sheets that did the wrong thing, mostly on Android, and small pieces an app had to write for itself.
@@ -24,16 +44,6 @@ Taps, swipes and sheets that did the wrong thing, mostly on Android, and small p
 - `ClearOfToast`: wraps the buttons in a page's pinned `footer`, so the app can rest a toast above them, as `DockSpace` allows for a `dock`.
 - `PageTop opened`: takes its page to the top each time `opened` changes, for a page whose content is swapped part way down.
 - `EmptyState picture`: a drawing of your own, such as an illustration or a mascot, on the same coloured panel in place of `art`.
-- `spring` (`press`, `move`, `arrive`), `duration.pressIn` and `duration.leave`: one shared set of speeds, so nothing writes its own.
-- `useStill()`: whether Reduce Motion is on, kept up to date.
-- `usePress()` and `AnimatedPressable`: the shared answer to a finger, for a control of your own.
-- `Reveal open`: content that fades in when a choice brings it, for the parts of a form that come and go. `FormError` and `Disclosure` use it.
-
-### Changed
-
-- `Block`, `Card`, `Tile`, `MenuTile`, `PhotoTile`, `Button`, `IconButton`, `Chip`, `MoreButton`, the steppers and a `BlockCard`'s pill give way to 0.97 under a finger and spring back, as well as fading. A `Chip` showed nothing before. With Reduce Motion on they only fade.
-- `Segmented`: the chosen fill slides to the new choice.
-- `Disclosure`: its arrow turns as it opens, where one arrow used to replace the other. `TurningChevron open` is that arrow, for a row of your own.
 
 ### Fixed
 
@@ -49,8 +59,6 @@ Taps, swipes and sheets that did the wrong thing, mostly on Android, and small p
 - `BlockCard`: its pill is offered as a screen-reader action on the card, since VoiceOver cannot reach a button inside a button. A double tap on the pill no longer presses the one that takes its place, such as Stop after Start.
 - `BlockGrid`: holding a `BlockCard` with a still finger starts editing. It opened the card.
 - On the web, a toast no longer blanks the whole page, and `SheetHeader` no longer logs an error as it opens. react-native-web lacks three of the accessibility functions they called.
-- Switching Reduce Motion on or off now takes effect at once. It was read only when the app started, so a phone that was asked to stop moving things carried on until the app was closed.
-- `Segmented` and `WeekStrip`: a segment or day fades while it is pressed. It showed nothing until the finger lifted.
 
 ## [0.4.0] - 2026-12-22
 
