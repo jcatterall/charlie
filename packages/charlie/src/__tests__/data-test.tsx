@@ -3,7 +3,7 @@ import * as ReactNative from 'react-native';
 
 import { BarChart, RangeBar, MiniBars } from '../components/charts';
 import { ChartLegend, FigureCard, Meter, SplitBar } from '../components/data';
-import { defaultTheme } from '../theme';
+import { defaultTheme, radius } from '../theme';
 import { styleOf } from './helpers';
 
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
@@ -108,8 +108,17 @@ describe('BarChart', () => {
     expect(styleOf(screen.getByTestId('bar-mon-fill').children[0] as never)).toMatchObject({ backgroundColor: color.milkMark });
     expect(screen.getByTestId('bar-tue-none')).toBeTruthy();
     expect(styleOf(screen.getByTestId('bar-wed-so-far'))).toMatchObject({ borderStyle: 'dashed', borderColor: color.ink, opacity: 1 });
-    expect(screen.getByTestId('chart-average')).toBeTruthy();
+    expect(styleOf(screen.getByTestId('chart-average'))).toMatchObject({ backgroundColor: color.surface });
     expect(screen.getByText('Avg', { includeHiddenElements: true })).toBeTruthy();
+  });
+  it('has round corners on a few bars and tight ones on many, whose first date starts at the chart\'s edge', async () => {
+    const days = (n: number) => Array.from({ length: n }, (_, i) => ({ key: `${i}`, label: i === 0 ? '1 Nov' : '', detail: `Day ${i + 1}`, amount: 2 }));
+    await render(<BarChart bars={days(7)} area="milk" />);
+    expect(styleOf(screen.getByTestId('bar-0-fill'))).toMatchObject({ borderRadius: radius.sm });
+    expect(styleOf(screen.getByText('1 Nov', { includeHiddenElements: true }))).toMatchObject({ textAlign: 'center' });
+    await render(<BarChart bars={days(30)} area="milk" />);
+    expect(styleOf(screen.getByTestId('bar-0-fill'))).toMatchObject({ borderRadius: radius.xs });
+    expect(styleOf(screen.getByText('1 Nov', { includeHiddenElements: true }))).toMatchObject({ textAlign: 'left', left: 0 });
   });
   it('stacks segments in each area\'s colour', async () => {
     await render(<BarChart area="milk" bars={[{ key: 'a', label: 'Mon', detail: 'Mon, 2 watered, 1 fed', segments: [{ amount: 2, area: 'milk' }, { amount: 1, area: 'pea' }] }]} />);

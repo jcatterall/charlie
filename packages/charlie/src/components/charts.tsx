@@ -13,10 +13,16 @@ const AVERAGE_GUTTER = 32;
 /** Holds the line open so the chart does not jump when a tap fills it. */
 const BLANK = ' ';
 
-/** A dashed line made of short dashes, because a dashed border on one side does not draw reliably on iPhone. */
-function Dashes({ tint, bottom }: { tint: string; bottom: number }) {
+/** With this many bars or more they are thin, so their corners stay tight and a wide first date is kept inside the card. */
+const MANY_BARS = 11;
+
+/**
+ * A dashed line made of short dashes, because a dashed border on one side does not draw reliably on iPhone. The gaps are the
+ * card's colour, so the line can be followed across a bar nearly as dark, or as pale, as the dashes.
+ */
+function Dashes({ tint, ground, bottom }: { tint: string; ground: string; bottom: number }) {
   return (
-    <View testID="chart-average" pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom, flexDirection: 'row', gap: space.xs, overflow: 'hidden' }}>
+    <View testID="chart-average" pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom, backgroundColor: ground, flexDirection: 'row', gap: space.xs, overflow: 'hidden' }}>
       {Array.from({ length: 60 }, (_, i) => <View key={i} style={{ width: 5, height: 1.5, backgroundColor: tint }} />)}
     </View>
   );
@@ -63,6 +69,8 @@ export function BarChart({ bars, area, average, averageLabel = 'Avg', hint, heig
   const top = Math.max(1, ...bars.map(total), average ?? 0) * 1.12;
   const chosen = bars.find((b) => b.key === picked) ?? null;
   const gutter = average ? AVERAGE_GUTTER : 0;
+  const many = bars.length >= MANY_BARS;
+  const corner = many ? theme.radius.xs : theme.radius.sm;
   return (
     <View style={{ gap: space.xs }}>
       <View style={{ height: height + BAND }}>
@@ -81,27 +89,28 @@ export function BarChart({ bars, area, average, averageLabel = 'Avg', hint, heig
                   <View testID={`bar-${b.key}-none`} style={{ height: 2, borderRadius: 1, backgroundColor: color.line }} />
                 ) : (
                   <View testID={b.partial ? `bar-${b.key}-so-far` : `bar-${b.key}-fill`}
-                    style={{ height: Math.max(3, (sum / top) * height), borderRadius: theme.radius.xs, overflow: 'hidden', flexDirection: 'column-reverse', gap: 1, opacity: dim ? 0.35 : 1,
+                    style={{ height: Math.max(3, (sum / top) * height), borderRadius: corner, overflow: 'hidden', flexDirection: 'column-reverse', gap: 1, opacity: dim ? 0.35 : 1,
                       ...(b.partial ? { borderWidth: 1.5, borderStyle: 'dashed' as const, borderColor: color.ink, padding: 1.5 } : {}) }}>
-                    {parts(b).map((s, i) => <View key={i} style={{ flex: s.amount, backgroundColor: areaLook(theme, scheme, s.area).mark, borderRadius: b.partial ? 1 : 0 }} />)}
+                    {parts(b).map((s, i) => <View key={i} style={{ flex: s.amount, backgroundColor: areaLook(theme, scheme, s.area).mark, borderRadius: b.partial ? (parts(b).length > 1 ? 1 : Math.max(1, corner - 3)) : 0 }} />)}
                   </View>
                 )}
               </Pressable>
             );
           })}
         </View>
-        {average ? <Dashes tint={color.ink} bottom={(average / top) * height} /> : null}
+        {average ? <Dashes tint={color.ink} ground={color.surface} bottom={(average / top) * height} /> : null}
         {average ? (
           <Text variant="axis" tone="muted" align="right" importantForAccessibility="no" accessibilityElementsHidden
             style={{ position: 'absolute', right: 0, bottom: (average / top) * height + 2, width: AVERAGE_GUTTER }}>{averageLabel}</Text>
         ) : null}
       </View>
-      {/* Each label is centred under its bar but free to be wider than it, so a date under a thin bar is not cut short. */}
+      {/* Each label is centred under its bar but free to be wider than it, so a date under a thin bar is not cut short. The first
+          of many starts at the chart's edge instead, where centring would hang it outside the card's margin. */}
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ marginRight: gutter }}>
         <Text variant="axis" style={{ opacity: 0 }}>{BLANK}</Text>
         {bars.map((b, i) => (b.label ? (
-          <Text key={b.key} variant="axis" tone="muted" align="center" {...oneLine}
-            style={{ position: 'absolute', top: 0, left: `${((i + 0.5) / bars.length) * 100}%`, width: LABEL_W, marginLeft: -LABEL_W / 2 }}>{b.label}</Text>
+          <Text key={b.key} variant="axis" tone="muted" align={many && i === 0 ? 'left' : 'center'} {...oneLine}
+            style={{ position: 'absolute', top: 0, width: LABEL_W, ...(many && i === 0 ? { left: 0 } : { left: `${((i + 0.5) / bars.length) * 100}%`, marginLeft: -LABEL_W / 2 }) }}>{b.label}</Text>
         ) : null))}
       </View>
     </View>
@@ -118,6 +127,9 @@ export type RangeSpan = {
 };
 
 export type RangeTick = { at: number; label: string };
+
+/** The track shows this much all round its spans, whose corners are the track's less the gap. */
+const TRACK_GAP = 3;
 
 /**
  * One stretch of time or distance as a bar, with a block for each span along it: a day from midnight to midnight, a season,
@@ -139,19 +151,21 @@ export function RangeBar({ spans, ticks = [], marker, markerLabel = 'Now', label
   const nearMarker = (at: number) => marker != null && Math.abs(marker - at) < 0.1;
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={label} style={{ gap: space.xs }}>
-      <View style={{ height: 28, borderRadius: theme.radius.sm, backgroundColor: color.fill, overflow: 'hidden' }}>
-        {spans.map((s) => {
-          const look = areaLook(theme, scheme, s.area);
-          return (
-            // A short span keeps a visible block rather than a hairline.
-            <View key={s.key} testID={`span-${s.key}`} style={{ position: 'absolute', top: 0, bottom: 0, left: pct(s.start), width: pct(s.end - s.start), minWidth: 6, borderRadius: theme.radius.xs,
-              ...(s.expected ? { borderWidth: 1.5, borderStyle: 'dashed' as const, borderColor: look.mark } : { backgroundColor: look.mark }) }} />
-          );
-        })}
-        {marker == null ? null : <View testID="range-marker" style={{ position: 'absolute', top: 0, bottom: 0, left: pct(marker), width: 2, backgroundColor: color.accent }} />}
+      <View style={{ height: 28, borderRadius: theme.radius.sm, backgroundColor: color.fill, paddingHorizontal: TRACK_GAP }}>
+        <View style={{ flex: 1 }}>
+          {spans.map((s) => {
+            const look = areaLook(theme, scheme, s.area);
+            return (
+              // A short span keeps a visible block rather than a hairline.
+              <View key={s.key} testID={`span-${s.key}`} style={{ position: 'absolute', top: TRACK_GAP, bottom: TRACK_GAP, left: pct(s.start), width: pct(s.end - s.start), minWidth: 6, borderRadius: Math.max(theme.radius.sm - TRACK_GAP, 0),
+                ...(s.expected ? { borderWidth: 1.5, borderStyle: 'dashed' as const, borderColor: look.mark } : { backgroundColor: look.mark }) }} />
+            );
+          })}
+          {marker == null ? null : <View testID="range-marker" style={{ position: 'absolute', top: 0, bottom: 0, left: pct(marker), width: 2, backgroundColor: color.accent }} />}
+        </View>
       </View>
       {ticks.length || marker != null ? (
-        <View>
+        <View style={{ marginHorizontal: TRACK_GAP }}>
           <Text variant="caption" style={{ opacity: 0 }}>{BLANK}</Text>
           {ticks.map((t) => (nearMarker(t.at) ? null : <Text key={t.label} variant="caption" tone="muted" style={{ position: 'absolute', top: 0, left: pct(Math.min(t.at, 0.9)) }}>{t.label}</Text>))}
           {marker == null ? null : <Text variant="caption" tone="accent" weight="700" style={{ position: 'absolute', top: 0, left: pct(Math.min(marker, 0.88)) }}>{markerLabel}</Text>}

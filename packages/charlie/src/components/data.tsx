@@ -133,7 +133,7 @@ export function SplitBar({ parts }: { parts: SplitPart[] }) {
   const scheme = useScheme();
   return (
     <View style={{ gap: space.md }}>
-      <View testID="split-bar" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', height: 14, gap: space.xxs }}>
+      <View testID="split-bar" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', height: 14, gap: space.xxs, borderRadius: theme.radius.pill, overflow: 'hidden' }}>
         {parts.filter((p) => p.amount > 0).map((p) => (
           <View key={p.label} testID={`split-${p.label}`} style={{ flex: p.amount, minWidth: 4, backgroundColor: areaLook(theme, scheme, p.area).mark, borderRadius: theme.radius.xs }} />
         ))}

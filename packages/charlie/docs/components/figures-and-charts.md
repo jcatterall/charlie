@@ -142,7 +142,7 @@ A `BarChart` draws one bar for each day, week or other step, on a `Card`. Tappin
 - **Each bar is a button** read as its `detail`, and marked selected while it is the tapped one. Tapping it again clears it. While one bar is chosen, the others fade and the band above shows its `detail`. The band is a polite live region, so TalkBack on Android also announces it.
 - **A bar with nothing** is a short grey stub, so the day keeps its place.
 - **`partial`** marks a day or week that is not over. The bar keeps its full colour and gets a dashed ink outline, because a paler bar would drop below 3:1 contrast.
-- **`average`** draws a dashed ink line labelled "Avg".
+- **`average`** draws a dashed ink line labelled "Avg". Its gaps are the surface colour, so it shows across a dark bar; keep the chart on a plain `Card`.
 - **`segments`**, in place of `amount`, stacks parts in each area's colour. Name them in a `ChartLegend`, which shows each area's shape as well as its colour.
 - **The scale** runs from 0 to a little above the tallest bar or the average, whichever is higher. Its top figure is written at the top left. The labels under the bars are centred on each bar, may be wider than it, and shrink to fit one line.
 
