@@ -16,11 +16,14 @@ Rows on this page are at least 52 points tall. Their words wrap onto more lines 
 
 <!-- example: list-group -->
 
+When a row is removed it fades, and the rows under it slide up into its place. An Undo slides them back. Give each row a `key` of its own item, such as `key={plant.id}`; with none, the list cannot tell which row left. With Reduce Motion on, rows change places at once. Pass `glide` when rows leave another way, such as by a button on the page they open.
+
 ### Props
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
 | `children` | `ReactNode` | required | The rows. A thin line is drawn above every row but the first. |
+| `glide` | `boolean` | on when a row has `onRemove` | Whether rows slide as others come and go. |
 
 ## GroupRow
 

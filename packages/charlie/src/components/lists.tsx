@@ -1,8 +1,9 @@
-import { Children, useRef, useState, type ReactNode } from 'react';
+import { Children, isValidElement, useRef, useState, type ReactNode } from 'react';
 import { type AccessibilityActionEvent, Image, Pressable, View, type ImageSourcePropType } from 'react-native';
+import Animated, { FadeIn, FadeOut, LayoutAnimationConfig, LinearTransition } from 'react-native-reanimated';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 
-import { pressFade, rowHeight, space, touch, useColors, useOptionalArea, type Area, type Shape, useTheme } from '../theme';
+import { duration, pressFade, rowHeight, space, touch, useColors, useStill, useOptionalArea, type Area, type Shape, useTheme } from '../theme';
 import { spokenActions } from './Block';
 import { Mark, MarkBadge } from './Mark';
 import { Chevron, Grow, Icon, plainText, Row, Text, TurningChevron, useStacked, type RichText } from './primitives';
@@ -60,18 +61,32 @@ export function SettingRow({ label, children }: { label: string; children: React
 /**
  * Rows of a plain list on one rounded card with thin lines between them, like a grouped iOS list. Cards are for mixed
  * content; a list of like rows is one group.
+ *
+ * In a list whose rows can be removed, a removed row fades and the rows under it slide up into its place, and the way back for an
+ * Undo. With Reduce Motion on they change places at once. Give each row a `key` of its own item, or it cannot be told which one left.
  */
-export function ListGroup({ children }: { children: ReactNode }) {
+export function ListGroup({ children, glide }: {
+  children: ReactNode;
+  /** Whether rows slide as others come and go. On when a row has `onRemove`; pass true for rows removed another way. */
+  glide?: boolean;
+}) {
   const { radius } = useTheme();
   const color = useColors();
+  const still = useStill();
+  const rows = Children.toArray(children);
+  const moves = !still && (glide ?? rows.some((row) => isValidElement<{ onRemove?: unknown }>(row) && !!row.props.onRemove));
   return (
-    <View style={{ backgroundColor: color.surface, borderRadius: radius.lg, overflow: 'hidden' }}>
-      {Children.toArray(children).map((child, i) => (
-        <View key={i} style={{ borderTopWidth: i === 0 ? 0 : 1, borderTopColor: color.line }}>{child}</View>
-      ))}
-    </View>
+    <LayoutAnimationConfig skipEntering skipExiting>
+      <View style={{ backgroundColor: color.surface, borderRadius: radius.lg, overflow: 'hidden' }}>
+        {rows.map((row, i) => (
+          <Animated.View key={isValidElement(row) ? row.key : `text-${i}`} {...(moves ? SLIDES : null)} style={{ borderTopWidth: i === 0 ? 0 : 1, borderTopColor: color.line }}>{row}</Animated.View>
+        ))}
+      </View>
+    </LayoutAnimationConfig>
   );
 }
+
+const SLIDES = { layout: LinearTransition.duration(duration.sheet), entering: FadeIn.duration(duration.quick), exiting: FadeOut.duration(duration.leave) };
 
 /**
  * One row in a `ListGroup`: an area's badge (or a colour dot, or with `image` a small photo), a title, an optional detail line

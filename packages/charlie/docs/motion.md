@@ -30,6 +30,7 @@ In charlie, motion only shows that something happened. Nothing moves for decorat
 | Choosing a segment | The fill slides to it, and can be sent elsewhere half way | The fill is there at once |
 | Skeleton | Slowly fades between full and lighter, over and over | Still, fully drawn |
 | GroupRow swipe | Follows the finger, slides away | Still follows the finger, settles at once |
+| Rows of a ListGroup that can be removed | A removed row fades in 160 ms and the rest slide into place in 280 ms | They change places at once |
 | Disclosure's arrow | Turns to point up in 180 ms | Points up at once |
 | Disclosure, FormError and `Reveal` | What appears fades in, in 180 ms; it goes at once | It is there at once |
 | Meter | The bar moves to its new length in 180 ms | Drawn at its new length at once |

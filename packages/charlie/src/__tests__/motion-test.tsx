@@ -5,7 +5,7 @@ import { GestureHandlerRootView, State } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { Disclosure } from '../components/lists';
+import { Disclosure, GroupRow, ListGroup } from '../components/lists';
 import { Reveal } from '../components/Reveal';
 import { Button, FormError, Segmented, Spinner, Text } from '../components/primitives';
 import { ActionSheet, ChoiceSheet } from '../components/sheets';
@@ -265,6 +265,43 @@ describe('a choice sheet on its way out', () => {
     await fireEvent.press(cancelButton());
     expect(screen.queryByTestId('choice-panel', hidden)).toBeNull();
     still.mockRestore();
+  });
+});
+
+describe('rows that come and go', () => {
+  type Slides = Record<'layout' | 'entering' | 'exiting', unknown>;
+  const wrap = (words: string) => {
+    let node = screen.getByText(words).parent;
+    while (node && (node.props.style as { borderTopWidth?: number } | undefined)?.borderTopWidth === undefined) node = node.parent;
+    return node!.props as Slides;
+  };
+  const list = (names: string[], more: { glide?: boolean; onRemove?: () => void } = {}) => (
+    <GestureHandlerRootView><ListGroup glide={more.glide}>{names.map((n) => <GroupRow key={n} title={n} onRemove={more.onRemove} />)}</ListGroup></GestureHandlerRootView>
+  );
+  const slides = (words: string) => ['layout', 'entering', 'exiting'].map((k) => !!wrap(words)[k as keyof Slides]);
+
+  it('slide when a row can be removed, or when asked to', async () => {
+    await render(list(['Basil', 'Fern'], { onRemove: () => {} }));
+    expect(slides('Fern')).toEqual([true, true, true]);
+    await screen.unmount();
+    await render(list(['Basil', 'Fern'], { glide: true }));
+    expect(slides('Fern')).toEqual([true, true, true]);
+  });
+  it('stay plain in a list that never changes, and with Reduce Motion on', async () => {
+    await render(list(['Basil', 'Fern']));
+    expect(slides('Fern')).toEqual([false, false, false]);
+    await screen.unmount();
+    const still = stillMotion();
+    await render(list(['Basil', 'Fern'], { onRemove: () => {} }));
+    expect(slides('Fern')).toEqual([false, false, false]);
+    still.mockRestore();
+  });
+  it('keep what they hold when a row above them goes', async () => {
+    const rows = (names: string[]) => <ListGroup>{names.map((n) => <Disclosure key={n} title={n}><Text>{`About ${n}`}</Text></Disclosure>)}</ListGroup>;
+    const { rerender } = await render(rows(['Basil', 'Fern']));
+    await fireEvent.press(screen.getByRole('button', { name: 'Fern' }));
+    await rerender(rows(['Fern']));
+    expect(screen.getByText('About Fern')).toBeTruthy();
   });
 });
 

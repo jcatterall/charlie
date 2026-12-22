@@ -16,6 +16,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `useStill()`: whether Reduce Motion is on, kept up to date.
 - `usePress()` and `AnimatedPressable`: the shared answer to a finger, for a control of your own.
 - `Reveal open`: content that fades in when a choice brings it, for the parts of a form that come and go. `FormError` and `Disclosure` use it.
+- `ListGroup glide`: rows slide as others come and go. It is on by itself when a row has `onRemove`.
 
 ### Changed
 
@@ -24,11 +25,13 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `Disclosure`: its arrow turns as it opens, where one arrow used to replace the other. `TurningChevron open` is that arrow, for a row of your own.
 - `ChoiceSheet` and `ActionSheet`: left without a choice, the panel slides back down, where it used to fade, and it can be dragged down to close. Nothing on it can be pressed as it goes. A choice still closes it at once.
 - `ToastBar` and `ToastProvider`: a toast drops away when it leaves, where it used to vanish, and a new one rises as the old one drops. A swipe keeps up with the finger while the app is busy, and the toast leaves as fast as it was thrown.
+- `ListGroup`: a removed row fades and the rows under it slide up, where they used to jump, and slide back for an Undo.
 
 ### Fixed
 
 - Switching Reduce Motion on or off now takes effect at once. It was read only when the app started, so a phone that was asked to stop moving things carried on until the app was closed.
 - `Segmented` and `WeekStrip`: a segment or day fades while it is pressed. It showed nothing until the finger lifted.
+- `ListGroup`: an open `Disclosure`, or a row half swiped, stays with its own row when one above it is removed. It used to pass to the next row.
 
 ## [0.5.0] - 2026-12-22
 
