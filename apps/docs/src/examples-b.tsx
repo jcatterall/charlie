@@ -1,6 +1,6 @@
 import {
-  BackButton, Breathing, Button, Card, ChoiceSheet, EmptyState, Fact, FactRow, GroupRow, Header, Highlight, IconButton, ListGroup, ListRow, Mark, NoteRow, Pager, Section, SheetHeader, Spinner, Stack,
-  space, Text, ToastBar, useConfirm, useToast, WarningBanner,
+  AnimatedPressable, BackButton, Breathing, Button, Card, ChoiceSheet, EmptyState, Fact, FactRow, GroupRow, Header, Highlight, IconButton, ListGroup, ListRow, Mark, NoteRow, Pager, Reveal, Section, SheetHeader, Spinner, Stack,
+  space, Segmented, Text, ToastBar, useColors, useConfirm, usePress, useToast, WarningBanner,
 } from '@jcatterall/charlie';
 import { useState, type ComponentType } from 'react';
 import { View } from 'react-native';
@@ -115,6 +115,29 @@ function GroupRowRemove() {
   ) : <Button label="Put the plants back" size="sm" kind="secondary" onPress={() => setPlants(['Basil', 'Fern', 'Mint'])} />;
 }
 
+function PressExample() {
+  const color = useColors();
+  const [times, setTimes] = useState(0);
+  const { style, ...press } = usePress();
+  return (
+    <AnimatedPressable {...press} onPress={() => setTimes(times + 1)} accessibilityRole="button"
+      style={[{ padding: space.lg, borderRadius: 20, backgroundColor: color.surface }, style]}>
+      <Text variant="bodyStrong">Water the basil</Text>
+      <Text variant="secondary" tone="muted">{times === 1 ? 'Watered once' : `Watered ${times} times`}</Text>
+    </AnimatedPressable>
+  );
+}
+
+function RevealExample() {
+  const [kind, setKind] = useState<'look' | 'water'>('look');
+  return (
+    <Stack>
+      <Segmented options={[['look', 'Look'], ['water', 'Water']]} value={kind} onChange={setKind} />
+      <Reveal open={kind === 'water'}><ListGroup><ListRow label="Amount" value="250 ml" /></ListGroup></Reveal>
+    </Stack>
+  );
+}
+
 function BreathingExample() {
   const [on, setOn] = useState(true);
   return (
@@ -201,6 +224,8 @@ export const examplesB: Record<string, ComponentType> = {
   'list-row': ListRowExample,
   'group-row-remove': GroupRowRemove,
   'note-rows': NoteRows,
+  press: PressExample,
+  reveal: RevealExample,
   breathing: BreathingExample,
   highlight: HighlightExample,
   facts: Facts,

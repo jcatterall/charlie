@@ -69,6 +69,8 @@ return <AnimatedPressable {...press} style={[look, style]} onPress={water}>{chil
 - `shrink: false` is for a part of a larger control or a row of a list, which would come away from its neighbours.
 - The tap is never held up. Only the look waits for the spring.
 
+<!-- example: press -->
+
 ## Content that appears
 
 `Reveal` fades in what a choice brings, such as the amounts once a kind is picked:
@@ -76,6 +78,8 @@ return <AnimatedPressable {...press} style={[look, style]} onPress={water}>{chil
 ```tsx
 <Reveal open={kind === 'water'}><AmountChips /></Reveal>
 ```
+
+<!-- example: reveal -->
 
 It never animates its height. A sheet already grows to fit what is in it, and two movements at once would fight. It goes at once, as what is below takes its place straight away.
 

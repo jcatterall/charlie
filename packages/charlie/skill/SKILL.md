@@ -187,6 +187,8 @@ Use `EmptyState` with what is missing and for when ("No plants yet", "Nothing wa
 
 - **Every animation has a complete still version for Reduce Motion.** Nothing waits at opacity 0 for an animation that never runs. Read the setting with `useStill()`, never Reanimated's `useReducedMotion()`, which keeps the value the app started with.
 - **Three springs**: `spring.press` for a control coming back, `spring.move` for a change of place, `spring.arrive` for something new. Only an arrival overshoots, once. Lengths come from `duration`; never write one by hand.
+- **Do not write your own**: `usePress` for a control that is pressed, `Reveal` for what a choice brings, `Highlight` for the thing just added, `Breathing` for something being timed, and `useStillRows` for a list that a tap sorts again.
+- **Nothing waits for a movement.** Act on the tap at once; what is leaving takes no more taps.
 - **The more often something happens, the smaller its movement**: a save animates in under 200 ms, a sheet in 250 to 400 ms.
 
 ## Wording
