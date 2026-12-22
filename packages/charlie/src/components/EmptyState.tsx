@@ -147,11 +147,17 @@ export type EmptyArt = keyof typeof ARTS;
 /**
  * What a page shows when it has nothing to list: a drawing on a block of colour, what is missing in a few words, one short
  * line, and the button that adds it. Give `art` for one of the named drawings, or only `area` for that area's own shape.
+ * `picture` puts a drawing of your own in its place, such as an illustration or a mascot.
  * The drawing sits on `area`'s block, or the theme's first area. It is still, so it is the same with Reduce Motion on.
  * Never show sample entries, and never tell people what they have not done.
  */
-export function EmptyState({ art, area, shapes, title, line, action }: {
+export function EmptyState({ art, picture, area, shapes, title, line, action }: {
   art?: EmptyArt;
+  /**
+   * A drawing of your own, in place of `art`. It fills the coloured panel, which is as wide as the card, 132 points tall and cuts
+   * off what goes past its corners. A screen reader skips it, so it holds no words or buttons. Keep it still with Reduce Motion on.
+   */
+  picture?: ReactNode;
   /** The area whose colour the drawing sits on. */
   area: Area;
   /**
@@ -168,11 +174,12 @@ export function EmptyState({ art, area, shapes, title, line, action }: {
   const base = inks(theme, scheme, color, area);
   const c = shapes ? { ...base, shapes } : base;
   const Art = art ? ARTS[art] : null;
+  const hasPicture = picture != null && picture !== false;
   return (
     <Card style={{ padding: space.md, gap: space.sm }}>
-      <View testID={`empty-${art ?? area}`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      <View testID={`empty-${hasPicture ? 'picture' : art ?? area}`} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
         style={{ height: PANEL_H, borderRadius: radius.md, backgroundColor: c.block, overflow: 'hidden' }}>
-        {Art ? <Art c={c} /> : <Shapes c={c} area={area} />}
+        {hasPicture ? picture : Art ? <Art c={c} /> : <Shapes c={c} area={area} />}
       </View>
       <View style={{ paddingHorizontal: space.xs, paddingBottom: space.xs, gap: space.xs }}>
         <Text variant="heading" accessibilityRole="header">{title}</Text>

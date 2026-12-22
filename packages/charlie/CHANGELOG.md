@@ -21,6 +21,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `BlockCard longPressLabel`, which offers its long press to a screen reader.
 - `ClearOfToast`: wraps the buttons in a page's pinned `footer`, so the app can rest a toast above them, as `DockSpace` allows for a `dock`.
 - `PageTop opened`: takes its page to the top each time `opened` changes, for a page whose content is swapped part way down.
+- `EmptyState picture`: a drawing of your own, such as an illustration or a mascot, on the same coloured panel in place of `art`.
 
 ### Fixed
 

@@ -159,6 +159,22 @@ describe('EmptyState', () => {
     for (const shape of ['capsule', 'arch']) expect(screen.getByTestId(`mark-${shape}`, { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByTestId('mark-drop', { includeHiddenElements: true })).toBeNull();
   });
+  it('draws a picture of the app\'s own in place of any other, on the same panel, and hides it from a screen reader', async () => {
+    const hidden = { includeHiddenElements: true };
+    const view = await render(<EmptyState art="round" area="apricot" title="No routines yet" />);
+    const usual = styleOf(screen.getByTestId('empty-round', hidden));
+    await view.rerender(<EmptyState art="round" picture={<Text>drawn by hand</Text>} area="apricot" title="No routines yet" />);
+    const panel = screen.getByTestId('empty-picture', hidden);
+    expect(styleOf(panel)).toEqual(usual);
+    expect(usual).toMatchObject({ height: 132, backgroundColor: color.apricot });
+    expect(panel.props['aria-hidden']).toBe(true); // all that the web goes by
+    expect(panel).toContainElement(screen.getByText('drawn by hand', hidden));
+    expect(screen.queryByText('drawn by hand')).toBeNull();
+    expect(screen.queryByTestId('mark-capsule', hidden)).toBeNull();
+    expect(screen.getByRole('header', { name: 'No routines yet' })).toBeTruthy();
+    await view.rerender(<EmptyState art="round" picture={null} area="apricot" title="No routines yet" />);
+    expect(screen.getByTestId('empty-round', hidden)).toBeTruthy();
+  });
   it('draws an area\'s own shape three times when given only the area', async () => {
     await render(<EmptyState area="pea" title="No pea entries" />);
     expect(screen.getAllByTestId('mark-leaf', { includeHiddenElements: true })).toHaveLength(3);

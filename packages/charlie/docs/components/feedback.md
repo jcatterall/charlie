@@ -192,6 +192,17 @@ Leave `art` out to draw three of the area's own shapes. The drawings are made fr
 
 <!-- example: empty-state-play -->
 
+For a drawing of your own, such as an illustration or a mascot, pass `picture`. It takes the place of `art` and fills the same coloured panel, which is as wide as the card and 132 points tall:
+
+```tsx
+<EmptyState area="pea" title="Nothing planted yet" picture={<Seedling />}
+  action={{ label: 'Add plant', onPress: addPlant }} />
+```
+
+<!-- example: empty-state-picture -->
+
+Screen readers skip the picture, so put no words or buttons in it. If it moves, give it a still version for Reduce Motion.
+
 For an empty section inside a full page, use one muted `Text` line instead, such as "Nothing due today". See [Empty states](../empty-states.md).
 
 ### Props
@@ -201,6 +212,7 @@ For an empty section inside a full page, use one muted `Text` line instead, such
 | `area` | `Area` | required | The area whose colour the drawing sits on. |
 | `title` | `string` | required | What is missing, in a few words. |
 | `art` | `EmptyArt` | none | One of the drawings: `'day'`, `'trend'`, `'round'`, `'month'`, `'sheets'`, `'wait'`, `'move'` or `'play'`. Leave it out for three of the area's shapes. |
+| `picture` | `ReactNode` | none | A drawing of your own on the same panel. It wins over `art`. |
 | `shapes` | `[Shape, Shape, Shape]` | the first three areas' shapes | The three shapes `day`, `move` and `play` draw, left to right. Other drawings ignore it. |
 | `line` | `string` | none | One short line under the title. |
 | `action` | `{ label: string; onPress: () => void }` | none | The button that adds the missing thing, drawn as a small `primary` button. |

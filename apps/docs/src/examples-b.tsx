@@ -1,5 +1,5 @@
 import {
-  BackButton, Button, Card, ChoiceSheet, EmptyState, Fact, FactRow, GroupRow, Header, IconButton, ListGroup, ListRow, NoteRow, Pager, Section, SheetHeader, Spinner, Stack,
+  BackButton, Button, Card, ChoiceSheet, EmptyState, Fact, FactRow, GroupRow, Header, IconButton, ListGroup, ListRow, Mark, NoteRow, Pager, Section, SheetHeader, Spinner, Stack,
   space, Text, ToastBar, useConfirm, useToast, WarningBanner,
 } from '@jcatterall/charlie';
 import { useState, type ComponentType } from 'react';
@@ -146,6 +146,19 @@ function EmptyStatePlay() {
   return <EmptyState art="play" area="lilac" shapes={['leaf', 'scallop', 'pebble']} title="No activities yet" line="Add the things you do together." action={{ label: 'Add activity', onPress: () => {} }} />;
 }
 
+function EmptyStatePicture() {
+  const seedling = (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}>
+      <View style={{ flexDirection: 'row' }}>
+        <Mark area="pea" shape="leaf" size={56} turn={-35} />
+        <Mark area="pea" shape="leaf" size={40} turn={55} />
+      </View>
+      <Mark area="apricot" shape="arch" size={60} />
+    </View>
+  );
+  return <EmptyState area="pea" picture={seedling} title="Nothing planted yet" action={{ label: 'Add plant', onPress: () => {} }} />;
+}
+
 function NoteRows() {
   return (
     <ListGroup>
@@ -168,4 +181,5 @@ export const examplesB: Record<string, ComponentType> = {
   facts: Facts,
   spinner: SpinnerExample,
   'empty-state-play': EmptyStatePlay,
+  'empty-state-picture': EmptyStatePicture,
 };
