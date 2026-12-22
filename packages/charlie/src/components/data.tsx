@@ -101,8 +101,9 @@ export function Meter({ label, value, goal, text, area }: {
   useEffect(() => {
     shown.set(still ? share : withTiming(share, { duration: duration.quick }));
   }, [shown, share, still]);
-  const moving = useAnimatedStyle(() => ({ width: `${shown.get() * 100}%` as const }));
-  const bar = { height: '100%', borderRadius: radius.pill, backgroundColor: look ? look.mark : color.ink } as const;
+  // As long as its track and slid along it, so a change moves the bar without laying the page out again.
+  const moving = useAnimatedStyle(() => ({ transform: [{ translateX: `${(shown.get() - 1) * 100}%` as const }] }));
+  const bar = { height: '100%', width: '100%', borderRadius: radius.pill, backgroundColor: look ? look.mark : color.ink } as const;
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={`${label}: ${text}`} accessibilityValue={{ min: 0, max: goal, now: Math.min(value, goal), text }} style={{ gap: space.xs }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: space.md }}>
@@ -110,7 +111,7 @@ export function Meter({ label, value, goal, text, area }: {
         <Text variant="secondary" weight="600">{text}</Text>
       </View>
       <View style={{ height: 12, borderRadius: radius.pill, backgroundColor: look ? look.block : color.fill, overflow: 'hidden' }}>
-        {still ? <View testID="meter-fill" style={[bar, { width: `${share * 100}%` as const }]} /> : <Animated.View testID="meter-fill" style={[bar, moving]} />}
+        {still ? <View testID="meter-fill" style={[bar, { transform: [{ translateX: `${(share - 1) * 100}%` as const }] }]} /> : <Animated.View testID="meter-fill" style={[bar, moving]} />}
       </View>
     </View>
   );

@@ -26,6 +26,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `ChoiceSheet` and `ActionSheet`: left without a choice, the panel slides back down, where it used to fade, and it can be dragged down to close. Nothing on it can be pressed as it goes. A choice still closes it at once.
 - `ToastBar` and `ToastProvider`: a toast drops away when it leaves, where it used to vanish, and a new one rises as the old one drops. A swipe keeps up with the finger while the app is busy, and the toast leaves as fast as it was thrown.
 - `ListGroup`: a removed row fades and the rows under it slide up, where they used to jump, and slide back for an Undo.
+- `Meter`: its bar slides to a new length without the page being laid out again on every frame. It looks the same.
 
 ### Fixed
 

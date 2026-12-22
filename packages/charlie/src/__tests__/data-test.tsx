@@ -66,7 +66,7 @@ describe('Meter', () => {
     mockReduced = true;
     await render(<Meter label="Beds weeded" value={3} goal={4} text="3 of 4" area="pea" />);
     mockReduced = false;
-    expect(styleOf(screen.getByTestId('meter-fill', { includeHiddenElements: true }))).toMatchObject({ width: '75%', backgroundColor: color.peaMark });
+    expect(styleOf(screen.getByTestId('meter-fill', { includeHiddenElements: true }))).toMatchObject({ transform: [{ translateX: '-25%' }], backgroundColor: color.peaMark });
   });
 });
 
