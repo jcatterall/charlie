@@ -28,7 +28,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `ToastBar` and `ToastProvider` on Android: a swipe down now takes the toast away. The first update of a swipe there has not moved yet, and it was read as sideways.
 - `ToastProvider`: a toast now rests just above an open keyboard. It was drawn behind it, so its Undo could not be reached.
 - `SheetHeader` and `BackButton`: a double tap closes one page. The second tap used to close the page beneath as well.
-- `ToastProvider`: a double tap on Undo no longer presses what was under the toast, and a double tap on the button that raised a toast no longer presses its Undo.
+- `ToastProvider`: a double tap on Undo no longer presses what was under the toast, and a double tap on the button that raised a toast no longer presses its Undo. A test that presses a toast's button has to wait 0.4 seconds first.
 - `Screen sheet` on Android: the main button can always be reached. A sheet taller than the screen could not be scrolled, and the keyboard covered its button. It is now never taller than the screen, scrolls whatever does not fit, and keeps the button in sight as a note grows. A sheet that already fitted looks the same.
 - `AutoSaveField` shows a new `initial`, such as a name saved on another device, unless something else has been typed. Key it by whose value it is rather than by the value, which saved half-typed words.
 - `NoteEditorView`: a double tap on Done no longer presses Delete, which moves into its place.
