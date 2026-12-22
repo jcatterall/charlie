@@ -14,6 +14,7 @@ export * from './components/sheets';
 export * from './components/patterns';
 export * from './components/EmptyState';
 export * from './components/toast';
+export * from './components/Highlight';
 export * from './components/Skeleton';
 export * from './components/data';
 export * from './components/charts';

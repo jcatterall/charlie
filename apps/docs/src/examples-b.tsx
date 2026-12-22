@@ -1,5 +1,5 @@
 import {
-  BackButton, Breathing, Button, Card, ChoiceSheet, EmptyState, Fact, FactRow, GroupRow, Header, IconButton, ListGroup, ListRow, Mark, NoteRow, Pager, Section, SheetHeader, Spinner, Stack,
+  BackButton, Breathing, Button, Card, ChoiceSheet, EmptyState, Fact, FactRow, GroupRow, Header, Highlight, IconButton, ListGroup, ListRow, Mark, NoteRow, Pager, Section, SheetHeader, Spinner, Stack,
   space, Text, ToastBar, useConfirm, useToast, WarningBanner,
 } from '@jcatterall/charlie';
 import { useState, type ComponentType } from 'react';
@@ -126,6 +126,18 @@ function BreathingExample() {
   );
 }
 
+function HighlightExample() {
+  const [on, setOn] = useState(false);
+  return (
+    <Stack>
+      <Highlight on={on} onDone={() => setOn(false)}>
+        <ListGroup><GroupRow title="Basil" subtitle="Added today" area="pea" /></ListGroup>
+      </Highlight>
+      <Button label="Mark it" size="sm" kind="secondary" onPress={() => setOn(true)} />
+    </Stack>
+  );
+}
+
 function Facts() {
   return (
     <Stack>
@@ -190,6 +202,7 @@ export const examplesB: Record<string, ComponentType> = {
   'group-row-remove': GroupRowRemove,
   'note-rows': NoteRows,
   breathing: BreathingExample,
+  highlight: HighlightExample,
   facts: Facts,
   spinner: SpinnerExample,
   'empty-state-play': EmptyStatePlay,

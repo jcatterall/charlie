@@ -2,6 +2,7 @@ import { act, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
 import { Breathing } from '../components/Breathing';
+import { Highlight, HIGHLIGHT_MS } from '../components/Highlight';
 import { styleNow } from './helpers';
 
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
@@ -19,6 +20,41 @@ beforeEach(() => { jest.useFakeTimers(); });
 afterEach(() => {
   jest.useRealTimers();
   mockReduced = false;
+});
+
+describe('Highlight', () => {
+  const thing = (on: boolean, onDone?: () => void) => <Highlight on={on} onDone={onDone}><Text>Basil</Text></Highlight>;
+  const seen = () => at('highlight').opacity;
+  it('outlines the thing just added, once, with no pulse, then says it is done', async () => {
+    const onDone = jest.fn();
+    await render(thing(true, onDone));
+    await wait(300);
+    for (let ms = 300; ms < 1500; ms += 100) {
+      expect(seen()).toBe(1);
+      await wait(100);
+    }
+    expect(onDone).not.toHaveBeenCalled();
+    await wait(HIGHLIGHT_MS - 1500);
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(seen()).toBe(0);
+  });
+  it('is drawn whole at once and holds still with Reduce Motion on, for the same time', async () => {
+    mockReduced = true;
+    const onDone = jest.fn();
+    await render(thing(true, onDone));
+    expect(seen()).toBe(1);
+    await wait(HIGHLIGHT_MS - 100);
+    expect(seen()).toBe(1);
+    await wait(100);
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+  it('takes no taps, and is not there when nothing was added', async () => {
+    const { rerender } = await render(thing(true));
+    expect(screen.getByTestId('highlight').props.pointerEvents).toBe('none');
+    await rerender(thing(false));
+    expect(screen.queryByTestId('highlight')).toBeNull();
+    expect(screen.getByText('Basil')).toBeTruthy();
+  });
 });
 
 describe('Breathing', () => {

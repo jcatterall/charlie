@@ -109,6 +109,35 @@ The function from `useToast()` takes one object of type `ToastInput`:
 
 **Do** say what happened, with the thing's name: "Basil watered", "Note deleted". **Don't** write "Success!" or use an exclamation mark.
 
+## Highlight
+
+`Highlight` marks the thing just added, so it can be found on its page. The `Screen` it is on scrolls to it, and an outline shows round it for two seconds.
+
+<!-- example: highlight -->
+
+```tsx
+<Highlight on={added === plant.id} onDone={() => setAdded(null)}>
+  <Block area="water" label={plant.name} onPress={() => openPlant(plant.id)}>…</Block>
+</Highlight>
+```
+
+- **The outline** fades in, holds and fades out. It never pulses, takes no taps and moves nothing on the page.
+- **With Reduce Motion on**, it is simply there for the same two seconds, and the page jumps rather than slides.
+- **A screen reader** is told nothing by it. Say what was added on a toast.
+
+### Props
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `on` | `boolean` | required | Marks the thing. |
+| `onDone` | `() => void` | none | Called after two seconds. Turn `on` off in it. |
+| `fill` | `boolean` | `false` | Fills the space its parent gives it, as a card in a grid does. |
+| `children` | `ReactNode` | required | The thing. |
+
+`HIGHLIGHT_MS` is how long it lasts.
+
+**Do** mark one thing, once, after it is added. **Don't** use it to draw attention to something that was there already.
+
 ## Skeleton
 
 A skeleton is a grey placeholder in the shape of what is loading. Use it for a page's first load, so the layout does not jump when the content arrives. It fades gently in and out; with Reduce Motion on it is still and fully drawn. A screen reader hears one "Loading" for the whole placeholder, as a progress bar.
