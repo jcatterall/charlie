@@ -27,6 +27,7 @@ In charlie, motion only shows that something happened. Nothing moves for decorat
 | ChoiceSheet | Fades in and slides up in 280 ms | Appears in place |
 | A pressed block, card, tile, button or chip | Fades a little and shrinks to 0.97 in 90 ms, then springs back | Only fades, at once |
 | A pressed segment | Fades | Fades, at once |
+| Choosing a segment | The fill slides to it, and can be sent elsewhere half way | The fill is there at once |
 | Skeleton | Slowly fades between full and lighter, over and over | Still, fully drawn |
 | GroupRow swipe | Follows the finger, slides away | Still follows the finger, settles at once |
 | ActionSheet | Fades in and slides up in 280 ms | Appears in place |

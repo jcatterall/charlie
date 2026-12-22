@@ -1,10 +1,11 @@
 import { SymbolView } from 'expo-symbols';
 import { isValidElement, useContext, useEffect, useId, useImperativeHandle, useRef, useState, type ComponentRef, type ReactNode, type Ref, type RefObject } from 'react';
-import { ActivityIndicator, InputAccessoryView, Keyboard, Platform, Pressable, ScrollView, Text as RNText, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type TextProps, type ViewInstance, type ViewProps, type ViewStyle } from 'react-native';
+import { ActivityIndicator, InputAccessoryView, Keyboard, Platform, Pressable, ScrollView, Text as RNText, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type TextProps, type ViewInstance, type ViewProps, type ViewStyle, type LayoutRectangle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { announce, useSayChange } from './announce';
 import { AnimatedPressable, usePress } from './press';
-import { controlSize, italicStyle, OnBlock, pressFade, rowHeight, SheetArea, space, textStyle, touch, useColors, useOptionalArea, useStill, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
+import { controlSize, italicStyle, OnBlock, pressFade, rowHeight, SheetArea, space, spring, textStyle, touch, useColors, useOptionalArea, useStill, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
 
 /**
  * Spread onto a line of text on a card of fixed height: it stays on one line and shrinks to fit, so the card never grows and
@@ -341,31 +342,65 @@ export function useOneLine() {
 const SEGMENT_PAD = (touch - controlSize) / 2;
 
 /**
- * Two to four views of one thing, side by side. The chosen one takes the one chosen look (`useChosen`) and a bolder label.
+ * Two to four views of one thing, side by side. The chosen one takes the one chosen look (`useChosen`) and a bolder label, and
+ * the fill slides from the last choice to the new one; with Reduce Motion on it is simply there.
  * At the largest text sizes the segments stack, each a full 48 points high.
  */
 export function Segmented<T extends string>({ options, value, onChange }: { options: [T, string][]; value: T; onChange: (v: T) => void }) {
   const { radius } = useTheme();
   const color = useColors();
   const stacked = useStacked();
+  const still = useStill();
+  // Until every segment has said where it is, the chosen one draws its own fill, so the choice shows from the first frame.
+  const [boxes, setBoxes] = useState<Record<string, LayoutRectangle>>({});
+  const box = boxes[value];
+  const slides = !still && options.every(([v]) => boxes[v]);
   return (
     <View testID={stacked ? 'segmented-stacked' : 'segmented'} accessibilityRole="tablist"
       style={{ flexDirection: stacked ? 'column' : 'row', backgroundColor: color.fill, borderRadius: stacked ? radius.lg : radius.pill, padding: SEGMENT_PAD }}>
-      {options.map(([v, label]) => <Segment key={v} label={label} selected={v === value} stacked={stacked} onPress={() => onChange(v)} />)}
+      {slides && box ? <SegmentFill box={box} value={value} /> : null}
+      {options.map(([v, label]) => (
+        <Segment key={v} label={label} selected={v === value} filled={v === value && !slides} stacked={stacked} onPress={() => onChange(v)}
+          onBox={(at) => setBoxes((all) => ({ ...all, [v]: at }))} />
+      ))}
     </View>
   );
 }
 
-function Segment({ label, selected, stacked, onPress }: { label: string; selected: boolean; stacked: boolean; onPress: () => void }) {
+/** The chosen segment's fill, drawn behind the labels. It slides only when the choice changes, never when the track is laid out afresh. */
+function SegmentFill({ box, value }: { box: LayoutRectangle; value: string }) {
+  const { radius } = useTheme();
+  const chosen = useChosen();
+  const x = useSharedValue(box.x);
+  const y = useSharedValue(box.y);
+  const last = useRef(value);
+  useEffect(() => {
+    const moved = last.current !== value;
+    last.current = value;
+    x.set(moved ? withSpring(box.x, spring.move) : box.x);
+    y.set(moved ? withSpring(box.y, spring.move) : box.y);
+  }, [x, y, box.x, box.y, value]);
+  const at = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }, { translateY: y.get() }] }));
+  return (
+    <Animated.View testID="segment-fill" pointerEvents="none"
+      style={[{ position: 'absolute', left: 0, top: 0, width: box.width, height: box.height, borderRadius: radius.pill, borderWidth: 1.5, borderColor: chosen.line, backgroundColor: chosen.fill }, at]} />
+  );
+}
+
+function Segment({ label, selected, filled, stacked, onPress, onBox }: {
+  label: string; selected: boolean; stacked: boolean; onPress: () => void; onBox: (box: LayoutRectangle) => void;
+  /** Draws its own fill, until the sliding one knows where to be. */
+  filled: boolean;
+}) {
   const { radius } = useTheme();
   const color = useColors();
   const chosen = useChosen();
   const { style: pressed, ...press } = usePress({ fade: 'strong', shrink: false });
   return (
     // Side by side, a segment is drawn 40 high and tapped across the track's full 48. Stacked, each is 48 high itself, so no two tap areas overlap.
-    <AnimatedPressable {...press} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected }} hitSlop={stacked ? undefined : { top: SEGMENT_PAD, bottom: SEGMENT_PAD }}
+    <AnimatedPressable {...press} onLayout={(e) => onBox(e.nativeEvent.layout)} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected }} hitSlop={stacked ? undefined : { top: SEGMENT_PAD, bottom: SEGMENT_PAD }}
       style={[{ flex: stacked ? undefined : 1, minHeight: stacked ? touch : controlSize, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill,
-        borderWidth: 1.5, borderColor: selected ? chosen.line : 'transparent', backgroundColor: selected ? chosen.fill : 'transparent' }, pressed]}>
+        borderWidth: 1.5, borderColor: filled ? chosen.line : 'transparent', backgroundColor: filled ? chosen.fill : 'transparent' }, pressed]}>
       <Text variant="secondary" weight={selected ? '700' : '500'} style={{ color: selected ? chosen.text : color.muted }}>{label}</Text>
     </AnimatedPressable>
   );

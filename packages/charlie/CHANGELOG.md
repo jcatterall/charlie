@@ -31,6 +31,7 @@ Taps, swipes and sheets that did the wrong thing, mostly on Android, and small p
 ### Changed
 
 - `Block`, `Card`, `Tile`, `MenuTile`, `PhotoTile`, `Button`, `IconButton`, `Chip`, `MoreButton`, the steppers and a `BlockCard`'s pill give way to 0.97 under a finger and spring back, as well as fading. A `Chip` showed nothing before. With Reduce Motion on they only fade.
+- `Segmented`: the chosen fill slides to the new choice.
 
 ### Fixed
 

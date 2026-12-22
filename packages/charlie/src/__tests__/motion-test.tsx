@@ -4,12 +4,12 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Disclosure } from '../components/lists';
-import { Button, Spinner, Text } from '../components/primitives';
+import { Button, Segmented, Spinner, Text } from '../components/primitives';
 import { ActionSheet, ChoiceSheet } from '../components/sheets';
 import { Skeleton } from '../components/Skeleton';
 import { ToastBar, ToastProvider, useToast, type ToastInput } from '../components/toast';
 import { defaultTheme } from '../theme';
-import { styleOf, tapHeight, TOUCH } from './helpers';
+import { styleNow, styleOf, tapHeight, TOUCH } from './helpers';
 
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
 
@@ -82,6 +82,48 @@ describe('ToastProvider', () => {
     expect(undo).toHaveBeenCalled();
     expect(screen.queryByText('Entry deleted')).toBeNull();
     expect(screen.getByText('Could not undo')).toBeTruthy();
+  });
+});
+
+describe('Segmented', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+  const segments = (value: string) => <Segmented options={[['day', 'Day'], ['week', 'Week'], ['year', 'Year']]} value={value} onChange={() => {}} />;
+  const layOut = async (width: number) => {
+    for (const [i, name] of ['Day', 'Week', 'Year'].entries()) await fireEvent(screen.getByRole('tab', { name }), 'layout', { nativeEvent: { layout: { x: 4 + i * width, y: 4, width, height: 40 } } });
+  };
+  const fillX = () => (styleNow(screen.getByTestId('segment-fill')).transform as { translateX: number }[])[0]!.translateX;
+  const filled = (name: string) => styleOf(screen.getByRole('tab', { name })).backgroundColor === color.primary;
+  const wait = (ms: number) => act(async () => { jest.advanceTimersByTime(ms); });
+
+  it('shows the choice from the first frame, then slides its fill to a new one', async () => {
+    const { rerender } = await render(segments('day'));
+    expect(filled('Day')).toBe(true);
+    await layOut(100);
+    expect(filled('Day')).toBe(false);
+    expect(fillX()).toBe(4);
+    await rerender(segments('year'));
+    await wait(100);
+    expect(fillX()).toBeGreaterThan(4);
+    expect(fillX()).toBeLessThan(204);
+    await wait(1000);
+    expect(fillX()).toBeCloseTo(204);
+  });
+  it('does not slide when the track is laid out afresh, as when the phone is turned', async () => {
+    await render(segments('week'));
+    await layOut(100);
+    await layOut(200);
+    await wait(16);
+    expect(fillX()).toBe(204);
+  });
+  it('is simply there with Reduce Motion on', async () => {
+    const still = stillMotion();
+    const { rerender } = await render(segments('day'));
+    await layOut(100);
+    await rerender(segments('year'));
+    still.mockRestore();
+    expect(screen.queryByTestId('segment-fill')).toBeNull();
+    expect(filled('Year')).toBe(true);
   });
 });
 
