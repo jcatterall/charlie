@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { Block } from '../components/Block';
-import { Button, Chip, Text } from '../components/primitives';
+import { Button, Chip, Segmented, Text } from '../components/primitives';
 import { Tile } from '../components/patterns';
 import { pressFade } from '../theme';
 import { styleNow, styleOf } from './helpers';
@@ -45,6 +45,15 @@ describe('a pressed control', () => {
     await wait(1000);
     expect(look(button()).opacity).toBeCloseTo(1);
     expect(look(button()).scale).toBeCloseTo(1);
+  });
+
+  it('a segment only fades, so it never comes away from its neighbours', async () => {
+    await render(<Segmented options={[['day', 'Day'], ['week', 'Week']]} value="day" onChange={() => {}} />);
+    const week = screen.getByRole('tab', { name: 'Week' });
+    await fireEvent(week, 'pressIn');
+    await wait(120);
+    expect(look(week).opacity).toBeCloseTo(pressFade.strong);
+    expect(look(week).scale).toBe(1);
   });
 
   it('only fades, at once, with Reduce Motion on', async () => {

@@ -47,6 +47,7 @@ Taps, swipes and sheets that did the wrong thing, mostly on Android, and small p
 - `BlockGrid`: holding a `BlockCard` with a still finger starts editing. It opened the card.
 - On the web, a toast no longer blanks the whole page, and `SheetHeader` no longer logs an error as it opens. react-native-web lacks three of the accessibility functions they called.
 - Switching Reduce Motion on or off now takes effect at once. It was read only when the app started, so a phone that was asked to stop moving things carried on until the app was closed.
+- `Segmented` and `WeekStrip`: a segment or day fades while it is pressed. It showed nothing until the finger lifted.
 
 ## [0.4.0] - 2026-12-22
 

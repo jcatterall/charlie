@@ -348,19 +348,26 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
   const { radius } = useTheme();
   const color = useColors();
   const stacked = useStacked();
-  const chosen = useChosen();
   return (
     <View testID={stacked ? 'segmented-stacked' : 'segmented'} accessibilityRole="tablist"
       style={{ flexDirection: stacked ? 'column' : 'row', backgroundColor: color.fill, borderRadius: stacked ? radius.lg : radius.pill, padding: SEGMENT_PAD }}>
-      {options.map(([v, label]) => (
-        // Side by side, a segment is drawn 40 high and tapped across the track's full 48. Stacked, each is 48 high itself, so no two tap areas overlap.
-        <Pressable key={v} onPress={() => onChange(v)} accessibilityRole="tab" accessibilityState={{ selected: v === value }} hitSlop={stacked ? undefined : { top: SEGMENT_PAD, bottom: SEGMENT_PAD }}
-          style={{ flex: stacked ? undefined : 1, minHeight: stacked ? touch : controlSize, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill,
-            borderWidth: 1.5, borderColor: v === value ? chosen.line : 'transparent', backgroundColor: v === value ? chosen.fill : 'transparent' }}>
-          <Text variant="secondary" weight={v === value ? '700' : '500'} style={{ color: v === value ? chosen.text : color.muted }}>{label}</Text>
-        </Pressable>
-      ))}
+      {options.map(([v, label]) => <Segment key={v} label={label} selected={v === value} stacked={stacked} onPress={() => onChange(v)} />)}
     </View>
+  );
+}
+
+function Segment({ label, selected, stacked, onPress }: { label: string; selected: boolean; stacked: boolean; onPress: () => void }) {
+  const { radius } = useTheme();
+  const color = useColors();
+  const chosen = useChosen();
+  const { style: pressed, ...press } = usePress({ fade: 'strong', shrink: false });
+  return (
+    // Side by side, a segment is drawn 40 high and tapped across the track's full 48. Stacked, each is 48 high itself, so no two tap areas overlap.
+    <AnimatedPressable {...press} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected }} hitSlop={stacked ? undefined : { top: SEGMENT_PAD, bottom: SEGMENT_PAD }}
+      style={[{ flex: stacked ? undefined : 1, minHeight: stacked ? touch : controlSize, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill,
+        borderWidth: 1.5, borderColor: selected ? chosen.line : 'transparent', backgroundColor: selected ? chosen.fill : 'transparent' }, pressed]}>
+      <Text variant="secondary" weight={selected ? '700' : '500'} style={{ color: selected ? chosen.text : color.muted }}>{label}</Text>
+    </AnimatedPressable>
   );
 }
 

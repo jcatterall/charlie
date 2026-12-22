@@ -26,6 +26,7 @@ In charlie, motion only shows that something happened. Nothing moves for decorat
 | Toast swipe | Follows the finger down or sideways, then slides off; let go too soon and it springs back | Still follows the finger; leaves or returns with no animation |
 | ChoiceSheet | Fades in and slides up in 280 ms | Appears in place |
 | A pressed block, card, tile, button or chip | Fades a little and shrinks to 0.97 in 90 ms, then springs back | Only fades, at once |
+| A pressed segment | Fades | Fades, at once |
 | Skeleton | Slowly fades between full and lighter, over and over | Still, fully drawn |
 | GroupRow swipe | Follows the finger, slides away | Still follows the finger, settles at once |
 | ActionSheet | Fades in and slides up in 280 ms | Appears in place |
