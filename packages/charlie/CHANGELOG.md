@@ -21,11 +21,13 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `ListGroup glide`: rows slide as others come and go. It is on by itself when a row has `onRemove`.
 - `Breathing on`: a picture that swells a little and falls back while something is being timed.
 - `Highlight on`: scrolls the page to a thing just added and outlines it for two seconds.
-- `useStillRows(sorted)`: keeps the rows of a list that a tap sorts again where they are until the tapping stops.
+- `useStillRows(sorted)`: keeps the rows of a list that a tap sorts again where they are until the tapping stops. Its `placed(y)` is for a list that things above it come and go from: no row takes a tap for a moment after the list has moved.
 - `useRaised()`: the fill of a control that stands on a block or a `fill` panel, for a control of your own.
 - `PageInFront value`: tells the panels on a page whether it is the page in front. Put it round every page.
 - `SlideUp`: brings a panel up from the foot of a `Modal` of your own, as `ChoiceSheet` comes.
 - `useGivesWay(open, close)`: for a `Modal` of your own, whether it must come down because its page is covered.
+- `PanelHost`: goes round a `Modal` of your own, so one an iPhone never shows does not leave the page taking no taps. `ChoiceSheet` and `ActionSheet` have it.
+- `usePanelOpen()`: whether a panel is up on any page, for anything the app shows by itself, which should wait.
 - `useKeyboardHeight()`: how much of the foot of the screen the open keyboard covers, for a bar of your own that floats there.
 - `useOneTap(onPress)`: for a button of your own that leaves its page, so a double tap leaves once.
 - `DoubleTapShield page guarded`: put it round the app, and the second tap of a double tap that opens or closes a sheet, a form or a question does nothing. It used to press what was under it. `useHoldAround(open)` and `useHoldTouches()` do the same for a panel of your own.
@@ -71,6 +73,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 ### Fixed
 
 - `ChoiceSheet`, `ActionSheet` and `useConfirm`: one left open while another page opens over its own (with `PageInFront`) closes unanswered. On iPhone, a link opened then could leave the page beneath taking no taps.
+- `useConfirm`: a question an iPhone never showed, such as one asked under the phone's own Share sheet, comes up when it is asked again. It was taken for one already showing.
 - `ChoiceSheet` and `ActionSheet` on Android: the panel rises straight to its place. It could stop too high and then drop.
 - `ChoiceSheet` and `ActionSheet`: the space under Cancel is the phone's own. Over a page with a tab bar on iPhone, it left an empty band as tall as the bar.
 - `ChoiceSheet`, `ActionSheet` and `useConfirm`: the page is dimmed behind the panel's round corners too. It showed light there.

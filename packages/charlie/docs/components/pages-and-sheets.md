@@ -77,8 +77,14 @@ For a `Modal` of the app's own, `useGivesWay(open, close)` gives the same answer
 ```tsx
 const away = useGivesWay(open, close);
 
-<Modal visible={open && !away} onRequestClose={close}>
+<PanelHost>
+  <Modal visible={open && !away} onRequestClose={close}>…</Modal>
+</PanelHost>
 ```
+
+`PanelHost` has no size. React Native keeps a clear view as big as the screen for every `Modal`, and when an iPhone will not show the window, that view would take every tap on the page.
+
+An iPhone shows one window at a time and drops a second without a word. So anything the app shows by itself, such as a celebration, should wait while `usePanelOpen()` is true.
 
 Put `SlideUp` round a panel at the foot of such a `Modal`, and it comes up as a `ChoiceSheet` does, or is simply there with Reduce Motion on. Reanimated's `SlideInDown` can stop too high on Android and then drop.
 

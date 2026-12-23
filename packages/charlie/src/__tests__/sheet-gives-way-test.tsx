@@ -1,13 +1,13 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useState, type ReactNode } from 'react';
-import { AppState, Modal, Platform, type AppStateStatus } from 'react-native';
+import { AppState, Modal, Platform, StyleSheet, type AppStateStatus } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import * as charlie from '../index';
 
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
 
-const { ActionSheet, ChoiceSheet, PageInFront, Text, useConfirm, useGivesWay } = charlie;
+const { ActionSheet, ChoiceSheet, PageInFront, PanelHost, Text, useConfirm, useGivesWay, usePanelOpen } = charlie;
 
 const METRICS = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
 const Safe = ({ children }: { children: ReactNode }) => <SafeAreaProvider initialMetrics={METRICS}>{children}</SafeAreaProvider>;
@@ -48,7 +48,7 @@ function Own() {
   const [open, setOpen] = useState(false);
   const away = useGivesWay(open, () => { setOpen(false); done(false); });
   return <><Text onPress={() => setOpen(true)}>Open</Text>
-    <Modal visible={open && !away}><Text>Panel</Text><Text onPress={() => { setOpen(false); done(true); }}>Delete</Text></Modal></>;
+    <PanelHost><Modal visible={open && !away}><Text>Panel</Text><Text onPress={() => { setOpen(false); done(true); }}>Delete</Text></Modal></PanelHost></>;
 }
 
 const page = (Panel: () => ReactNode, front = true, outer = true) => (
@@ -108,6 +108,49 @@ describe.each([['useConfirm', Question, [[true]]], ['ChoiceSheet', Choices, [[tr
     expect(screen.queryByText('Panel')).toBeNull();
     await rerender(page(Panel));
     await works();
+  });
+});
+
+describe.each([['ChoiceSheet', Choices], ['ActionSheet', Actions], ['a window of the app\'s own', Own]])('%s', (_name, Panel) => {
+  it('is held in a view with no size, so one the phone never shows leaves nothing over the page', async () => {
+    await render(page(Panel));
+    await open();
+    expect(StyleSheet.flatten(screen.getByTestId('panel-host').props.style)).toEqual({ position: 'absolute', width: 0, height: 0, overflow: 'hidden' });
+  });
+
+  it('is counted by usePanelOpen until it has gone, whichever way it goes', async () => {
+    const Up = () => <Text>{usePanelOpen() ? 'something up' : 'nothing up'}</Text>;
+    const both = (front: boolean) => <>{page(Panel, front)}<Up /></>;
+    const { rerender } = await render(both(true));
+    expect(screen.getByText('nothing up')).toBeTruthy();
+    await open();
+    expect(screen.getByText('something up')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Delete'));
+    expect(screen.getByText('nothing up')).toBeTruthy();
+    await open();
+    await rerender(both(false));
+    expect(screen.getByText('nothing up')).toBeTruthy();
+    await open();
+    expect(screen.getByText('nothing up')).toBeTruthy();
+  });
+});
+
+describe('a question the phone never showed', () => {
+  it('is drawn afresh when it is asked again, and the first is answered no', async () => {
+    await render(page(Question));
+    await open();
+    const first = screen.getByTestId('choice-rise');
+    await open();
+    expect(screen.getByTestId('choice-rise')).toBe(first);
+    await wait(1500);
+    await open();
+    expect(screen.getByTestId('choice-rise')).not.toBe(first);
+    expect(done.mock.calls).toEqual([[false], [false]]);
+    await fireEvent.press(screen.getByText('Delete'));
+    expect(done.mock.calls).toEqual([[false], [false], [true]]);
+    await wait(1500);
+    await open();
+    expect(screen.getByText('Panel')).toBeTruthy();
   });
 });
 

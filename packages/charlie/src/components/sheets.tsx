@@ -7,7 +7,7 @@ import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react
 import { duration, rowHeight, space, spring, useColors, useStill, type Area, useTheme } from '../theme';
 import { Block } from './Block';
 import { useHoldAround } from './DoubleTap';
-import { useGivesWay } from './givesWay';
+import { PanelHost, useGivesWay } from './givesWay';
 import { useSpokenTitle } from './layout';
 import { ListGroup } from './lists';
 import { Button, Icon, Text, type IconName } from './primitives';
@@ -129,7 +129,7 @@ function SheetModal({ visible, onCancel, cancelLabel, children }: { visible: boo
   const dim = useAnimatedStyle(() => ({ opacity: height.get() ? Math.max(0, 1 - drop.get() / height.get()) : 1 }));
   return (
     // Once the panel has slid away, a fade of the window's own would only hold the page's taps up. Android draws a new window when this changes, so there it stays.
-    <Modal visible={(visible || going) && !away} transparent animationType={still || (exit && Platform.OS !== 'android') ? 'none' : 'fade'} statusBarTranslucent navigationBarTranslucent onRequestClose={cancel}>
+    <PanelHost><Modal visible={(visible || going) && !away} transparent animationType={still || (exit && Platform.OS !== 'android') ? 'none' : 'fade'} statusBarTranslucent navigationBarTranslucent onRequestClose={cancel}>
       {/* The page's own insets count its tab bar, which this covers. */}
       <SafeAreaProvider testID="choice-room" initialMetrics={initialWindowMetrics}>
         <GestureHandlerRootView style={{ flex: 1 }}>
@@ -147,7 +147,7 @@ function SheetModal({ visible, onCancel, cancelLabel, children }: { visible: boo
           </SlideUp>
         </GestureHandlerRootView>
       </SafeAreaProvider>
-    </Modal>
+    </Modal></PanelHost>
   );
 }
 
@@ -195,6 +195,9 @@ export function ActionSheet({ title, actions, cancelLabel = 'Cancel', visible, o
 
 export type Question = { title: string; message?: string; area?: Area; confirm: string; cancelLabel?: string };
 
+/** A question still unanswered this long after it was asked, when its page asks again, is one the phone never showed. */
+const NEVER_SHOWN_MS = 1000;
+
 /**
  * Asks before something is deleted for good. `ask` opens a `ChoiceSheet` with one red answer and resolves true for it, false
  * for Cancel, and when it is taken away unanswered: its page is covered or removed, or another is asked.
@@ -206,8 +209,18 @@ export type Question = { title: string; message?: string; area?: Area; confirm: 
 export function useConfirm(): [(question: Question) => Promise<boolean>, ReactNode] {
   const [shown, setShown] = useState<Question & { visible: boolean; answer: (yes: boolean) => void } | null>(null);
   const waiting = useRef<((yes: boolean) => void) | null>(null);
-  const ask = useCallback((question: Question) => new Promise<boolean>((answer) => {
+  const askedAt = useRef<number | null>(null);
+  const [tries, setTries] = useState(0);
+  const ask = useCallback((question: Question) => new Promise<boolean>((resolve) => {
+    const now = performance.now();
+    // An iPhone may drop a window without a word, such as over its own Share sheet, and would go on taking this for one it is showing. So it is drawn afresh.
+    if (askedAt.current != null && now - askedAt.current > NEVER_SHOWN_MS) setTries((n) => n + 1);
     waiting.current?.(false);
+    askedAt.current = now;
+    const answer = (yes: boolean) => {
+      if (waiting.current === answer) askedAt.current = null;
+      resolve(yes);
+    };
     waiting.current = answer;
     setShown({ ...question, visible: true, answer });
   }), []);
@@ -216,7 +229,7 @@ export function useConfirm(): [(question: Question) => Promise<boolean>, ReactNo
     setShown((s) => s && { ...s, visible: false });
   }, []);
   const sheet = shown ? (
-    <ChoiceSheet visible={shown.visible} title={shown.title} message={shown.message} area={shown.area} cancelLabel={shown.cancelLabel}
+    <ChoiceSheet key={tries} visible={shown.visible} title={shown.title} message={shown.message} area={shown.area} cancelLabel={shown.cancelLabel}
       choices={[{ label: shown.confirm, danger: true, onPress: () => shown.answer(true) }]}
       onClose={() => setShown((s) => (s?.answer === shown.answer ? { ...s, visible: false } : s))} onCancel={() => shown.answer(false)} />
   ) : null;
