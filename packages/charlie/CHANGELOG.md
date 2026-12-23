@@ -66,6 +66,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `ChoiceSheet`, `ActionSheet` and `useConfirm`: one left open while another page opens over its own (with `PageInFront`) closes unanswered. On iPhone, a link opened then could leave the page beneath taking no taps.
 - `ChoiceSheet` and `ActionSheet` on Android: the panel rises straight to its place. It could stop too high and then drop.
 - `ChoiceSheet` and `ActionSheet`: the space under Cancel is the phone's own. Over a page with a tab bar on iPhone, it left an empty band as tall as the bar.
+- `ChoiceSheet`, `ActionSheet` and `useConfirm`: the page is dimmed behind the panel's round corners too. It showed light there.
 - `ChoiceSheet` with an `area`: its words no longer run over a shape in the corner. The block has none.
 - `useConfirm`: a question whose page is removed, or that another replaces, answers `false`. It never answered.
 - Switching Reduce Motion on or off now takes effect at once. It was read only when the app started, so a phone that was asked to stop moving things carried on until the app was closed.

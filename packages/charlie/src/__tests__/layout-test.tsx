@@ -164,6 +164,13 @@ describe('a double tap on a button that leaves the page', () => {
 });
 
 describe('ChoiceSheet and useConfirm', () => {
+  // Drawn only above the panel, it left the page light in the two corners the panel's own round.
+  it('dims the whole page, also behind the panel’s round corners', async () => {
+    await render(<Safe><ChoiceSheet visible title="Change which dates?" choices={[{ label: 'Only this one', onPress: () => {} }]} onClose={() => {}} /></Safe>);
+    expect(styleOf(screen.getByTestId('choice-scrim', { includeHiddenElements: true }))).toMatchObject({ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: defaultTheme.palettes.light.scrim });
+    expect(styleOf(screen.getByTestId('choice-backdrop', { includeHiddenElements: true })).backgroundColor).toBeUndefined();
+  });
+
   it('runs a choice after closing, and Cancel only closes', async () => {
     const onClose = jest.fn();
     const onCancel = jest.fn();
