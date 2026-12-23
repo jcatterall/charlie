@@ -80,6 +80,25 @@ const away = useGivesWay(open, close);
 <Modal visible={open && !away} onRequestClose={close}>
 ```
 
+### Double taps between pages
+
+Many people tap twice. The first tap closes a sheet, and the second lands on what was under it. Put `DoubleTapShield` round the whole app, inside the providers above, and the second tap does nothing. It guards every sheet and form as it opens and closes, and every `ChoiceSheet`, `ActionSheet` and `useConfirm` question.
+
+```tsx
+<DoubleTapShield page={usePathname()} guarded={(page) => SHEETS.includes(page)}>{children}</DoubleTapShield>
+```
+
+| Prop | Type | What it does |
+|---|---|---|
+| `page` | `string` | The page in front, from the router. |
+| `guarded` | `(page: string) => boolean` | Which pages are sheets and forms. |
+
+- For 0.3 seconds after a change it takes every tap. Until 0.6 seconds after the first tap it takes only those within 64 points of it.
+- After a form or question closes, it also takes a second press of Android's Back.
+- It takes touches only, so a keyboard or switch still works. It is off with a screen reader, where a double tap is one action.
+
+For a `Modal` of the app's own, call `useHoldAround(open)`. For anything else that opens or closes over a page, `useHoldTouches()` returns a function to call as it does.
+
 ### Helpers
 
 Four helpers go with the contexts:

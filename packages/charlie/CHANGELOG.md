@@ -27,6 +27,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `useGivesWay(open, close)`: for a `Modal` of your own, whether it must come down because its page is covered.
 - `useKeyboardHeight()`: how much of the foot of the screen the open keyboard covers, for a bar of your own that floats there.
 - `useOneTap(onPress)`: for a button of your own that leaves its page, so a double tap leaves once.
+- `DoubleTapShield page guarded`: put it round the app, and the second tap of a double tap that opens or closes a sheet, a form or a question does nothing. It used to press what was under it. `useHoldAround(open)` and `useHoldTouches()` do the same for a panel of your own.
 - `useSwapGuard(shown)`: for a button whose place is taken by another once tapped, such as Start by Pause, so a double tap does not undo itself.
 - `AutoSaveField required`: an emptied box goes back to the words last saved.
 - `EditBar onReset` and `resetLabel`: a quiet "Reset cards" in the bar, on a row with Done, where the bar can never cover it.

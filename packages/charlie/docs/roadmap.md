@@ -31,7 +31,7 @@ If an app needs one of these now, build it in charlie rather than in the app.
 
 ## Added in 0.5.0
 
-`EmptyState picture`, `EditBar onReset`, `AutoSaveField required`, `ClearOfToast`, `PageTop`, `useKeyboardHeight`, `useOneTap`, `useSwapGuard`, `PageInFront`, `useGivesWay`, `usePress`, `useStill`, `useStillRows`, `Reveal`, `Breathing` and `Highlight`.
+`EmptyState picture`, `EditBar onReset`, `AutoSaveField required`, `ClearOfToast`, `PageTop`, `useKeyboardHeight`, `useOneTap`, `useSwapGuard`, `DoubleTapShield`, `PageInFront`, `useGivesWay`, `usePress`, `useStill`, `useStillRows`, `Reveal`, `Breathing` and `Highlight`.
 
 ## Added in 0.4.0
 

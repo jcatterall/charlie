@@ -86,7 +86,7 @@ async function save() {
 
 ### Double taps
 
-Many people tap twice. Two hooks keep the second tap from doing something of its own:
+Many people tap twice. [`DoubleTapShield`](pages-and-sheets.md) guards what is under a sheet or a question. Two hooks keep the second tap from doing something of its own on a page:
 
 - **`useOneTap(onPress)`** is for a button that leaves its page. It ignores a second tap within 0.6 seconds, which would leave the page beneath as well. `SheetHeader` and `BackButton` have it already.
 - **`useSwapGuard(shown)`** is for a button whose place is taken by another once tapped, such as Start by Pause. The function it returns says whether the new button has been there for 0.4 seconds, so a tap is meant for it. `BlockCard`'s pill and toasts have it already.

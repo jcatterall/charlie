@@ -6,6 +6,7 @@ import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react
 
 import { duration, rowHeight, space, spring, useColors, useStill, type Area, useTheme } from '../theme';
 import { Block } from './Block';
+import { useHoldAround } from './DoubleTap';
 import { useGivesWay } from './givesWay';
 import { useSpokenTitle } from './layout';
 import { ListGroup } from './lists';
@@ -81,6 +82,7 @@ function SheetModal({ visible, onCancel, cancelLabel, children }: { visible: boo
   }
   const going = !visible && !!exit && !exit.gone;
   const away = useGivesWay(visible || going, () => { if (visible) onCancel(); });
+  useHoldAround(visible && !away);
   const drop = useSharedValue(0);
   const height = useSharedValue(0);
   const from = useSharedValue(0);
