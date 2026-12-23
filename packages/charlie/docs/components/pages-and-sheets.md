@@ -262,7 +262,7 @@ Use `useConfirm` before a permanent delete. Use `ChoiceSheet` when there are two
 | `visible` | `boolean` | required | Whether the sheet is shown. |
 | `onClose` | `() => void` | required | Hides the sheet. Called first however it closes, before a choice acts. |
 | `message` | `string` | none | What the choice does, in a sentence or two under the title. |
-| `area` | `Area` | none | Puts the title and message on that area's block. |
+| `area` | `Area` | none | Puts the title and message on that area's block, with no shape in its corner. |
 | `cancelLabel` | `string` | `'Cancel'` | The words on the last button. |
 | `onCancel` | `() => void` | none | Called after `onClose` when the sheet is left without a choice. |
 

@@ -195,6 +195,14 @@ describe('ChoiceSheet and useConfirm', () => {
   });
 });
 
+describe('a question on an area\'s block', () => {
+  it('has no shape in the corner for its words to run over', async () => {
+    await render(<Safe><ChoiceSheet visible area="milk" title="Delete this note?" message="It cannot be undone." choices={[]} onClose={() => {}} /></Safe>);
+    expect(screen.getByRole('header', { name: 'Delete this note?' })).toBeTruthy();
+    expect(screen.queryByTestId(/^mark-/, { includeHiddenElements: true })).toBeNull();
+  });
+});
+
 describe('the room under a panel', () => {
   const foot = () => styleOf(screen.getByTestId('choice-foot')).paddingBottom;
   const phone = (bottom: number) => fireEvent(screen.getByTestId('choice-room'), 'insetsChange', { nativeEvent: { frame: METRICS.frame, insets: { top: 0, left: 0, right: 0, bottom } } });

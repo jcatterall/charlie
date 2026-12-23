@@ -45,7 +45,7 @@ export function ChoiceSheet({ title, message, area, choices, cancelLabel = 'Canc
   );
   return (
     <SheetModal visible={visible} onCancel={cancel} cancelLabel={cancelLabel}>
-      <View style={{ marginBottom: space.sm }}>{area ? <Block area={area}>{heading}</Block> : heading}</View>
+      <View style={{ marginBottom: space.sm }}>{area ? <Block area={area} corner={false}>{heading}</Block> : heading}</View>
       {choices.map((c) => (
         <Button key={c.label} label={c.label} kind={c.danger ? 'destructive' : 'secondary'} onPress={() => { onClose(); c.onPress(); }} />
       ))}
