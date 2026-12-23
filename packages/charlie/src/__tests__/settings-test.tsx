@@ -109,7 +109,7 @@ describe('AutoSaveField', () => {
     await fireEvent(field(), 'blur');
     expect(onSave).not.toHaveBeenCalled();
     await fireEvent.changeText(field(), 'Alex');
-    await view.rerender(<AutoSaveField initial="Sam James" title="Name" onSave={onSave} />);
+    await view.rerender(<AutoSaveField initial="Sam Green" title="Name" onSave={onSave} />);
     expect(field().props.value).toBe('Alex');
     await fireEvent(field(), 'blur');
     expect(onSave.mock.calls).toEqual([['Alex']]);
