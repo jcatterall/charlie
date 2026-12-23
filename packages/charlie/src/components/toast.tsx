@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Pressable, View } from 'react-native';
+import { AccessibilityInfo, Pressable, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, FadeInDown, FadeOutDown, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,6 +14,8 @@ import { thrown, throwMs } from './throw';
 
 const TOAST_BADGE = 44;
 const TOAST_ACTION_H = 36;
+/** The least room its words are given beside the buttons, at normal text size. With less, the buttons take a row of their own. */
+const TOAST_WORDS = 64;
 /** How far down a toast is pulled before letting go takes it away; sideways it is a third of the bar's width. */
 const TOAST_SWIPE_DOWN = 40;
 /** A flick this fast, in points a second, takes the toast away however short it was. */
@@ -83,6 +85,7 @@ export function ToastBar({ message, detail, area, shape, actions, bottom, lifeMs
   const { radius, elevation } = useTheme();
   const color = useColors();
   const still = useStill();
+  const { fontScale } = useWindowDimensions();
   const left = useSharedValue(1);
   useEffect(() => {
     // A countdown that was held starts again from full.
@@ -162,20 +165,24 @@ export function ToastBar({ message, detail, area, shape, actions, bottom, lifeMs
   const bar = (
     <Animated.View entering={still ? undefined : FadeInDown.springify(spring.arrive.duration).dampingRatio(spring.arrive.dampingRatio)} exiting={still || away ? undefined : LEAVES} onAccessibilityEscape={onDismiss}
       style={{ backgroundColor: color.bar, borderRadius: radius.lg, borderWidth: 1, borderColor: mix(color.bar, color.onBar, 0.2), padding: space.sm, paddingRight: space.md,
-        minHeight: TOAST_BADGE + space.sm * 2, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', gap: space.md, shadowColor: color.shadow, ...elevation.float }}>
+        minHeight: TOAST_BADGE + space.sm * 2, overflow: 'hidden', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.md, shadowColor: color.shadow, ...elevation.float }}>
       {area ? <Animated.View entering={still ? undefined : ZoomIn.springify(spring.arrive.duration).dampingRatio(spring.arrive.dampingRatio).delay(80)}><MarkBadge area={area} shape={shape} size={TOAST_BADGE} /></Animated.View> : <View style={{ width: space.xs }} />}
-      <View accessible accessibilityLabel={[message, detail].filter(Boolean).join('. ')} style={{ flex: 1 }}
+      <View accessible accessibilityLabel={[message, detail].filter(Boolean).join('. ')} style={{ flex: 1, minWidth: TOAST_WORDS * (fontScale || 1) }}
         {...spokenActions([...actions, onDismiss ? { label: 'Dismiss', onPress: onDismiss } : null])}>
         <Text variant="secondary" weight="700" tone="onBar">{message}</Text>
         {detail ? <Text variant="caption" style={{ color: mix(color.onBar, color.bar, 0.25) }}>{detail}</Text> : null}
       </View>
-      {actions.map((a) => (
-        <Pressable key={a.label} onPress={a.onPress} hitSlop={(touch - TOAST_ACTION_H) / 2} accessibilityRole="button"
-          style={({ pressed }) => ({ minHeight: TOAST_ACTION_H, paddingHorizontal: space.md, borderRadius: radius.pill, justifyContent: 'center',
-            backgroundColor: mix(color.bar, color.onBar, 0.16), opacity: pressed ? pressFade.medium : 1 })}>
-          <Text variant="secondary" weight="700" tone="onBar">{a.label}</Text>
-        </Pressable>
-      ))}
+      {actions.length ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: space.md, marginLeft: 'auto' }}>
+          {actions.map((a) => (
+            <Pressable key={a.label} onPress={a.onPress} hitSlop={(touch - TOAST_ACTION_H) / 2} accessibilityRole="button"
+              style={({ pressed }) => ({ minHeight: TOAST_ACTION_H, paddingHorizontal: space.md, borderRadius: radius.pill, justifyContent: 'center',
+                backgroundColor: mix(color.bar, color.onBar, 0.16), opacity: pressed ? pressFade.medium : 1 })}>
+              <Text variant="secondary" weight="700" tone="onBar">{a.label}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
       {lifeMs && !still ? (
         <Animated.View testID="toast-time-left" pointerEvents="none"
           style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, backgroundColor: mix(color.bar, color.onBar, 0.45), transformOrigin: 'left' }, drain]} />

@@ -55,7 +55,7 @@ async function water(plant: Plant) {
 - With Reduce Motion on, the toast appears in place with no time line. A swipe removes it at once, and a drag let go too soon goes back at once.
 
 **Building your own provider.** `ToastProvider` is made from these parts:
-- `ToastBar` is the bar on its own. Give it `onDismiss` to make it swipeable.
+- `ToastBar` is the bar on its own. Give it `onDismiss` to make it swipeable. Its buttons go under its words when larger text leaves no room beside them.
 - `useKeyboardHeight()` returns how much of the foot of the screen the open keyboard covers, or 0. Rest the bar above it.
 - `useLife(id, lifeMs, held, onEnd)` is the timer. It calls `onEnd` once `lifeMs` has passed for the item named by `id`. It pauses while `held` is true and starts again from full when let go. A new `id` starts a new timer.
 - `useScreenReader()` returns `true` while VoiceOver or TalkBack is on, and updates when either is turned on or off.

@@ -91,6 +91,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `Header`: a title of one word shrinks to stay whole in larger text, where it broke in the middle beside its buttons. At 1.6 times the text size the buttons go under the title.
 - `Segmented`: a label shrinks to stay on one line inside its segment, clear of the ends. In larger text a two-word label wrapped and ran over the edge.
 - `Icon` and `Chevron` on Android: they keep their size in larger text. From about 1.8 times the text size they were cut off.
+- `ToastBar`: its buttons go under its words when there is no room beside them, in larger text. The words were squeezed to a letter a line.
 - `ChipGroup scroll`: the row brings the chosen chip into sight, with some of the next one. With many chips the chosen one could be off the edge.
 
 ## [0.4.0] - 2026-12-22

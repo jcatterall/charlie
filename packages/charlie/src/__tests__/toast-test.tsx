@@ -1,4 +1,5 @@
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
+import * as ReactNative from 'react-native';
 import { AccessibilityInfo, Keyboard, Platform } from 'react-native';
 import { GestureHandlerRootView, State } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
@@ -17,12 +18,28 @@ const color = defaultTheme.palettes.light;
 const METRICS = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 34 } };
 const actions = (note = () => {}, undo = () => {}) => [{ label: 'Note', onPress: note }, { label: 'Undo', onPress: undo }];
 
+/** The phone's text size. React Native's test setup starts it at 2. */
+function textScale(fontScale: number) {
+  const window = ReactNative.Dimensions.get('window');
+  ReactNative.Dimensions.set({ window: { ...window, fontScale }, screen: { ...window, fontScale } });
+}
+
 describe('ToastBar', () => {
   it('is the dark bar colour with a faint edge, and its words are the bar\'s own text colour', async () => {
     await render(<ToastBar message="Saved" detail="09:00" actions={actions()} />);
     const bar = styleOf(screen.getByText('Saved').parent!.parent!);
     expect(bar).toMatchObject({ backgroundColor: color.bar, borderWidth: 1 });
     expect(styleOf(screen.getByText('Saved'))).toMatchObject({ color: color.onBar });
+  });
+  it.each([[1, 64], [2, 128]])('moves its buttons together to a row of their own when its words have no room, at %s times the text size', async (fontScale, least) => {
+    textScale(fontScale);
+    await render(<ToastBar message="Basil watered" actions={actions()} />);
+    const words = screen.getByLabelText('Basil watered');
+    expect(styleOf(words)).toMatchObject({ flex: 1, minWidth: least });
+    expect(styleOf(words.parent!)).toMatchObject({ flexWrap: 'wrap' });
+    const buttons = screen.getByRole('button', { name: 'Undo' }).parent!;
+    expect(buttons).toBe(screen.getByRole('button', { name: 'Note' }).parent);
+    expect(styleOf(buttons)).toMatchObject({ marginLeft: 'auto' });
   });
 });
 
