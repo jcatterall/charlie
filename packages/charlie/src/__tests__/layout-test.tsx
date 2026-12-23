@@ -92,6 +92,15 @@ describe('Header and Section', () => {
     expect(screen.getByRole('header', { name: 'Recent' })).toBeTruthy();
     expect(screen.getByText('Add')).toBeTruthy();
   });
+  it('keeps the room of a button it hides, which can be neither pressed nor read aloud', async () => {
+    const page = (editing: boolean) => <Header title="Plants" hideRight={editing} right={<Button label="Edit" onPress={() => {}} />} />;
+    await render(page(false));
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeTruthy();
+    await screen.rerender(page(true));
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+    expect(screen.getByText('Edit', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByTestId('header-right-hidden', { includeHiddenElements: true }).props).toMatchObject({ pointerEvents: 'none', style: { opacity: 0 } });
+  });
 });
 
 describe('WarningBanner', () => {

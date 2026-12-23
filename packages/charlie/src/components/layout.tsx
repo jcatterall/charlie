@@ -372,8 +372,13 @@ const ONE_WORD = /^\S{1,14}$/;
  * A page's title, an optional line under it (a string, or `RichText` runs with italic), and room on the right for one or two
  * buttons. A title of one word shrinks to stay whole beside them. At the largest text sizes the buttons go under the title.
  */
-export function Header({ title, subtitle, right }: { title: string; subtitle?: RichText; right?: ReactNode }) {
+export function Header({ title, subtitle, right, hideRight = false }: {
+  title: string; subtitle?: RichText; right?: ReactNode;
+  /** Keep the room of what is on the right without drawing it, such as an Edit button while editing. It is taller than the title, so nothing under the header moves. */
+  hideRight?: boolean;
+}) {
   const stacked = useStacked();
+  const side = right && hideRight ? <View testID="header-right-hidden" pointerEvents="none" style={{ opacity: 0 }} {...hiddenUnderSheet(true)}>{right}</View> : right;
   const words = (
     <View style={stacked ? undefined : { flex: 1 }}>
       {/* Already the largest text on the page, so it grows to twice its size at most; at 3x a one-word title breaks mid-word. */}
@@ -382,8 +387,8 @@ export function Header({ title, subtitle, right }: { title: string; subtitle?: R
     </View>
   );
   return stacked
-    ? <View testID="header-stacked" style={{ marginTop: space.sm, gap: space.sm }}>{words}{right ? <Row>{right}</Row> : null}</View>
-    : <Row style={{ marginTop: space.sm }}>{words}{right}</Row>;
+    ? <View testID="header-stacked" style={{ marginTop: space.sm, gap: space.sm }}>{words}{side ? <Row>{side}</Row> : null}</View>
+    : <Row style={{ marginTop: space.sm }}>{words}{side}</Row>;
 }
 
 /**
