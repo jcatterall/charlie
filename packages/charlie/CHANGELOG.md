@@ -22,6 +22,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `Breathing on`: a picture that swells a little and falls back while something is being timed.
 - `Highlight on`: scrolls the page to a thing just added and outlines it for two seconds.
 - `useStillRows(sorted)`: keeps the rows of a list that a tap sorts again where they are until the tapping stops.
+- `useRaised()`: the fill of a control that stands on a block or a `fill` panel, for a control of your own.
 - `PageInFront value`: tells the panels on a page whether it is the page in front. Put it round every page.
 - `useGivesWay(open, close)`: for a `Modal` of your own, whether it must come down because its page is covered or an iPhone app has left the screen.
 - `useKeyboardHeight()`: how much of the foot of the screen the open keyboard covers, for a bar of your own that floats there.
@@ -45,6 +46,16 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `ListGroup`: a removed row fades and the rows under it slide up, where they used to jump, and slide back for an Undo.
 - `Meter`: its bar slides to a new length without the page being laid out again on every frame. It looks the same.
 - `BlockGrid` and `EditBar`: the resize handle and a card carried out of the bar follow the finger without the page being drawn again at every step.
+- `TextField` and `SearchField` take a 2-point ink edge while they are typed in. They looked the same as a field nobody had touched, and on the web `SearchField` drew a square outline inside its pill. Their size does not change.
+- `SwitchRow`: an off switch has a solid knob in `outline`. In dark mode the off knob was darker than its track and hard to see.
+- Buttons that stand on a block, a stepper's track or a `Notice` are raised from it. In dark mode they were darker than what they sat on and looked like holes, and a `Notice`'s "Try again" and close buttons had no visible shape in either mode.
+- `Block`: the large corner shape reaches the edge of the block. A clear 2-point border left a pale rim round it. The block's size does not change.
+- `Section`: on a page its title is in the display face at 18 points. At 15 points it was smaller than the rows under it. One line keeps its height; a title that wraps is 3 points taller a line and about a quarter wider. On a sheet with an `area` it is as it was.
+- `Tile`: a chosen tile's tick is an ink badge on its corner. Inside the tile it ran into the title of a narrow one. The badge reaches 6 points past the tile, so leave that much room where a row of tiles is cut off at its edge.
+- Charts take the rounder corners of the rest: `BarChart`'s bars (up to ten of them), `RangeBar`'s spans, which now sit inside their track, and the ends of `SplitBar`. The average line shows across dark bars, and the first date under many bars no longer hangs outside the card's margin. No size changes.
+- Lists are tidier: a `ListGroup`'s lines are set in by 16 points, the arrows of `GroupRow`, `MenuTile`, `Disclosure`, `IconLine` and `BackButton` line up with the margin, and `MoreButton`'s dashes can be seen in dark mode. Heights do not change; the words beside an arrow gain up to 8 points of width.
+- `TimelineItem`: the time, the node and the title are level on the first line at every text size. At large sizes the node sat above its line. No size changes.
+- A `Button`'s label that wraps is centred, and the unit beside a `Stepper`'s or `FigureCard`'s figure has its own letter spacing, about 1 point a letter wider ("ml" by 2, "this week" by 9).
 
 ### Fixed
 
