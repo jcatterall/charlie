@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { Children, isValidElement, useContext, useEffect, useId, useImperativeHandle, useRef, useState, type ComponentRef, type ReactNode, type Ref, type RefObject } from 'react';
 import { ActivityIndicator, InputAccessoryView, Keyboard, Platform, Pressable, ScrollView, Text as RNText, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type TextProps, type ViewInstance, type ViewProps, type ViewStyle, type LayoutRectangle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
@@ -192,12 +192,22 @@ export function TurningChevron({ open, ...look }: { open: boolean; size?: number
   return <Animated.View testID="chevron-turn" style={turned}><ChevronGlyph direction="down" testID={open ? 'chevron-up' : 'chevron-down'} {...look} /></Animated.View>;
 }
 
+/**
+ * A symbol at the size asked for, whatever the phone's text size. Android draws one as a letter, which grew with the text inside a box
+ * that did not and was cut off, so there it is asked for that much smaller and kept in the middle of its box.
+ */
+function Glyph({ size, ...symbol }: SymbolViewProps & { size: number }) {
+  const { fontScale } = useWindowDimensions();
+  if (Platform.OS !== 'android') return <SymbolView {...symbol} size={size} />;
+  return <SymbolView {...symbol} size={size / (fontScale || 1)} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }} />;
+}
+
 function ChevronGlyph({ direction, testID, size = 18, tint }: { direction: 'left' | 'right' | 'down' | 'up'; testID: string; size?: number; tint?: string }) {
   const color = useColors();
   // Material names its up and down chevrons differently from its left and right ones.
   const material = direction === 'up' || direction === 'down' ? `keyboard_arrow_${direction}` : `chevron_${direction}`;
   return (
-    <SymbolView testID={testID} name={{ ios: `chevron.${direction}`, android: material, web: material } as never}
+    <Glyph testID={testID} name={{ ios: `chevron.${direction}`, android: material, web: material } as never}
       // Material's chevron sits small inside its box, so Android and web draw it a little larger to match the iPhone one.
       size={Platform.OS === 'ios' ? size : Math.round(size * 1.35)} tintColor={tint ?? color.subtle} weight={Platform.OS === 'ios' ? 'semibold' : undefined} />
   );
@@ -281,7 +291,7 @@ export function Icon({ name, size = 18, tint }: { name: IconName; size?: number;
     if (typeof __DEV__ !== 'undefined' && __DEV__) console.warn(`charlie: there is no icon "${String(name)}". See the Icon names in docs/components/buttons.md.`);
     return null;
   }
-  return <SymbolView testID={`icon-${name}`} name={{ ios: symbol.ios, android: symbol.android, web: symbol.android } as never} size={size} tintColor={tint ?? color.muted} />;
+  return <Glyph testID={`icon-${name}`} name={{ ios: symbol.ios, android: symbol.android, web: symbol.android } as never} size={size} tintColor={tint ?? color.muted} />;
 }
 
 /** A round button that shows only a picture, so its `label` is what a screen reader says: "Close", never "X". */

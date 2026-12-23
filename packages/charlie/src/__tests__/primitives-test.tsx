@@ -613,6 +613,29 @@ describe('ListGroup, GroupRow and ListRow', () => {
   });
 });
 
+describe('Icon and Chevron in larger text', () => {
+  const { OS } = ReactNative.Platform;
+  const window = ReactNative.Dimensions.get('window');
+  const textScale = (fontScale: number) => ReactNative.Dimensions.set({ window: { ...window, fontScale }, screen: { ...window, fontScale } });
+  afterEach(() => { ReactNative.Platform.OS = OS; textScale(window.fontScale); });
+  const drawnAt = async (os: 'ios' | 'android', fontScale: number) => {
+    ReactNative.Platform.OS = os;
+    textScale(fontScale);
+    await render(<><Icon name="plus" size={20} /><Chevron size={20} /></>);
+    return ['icon-plus', 'chevron-right'].map((id) => screen.getByTestId(id, { includeHiddenElements: true }).props);
+  };
+  // Android draws a symbol as a letter, which grows with the phone's text size inside a box that does not, and was cut off.
+  it('keep their size on Android, where the phone would grow them out of their box', async () => {
+    const [icon, chevron] = await drawnAt('android', 1.5);
+    expect([icon!.size, chevron!.size]).toEqual([20 / 1.5, 18]);
+    expect(ReactNative.StyleSheet.flatten(icon!.style)).toMatchObject({ width: 20, height: 20, alignItems: 'center', justifyContent: 'center' });
+    expect(ReactNative.StyleSheet.flatten(chevron!.style)).toMatchObject({ width: 27, height: 27 });
+  });
+  it('are given their own size on iPhone, which draws them as pictures', async () => {
+    expect((await drawnAt('ios', 2)).map((p) => p.size)).toEqual([20, 20]);
+  });
+});
+
 describe('Icon with an unknown name', () => {
   it('draws nothing and warns, rather than crashing the screen', async () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});

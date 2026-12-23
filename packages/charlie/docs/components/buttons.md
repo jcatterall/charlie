@@ -163,7 +163,7 @@ Use an `IconButton` only where the picture is well known, such as close, more or
 
 ## Icon and Chevron
 
-Small pictures for actions and directions, drawn with each phone's own symbols: SF Symbols on iPhone, Material Symbols on Android and the web. They are decoration, so put the meaning in words or a label beside them. An area uses its `Mark` instead.
+Small pictures for actions and directions, the same size at every text size, drawn with each phone's own symbols: SF Symbols on iPhone, Material Symbols on Android and the web. They are decoration, so put the meaning in words or a label beside them. An area uses its `Mark` instead.
 
 <!-- example: icons -->
 
