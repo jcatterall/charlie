@@ -42,6 +42,27 @@ describe('useStillRows', () => {
     await wait(320);
     expect(list.now().settled('fern')).toBe(true);
   });
+  it('says so of a row that moved first when the rows are sorted again straight after', async () => {
+    const list = await start();
+    await wait(400);
+    await list.sort(['fern', 'basil', 'done', 'mint']);
+    await wait(100);
+    await list.sort(['fern', 'basil', 'mint', 'done']);
+    expect(['fern', 'basil', 'mint'].map(list.now().settled)).toEqual([false, false, false]);
+    await wait(320);
+    expect(['fern', 'basil', 'mint'].map(list.now().settled)).toEqual([true, true, true]);
+  });
+  it('says so of every row when the whole list has moved on its page', async () => {
+    const list = await start();
+    await act(async () => list.now().placed(300));
+    await wait(400);
+    await act(async () => list.now().placed(300));
+    expect(sorted.map(list.now().settled)).toEqual([true, true, true, true]);
+    await act(async () => list.now().placed(180));
+    expect(sorted.map(list.now().settled)).toEqual([false, false, false, false]);
+    await wait(320);
+    expect(sorted.map(list.now().settled)).toEqual([true, true, true, true]);
+  });
   it('says so still when the phone was too busy to hear a tap for all of that moment', async () => {
     jest.useRealTimers();
     const list = await start();

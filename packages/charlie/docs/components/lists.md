@@ -42,6 +42,7 @@ const { rows, hold, settled } = useStillRows(sortedIds);
 - **`rows`** are the ids to draw, in order.
 - **`hold()`** keeps every row in its place until a second has passed with no further tap.
 - **`settled(id)`** is false for a moment after that row has moved, for whatever reason. Ignore a tap then.
+- **`placed(y)`** is for a list that things above it come and go from. Give it to `onLayout` of the view round the list. When the list has moved, no row is settled for a moment.
 
 | Option | Type | Default | Use |
 |---|---|---|---|
