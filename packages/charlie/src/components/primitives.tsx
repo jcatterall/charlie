@@ -422,9 +422,9 @@ function Segment({ label, selected, filled, stacked, onPress, onBox }: {
   return (
     // Side by side, a segment is drawn 40 high and tapped across the track's full 48. Stacked, each is 48 high itself, so no two tap areas overlap.
     <AnimatedPressable {...press} onLayout={(e) => onBox(e.nativeEvent.layout)} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected }} hitSlop={stacked ? undefined : { top: SEGMENT_PAD, bottom: SEGMENT_PAD }}
-      style={[{ flex: stacked ? undefined : 1, minHeight: stacked ? touch : controlSize, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill,
+      style={[{ flex: stacked ? undefined : 1, minHeight: stacked ? touch : controlSize, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm, borderRadius: radius.pill,
         borderWidth: 1.5, borderColor: filled ? chosen.line : 'transparent', backgroundColor: filled ? chosen.fill : 'transparent' }, pressed]}>
-      <Text variant="secondary" weight={selected ? '700' : '500'} style={{ color: selected ? chosen.text : color.muted }}>{label}</Text>
+      <Text variant="secondary" align="center" weight={selected ? '700' : '500'} {...(stacked ? null : oneLine)} style={{ color: selected ? chosen.text : color.muted }}>{label}</Text>
     </AnimatedPressable>
   );
 }

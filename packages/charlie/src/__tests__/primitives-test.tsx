@@ -176,6 +176,11 @@ function textScale(fontScale: number) {
 describe('Segmented', () => {
   beforeEach(() => textScale(1));
   afterAll(() => textScale(2));
+  it('keeps each label on one line inside its segment, clear of the ends', async () => {
+    await render(<Segmented options={[['all', 'Every plant'], ['in', 'Indoors']]} value="all" onChange={() => {}} />);
+    expect(screen.getByText('Every plant').props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true });
+    expect(styleOf(screen.getByRole('tab', { name: 'Every plant' })).paddingHorizontal).toBeGreaterThan(0);
+  });
   it('marks the selected tab, sets it bolder, and reports changes', async () => {
     const onChange = jest.fn();
     await render(<Segmented options={[['day', 'Day'], ['week', 'Week']]} value="day" onChange={onChange} />);

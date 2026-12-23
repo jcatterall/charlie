@@ -109,7 +109,7 @@ const [range, setRange] = useState<'week' | 'month'>('week');
 
 The chosen segment takes the same look as a chosen chip (`useChosen`) and a bold label. The others have muted labels. On a `Screen` with an `area`, the chosen segment is filled with the area's colour and outlined in ink. The fill slides to a new choice; with Reduce Motion on it is there at once.
 
-A screen reader hears the track as a tab list, and each segment as a tab that says whether it is selected. Each segment is drawn 40 points high and can be tapped across the track's full 48. At the largest text sizes the segments stack, each 48 points high, so no label breaks mid-word.
+A screen reader hears the track as a tab list, and each segment as a tab that says whether it is selected. Each segment is drawn 40 points high and can be tapped across the track's full 48. At the largest text sizes the segments stack, each 48 points high, so no label breaks mid-word. Side by side, a label too long for its segment shrinks to fit on one line.
 
 <!-- example: segmented-area -->
 
