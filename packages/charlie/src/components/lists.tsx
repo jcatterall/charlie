@@ -25,14 +25,16 @@ export function ListRow({ label, value, detail, onPress, children }: { label: Ri
   const box = { flexDirection: stacked ? 'column' : 'row', alignItems: stacked ? 'flex-start' : 'center', justifyContent: 'space-between', gap: stacked ? space.xxs : space.md,
     minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: space.sm, backgroundColor: color.surface, borderRadius: radius.md } as const;
   const testID = stacked ? 'list-row-stacked' : undefined;
+  // A label of two lines would otherwise take the whole row and leave its value no width to be drawn in.
+  const words = stacked ? undefined : children ? { flexShrink: 1 } : ({ maxWidth: '75%' } as const);
   const inside = (
     <>
       {detail ? (
-        <View style={{ flexShrink: 1 }}>
+        <View style={[{ flexShrink: 1 }, words]}>
           <Text tone="muted">{label}</Text>
           <Text variant="secondary" tone="muted">{detail}</Text>
         </View>
-      ) : <Text tone="muted">{label}</Text>}
+      ) : <Text tone="muted" style={words}>{label}</Text>}
       {children ?? <Text variant="bodyStrong" style={{ flexShrink: 1, textAlign: stacked ? 'left' : 'right' }}>{value}</Text>}
     </>
   );

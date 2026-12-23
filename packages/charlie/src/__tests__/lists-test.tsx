@@ -102,3 +102,17 @@ describe('ListRow at the largest text sizes', () => {
     expect(styleOf(screen.getByText('4.2 kg'))).toMatchObject({ textAlign: 'right' });
   });
 });
+
+describe('ListRow with a long label', () => {
+  // A label of two lines took the whole row, and its value was laid out with no width.
+  it.each([undefined, 'As the file does not say'])('leaves room for the value beside a label of two lines (detail: %s)', async (detail) => {
+    const label = 'Entries with no amount, as the file does not say how much';
+    await render(<ListRow label={label} value="1" detail={detail} />);
+    const words = screen.getByText(label);
+    expect(styleOf(detail ? words.parent! : words)).toMatchObject({ maxWidth: '75%' });
+  });
+  it('lets the label give way to a control', async () => {
+    await render(<ListRow label="Weight"><Button label="Change" onPress={() => {}} /></ListRow>);
+    expect(styleOf(screen.getByText('Weight'))).toMatchObject({ flexShrink: 1 });
+  });
+});
