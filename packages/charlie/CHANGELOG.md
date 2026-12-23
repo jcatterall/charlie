@@ -106,6 +106,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `BlockGrid`: two half cards always share a row. On some Android phones, rounding to whole pixels left them a hair too wide, and each took a row.
 - `ChipGroup scroll`: the row brings the chosen chip into sight, with some of the next one. With many chips the chosen one could be off the edge.
 - `ListRow`: a label of two lines leaves a quarter of the row for its value. It took the whole row, and a short value such as a count was not drawn.
+- `Fact inline` on Android: the label is level with its figure at every text size. At 1.3 times the text size it sat about 5 points lower.
 
 ## [0.4.0] - 2026-12-22
 

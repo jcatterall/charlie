@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Image, Pressable, View, type ImageSourcePropType } from 'react-native';
+import { Image, Platform, Pressable, View, type ImageSourcePropType } from 'react-native';
 
 import { pressFade, rowHeight, space, touch, useArea, useColors, useOptionalArea, useTheme, type Area } from '../theme';
 import { ArrowAtEdge } from './edge';
@@ -49,6 +49,13 @@ export function StepList({ steps, area }: { steps: string[]; area: Area }) {
   );
 }
 
+/**
+ * Android measures the baseline of a line that may shrink in a box rounded to its own line height, finds it a hair too tall at some text
+ * sizes, and shrinks it as far as it goes: the label then sits below its figure. Without a line height of its own it
+ * has room to fit. Any width left over goes before the label, so it stays beside its figure.
+ */
+const freeHeight = () => (Platform.OS === 'android' ? { lineHeight: undefined, textAlign: 'right' } as const : null);
+
 /** A small label over a figure with a line of context under it, read aloud as one sentence. */
 export function Fact({ label, value, detail, inline }: {
   label: string; value: string; detail?: string;
@@ -63,7 +70,7 @@ export function Fact({ label, value, detail, inline }: {
   if (inline) {
     return (
       <View accessible accessibilityLabel={spoken} style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: fit ? 'flex-end' : 'flex-start', flexWrap: fit ? 'nowrap' : 'wrap', columnGap: space.sm }}>
-        <Text variant="caption" tone="muted" {...fit} style={{ flexShrink: 1 }}>{label}</Text>
+        <Text variant="caption" tone="muted" {...fit} style={{ flexShrink: 1, ...(fit ? freeHeight() : null) }}>{label}</Text>
         <Text variant="bodyStrong">{value}</Text>
       </View>
     );

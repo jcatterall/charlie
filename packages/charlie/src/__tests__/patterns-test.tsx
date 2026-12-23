@@ -57,6 +57,14 @@ describe('Fact and FactRow', () => {
     expect(styleOf(screen.getByLabelText('Last feed: 14:00'))).toMatchObject({ justifyContent: 'flex-start', flexWrap: 'wrap' });
     expect(screen.getByText('Last feed').props.numberOfLines).toBeUndefined();
   });
+  // At 1.3 times the text size on Android, the label sat about 5 points below its figure.
+  it.each([['android', undefined], ['ios', 18]] as const)('on %s an inline label has a line height of %s', async (os, lineHeight) => {
+    jest.replaceProperty(ReactNative.Platform, 'OS', os);
+    textScale(1);
+    await render(<Fact inline label="Last feed" value="14:00" />);
+    expect(styleOf(screen.getByText('Last feed')).lineHeight).toBe(lineHeight);
+    jest.restoreAllMocks();
+  });
 });
 
 describe('Tile', () => {
