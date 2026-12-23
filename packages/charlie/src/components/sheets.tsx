@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Keyboard, Modal, Platform, Pressable, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
-import Animated, { Easing, runOnJS, SlideInDown, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { duration, rowHeight, space, spring, useColors, useStill, type Area, useTheme } from '../theme';
@@ -11,6 +11,7 @@ import { useGivesWay } from './givesWay';
 import { useSpokenTitle } from './layout';
 import { ListGroup } from './lists';
 import { Button, Icon, Text, type IconName } from './primitives';
+import { SlideUp } from './SlideUp';
 import { thrown, throwMs } from './throw';
 
 export type Choice = { label: string; onPress: () => void; danger?: boolean };
@@ -134,7 +135,7 @@ function SheetModal({ visible, onCancel, cancelLabel, children }: { visible: boo
         <GestureHandlerRootView style={{ flex: 1 }}>
           <Animated.View testID="choice-scrim" pointerEvents="none" style={[{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: color.scrim }, dim]} />
           <Pressable testID="choice-backdrop" accessible={false} importantForAccessibility="no" accessibilityElementsHidden onPress={cancel} style={{ flex: 1 }} />
-          <Animated.View entering={still ? undefined : SlideInDown.duration(duration.sheet).easing(Easing.out(Easing.cubic))}>
+          <SlideUp testID="choice-rise">
             <GestureDetector gesture={drag}>
               <Animated.View testID="choice-panel" accessibilityViewIsModal={!going} onAccessibilityEscape={cancel} onLayout={(e) => height.set(e.nativeEvent.layout.height)}
                 pointerEvents={visible ? 'auto' : 'none'} accessibilityElementsHidden={going} importantForAccessibility={going ? 'no-hide-descendants' : 'auto'}
@@ -143,7 +144,7 @@ function SheetModal({ visible, onCancel, cancelLabel, children }: { visible: boo
                 <Foot><Button label={cancelLabel} kind="quiet" onPress={cancel} /></Foot>
               </Animated.View>
             </GestureDetector>
-          </Animated.View>
+          </SlideUp>
         </GestureHandlerRootView>
       </SafeAreaProvider>
     </Modal>

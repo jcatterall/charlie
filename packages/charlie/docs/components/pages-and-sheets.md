@@ -80,6 +80,8 @@ const away = useGivesWay(open, close);
 <Modal visible={open && !away} onRequestClose={close}>
 ```
 
+Put `SlideUp` round a panel at the foot of such a `Modal`, and it comes up as a `ChoiceSheet` does, or is simply there with Reduce Motion on. Reanimated's `SlideInDown` can stop too high on Android and then drop.
+
 ### Double taps between pages
 
 Many people tap twice. The first tap closes a sheet, and the second lands on what was under it. Put `DoubleTapShield` round the whole app, inside the providers above, and the second tap does nothing. It guards every sheet and form as it opens and closes, and every `ChoiceSheet`, `ActionSheet` and `useConfirm` question.

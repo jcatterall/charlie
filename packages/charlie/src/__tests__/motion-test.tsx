@@ -167,6 +167,41 @@ describe('a disclosure\'s arrow', () => {
   });
 });
 
+describe('a choice sheet on its way in', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => { mockReduced = false; jest.useRealTimers(); });
+  const rise = () => screen.getByTestId('choice-rise');
+  const drop = () => (styleNow(rise()).transform as { translateY: number }[])[0]!.translateY;
+  const wait = (ms: number) => act(async () => { jest.advanceTimersByTime(ms); });
+  const laidOut = (y: number, height: number) => fireEvent(rise(), 'layout', { nativeEvent: { layout: { x: 0, y, width: 390, height } } });
+  const show = () => render(<SafeAreaProvider initialMetrics={METRICS}><ChoiceSheet visible title="Pick" choices={[]} onClose={() => {}} /></SafeAreaProvider>);
+
+  // Android gives a new window its full height a moment after the panel is first laid out in it.
+  it('rises from below by its own height, and only once, however its window settles', async () => {
+    await show();
+    expect(drop()).toBeGreaterThan(METRICS.frame.height);
+    await laidOut(344, 300);
+    await wait(16);
+    expect(drop()).toBeLessThanOrEqual(300);
+    await wait(140);
+    const half = drop();
+    expect(half).toBeGreaterThan(0);
+    await laidOut(544, 300);
+    expect(drop()).toBeLessThanOrEqual(half);
+    await wait(300);
+    expect(drop()).toBe(0);
+  });
+
+  it('is simply there with Reduce Motion on', async () => {
+    mockReduced = true;
+    await show();
+    expect(drop()).toBe(0);
+    await laidOut(544, 300);
+    await wait(16);
+    expect(drop()).toBe(0);
+  });
+});
+
 describe('a choice sheet on its way out', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
