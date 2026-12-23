@@ -1,5 +1,5 @@
 import { Children, createContext, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentRef, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type DimensionValue } from 'react-native';
+import { PixelRatio, Pressable, ScrollView, StyleSheet, View, type DimensionValue } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import Sortable from 'react-native-sortables';
@@ -7,6 +7,7 @@ import Sortable from 'react-native-sortables';
 import { controlSize, pressFade, space, touch, useColors, useRaised, useTheme, type Area, type Shape } from '../theme';
 import { dropIndex, packCards, resizeTarget, rowPartners, type CardRect, type CardSize } from '../grid';
 import { Block, BlockTitle } from './Block';
+import { halfWidth } from './halfWidth';
 import { ScrollRefContext } from './layout';
 import { Fact } from './patterns';
 import { AnimatedPressable, usePress } from './press';
@@ -252,7 +253,7 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
   // Widths in points once the grid is measured: the drag layout places each card itself, so it needs real sizes.
   const widthOf = (asked: CardSize): DimensionValue => {
     const size = stacked ? 'full' : asked;
-    return gridWidth ? (size === 'half' ? Math.floor((gridWidth - gap) / 2) : gridWidth) : size === 'half' ? '48%' : '100%';
+    return gridWidth ? (size === 'half' ? halfWidth(gridWidth, gap, PixelRatio.get()) : gridWidth) : size === 'half' ? '48%' : '100%';
   };
 
   // Until the grid's width is known the cards sit in a plain wrapping row: the drag layout measures each card once, and a card first measured at a guessed width keeps that wrong height.

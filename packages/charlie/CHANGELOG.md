@@ -92,6 +92,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `Segmented`: a label shrinks to stay on one line inside its segment, clear of the ends. In larger text a two-word label wrapped and ran over the edge.
 - `Icon` and `Chevron` on Android: they keep their size in larger text. From about 1.8 times the text size they were cut off.
 - `ToastBar`: its buttons go under its words when there is no room beside them, in larger text. The words were squeezed to a letter a line.
+- `BlockGrid`: two half cards always share a row. On some Android phones, rounding to whole pixels left them a hair too wide, and each took a row.
 - `ChipGroup scroll`: the row brings the chosen chip into sight, with some of the next one. With many chips the chosen one could be off the edge.
 
 ## [0.4.0] - 2026-12-22
