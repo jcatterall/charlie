@@ -1,6 +1,6 @@
 # People and days
 
-These components show who shares something (`Avatar`, `AvatarStack`) and let people pick a day in a week (`WeekStrip`), with rules for choosing a date or time.
+These components show who shares something (`Avatar`, `AvatarStack`) and let people pick a day in a week (`WeekStrip`) or a month (`MonthGrid`), or the days of the week something happens on (`DayPicker`), with rules for choosing a date or time.
 
 ## Avatar and AvatarStack
 
@@ -80,6 +80,82 @@ A `WeekStrip` shows the seven days of a week side by side, to pick one. Use it f
 **Types:** `StripDay` is `{ key, weekday, day, label, today?, marked? }`.
 
 **Do** pair it with a `Pager` to move between weeks. **Don't** show more than seven days in one strip: each day would be too narrow to tap.
+
+## MonthGrid
+
+A `MonthGrid` shows a month of days on its own card, a week to a row, to pick one. Use it for a page that shows what is on a day, with that day's list under it.
+
+<!-- example: month-grid -->
+
+```tsx
+<MonthGrid title="December 2026" weekdays={['M', 'T', 'W', 'T', 'F', 'S', 'S']} value={day} onChange={setDay}
+  onPrevious={showMonthBefore} onNext={showMonthAfter}
+  days={month.map((d) => ({
+    key: d.iso, day: String(d.dayOfMonth), today: d.isToday, marked: d.due > 0, outside: !d.inMonth,
+    label: `${d.long}${d.isToday ? ', today' : ''}${d.due ? `, ${d.due} due` : ''}`,
+  }))} />
+```
+
+**Your screen writes the days**, as for a `WeekStrip`: whole weeks of them, starting on the day your people expect, with the last days of the month before and the first of the month after marked `outside`.
+
+**How each day looks:**
+- The chosen day is a filled circle with a bolder number.
+- Today's number is bold and in the accent colour, and its circle is too when it is chosen.
+- A marked day has a small dot under its number.
+- A day outside the month is fainter.
+
+**For screen readers**, each day is a button at least 48 points tall, read as its `label` and marked selected when it is the chosen one. So put today, the dot and the month into words: "Monday 7 December, today, 2 due".
+
+**In larger text**, a date grows to 1.35 times its size, as wide as a seventh of a narrow phone allows. A pressed day fades and gives way a little; with Reduce Motion on it only fades.
+
+### Props
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `title` | `string` | required | The month in words: "December 2026". |
+| `weekdays` | `string[]` | required | The heading of each column, in a letter or two. |
+| `days` | `MonthDay[]` | required | Each day's `key`, `day` ("7"), `label` (what a screen reader says), and optional `today`, `marked` and `outside`. |
+| `value` | `string` | required | The chosen day's `key`. |
+| `onChange` | `(key: string) => void` | required | Called with the tapped day's `key`. |
+| `onPrevious`, `onNext` | `() => void` | none | Show another month. Leave one out to hide its arrow. |
+| `previousLabel`, `nextLabel` | `string` | `'Previous month'`, `'Next month'` | What a screen reader says for each arrow. |
+
+**Types:** `MonthDay` is `{ key, day, label, today?, marked?, outside? }`.
+
+**Do** list what is on the chosen day under it. **Don't** put it inside a `Card`: it is one.
+
+## DayPicker
+
+A `DayPicker` is a round toggle for each day of the week, to say which days something happens on. For one day to look at, use a `WeekStrip`.
+
+<!-- example: day-picker -->
+
+```tsx
+const [days, setDays] = useState([1, 4]);
+
+<Section title="Water on">
+  <DayPicker value={days} onChange={setDays} days={[
+    [1, 'M', 'Monday'], [2, 'T', 'Tuesday'], [3, 'W', 'Wednesday'], [4, 'T', 'Thursday'], [5, 'F', 'Friday'], [6, 'S', 'Saturday'], [0, 'S', 'Sunday'],
+  ]} />
+</Section>
+```
+
+- **At least one day stays on.** A tap on the last one does nothing.
+- **A chosen day** takes the one chosen look (`useChosen`), as a `Chip` does.
+- **A screen reader** hears a checkbox with the day's full name. Each is at least 48 points to tap.
+- **In larger text** the circles grow to twice their size, and wrap onto a second row when they no longer fit.
+
+### Props
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `days` | `[T, string, string][]` | required | Each day in the order shown: its value, its letter, and its full name for a screen reader. |
+| `value` | `T[]` | required | The chosen days' values. |
+| `onChange` | `(value: T[]) => void` | required | Called with the days now chosen, in the order of `days`. |
+
+`T` is any string or number.
+
+**Do** write the days out in words under it when only some are chosen: "Monday and Thursday". **Don't** use it for a choice that may be empty.
 
 ## Choosing a date or time
 

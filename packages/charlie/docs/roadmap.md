@@ -19,7 +19,6 @@ If an app needs one of these now, build it in charlie rather than in the app.
 |---|---|
 | `ProgressTrack` | The stages of something, such as seed to harvest, with words for each stage. |
 | `ProgressRing` | A figure against a goal the person set, as a ring. An arc cannot be drawn well from plain views, so it waits for a way that needs no SVG library. `Meter` does the same job as a bar. |
-| `MonthGrid` | A month view, to go with `WeekStrip`. |
 | `ClockChart` | A typical day by hour. |
 | `ReorderList` | Moving rows by dragging, with "Move earlier" and "Move later" actions for screen readers, as `BlockGrid` has for cards. |
 | `StepFlow` | A short step-by-step setup with a progress line. |
@@ -30,7 +29,7 @@ If an app needs one of these now, build it in charlie rather than in the app.
 
 ## Added in 0.5.0
 
-`EmptyState picture`, `EditBar onReset`, `AutoSaveField required`, `ClearOfToast`, `PageTop`, `useKeyboardHeight`, `useOneTap`, `useSwapGuard`, `DoubleTapShield`, `PageInFront`, `useGivesWay`, `SlideUp`, `usePress`, `useStill`, `useStillRows`, `Reveal`, `Breathing`, `Highlight`, `LineChart` and `DayTable`.
+`EmptyState picture`, `EditBar onReset`, `AutoSaveField required`, `ClearOfToast`, `PageTop`, `useKeyboardHeight`, `useOneTap`, `useSwapGuard`, `DoubleTapShield`, `PageInFront`, `useGivesWay`, `SlideUp`, `usePress`, `useStill`, `useStillRows`, `Reveal`, `Breathing`, `Highlight`, `LineChart`, `DayTable`, `MonthGrid` and `DayPicker`.
 
 ## Added in 0.4.0
 

@@ -1,6 +1,6 @@
 import {
-  ActionSheet, Avatar, AvatarStack, BackButton, BarChart, Block, BlockTitle, Button, Card, ChartLegend, ChoiceList, Chip, ChipGroup, createTheme, DayTable, defaultTheme,
-  Disclosure, EmptyState, Fact, FactRow, FigureCard, FormError, GroupRow, Header, ICONS, Icon, IconButton, IconLine, LineChart, ListGroup, ListRow, Mark, MarkBadge, MenuTile, Meter,
+  ActionSheet, Avatar, AvatarStack, BackButton, BarChart, Block, BlockTitle, Button, Card, ChartLegend, ChoiceList, Chip, ChipGroup, createTheme, DayPicker, DayTable, defaultTheme,
+  Disclosure, EmptyState, Fact, FactRow, FigureCard, FormError, GroupRow, Header, ICONS, Icon, IconButton, IconLine, LineChart, ListGroup, ListRow, Mark, MarkBadge, MenuTile, Meter, MonthGrid,
   MoreButton, Notice, Pager, PhotoGrid, PhotoTile, RangeBar, Row, SearchField, Segmented, SHAPE_NAMES, SheetArea, SheetHeader, Skeleton, SplitBar, Stack, StepList, Stepper, StepperRow, SwitchRow,
   swatches, Tag, Text, TextField, ThemeProvider, Tile, Timeline, TimelineItem, TimelineNow, ToastBar, useToast, WeekStrip, radius, space, useColors,
   type IconName, type SwatchName, type TypeVariant,
@@ -553,6 +553,32 @@ function WeekStripExample() {
   );
 }
 
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const DUE: Record<string, number> = { '7 December': 2, '9 December': 1, '18 December': 3 };
+/** December 2026 in whole weeks: Monday 30 November to Sunday 3 January. */
+const DECEMBER = Array.from({ length: 35 }, (_, i) => {
+  const [day, month] = i < 1 ? [30, 'November'] : i < 32 ? [i, 'December'] : [i - 31, 'January'];
+  const key = `${day} ${month}`, today = key === '9 December', due = DUE[key];
+  return { key, day: String(day), today, marked: !!due, outside: month !== 'December', label: `${WEEKDAYS[i % 7]} ${key}${today ? ', today' : ''}${due ? `, ${due} due` : ''}` };
+});
+
+function MonthGridExample() {
+  const [day, setDay] = useState('18 December');
+  return <MonthGrid title="December 2026" weekdays={WEEKDAYS.map((d) => d[0]!)} days={DECEMBER} value={day} onChange={setDay} onPrevious={() => {}} onNext={() => {}} />;
+}
+
+function DayPickerExample() {
+  const [on, setOn] = useState(['Monday', 'Thursday']);
+  const picker = <DayPicker value={on} onChange={setOn} days={WEEKDAYS.map((d) => [d, d[0]!, d])} />;
+  return (
+    <Stack>
+      {picker}
+      <Text variant="secondary" tone="muted">On a sheet with an area</Text>
+      <SheetArea value="milk">{picker}</SheetArea>
+    </Stack>
+  );
+}
+
 const PLANTS = ['Basil', 'Fern', 'Rosemary', 'Tomatoes'];
 
 function SearchFieldExample() {
@@ -819,6 +845,8 @@ export const examples: Record<string, ComponentType> = {
   timeline: TimelineExample,
   avatars: Avatars,
   'week-strip': WeekStripExample,
+  'month-grid': MonthGridExample,
+  'day-picker': DayPickerExample,
   'search-field': SearchFieldExample,
   notice: NoticeExample,
   disclosure: DisclosureExample,

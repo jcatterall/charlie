@@ -103,6 +103,8 @@ An **area** is one kind of thing the app tracks or shows, such as watering in a 
 | A setting's name beside its control | `SettingRow` |
 | Typing | `TextField` (required: `title` above; `optional`: named inside); `SearchField` to filter a list; `AutoSaveField` for a field that saves on its own, with no Save button |
 | A day this week | `WeekStrip`, with `Pager` to change week |
+| A day in a month | `MonthGrid` |
+| The days of the week something happens on | `DayPicker` |
 | A number | `Stepper` (always with a `label` naming what it sets; `less` and `more` for what one tap does), `StepperRow` |
 | A form is missing something | `FormError` above the main button |
 | Something happened | `useToast()` with `area` and `undo` |

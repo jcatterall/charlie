@@ -80,6 +80,8 @@ Pick the control by how many options there are. Use the same control for the sam
 | A few common values, plus anything else | Chips, with one more chip that opens the full control |
 | On or off, acting at once | `SwitchRow`, in settings; never in a form that has Save |
 | A day this week | `WeekStrip` |
+| A day in a month | `MonthGrid` |
+| The days of the week something happens on | `DayPicker` |
 
 For example, "Seed" or "Plant" at the top of a new-plant form is two `Tile`s. "Tap", "Rainwater" or "Pond" is a `ChipGroup`. "7 days" or "30 days" over a chart is `Segmented`.
 
