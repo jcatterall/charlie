@@ -1,5 +1,5 @@
 import { SymbolView } from 'expo-symbols';
-import { isValidElement, useContext, useEffect, useId, useImperativeHandle, useRef, useState, type ComponentRef, type ReactNode, type Ref, type RefObject } from 'react';
+import { Children, isValidElement, useContext, useEffect, useId, useImperativeHandle, useRef, useState, type ComponentRef, type ReactNode, type Ref, type RefObject } from 'react';
 import { ActivityIndicator, InputAccessoryView, Keyboard, Platform, Pressable, ScrollView, Text as RNText, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type TextProps, type ViewInstance, type ViewProps, type ViewStyle, type LayoutRectangle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
@@ -335,12 +335,46 @@ export function Chip({ label, selected, onPress, accessibilityLabel }: { label: 
  * screen's edges, so a chip cut off at the edge shows there are more.
  */
 export function ChipGroup({ children, scroll }: { children: ReactNode; scroll?: boolean }) {
-  if (!scroll) return <Row gap="sm" wrap>{children}</Row>;
+  return scroll ? <ChipRow>{children}</ChipRow> : <Row gap="sm" wrap>{children}</Row>;
+}
+
+/** How much of the chip beside the chosen one stays in sight, so the row still shows that there are more. */
+const PEEK = 3 * space.lg;
+/** How far a chip's tap area reaches above and below it. */
+const CHIP_SLOP = (touch - controlSize) / 2;
+
+function ChipRow({ children }: { children: ReactNode }) {
+  const row = useRef<ComponentRef<typeof ScrollView>>(null);
+  const boxes = useRef<Record<string, { x: number; width: number }>>({});
+  const at = useRef(0);
+  const wide = useRef(0);
+  const still = useStill();
+  const chips = Children.toArray(children).map((chip, i) => ({ chip, key: isValidElement(chip) && chip.key != null ? String(chip.key) : String(i) }));
+  const chosen = chips.find(({ chip }) => isValidElement<{ selected?: boolean }>(chip) && chip.props.selected)?.key;
+
+  const show = (animated: boolean) => {
+    const box = chosen == null ? undefined : boxes.current[chosen];
+    if (!box || !wide.current) return;
+    const left = box.x - PEEK, right = box.x + box.width + PEEK - wide.current;
+    const to = at.current > left ? Math.max(0, left) : at.current < right ? right : at.current;
+    if (to !== at.current) row.current?.scrollTo({ x: to, animated });
+  };
+  const latest = useRef(show);
+  useEffect(() => { latest.current = show; });
+  useEffect(() => latest.current(!still), [chosen, still]);
+
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} testID="chip-scroll" style={{ marginHorizontal: -space.lg, flexGrow: 0 }}
+    <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} testID="chip-scroll" style={{ marginHorizontal: -space.lg, flexGrow: 0 }}
+      scrollEventThrottle={32} onScroll={(e) => { at.current = e.nativeEvent.contentOffset.x; }}
+      onLayout={(e) => { wide.current = e.nativeEvent.layout.width; latest.current(false); }}
       // As tall as a chip's tap area: a scrolling row cuts touches off at its edge, so the 4 points above and below a chip must lie inside it.
-      contentContainerStyle={{ paddingHorizontal: space.lg, paddingVertical: (touch - controlSize) / 2, gap: space.sm, alignItems: 'center' }}>
-      {children}
+      contentContainerStyle={{ paddingHorizontal: space.lg, paddingVertical: CHIP_SLOP, gap: space.sm, alignItems: 'center' }}>
+      {chips.map(({ chip, key }) => (
+        <View key={key} style={{ paddingVertical: CHIP_SLOP, marginVertical: -CHIP_SLOP }}
+          onLayout={({ nativeEvent: { layout } }) => { boxes.current[key] = layout; if (key === chosen) latest.current(false); }}>
+          {chip}
+        </View>
+      ))}
     </ScrollView>
   );
 }

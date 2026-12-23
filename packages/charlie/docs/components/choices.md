@@ -36,7 +36,7 @@ const [place, setPlace] = useState<'in' | 'out'>('in');
 
 **Accessibility.** A screen reader hears whether a chip is selected. On the web it is a toggle button (`aria-pressed`). A chip is drawn 40 points high, and its tap area reaches 4 points above and below, so it is 48 points to tap.
 
-**Wrapping or scrolling.** `ChipGroup` wraps its chips onto more rows, 8 points apart. `ChipGroup scroll` keeps them on one row that scrolls sideways and runs to the screen's edges. A chip cut off at the edge shows there are more. The row is as tall as a chip's tap area, so its edge cuts off no part of a tap area.
+**Wrapping or scrolling.** `ChipGroup` wraps its chips onto more rows, 8 points apart. `ChipGroup scroll` keeps them on one row that scrolls sideways and runs to the screen's edges. A chip cut off at the edge shows there are more. The row scrolls by itself to keep the chosen chip in sight. The row is as tall as a chip's tap area, so its edge cuts off no part of a tap area.
 
 **A spoken name.** Give `accessibilityLabel` when a chip's word is unclear on its own, such as "Large" in two rows of sizes: `<Chip label="Large" accessibilityLabel="Pot, large" … />`. Without it, a screen reader reads the chip's word.
 

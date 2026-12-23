@@ -88,6 +88,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `TextField multiline` on iPhone: its placeholder shows when the last such field had none. iPhone uses a closed box again, and the words had no height.
 - `Header`: a title of one word shrinks to stay whole in larger text, where it broke in the middle beside its buttons. At 1.6 times the text size the buttons go under the title.
 - `Segmented`: a label shrinks to stay on one line inside its segment, clear of the ends. In larger text a two-word label wrapped and ran over the edge.
+- `ChipGroup scroll`: the row brings the chosen chip into sight, with some of the next one. With many chips the chosen one could be off the edge.
 
 ## [0.4.0] - 2026-12-22
 

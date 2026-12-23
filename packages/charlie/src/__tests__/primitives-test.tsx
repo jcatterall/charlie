@@ -156,6 +156,23 @@ describe('Chip and ChipGroup', () => {
     await render(<ChipGroup><Chip label="All" onPress={() => {}} /></ChipGroup>);
     expect(screen.queryByTestId('chip-scroll')).toBeNull();
   });
+  it('brings the chosen chip into sight in a sideways row, with some of the next, and leaves one already in sight alone', async () => {
+    const scrollTo = jest.spyOn(ReactNative.ScrollView.prototype as unknown as { scrollTo: (to: object) => void }, 'scrollTo').mockImplementation(() => {});
+    const names = ['Fern', 'Ivy', 'Moss', 'Reed', 'Sage'];
+    const row = (chosen: string) => <ChipGroup scroll>{names.map((n) => <Chip key={n} label={n} selected={n === chosen} onPress={() => {}} />)}</ChipGroup>;
+    await render(row('Sage'));
+    const lay = (el: ReturnType<typeof screen.getByTestId>, layout: object) => fireEvent(el, 'layout', { nativeEvent: { layout } });
+    await lay(screen.getByTestId('chip-scroll'), { x: 0, width: 300 });
+    for (const [i, n] of names.entries()) await lay(screen.getByRole('button', { name: n }).parent!, { x: 16 + i * 100, width: 90 });
+    // Sage ends at 506, and 48 more is kept beside it.
+    expect(scrollTo.mock.calls).toEqual([[{ x: 254, animated: false }]]);
+    await fireEvent.scroll(screen.getByTestId('chip-scroll'), { nativeEvent: { contentOffset: { x: 222 } } });
+    await screen.rerender(row('Reed'));
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    await screen.rerender(row('Fern'));
+    expect(scrollTo).toHaveBeenLastCalledWith({ x: 0, animated: true });
+    scrollTo.mockRestore();
+  });
   it('outlines a chip that is not chosen in the outline colour, and takes a spoken name where its word is ambiguous', async () => {
     await render(<><Chip label="Large" accessibilityLabel="Dirty, large" onPress={() => {}} /><Chip label="Small" onPress={() => {}} /></>);
     expect(screen.getByRole('button', { name: 'Dirty, large' })).toBeTruthy();
