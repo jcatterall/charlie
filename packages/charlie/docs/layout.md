@@ -65,7 +65,7 @@ Text never ends in an ellipsis. Running text wraps, and its container grows.
 
 - **Never fix a height around text.** Use `minHeight`, so a row grows at larger text sizes.
 - **A short line on a card shrinks to fit**, with `useOneLine()`. Write it short enough to fit at full size on most phones. At the largest text sizes it wraps and the card grows instead, because shrunk to 0.7 of its size it would still be cut off.
-- **At 1.6 times the usual text size, things side by side stack.** `useStacked()` tells you when. `Segmented`, `ListRow`, `Fact inline`, `TimelineItem`, `FigureCard` and the other side-by-side components already do this.
+- **At 1.6 times the usual text size, things side by side stack.** `useStacked()` tells you when. `Header`, `Segmented`, `ListRow`, `Fact inline`, `TimelineItem`, `FigureCard` and the other side-by-side components already do this.
 - **Only the largest text stops growing**: the `timer` and `display` figures, and a page `Header`'s title, which grows to twice its size at most.
 
 ```tsx

@@ -86,6 +86,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - On the web, a toast no longer blanks the whole page, and `SheetHeader` no longer logs an error as it opens. react-native-web lacks three of the accessibility functions they called.
 - `Button`, and the return key of `TextField` and `SearchField`, wait for the last letters typed. On a busy phone the letters and a tap on Save arrive together, and the save used the words from before them: "6.25" was saved as 6.
 - `TextField multiline` on iPhone: its placeholder shows when the last such field had none. iPhone uses a closed box again, and the words had no height.
+- `Header`: a title of one word shrinks to stay whole in larger text, where it broke in the middle beside its buttons. At 1.6 times the text size the buttons go under the title.
 
 ## [0.4.0] - 2026-12-22
 

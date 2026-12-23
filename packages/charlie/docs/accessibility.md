@@ -21,7 +21,7 @@ Use this page to see what charlie's components already do for accessibility, and
 | Motion can be turned off | Every animation has a complete still version (see [Motion](motion.md)) |
 | Decorative pictures are hidden | `Mark`, `Icon` and `EmptyState`'s drawing are hidden from screen readers |
 | Charts can be read without seeing them | Each `BarChart` bar is a button with its own sentence. `RangeBar` is one picture with one sentence. `SplitBar` reads out its rows. `FigureCard` is read as one sentence |
-| Large text stacks rather than squeezes | At 1.6 times the usual size, `Segmented`, `ListRow`, `Fact inline`, `TimelineItem`, `FigureCard` and other side-by-side layouts stack or wrap (`useStacked`, `useOneLine`) |
+| Large text stacks rather than squeezes | At 1.6 times the usual size, `Header`, `Segmented`, `ListRow`, `Fact inline`, `TimelineItem`, `FigureCard` and other side-by-side layouts stack or wrap (`useStacked`, `useOneLine`) |
 | Open and closed are announced | `Disclosure` says "expanded" or "collapsed" |
 
 ## What a screen must do

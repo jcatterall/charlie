@@ -136,7 +136,7 @@ While a page's data is still being read, pass `loading` rather than drawing a gu
 
 ## Header and SheetHeader
 
-`Header` is a page's title, with a line under it and room on the right for buttons. `SheetHeader` is the title of every sheet and form, always with the same round close button.
+`Header` is a page's title, with a line under it and room on the right for buttons. `SheetHeader` is the title of every sheet and form, always with the same round close button. A page title of one word shrinks a little to stay whole beside the buttons, and at the largest text sizes the buttons go under it.
 
 <!-- example: sheet-header -->
 

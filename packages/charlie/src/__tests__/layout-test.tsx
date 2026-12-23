@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { AccessibilityInfo, Keyboard, Platform, View } from 'react-native';
+import { AccessibilityInfo, Dimensions, Keyboard, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { aboveTabBar, BackButton, BottomOverlay, ClearOfToast, DockSpace, Header, Notice, Pager, PageTop, Screen, ScrollRefContext, Section, SheetHeader, UnderSheet, UnderSheetHidden, WarningBanner } from '../components/layout';
@@ -417,6 +417,22 @@ describe('ChoiceSheet for a screen reader and the keyboard', () => {
 });
 
 describe('Header, Section and WarningBanner', () => {
+  const before = Dimensions.get('window');
+  const textScale = (fontScale: number) => Dimensions.set({ window: { ...before, fontScale }, screen: { ...before, fontScale } });
+  afterEach(() => { Dimensions.set({ window: before, screen: before }); });
+
+  it('a page title of one word stays whole beside its buttons, and a longer one wraps', async () => {
+    textScale(1.35);
+    await render(<><Header title="Seedlings" right={<Text>Add</Text>} /><Header title="Garden and greenhouse" /></>);
+    expect(screen.getByText('Seedlings').props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true });
+    expect(screen.getByText('Garden and greenhouse').props.numberOfLines).toBeUndefined();
+    expect(screen.queryByTestId('header-stacked')).toBeNull();
+  });
+  it('a page\'s buttons go under its title at the largest text sizes', async () => {
+    textScale(1.65);
+    await render(<Header title="Seedlings" right={<Text>Add</Text>} />);
+    expect(within(screen.getByTestId('header-stacked')).getByText('Add')).toBeTruthy();
+  });
   it('a page title grows to twice its size at most, and a section heading is ink, a step stronger than a field label', async () => {
     await render(<><Header title="Today" /><Section title="Recent"><Text>row</Text></Section></>);
     expect(screen.getByRole('header', { name: 'Today' }).props.maxFontSizeMultiplier).toBe(2);

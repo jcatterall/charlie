@@ -6,7 +6,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { controlSize, OnBlock, pressFade, SheetArea, space, useColors, useStill, type Area, type Shape, useTheme } from '../theme';
 import { Block } from './Block';
 import { ArrowAtEdge } from './edge';
-import { Button, Chevron, Icon, IconButton, Row, Text, type IconName, type RichText } from './primitives';
+import { Button, Chevron, Icon, IconButton, oneLine, Row, Text, useStacked, type IconName, type RichText } from './primitives';
 import { SheetFoot, SheetRoom } from './sheetRoom';
 import { useOneTap } from './taps';
 
@@ -365,18 +365,25 @@ export function Notice({ title, message, tone = 'info', action, onDismiss, dismi
   );
 }
 
-/** A page's title, an optional line under it (a string, or `RichText` runs with italic), and room on the right for one or two buttons. */
+/** One word short enough to fit when shrunk; a longer one breaks rather than being cut off. */
+const ONE_WORD = /^\S{1,14}$/;
+
+/**
+ * A page's title, an optional line under it (a string, or `RichText` runs with italic), and room on the right for one or two
+ * buttons. A title of one word shrinks to stay whole beside them. At the largest text sizes the buttons go under the title.
+ */
 export function Header({ title, subtitle, right }: { title: string; subtitle?: RichText; right?: ReactNode }) {
-  return (
-    <Row style={{ marginTop: space.sm }}>
-      <View style={{ flex: 1 }}>
-        {/* Already the largest text on the page, so it grows to twice its size at most; at 3x a one-word title breaks mid-word. */}
-        <Text variant="title" accessibilityRole="header" maxFontSizeMultiplier={2}>{title}</Text>
-        {subtitle ? <Text variant="secondary" tone="muted">{subtitle}</Text> : null}
-      </View>
-      {right}
-    </Row>
+  const stacked = useStacked();
+  const words = (
+    <View style={stacked ? undefined : { flex: 1 }}>
+      {/* Already the largest text on the page, so it grows to twice its size at most; at 3x a one-word title breaks mid-word. */}
+      <Text variant="title" accessibilityRole="header" maxFontSizeMultiplier={2} {...(ONE_WORD.test(title) ? oneLine : null)}>{title}</Text>
+      {subtitle ? <Text variant="secondary" tone="muted">{subtitle}</Text> : null}
+    </View>
   );
+  return stacked
+    ? <View testID="header-stacked" style={{ marginTop: space.sm, gap: space.sm }}>{words}{right ? <Row>{right}</Row> : null}</View>
+    : <Row style={{ marginTop: space.sm }}>{words}{right}</Row>;
 }
 
 /**
