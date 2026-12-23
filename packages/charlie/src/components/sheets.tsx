@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Keyboard, Modal, Platform, Pressable, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { Easing, runOnJS, SlideInDown, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { duration, rowHeight, space, spring, useColors, useStill, type Area, useTheme } from '../theme';
 import { Block } from './Block';
@@ -70,7 +70,6 @@ const FLICK = 800;
 function SheetModal({ visible, onCancel, cancelLabel, children }: { visible: boolean; onCancel: () => void; cancelLabel: string; children: ReactNode }) {
   const { radius } = useTheme();
   const color = useColors();
-  const insets = useSafeAreaInsets();
   const still = useStill();
   // Set once it is left without a choice, and `gone` once it has also slid away. A finger that threw it has already sent it on its way, in `ms`.
   const [exit, setExit] = useState<{ gone?: boolean; ms?: number } | null>(null);
@@ -127,22 +126,31 @@ function SheetModal({ visible, onCancel, cancelLabel, children }: { visible: boo
   return (
     // Once the panel has slid away, a fade of the window's own would only hold the page's taps up. Android draws a new window when this changes, so there it stays.
     <Modal visible={(visible || going) && !away} transparent animationType={still || ((exit || away) && Platform.OS !== 'android') ? 'none' : 'fade'} statusBarTranslucent navigationBarTranslucent onRequestClose={cancel}>
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <Animated.View testID="choice-scrim" pointerEvents="none" style={[{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: color.scrim }, dim]} />
-        <Pressable testID="choice-backdrop" accessible={false} importantForAccessibility="no" accessibilityElementsHidden onPress={cancel} style={{ flex: 1 }} />
-        <Animated.View entering={still ? undefined : SlideInDown.duration(duration.sheet).easing(Easing.out(Easing.cubic))}>
-          <GestureDetector gesture={drag}>
-            <Animated.View testID="choice-panel" accessibilityViewIsModal={!going} onAccessibilityEscape={cancel} onLayout={(e) => height.set(e.nativeEvent.layout.height)}
-              pointerEvents={visible ? 'auto' : 'none'} accessibilityElementsHidden={going} importantForAccessibility={going ? 'no-hide-descendants' : 'auto'}
-              style={[{ backgroundColor: color.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.lg, gap: space.sm, paddingBottom: insets.bottom + space.lg }, moved]}>
-              {children}
-              <Button label={cancelLabel} kind="quiet" onPress={cancel} />
-            </Animated.View>
-          </GestureDetector>
-        </Animated.View>
-      </GestureHandlerRootView>
+      {/* The page's own insets count its tab bar, which this covers. */}
+      <SafeAreaProvider testID="choice-room" initialMetrics={initialWindowMetrics}>
+        <GestureHandlerRootView style={{ flex: 1 }}>
+          <Animated.View testID="choice-scrim" pointerEvents="none" style={[{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: color.scrim }, dim]} />
+          <Pressable testID="choice-backdrop" accessible={false} importantForAccessibility="no" accessibilityElementsHidden onPress={cancel} style={{ flex: 1 }} />
+          <Animated.View entering={still ? undefined : SlideInDown.duration(duration.sheet).easing(Easing.out(Easing.cubic))}>
+            <GestureDetector gesture={drag}>
+              <Animated.View testID="choice-panel" accessibilityViewIsModal={!going} onAccessibilityEscape={cancel} onLayout={(e) => height.set(e.nativeEvent.layout.height)}
+                pointerEvents={visible ? 'auto' : 'none'} accessibilityElementsHidden={going} importantForAccessibility={going ? 'no-hide-descendants' : 'auto'}
+                style={[{ backgroundColor: color.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.lg, gap: space.sm }, moved]}>
+                {children}
+                <Foot><Button label={cancelLabel} kind="quiet" onPress={cancel} /></Foot>
+              </Animated.View>
+            </GestureDetector>
+          </Animated.View>
+        </GestureHandlerRootView>
+      </SafeAreaProvider>
     </Modal>
   );
+}
+
+/** Keeps the last button clear of the home bar, or Android's navigation buttons. */
+function Foot({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  return <View testID="choice-foot" style={{ paddingBottom: insets.bottom }}>{children}</View>;
 }
 
 export type SheetAction = {

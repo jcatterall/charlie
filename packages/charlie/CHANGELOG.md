@@ -37,6 +37,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 ### Fixed
 
 - `ChoiceSheet`, `ActionSheet` and `useConfirm`: one left open while the app goes away, or while another page opens over its own (with `PageInFront`), closes unanswered. On iPhone, a link opened then could leave the page beneath taking no taps.
+- `ChoiceSheet` and `ActionSheet`: the space under Cancel is the phone's own. Over a page with a tab bar on iPhone, it left an empty band as tall as the bar.
 - `useConfirm`: a question whose page is removed, or that another replaces, answers `false`. It never answered.
 - Switching Reduce Motion on or off now takes effect at once. It was read only when the app started, so a phone that was asked to stop moving things carried on until the app was closed.
 - `Segmented` and `WeekStrip`: a segment or day fades while it is pressed. It showed nothing until the finger lifted.

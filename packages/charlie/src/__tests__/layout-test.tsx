@@ -195,6 +195,17 @@ describe('ChoiceSheet and useConfirm', () => {
   });
 });
 
+describe('the room under a panel', () => {
+  const foot = () => styleOf(screen.getByTestId('choice-foot')).paddingBottom;
+  const phone = (bottom: number) => fireEvent(screen.getByTestId('choice-room'), 'insetsChange', { nativeEvent: { frame: METRICS.frame, insets: { top: 0, left: 0, right: 0, bottom } } });
+  it.each([['a home bar', 34], ['no home bar', 0], ['Android buttons', 48]])('is the phone\'s own with %s, not the page\'s with its tab bar', async (_name, bottom) => {
+    const page = { ...METRICS, insets: { ...METRICS.insets, bottom: 98 } };
+    await render(<SafeAreaProvider initialMetrics={page}><ActionSheet visible title="Basil" actions={[]} onClose={() => {}} /></SafeAreaProvider>);
+    await phone(bottom);
+    expect(foot()).toBe(bottom);
+  });
+});
+
 describe('Chip', () => {
   afterEach(() => jest.restoreAllMocks());
   it('says whether it is chosen on a phone', async () => {
