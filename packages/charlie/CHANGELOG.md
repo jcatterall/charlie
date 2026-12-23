@@ -8,7 +8,9 @@ All notable changes to `@jcatterall/charlie` are listed here. The format follows
 
 While the version is 0.x, a minor release may break things; each break is listed under **Changed** with what to do.
 
-## [Unreleased]
+## [0.5.0] - 2026-12-23
+
+Movement that answers the finger, panels that never cover the wrong page, taps, swipes and sheets that did the wrong thing, and small pieces an app had to write for itself.
 
 ### Added
 
@@ -22,6 +24,16 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `useStillRows(sorted)`: keeps the rows of a list that a tap sorts again where they are until the tapping stops.
 - `PageInFront value`: tells the panels on a page whether it is the page in front. Put it round every page.
 - `useGivesWay(open, close)`: for a `Modal` of your own, whether it must come down because its page is covered or an iPhone app has left the screen.
+- `useKeyboardHeight()`: how much of the foot of the screen the open keyboard covers, for a bar of your own that floats there.
+- `useOneTap(onPress)`: for a button of your own that leaves its page, so a double tap leaves once.
+- `useSwapGuard(shown)`: for a button whose place is taken by another once tapped, such as Start by Pause, so a double tap does not undo itself.
+- `AutoSaveField required`: an emptied box goes back to the words last saved.
+- `EditBar onReset` and `resetLabel`: a quiet "Reset cards" in the bar, on a row with Done, where the bar can never cover it.
+- `BlockGrid`: `removable: false` on an item that is always there, and `cardHeight` for a grid of your own cards.
+- `BlockCard longPressLabel`, which offers its long press to a screen reader.
+- `ClearOfToast`: wraps the buttons in a page's pinned `footer`, so the app can rest a toast above them, as `DockSpace` allows for a `dock`.
+- `PageTop opened`: takes its page to the top each time `opened` changes, for a page whose content is swapped part way down.
+- `EmptyState picture`: a drawing of your own, such as an illustration or a mascot, on the same coloured panel in place of `art`.
 
 ### Changed
 
@@ -46,26 +58,6 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `BlockGrid`: a drag that ends where it began, with other cards moved on the way, is saved as the cards are drawn. The page and the saved order used to differ until the next drag.
 - `EditBar`: the cards to add stop at three and a half rows and scroll. With many, the bar covered the page. Where they scroll, a short hold lifts a pill.
 - `EditBar`: a card being carried goes back in the bar when the phone takes the touch away, such as for a call. It was dropped on the page.
-
-## [0.5.0] - 2026-12-22
-
-Taps, swipes and sheets that did the wrong thing, mostly on Android, and small pieces an app had to write for itself.
-
-### Added
-
-- `useKeyboardHeight()`: how much of the foot of the screen the open keyboard covers, for a bar of your own that floats there.
-- `useOneTap(onPress)`: for a button of your own that leaves its page, so a double tap leaves once.
-- `useSwapGuard(shown)`: for a button whose place is taken by another once tapped, such as Start by Pause, so a double tap does not undo itself.
-- `AutoSaveField required`: an emptied box goes back to the words last saved.
-- `EditBar onReset` and `resetLabel`: a quiet "Reset cards" in the bar, on a row with Done, where the bar can never cover it.
-- `BlockGrid`: `removable: false` on an item that is always there, and `cardHeight` for a grid of your own cards.
-- `BlockCard longPressLabel`, which offers its long press to a screen reader.
-- `ClearOfToast`: wraps the buttons in a page's pinned `footer`, so the app can rest a toast above them, as `DockSpace` allows for a `dock`.
-- `PageTop opened`: takes its page to the top each time `opened` changes, for a page whose content is swapped part way down.
-- `EmptyState picture`: a drawing of your own, such as an illustration or a mascot, on the same coloured panel in place of `art`.
-
-### Fixed
-
 - `ToastBar` and `ToastProvider` on Android: a swipe down now takes the toast away. The first update of a swipe there has not moved yet, and it was read as sideways.
 - `ToastProvider`: a toast now rests just above an open keyboard. It was drawn behind it, so its Undo could not be reached.
 - `SheetHeader` and `BackButton`: a double tap closes one page. The second tap used to close the page beneath as well.
