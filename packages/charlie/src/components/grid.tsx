@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentRef, type ReactNode, type Ref, type RefObject } from 'react';
+import { Children, createContext, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentRef, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react';
 import { Pressable, StyleSheet, View, type DimensionValue } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
@@ -268,6 +268,9 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
     ));
   }
 
+  // The drag layout names a card by the key React gives it in a list, such as ".$rain".
+  const ownKey = new Map(Children.toArray(cards).map((c, i) => [(c as ReactElement).key, String(cards[i]!.key)]));
+
   return (
     <StartEditing.Provider value={editing ? undefined : () => { onLift?.(); onEdit(); }}>
     <View ref={grid} onLayout={(e) => { lastGridWidth = e.nativeEvent.layout.width; setGridWidth(lastGridWidth); }}>
@@ -278,8 +281,10 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
         showDropIndicator dropIndicatorStyle={{ borderRadius: radius.lg, borderWidth: 2, borderStyle: 'dashed', borderColor: color.accent, backgroundColor: color.press }}
         onDragStart={() => { onLift?.(); if (!editing) onEdit(); }}
         onOrderChange={() => onLift?.()}
-        onDragEnd={({ order }) => {
-          const next = order(drawn);
+        // `indexToKey` is the order on screen. The library's own `order` says nothing moved whenever the dragged card ends at the place it
+        // was lifted from, though others may have, and the page and the saved order would then differ until the next drag.
+        onDragEnd={({ indexToKey }) => {
+          const next = indexToKey.map((k) => ownKey.get(k) ?? GHOST).filter((k) => k !== GHOST);
           if (next.join() === drawn.join()) return;
           setDropped({ from: saved, order: next });
           onOrder(next);

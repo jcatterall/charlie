@@ -8,19 +8,20 @@ import { packCards, type CardSize } from '../grid';
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
 
 // No finger can drag under jest. This stand-in keeps the dropped order itself and takes a new one only when the keys of its children
-// change, as `createItemsStore` in react-native-sortables does. `mockDrop` drops the cards in an order.
-let mockDrop: (keys: string[]) => void = () => {};
+// change, as `createItemsStore` in react-native-sortables does. `mockDrop` drops the cards in an order. Its `order` is
+// the library's own, which gives back what it was given when the dragged card ends at the place it was lifted from.
+let mockDrop: (keys: string[], backInPlace?: boolean) => void = () => {};
 const mockDrawn: string[] = [];
 jest.mock('react-native-sortables', () => {
   const React = require('react');
   const { View } = require('react-native');
-  function Flex({ children, onDragEnd }: { children: ReactElement[]; onDragEnd: (e: { order: (data: string[]) => string[] }) => void }) {
+  function Flex({ children, onDragEnd }: { children: ReactElement[]; onDragEnd: (e: { order: (data: string[]) => string[]; indexToKey: string[] }) => void }) {
     const given = children.map((c) => String(c.key));
     const [order, setOrder] = React.useState(given);
     React.useEffect(() => setOrder(given), [given.join()]); // eslint-disable-line react-hooks/exhaustive-deps
-    mockDrop = (keys) => {
+    mockDrop = (keys, backInPlace) => {
       setOrder(keys);
-      onDragEnd({ order: (data) => keys.map((k) => data[given.indexOf(k)]!) });
+      onDragEnd({ indexToKey: keys.map((k) => React.Children.toArray(children)[given.indexOf(k)].key), order: (data) => (backInPlace ? data : keys.map((k) => data[given.indexOf(k)]!)) });
     };
     if (mockDrawn.at(-1) !== order.join()) mockDrawn.push(order.join());
     return React.createElement(View, null, order.map((k: string) => children.find((c) => c.key === k)));
@@ -77,6 +78,15 @@ describe('the cards after a drop', () => {
     await wait(5000);
     expect(mockDrawn).toEqual(['tasks,rain,frost,sown']);
     expect(shown()).toEqual(['tasks', 'rain', 'frost', 'sown']);
+  });
+
+  it('a card that ends where it was lifted from, with others moved on the way, is saved as the cards are drawn', async () => {
+    const save = jest.fn(later);
+    await open(save);
+    await act(async () => mockDrop(['frost', 'rain', 'tasks', 'sown'], true));
+    await wait(5000);
+    expect(save.mock.calls.map(([next]) => next.map((c) => c.id))).toEqual([['frost', 'rain', 'tasks', 'sown']]);
+    expect(shown()).toEqual(['frost', 'rain', 'tasks', 'sown']);
   });
 
   it('a drop that could not be saved goes back to the saved order', async () => {
