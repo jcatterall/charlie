@@ -108,6 +108,7 @@ Some charlie components pass information down through React context. An old comp
 | `ScrollRefContext` | `Screen` | A card dragged near the edge no longer scrolls the page. |
 | `DockSpace` | The app, around its pages | A toast no longer moves above a page's docked bar, and covers its Done button. |
 | `UnderSheet` | The app, while a sheet is open | Pages under the sheet stay reachable by a screen reader. |
+| `PageInFront` | The app, round each page | A question stays up when another page opens over its own, and on iPhone the page beneath can then take no taps. |
 
 ```ts
 // The app's old tokens file

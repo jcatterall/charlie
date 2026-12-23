@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Keyboard, Modal, Platform, Pressable, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { Easing, runOnJS, SlideInDown, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { duration, rowHeight, space, spring, useColors, useStill, type Area, useTheme } from '../theme';
 import { Block } from './Block';
+import { useGivesWay } from './givesWay';
 import { useSpokenTitle } from './layout';
 import { ListGroup } from './lists';
 import { Button, Icon, Text, type IconName } from './primitives';
@@ -63,6 +64,8 @@ const FLICK = 800;
  *
  * A choice closes it as the phone does, at once. A choice often opens another sheet, and an iPhone shows no second one while the
  * first is still up, so nothing here may hold on to the screen. A panel on its way out takes no taps.
+ *
+ * It is left without a choice, and at once, when its page is no longer in front or the app goes away (`useGivesWay`).
  */
 function SheetModal({ visible, onCancel, cancelLabel, children }: { visible: boolean; onCancel: () => void; cancelLabel: string; children: ReactNode }) {
   const { radius } = useTheme();
@@ -77,6 +80,7 @@ function SheetModal({ visible, onCancel, cancelLabel, children }: { visible: boo
     if (visible) setExit(null);
   }
   const going = !visible && !!exit && !exit.gone;
+  const away = useGivesWay(visible || going, () => { if (visible) onCancel(); });
   const drop = useSharedValue(0);
   const height = useSharedValue(0);
   const from = useSharedValue(0);
@@ -122,7 +126,7 @@ function SheetModal({ visible, onCancel, cancelLabel, children }: { visible: boo
   const dim = useAnimatedStyle(() => ({ opacity: height.get() ? Math.max(0, 1 - drop.get() / height.get()) : 1 }));
   return (
     // Once the panel has slid away, a fade of the window's own would only hold the page's taps up. Android draws a new window when this changes, so there it stays.
-    <Modal visible={visible || going} transparent animationType={still || (exit && Platform.OS !== 'android') ? 'none' : 'fade'} statusBarTranslucent navigationBarTranslucent onRequestClose={cancel}>
+    <Modal visible={(visible || going) && !away} transparent animationType={still || ((exit || away) && Platform.OS !== 'android') ? 'none' : 'fade'} statusBarTranslucent navigationBarTranslucent onRequestClose={cancel}>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <Animated.View testID="choice-scrim" pointerEvents="none" style={[{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: color.scrim }, dim]} />
         <Pressable testID="choice-backdrop" accessible={false} importantForAccessibility="no" accessibilityElementsHidden onPress={cancel} style={{ flex: 1 }} />
@@ -181,18 +185,28 @@ export type Question = { title: string; message?: string; area?: Area; confirm: 
 
 /**
  * Asks before something is deleted for good. `ask` opens a `ChoiceSheet` with one red answer and resolves true for it, false
- * for Cancel. Render `sheet` once anywhere in the screen. The sheet keeps its words while it goes.
+ * for Cancel, and when it is taken away unanswered: its page is covered or removed, the app goes away, or another is asked.
+ * Render `sheet` once anywhere in the screen. The sheet keeps its words while it goes.
  *
  *   const [ask, sheet] = useConfirm();
  *   if (!(await ask({ title: 'Delete this entry?', message: 'It cannot be undone.', confirm: 'Delete entry' }))) return;
  */
 export function useConfirm(): [(question: Question) => Promise<boolean>, ReactNode] {
   const [shown, setShown] = useState<Question & { visible: boolean; answer: (yes: boolean) => void } | null>(null);
-  const ask = useMemo(() => (question: Question) => new Promise<boolean>((answer) => setShown({ ...question, visible: true, answer })), []);
+  const waiting = useRef<((yes: boolean) => void) | null>(null);
+  const ask = useCallback((question: Question) => new Promise<boolean>((answer) => {
+    waiting.current?.(false);
+    waiting.current = answer;
+    setShown({ ...question, visible: true, answer });
+  }), []);
+  useEffect(() => () => {
+    waiting.current?.(false);
+    setShown((s) => s && { ...s, visible: false });
+  }, []);
   const sheet = shown ? (
     <ChoiceSheet visible={shown.visible} title={shown.title} message={shown.message} area={shown.area} cancelLabel={shown.cancelLabel}
       choices={[{ label: shown.confirm, danger: true, onPress: () => shown.answer(true) }]}
-      onClose={() => setShown({ ...shown, visible: false })} onCancel={() => shown.answer(false)} />
+      onClose={() => setShown((s) => (s?.answer === shown.answer ? { ...s, visible: false } : s))} onCancel={() => shown.answer(false)} />
   ) : null;
   return [ask, sheet];
 }

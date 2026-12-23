@@ -44,7 +44,7 @@ A modal's safe area always includes the top edge. Without it, a modal opened fir
 
 ### What floats over the page
 
-Set these three contexts once, around all pages, in the app's root layout.
+Set these three contexts once, around all pages, in the app's root layout. `PageInFront`, below, goes round each page.
 
 | Context | Value | What `Screen` does with it |
 |---|---|---|
@@ -62,7 +62,27 @@ Set these three contexts once, around all pages, in the app's root layout.
 </BottomOverlay.Provider>
 ```
 
-Four helpers go with these:
+### Which page is in front
+
+Put `PageInFront` round every page, with the router's own answer. A `ChoiceSheet`, `ActionSheet` or `useConfirm` question then goes, unanswered, as soon as another page opens over its own, such as from a notification. Without it, on iPhone, the page beneath can be left taking no taps. One inside another counts as in front only while both are, so give it to a tab bar's pages as well as the stack's.
+
+```tsx
+const inFront = ({ children }) => <PageInFront value={useIsFocused()}>{children}</PageInFront>;
+
+<Stack screenLayout={inFront} />
+```
+
+For a `Modal` of the app's own, `useGivesWay(open, close)` gives the same answer. It is `true` once the window must come down, and it calls `close`.
+
+```tsx
+const away = useGivesWay(open, close);
+
+<Modal visible={open && !away} onRequestClose={close}>
+```
+
+### Helpers
+
+Four helpers go with the contexts:
 
 - **`aboveTabBar(bottomInset)`** returns how far above the bottom of an iPhone screen a docked bar sits, so it rests just above the floating tab bar. Inside a tab, the bottom inset already reaches the tab bar. If the inset is only the home indicator's (40 points or less), the tab bar's 64 points are added. `Screen` uses it for `dock`. On Android the tab bar is not drawn over the page, so a dock there sits at the bottom.
 - **`ScrollRefContext`** holds the page's scroll view, for a child that needs to scroll it, such as a card dragged near the edge. It is `null` outside a scrolling `Screen`, and on a `sheet`.
@@ -213,6 +233,7 @@ A `ChoiceSheet` asks a short question from the bottom of the screen. It has a fu
 - **Answers**: each is a `secondary` button on the quiet fill, or a filled red button with `danger`.
 - **On opening**, it closes any open keyboard and moves a screen reader to its question. VoiceOver stays inside the panel.
 - **To leave without answering**, tap the dimmed page above it or drag the panel down. It slides back down the way it came. The dimmed page is not a stop for a screen reader; Cancel, VoiceOver's two-finger scrub and Android's back do the same job.
+- **When the app goes away**, or another page opens over its own (see [Which page is in front](#which-page-is-in-front)), it goes at once, as if left without an answer. It has to be opened again.
 - **With Reduce Motion on**, it appears without sliding or fading.
 
 `useConfirm` covers the most common case: a question with one red answer.
@@ -247,7 +268,7 @@ Use `useConfirm` before a permanent delete. Use `ChoiceSheet` when there are two
 
 **useConfirm**
 
-The hook takes nothing and returns `[ask, sheet]`. Render `sheet` once anywhere in the screen. `ask` takes one `Question` object with the fields below. It resolves `true` for the red answer, and `false` for Cancel, a tap above the sheet, a drag down or Android's back. The sheet keeps its words while it goes.
+The hook takes nothing and returns `[ask, sheet]`. Render `sheet` once anywhere in the screen. `ask` takes one `Question` object with the fields below. It resolves `true` for the red answer, and `false` for Cancel, a tap above the sheet, a drag down or Android's back. It also resolves `false` when the question is taken away unanswered: the app goes away, its page is covered or removed, or another question is asked. The sheet keeps its words while it goes.
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
@@ -276,7 +297,7 @@ const [more, setMore] = useState(false);
 ]} />
 ```
 
-It uses the same panel as `ChoiceSheet`. So it also closes the keyboard as it opens and moves a screen reader to its `title`. It closes on a tap above it, a drag down, Cancel, VoiceOver's two-finger scrub or Android's back. A `danger` action's symbol and words are in the danger colour.
+It uses the same panel as `ChoiceSheet`. So it also closes the keyboard as it opens and moves a screen reader to its `title`. It closes on a tap above it, a drag down, Cancel, VoiceOver's two-finger scrub or Android's back, and when the app goes away or another page opens over its own. A `danger` action's symbol and words are in the danger colour.
 
 ### Props
 

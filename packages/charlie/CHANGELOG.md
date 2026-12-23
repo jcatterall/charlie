@@ -20,6 +20,8 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `Breathing on`: a picture that swells a little and falls back while something is being timed.
 - `Highlight on`: scrolls the page to a thing just added and outlines it for two seconds.
 - `useStillRows(sorted)`: keeps the rows of a list that a tap sorts again where they are until the tapping stops.
+- `PageInFront value`: tells the panels on a page whether it is the page in front. Put it round every page.
+- `useGivesWay(open, close)`: for a `Modal` of your own, whether it must come down because its page is covered or the app has gone away.
 
 ### Changed
 
@@ -34,6 +36,8 @@ While the version is 0.x, a minor release may break things; each break is listed
 
 ### Fixed
 
+- `ChoiceSheet`, `ActionSheet` and `useConfirm`: one left open while the app goes away, or while another page opens over its own (with `PageInFront`), closes unanswered. On iPhone, a link opened then could leave the page beneath taking no taps.
+- `useConfirm`: a question whose page is removed, or that another replaces, answers `false`. It never answered.
 - Switching Reduce Motion on or off now takes effect at once. It was read only when the app started, so a phone that was asked to stop moving things carried on until the app was closed.
 - `Segmented` and `WeekStrip`: a segment or day fades while it is pressed. It showed nothing until the finger lifted.
 - `ListGroup`: an open `Disclosure`, or a row half swiped, stays with its own row when one above it is removed. It used to pass to the next row.

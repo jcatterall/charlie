@@ -11,6 +11,7 @@ export * from './components/lists';
 export * from './components/stillRows';
 export * from './components/Block';
 export * from './components/layout';
+export * from './components/givesWay';
 export * from './components/sheets';
 export * from './components/patterns';
 export * from './components/EmptyState';
