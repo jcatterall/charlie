@@ -33,7 +33,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `DoubleTapShield page guarded`: put it round the app, and the second tap of a double tap that opens or closes a sheet, a form or a question does nothing. It used to press what was under it. `useHoldAround(open)` and `useHoldTouches()` do the same for a panel of your own.
 - `useSwapGuard(shown)`: for a button whose place is taken by another once tapped, such as Start by Pause, so a double tap does not undo itself. `useSwapGuard(shown, DOUBLE_TAP_MS)` waits 0.6 seconds, for a choice that makes its sheet taller.
 - `afterListening(ms, done)`: a timer that a busy phone does not run down, for a guard of your own. `useSwapGuard` and `useStillRows` count with it, so a tap handed over late never lands on the wrong button or row.
-- `useAfterTyping`, `useTyping` and `touchLanded`: what `Button`, `TextField` and `DoubleTapShield` use so a save has the last letters and the last choice, for controls of your own.
+- `useAfterTyping(onPress)`: what `Button` and `TextField` use so a save has the last letters and the last choice, for a button of your own.
 - `AutoSaveField required`: an emptied box goes back to the words last saved.
 - `EditBar onReset` and `resetLabel`: a quiet "Reset cards" in the bar, on a row with Done, where the bar can never cover it.
 - `BlockGrid`: `removable: false` on an item that is always there, and `cardHeight` for a grid of your own cards.
@@ -98,7 +98,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `BlockCard`: its pill is offered as a screen-reader action on the card, since VoiceOver cannot reach a button inside a button. A double tap on the pill no longer presses the one that takes its place, such as Stop after Start.
 - `BlockGrid`: holding a `BlockCard` with a still finger starts editing. It opened the card.
 - On the web, a toast no longer blanks the whole page, and `SheetHeader` no longer logs an error as it opens. react-native-web lacks three of the accessibility functions they called.
-- `Button`, and the return key of `TextField` and `SearchField`, wait for the last letters typed. On a busy phone the letters and a tap on Save arrive together, and the save used the words from before them: "6.25" was saved as 6. Inside a `DoubleTapShield` a `Button` also waits for a choice tapped just before it.
+- `Button`, and the return key of `TextField` and `SearchField`, wait for the page to be drawn with the last letters typed and the last choice tapped. On a busy phone they arrive together with a tap on Save, and the save used what was there before them: "6.25" was saved as 6. A test has to wait for the press (`await fireEvent.press(...)`) before it looks at what the press did.
 - `TextField multiline` on iPhone: its placeholder shows when the last such field had none. iPhone uses a closed box again, and the words had no height.
 - `Header`: a title of one word shrinks to stay whole in larger text, where it broke in the middle beside its buttons. At 1.6 times the text size the buttons go under the title.
 - `Segmented`: a label shrinks to stay on one line inside its segment, clear of the ends. In larger text a two-word label wrapped and ran over the edge.
@@ -106,6 +106,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `ToastBar`: its buttons go under its words when there is no room beside them, in larger text. The words were squeezed to a letter a line.
 - `BlockGrid`: two half cards always share a row. On some Android phones, rounding to whole pixels left them a hair too wide, and each took a row.
 - `ChipGroup scroll`: the row brings the chosen chip into sight, with some of the next one. With many chips the chosen one could be off the edge.
+- `ChipGroup scroll`: a chip takes the first tap while the keyboard is open. That tap only closed the keyboard.
 - `ListRow`: a label of two lines leaves a quarter of the row for its value. It took the whole row, and a short value such as a count was not drawn.
 - `Fact inline` on Android: the label is level with its figure at every text size. At 1.3 times the text size it sat about 5 points lower.
 

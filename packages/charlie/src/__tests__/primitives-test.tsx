@@ -152,6 +152,10 @@ describe('Chip and ChipGroup', () => {
     expect(styleOf(screen.getByRole('button', { name: 'All' }))).toMatchObject({ backgroundColor: color.primary, borderColor: color.primary });
     expect(styleOf(screen.getByRole('button', { name: 'Mine' }))).toMatchObject({ backgroundColor: color.surface });
   });
+  it('takes the first tap on a chip in a sideways row while the keyboard is open', async () => {
+    await render(<ChipGroup scroll><Chip label="Fern" onPress={() => {}} /></ChipGroup>);
+    expect(screen.getByTestId('chip-scroll').props.keyboardShouldPersistTaps).toBe('handled');
+  });
   it('wraps by default', async () => {
     await render(<ChipGroup><Chip label="All" onPress={() => {}} /></ChipGroup>);
     expect(screen.queryByTestId('chip-scroll')).toBeNull();

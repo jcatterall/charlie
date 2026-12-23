@@ -86,13 +86,9 @@ async function save() {
 
 ### Letters and choices just before a tap
 
-On a busy phone the last letters typed and a tap on Save can arrive together. A `Button` waits for those letters to be drawn before it runs `onPress`, so a save never uses the words from before them. The return key of `TextField` and `SearchField` does the same.
+On a busy phone the last letters typed, or a choice such as a `Chip` or a `Stepper`, and a tap on Save can arrive together. A `Button` always waits for the page to be drawn with them before it runs `onPress`, so a save never uses what was there before. The return key of `TextField` and `SearchField` does the same.
 
-Inside a `DoubleTapShield`, a `Button` also waits for a choice tapped just before it, such as a `Chip` or a `Stepper`. Three functions do the same for controls of your own:
-
-- **`useAfterTyping(onPress)`** is for a button that saves.
-- **`useTyping(onChange)`** is for a field, or a wheel that sets a value.
-- **`touchLanded()`** is for a shield of your own in place of `DoubleTapShield`. Call it in its `onTouchStartCapture`.
+**`useAfterTyping(onPress)`** does it for a button of your own that saves. In a test, wait for the press (`await fireEvent.press(...)`) before looking at what it did.
 
 ### Double taps
 
