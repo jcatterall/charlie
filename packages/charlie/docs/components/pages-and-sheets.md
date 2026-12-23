@@ -233,7 +233,7 @@ A `ChoiceSheet` asks a short question from the bottom of the screen. It has a fu
 - **Answers**: each is a `secondary` button on the quiet fill, or a filled red button with `danger`.
 - **On opening**, it closes any open keyboard and moves a screen reader to its question. VoiceOver stays inside the panel.
 - **To leave without answering**, tap the dimmed page above it or drag the panel down. It slides back down the way it came. The dimmed page is not a stop for a screen reader; Cancel, VoiceOver's two-finger scrub and Android's back do the same job.
-- **When another page opens over its own** (see [Which page is in front](#which-page-is-in-front)), it goes, as if left without an answer. On iPhone it also goes when the app leaves the screen, such as for another app or a locked phone. A look at the open apps, a call or a notification leaves it up.
+- **When another page opens over its own** (see [Which page is in front](#which-page-is-in-front)), it goes, as if left without an answer. Leaving the app and coming back leaves it up: another app, a locked phone, a call or the notifications.
 - **With Reduce Motion on**, it appears without sliding or fading.
 
 `useConfirm` covers the most common case: a question with one red answer.
@@ -268,7 +268,7 @@ Use `useConfirm` before a permanent delete. Use `ChoiceSheet` when there are two
 
 **useConfirm**
 
-The hook takes nothing and returns `[ask, sheet]`. Render `sheet` once anywhere in the screen. `ask` takes one `Question` object with the fields below. It resolves `true` for the red answer, and `false` for Cancel, a tap above the sheet, a drag down or Android's back. It also resolves `false` when the question is taken away unanswered: its page is covered or removed, an iPhone app leaves the screen, or another question is asked. The sheet keeps its words while it goes.
+The hook takes nothing and returns `[ask, sheet]`. Render `sheet` once anywhere in the screen. `ask` takes one `Question` object with the fields below. It resolves `true` for the red answer, and `false` for Cancel, a tap above the sheet, a drag down or Android's back. It also resolves `false` when the question is taken away unanswered: its page is covered or removed, or another question is asked. It stays up while the app is away, such as for a call or a look at the notifications. The sheet keeps its words while it goes.
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
@@ -297,7 +297,7 @@ const [more, setMore] = useState(false);
 ]} />
 ```
 
-It uses the same panel as `ChoiceSheet`. So it also closes the keyboard as it opens and moves a screen reader to its `title`. It closes on a tap above it, a drag down, Cancel, VoiceOver's two-finger scrub or Android's back, and when another page opens over its own or an iPhone app leaves the screen. A `danger` action's symbol and words are in the danger colour.
+It uses the same panel as `ChoiceSheet`. So it also closes the keyboard as it opens and moves a screen reader to its `title`. It closes on a tap above it, a drag down, Cancel, VoiceOver's two-finger scrub or Android's back, and when another page opens over its own. A `danger` action's symbol and words are in the danger colour.
 
 ### Props
 

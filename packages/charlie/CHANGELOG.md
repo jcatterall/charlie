@@ -24,7 +24,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `useStillRows(sorted)`: keeps the rows of a list that a tap sorts again where they are until the tapping stops.
 - `useRaised()`: the fill of a control that stands on a block or a `fill` panel, for a control of your own.
 - `PageInFront value`: tells the panels on a page whether it is the page in front. Put it round every page.
-- `useGivesWay(open, close)`: for a `Modal` of your own, whether it must come down because its page is covered or an iPhone app has left the screen.
+- `useGivesWay(open, close)`: for a `Modal` of your own, whether it must come down because its page is covered.
 - `useKeyboardHeight()`: how much of the foot of the screen the open keyboard covers, for a bar of your own that floats there.
 - `useOneTap(onPress)`: for a button of your own that leaves its page, so a double tap leaves once.
 - `useSwapGuard(shown)`: for a button whose place is taken by another once tapped, such as Start by Pause, so a double tap does not undo itself.
@@ -59,7 +59,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 
 ### Fixed
 
-- `ChoiceSheet`, `ActionSheet` and `useConfirm`: one left open while another page opens over its own (with `PageInFront`), or while an iPhone app leaves the screen, closes unanswered. On iPhone, a link opened then could leave the page beneath taking no taps.
+- `ChoiceSheet`, `ActionSheet` and `useConfirm`: one left open while another page opens over its own (with `PageInFront`) closes unanswered. On iPhone, a link opened then could leave the page beneath taking no taps.
 - `ChoiceSheet` and `ActionSheet`: the space under Cancel is the phone's own. Over a page with a tab bar on iPhone, it left an empty band as tall as the bar.
 - `ChoiceSheet` with an `area`: its words no longer run over a shape in the corner. The block has none.
 - `useConfirm`: a question whose page is removed, or that another replaces, answers `false`. It never answered.

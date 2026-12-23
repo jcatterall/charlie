@@ -66,22 +66,30 @@ describe.each([['useConfirm', Question, [[true]]], ['ChoiceSheet', Choices, [[tr
     expect(done.mock.calls).toEqual([[false], ...chosen]);
   };
 
-  it('is left without an answer when the app goes away, and can be opened again on coming back', async () => {
+  // An iPhone says the app has gone away for its notifications pulled right down, Android for a permission's question, a browser for another tab.
+  it.each(['ios', 'android', 'web'] as const)('stays when the app goes away and comes back, on %s', async (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
     await render(page(Panel));
     await open();
     await app('inactive', 'background');
-    expect(screen.queryByText('Panel')).toBeNull();
+    expect(screen.getByText('Panel')).toBeTruthy();
     await app('active');
     await wait(1000);
-    await works();
-  });
-
-  it('stays while the app is only covered for a moment', async () => {
-    await render(page(Panel));
-    await open();
-    await app('inactive', 'active');
     expect(screen.getByText('Panel')).toBeTruthy();
     expect(done).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByText('Delete'));
+    expect(done.mock.calls).toEqual(chosen);
+  });
+
+  it('is left without an answer when the app comes back to another page over its own', async () => {
+    const { rerender } = await render(page(Panel));
+    await open();
+    await app('inactive', 'background', 'active');
+    await rerender(page(Panel, false));
+    expect(screen.queryByText('Panel')).toBeNull();
+    await rerender(page(Panel));
+    await wait(1000);
+    await works();
   });
 
   it.each([['page', [false, true]], ['page\'s own group of pages', [true, false]]] as const)('is left without an answer when its %s loses the front', async (_which, [front, outer]) => {
@@ -101,48 +109,15 @@ describe.each([['useConfirm', Question, [[true]]], ['ChoiceSheet', Choices, [[tr
     await rerender(page(Panel));
     await works();
   });
-
-  it('does not open while the app is away', async () => {
-    const before = AppState.currentState;
-    Object.assign(AppState, { currentState: 'background' });
-    await render(page(Panel));
-    await open();
-    expect(screen.queryByText('Panel')).toBeNull();
-    Object.assign(AppState, { currentState: before });
-    await works();
-  });
-
-  // Android says the app has gone away for the list of open apps, a permission's question or the share sheet, and leaves the panel up.
-  it.each([['on Android', 'android'], ['in a browser when another tab is chosen', 'web']] as const)('stays %s', async (_where, os) => {
-    jest.replaceProperty(Platform, 'OS', os);
-    await render(page(Panel));
-    await open();
-    await app('background', 'active');
-    expect(screen.getByText('Panel')).toBeTruthy();
-    expect(done).not.toHaveBeenCalled();
-  });
-
-  it('listens for nothing once it has closed or its page has gone', async () => {
-    const { unmount } = await render(page(Panel));
-    const before = listeners.length;
-    await open();
-    expect(listeners.length).toBe(before + 1);
-    await fireEvent.press(screen.getByText('Delete'));
-    await wait(1000);
-    expect(listeners.length).toBe(before);
-    await open();
-    await unmount();
-    expect(listeners.length).toBe(0);
-  });
 });
 
 describe('a panel on its way out', () => {
-  it('goes at once when the app goes away, and is not answered twice', async () => {
-    await render(page(Choices));
+  it('goes at once when its page loses the front, and is not answered twice', async () => {
+    const { rerender } = await render(page(Choices));
     await open();
     await fireEvent.press(screen.getByText('Cancel'));
     expect(screen.getByText('Panel', { includeHiddenElements: true })).toBeTruthy();
-    await app('background');
+    await rerender(page(Choices, false));
     expect(screen.queryByText('Panel', { includeHiddenElements: true })).toBeNull();
     await wait(1000);
     expect(done.mock.calls).toEqual([[false]]);

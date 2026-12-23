@@ -65,8 +65,8 @@ const FLICK = 800;
  * A choice closes it as the phone does, at once. A choice often opens another sheet, and an iPhone shows no second one while the
  * first is still up, so nothing here may hold on to the screen. A panel on its way out takes no taps.
  *
- * It is left without a choice when its page is no longer in front or, on iPhone, the app goes away (`useGivesWay`). It fades then, because a
- * page about to open over it waits for that fade to end.
+ * It is left without a choice when its page is no longer in front (`useGivesWay`). It fades then, because a page about to open over it
+ * waits for that fade to end.
  */
 function SheetModal({ visible, onCancel, cancelLabel, children }: { visible: boolean; onCancel: () => void; cancelLabel: string; children: ReactNode }) {
   const { radius } = useTheme();
@@ -194,8 +194,7 @@ export type Question = { title: string; message?: string; area?: Area; confirm: 
 
 /**
  * Asks before something is deleted for good. `ask` opens a `ChoiceSheet` with one red answer and resolves true for it, false
- * for Cancel, and when it is taken away unanswered: its page is covered or removed, an iPhone app
- * goes away, or another is asked.
+ * for Cancel, and when it is taken away unanswered: its page is covered or removed, or another is asked.
  * Render `sheet` once anywhere in the screen. The sheet keeps its words while it goes.
  *
  *   const [ask, sheet] = useConfirm();
