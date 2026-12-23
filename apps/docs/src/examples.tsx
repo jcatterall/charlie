@@ -1,7 +1,7 @@
 import {
-  ActionSheet, Avatar, AvatarStack, BackButton, BarChart, Block, BlockTitle, Button, Card, ChartLegend, ChoiceList, Chip, ChipGroup, createTheme, DayPicker, DayTable, defaultTheme,
+  ActionSheet, AreaPicker, Avatar, AvatarStack, BackButton, BarChart, Block, BlockTitle, Button, Card, ChartLegend, ChoiceList, Chip, ChipGroup, createTheme, DayPicker, DayTable, defaultTheme,
   Disclosure, EmptyState, Fact, FactRow, FigureCard, FormError, GroupRow, Header, ICONS, Icon, IconButton, IconLine, LineChart, ListGroup, ListRow, Mark, MarkBadge, MenuTile, Meter, MonthGrid,
-  MoreButton, Notice, Pager, PhotoGrid, PhotoTile, RangeBar, Row, SearchField, Segmented, SHAPE_NAMES, SheetArea, SheetHeader, Skeleton, SplitBar, Stack, StepList, Stepper, StepperRow, SwitchRow,
+  MoreButton, Notice, Pager, PhotoGrid, PhotoTile, RangeBar, Row, SearchField, Segmented, SHAPE_NAMES, ShapePicker, SheetArea, SheetHeader, Skeleton, SplitBar, Stack, StepList, Stepper, StepperRow, SwitchRow,
   swatches, Tag, Text, TextField, ThemeProvider, Tile, Timeline, TimelineItem, TimelineNow, ToastBar, useToast, WeekStrip, radius, space, useColors,
   type IconName, type SwatchName, type TypeVariant,
 } from '@jcatterall/charlie';
@@ -342,6 +342,17 @@ function Tiles() {
       {['Wet', 'Dry'].map((t) => <Tile key={t} title={t} area="milk" fill selected={picked === t} onPress={() => setPicked(t)} />)}
       <Tile title="Log" area="marmalade" fill onPress={() => {}} />
     </Row>
+  );
+}
+
+function AreaShapePickers() {
+  const [colour, setColour] = useState<'milk' | 'pea' | 'lilac' | 'marmalade' | 'mint'>('pea');
+  const [shape, setShape] = useState<(typeof SHAPE_NAMES)[number] | 'dot'>('leaf');
+  return (
+    <Stack>
+      <AreaPicker value={colour} onChange={setColour} options={[['milk', 'Blue'], ['pea', 'Green'], ['lilac', 'Lilac'], ['marmalade', 'Orange'], ['mint', 'Mint']]} />
+      <ShapePicker value={shape} area={colour} onChange={setShape} options={[['dot', 'No picture'], ...SHAPE_NAMES.map((s): [typeof s, string] => [s, s[0]!.toUpperCase() + s.slice(1)])]} />
+    </Stack>
   );
 }
 
@@ -831,6 +842,7 @@ export const examples: Record<string, ComponentType> = {
   'choice-list': ChoiceListExample,
   tiles: Tiles,
   'tiles-photo': TilesPhoto,
+  'area-shape-pickers': AreaShapePickers,
   'sheet-header': SheetHeaderExample,
   'do-dont-colour': DoDontColour,
   icons: Icons,

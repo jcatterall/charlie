@@ -79,6 +79,7 @@ Pick the control by how many options there are. Use the same control for the sam
 | A number | `Stepper`; `StepperRow` for several small ones |
 | A few common values, plus anything else | Chips, with one more chip that opens the full control |
 | On or off, acting at once | `SwitchRow`, in settings; never in a form that has Save |
+| A colour or a picture for something the person makes | `AreaPicker`, `ShapePicker` |
 | A day this week | `WeekStrip` |
 | A day in a month | `MonthGrid` |
 | The days of the week something happens on | `DayPicker` |

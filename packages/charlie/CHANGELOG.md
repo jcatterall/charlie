@@ -43,6 +43,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `DayTable`: several figures a day in aligned columns, each row read aloud as one sentence.
 - `MonthGrid`: a month of days to choose from, with a dot on the marked ones, to go with `WeekStrip`.
 - `DayPicker`: a round toggle for each day of the week, at least one of them always on.
+- `AreaPicker` and `ShapePicker`: a colour and a picture for something the person makes, such as a kind of task.
 - `useTextScale(cap)`: the phone's text size as a multiple of the usual one, for a shape of your own that grows with the text inside it.
 
 ### Changed

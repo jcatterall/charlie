@@ -18,6 +18,7 @@ export * from './components/givesWay';
 export * from './components/SlideUp';
 export * from './components/sheets';
 export * from './components/patterns';
+export * from './components/pickers';
 export * from './components/EmptyState';
 export * from './components/toast';
 export * from './components/Highlight';

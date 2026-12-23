@@ -8,6 +8,7 @@ These components let a person pick from options. Choose one by how many options 
 | A few short options, one or several | `Chip` in a `ChipGroup` | Pot size: Small, Medium, Large |
 | The one choice that matters on a form, made large | `Tile` with `selected` | Seed or Plant, at the top of a sowing form |
 | One from a longer list, or options that need a second line | `ChoiceList` | Export as Spreadsheet or Archive |
+| A colour or a picture for something the person makes | `AreaPicker`, `ShapePicker` | How a new kind of task looks |
 | A setting that is on or off | `SwitchRow` | Reminders |
 | A question with consequences | `ChoiceSheet` (see [Pages and sheets](pages-and-sheets.md)) | Change this task, or this and later ones? |
 
@@ -209,6 +210,52 @@ const [format, setFormat] = useState<'csv' | 'zip'>('csv');
 `T` is any string type, so TypeScript checks `value` and `onChange` against the options.
 
 **Do** use it for one choice from a list too long for chips. **Don't** use it for a setting that is on or off: use a `SwitchRow`.
+
+## AreaPicker and ShapePicker
+
+These choose how a thing the person makes will look: `AreaPicker` its colour, as a round swatch of each area, and `ShapePicker` its picture, as a tile for each shape. Use them together, so the chosen tile shows the thing in its colour.
+
+<!-- example: area-shape-pickers -->
+
+```tsx
+const [colour, setColour] = useState<'water' | 'sow'>('water');
+const [shape, setShape] = useState<'drop' | 'leaf' | 'dot'>('leaf');
+
+<Section title="Colour">
+  <AreaPicker value={colour} onChange={setColour} options={[['water', 'Blue'], ['sow', 'Green']]} />
+</Section>
+<Section title="Picture">
+  <ShapePicker value={shape} area={colour} onChange={setShape} options={[['drop', 'Drop'], ['leaf', 'Leaf'], ['dot', 'No picture']]} />
+</Section>
+```
+
+- **The chosen swatch** has a thick ink ring and a tick, and the chosen tile an ink outline and its area's colours. So the choice never depends on colour alone.
+- **A screen reader** hears a group of radio buttons, each read as its name, so name what is seen: "Blue", not the area's own name.
+- **Each is at least 48 points to tap**, and they wrap onto more rows. Five swatches fit one row of the narrowest phone.
+- **A pressed one** fades and gives way a little; with Reduce Motion on it only fades.
+
+### Props
+
+**AreaPicker**
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `options` | `[T, string][]` | required | Each area with the name of its colour. |
+| `value` | `T` | required | The chosen area. |
+| `onChange` | `(area: T) => void` | required | Runs with the area that was tapped. |
+
+**ShapePicker**
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `options` | `[T, string][]` | required | Each shape by its name (built in, the theme's own, or `'dot'`) with what it is in words. |
+| `value` | `T` | required | The chosen shape. |
+| `area` | `Area` | required | The chosen tile's colours. |
+| `onChange` | `(shape: T) => void` | required | Runs with the shape that was tapped. |
+
+**Types:** `NamedShape` is any `Shape` given by name rather than as a PNG.
+
+**Do** offer only colours the app's own areas do not already stand for. **Don't** use either to choose between things that have names: use chips.
 
 ## SwitchRow
 
