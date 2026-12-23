@@ -141,7 +141,7 @@ describe('MoreButton', () => {
     await render(<MoreButton label="Add plant" onPress={onPress} />);
     const button = screen.getByRole('button', { name: 'Add plant' });
     expect(tapHeight(button)).toBeGreaterThanOrEqual(TOUCH);
-    expect(styleOf(button)).toMatchObject({ minHeight: rowHeight, borderStyle: 'dashed', borderWidth: 1.5, borderColor: color.subtle, borderRadius: 28 });
+    expect(styleOf(button)).toMatchObject({ minHeight: rowHeight, borderStyle: 'dashed', borderWidth: 1.5, borderColor: color.outline, borderRadius: 28 });
     expect(styleOf(screen.getByTestId('more-badge'))).toMatchObject({ backgroundColor: color.primary });
     expect(screen.getByTestId('icon-plus').props.tintColor).toBe(color.onPrimary);
     await fireEvent.press(button);

@@ -200,7 +200,7 @@ export function MoreButton({ label, onPress, icon = 'plus', accessibilityLabel }
   return (
     <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
       style={[{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: space.sm,
-        borderRadius: radius.lg, borderWidth: 1.5, borderColor: color.subtle, borderStyle: 'dashed' }, pressed]}>
+        borderRadius: radius.lg, borderWidth: 1.5, borderColor: color.outline, borderStyle: 'dashed' }, pressed]}>
       <View testID="more-badge" style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: color.primary, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} size={14} tint={color.onPrimary} />
       </View>

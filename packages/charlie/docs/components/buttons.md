@@ -110,7 +110,7 @@ const settled = useSwapGuard(watering ? 'pause' : 'start');
 
 ## MoreButton
 
-A dashed, full-width row that adds one more thing: "Add plant" under a list, "Add task" under a grid of blocks. The dashed edge shows the row is not an entry. A filled row would look like one more entry.
+A dashed, full-width row that adds one more thing: "Add plant" under a list, "Add task" under a grid of blocks. The dashed edge, in the `outline` colour, shows the row is not an entry. A filled row would look like one more entry.
 
 <!-- example: more-button -->
 

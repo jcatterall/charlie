@@ -57,7 +57,8 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `Section`: on a page its title is in the display face at 18 points. At 15 points it was smaller than the rows under it. One line keeps its height; a title that wraps is 3 points taller a line and about a quarter wider. On a sheet with an `area` it is as it was.
 - `Tile`: a chosen tile's tick is an ink badge on its corner. Inside the tile it ran into the title of a narrow one. The badge reaches 6 points past the tile, so leave that much room where a row of tiles is cut off at its edge.
 - Charts take the rounder corners of the rest: `BarChart`'s bars (up to ten of them), `RangeBar`'s spans, which now sit inside their track, and the ends of `SplitBar`. The average line shows across dark bars, and the first date under many bars no longer hangs outside the card's margin. No size changes.
-- Lists are tidier: a `ListGroup`'s lines are set in by 16 points, the arrows of `GroupRow`, `MenuTile`, `Disclosure`, `IconLine` and `BackButton` line up with the margin, and `MoreButton`'s dashes can be seen in dark mode. Heights do not change; the words beside an arrow gain up to 8 points of width.
+- Lists are tidier: a `ListGroup`'s lines are set in by 16 points, the arrows of `GroupRow`, `MenuTile`, `Disclosure`, `IconLine` and `BackButton` line up with the margin. Heights do not change; the words beside an arrow gain up to 8 points of width.
+- `MoreButton`: its dashes are the `outline` colour, 3:1 against the page in both modes, as the edge of any other control. They were hard to see in dark mode.
 - `TimelineItem`: the time, the node and the title are level on the first line at every text size. At large sizes the node sat above its line. No size changes.
 - A `Button`'s label that wraps is centred, and the unit beside a `Stepper`'s or `FigureCard`'s figure has its own letter spacing, about 1 point a letter wider ("ml" by 2, "this week" by 9).
 
