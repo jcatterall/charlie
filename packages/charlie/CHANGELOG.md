@@ -44,6 +44,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `Segmented` and `WeekStrip`: a segment or day fades while it is pressed. It showed nothing until the finger lifted.
 - `ListGroup`: an open `Disclosure`, or a row half swiped, stays with its own row when one above it is removed. It used to pass to the next row.
 - `BlockGrid`: a drag that ends where it began, with other cards moved on the way, is saved as the cards are drawn. The page and the saved order used to differ until the next drag.
+- `EditBar`: the cards to add stop at three and a half rows and scroll. With many, the bar covered the page. Where they scroll, a short hold lifts a pill.
 - `EditBar`: a card being carried goes back in the bar when the phone takes the touch away, such as for a call. It was dropped on the page.
 
 ## [0.5.0] - 2026-12-22

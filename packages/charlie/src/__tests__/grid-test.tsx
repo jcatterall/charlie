@@ -305,4 +305,41 @@ describe('a finger on the grid', () => {
     expect(onHover).toHaveBeenLastCalledWith('rain', null);
     expect(screen.queryByTestId('edit-bar-carried')).toBeNull();
   });
+
+  describe('with more to add than fit above the cards', () => {
+    const at = (up: number) => ({ translationX: 0, translationY: -up, absoluteX: 100, absoluteY: 700 - up });
+    const pills = () => screen.getByTestId('edit-bar-scroll');
+    const tall = (height: number) => fireEvent(pills(), 'contentSizeChange', 340, height);
+    const pull = () => (getByGestureTestId('add-Rain') as unknown as { config: Record<string, number> }).config;
+    const show = async () => {
+      const onAdd = jest.fn(), onDrop = jest.fn();
+      await render(<GestureRoot><EditBar add={[{ key: 'rain', label: 'Rain' }]} onAdd={onAdd} onDrop={onDrop} onDone={() => {}} /></GestureRoot>);
+      return { onAdd, onDrop };
+    };
+    it('stops growing at three and a half rows, and scrolls', async () => {
+      await show();
+      expect(styleOf(pills()).maxHeight).toBe(164);
+      await tall(520);
+      expect(pills().props.scrollEnabled).toBe(true);
+      await tall(136);
+      expect(pills().props.scrollEnabled).toBe(false);
+    });
+    it('lifts a pill on a short hold there, as a swipe up scrolls, and by pulling it up where all of them fit', async () => {
+      await show();
+      expect(pull().activeOffsetYStart).toBe(-10);
+      expect(pull().activateAfterLongPress).toBeUndefined();
+      await tall(520);
+      expect(pull().activateAfterLongPress).toBeGreaterThan(0);
+      expect(pull().activeOffsetYStart).toBeUndefined();
+    });
+    it('still adds the card when a slow tap lifted its pill, and puts back one moved a little', async () => {
+      const { onAdd, onDrop } = await show();
+      await tall(520);
+      await send('add-Rain', [{ state: State.BEGAN, ...at(0) }, { state: State.ACTIVE, ...at(0) }, at(20), { state: State.END, ...at(20) }]);
+      expect(onAdd).not.toHaveBeenCalled();
+      await send('add-Rain', [{ state: State.BEGAN, ...at(0) }, { state: State.ACTIVE, ...at(0) }, at(2), { state: State.END, ...at(2) }]);
+      expect(onAdd).toHaveBeenCalledTimes(1);
+      expect(onDrop).not.toHaveBeenCalled();
+    });
+  });
 });

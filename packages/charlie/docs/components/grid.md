@@ -193,7 +193,7 @@ charlie gives the grid no still version of its own.
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
-| `add` | `{ key: string; label: string; size?: CardSize; preview?: () => ReactNode }[]` | required | The cards that can be added, each shown as a pill with a plus. The pills wrap onto more rows, so all are in view. With none, the bar shows only Done, on the right. `preview` draws the card itself, at `size`, to be carried in place of the pill. |
+| `add` | `{ key: string; label: string; size?: CardSize; preview?: () => ReactNode }[]` | required | The cards that can be added, each shown as a pill with a plus. The pills wrap onto more rows, up to three and a half, and then scroll. Where they scroll, a pill is lifted by a short hold, because a swipe up moves the pills. With none, the bar shows only Done, on the right. `preview` draws the card itself, at `size`, to be carried in place of the pill. |
 | `onAdd` | `(key: string) => void` | required | Called on a tap on a pill. Add the card at the end. |
 | `onDone` | `() => void` | required | Called by Done. End editing here. |
 | `onDrop` | `(key: string, x: number, y: number) => void` | none | Turns on carrying. A pill pulled up out of the bar by more than 40 points and let go over the page gives the point on screen. Less than that puts it back. Only an upward pull starts it, so a sideways slip does not. |

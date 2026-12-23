@@ -1,5 +1,5 @@
 import { Children, createContext, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentRef, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react';
-import { Pressable, StyleSheet, View, type DimensionValue } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, type DimensionValue } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import Sortable from 'react-native-sortables';
@@ -433,7 +433,7 @@ function Badge({ icon, label, onPress, corner }: { icon: IconName; label: string
 
 /**
  * The bar docked at the foot of a screen while its cards are being edited (`Screen`'s `dock`), like a home screen's: the cards
- * that can be added, and Done. It stays put however far the cards are scrolled, so adding one never means scrolling to the end.
+ * that can be added, on as many rows as they need up to a limit, then scrolling, and Done. It stays put however far the cards are scrolled, so adding one never means scrolling to the end.
  */
 export function EditBar({ add, onAdd, onDrop, onHover, onDone, onReset, doneLabel = 'Done', resetLabel = 'Reset cards', addLabel = (label) => `Add ${label} card` }: {
   /**
@@ -468,6 +468,8 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, onReset, doneLabe
   const finger = useSharedValue({ x: 0, y: 0 });
   // The bar is as wide as the page's cards, so a carried card is drawn at the width it will have once placed.
   const [barWidth, setBarWidth] = useState(0);
+  const [pillsHeight, setPillsHeight] = useState(0);
+  const scrolls = pillsHeight > PILLS_MAX;
   const held = carried ? add.find((c) => c.key === carried) : undefined;
   const card = held?.preview && barWidth ? held.preview() : null;
   const cardWidth = held?.size === 'half' ? Math.floor((barWidth - space.md) / 2) : barWidth;
@@ -487,20 +489,21 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, onReset, doneLabe
       paddingVertical: space.sm, borderRadius: radius.lg, backgroundColor: color.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: color.line,
       shadowColor: color.shadow, shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 8 }}>
       {add.length ? (
-        // The pills wrap onto more rows, so every card that can be added is in view at once and none is cut off at the bar's edge.
-        <View testID="edit-bar-add" style={{ flex: onReset ? undefined : 1, flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          {add.map((c) => (
-            <AddPill key={c.key} label={c.label} spoken={addLabel(c.label)} onPress={() => onAdd(c.key)}
-              finger={finger}
-              onLift={onDrop ? () => {
-                origin.set(null);
-                bar.current?.measureInWindow((x, y) => origin.set({ x, y }));
-                setCarried(c.key);
-              } : undefined}
-              onCarry={(x, y, out) => onHover?.(c.key, out ? { x, y } : null)}
-              onLetGo={(x, y, dropped) => { setCarried(null); if (dropped) onDrop?.(c.key, x, y); else onHover?.(c.key, null); }} />
-          ))}
-        </View>
+        <ScrollView testID="edit-bar-scroll" scrollEnabled={scrolls} onContentSizeChange={(_, h) => setPillsHeight(h)} style={{ flex: onReset ? undefined : 1, flexGrow: onReset ? 0 : 1, maxHeight: PILLS_MAX }}>
+          <View testID="edit-bar-add" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+            {add.map((c) => (
+              <AddPill key={c.key} label={c.label} spoken={addLabel(c.label)} hold={scrolls} onPress={() => onAdd(c.key)}
+                finger={finger}
+                onLift={onDrop ? () => {
+                  origin.set(null);
+                  bar.current?.measureInWindow((x, y) => origin.set({ x, y }));
+                  setCarried(c.key);
+                } : undefined}
+                onCarry={(x, y, out) => onHover?.(c.key, out ? { x, y } : null)}
+                onLetGo={(x, y, dropped) => { setCarried(null); if (dropped) onDrop?.(c.key, x, y); else onHover?.(c.key, null); }} />
+            ))}
+          </View>
+        </ScrollView>
       ) : null}
       {onReset ? (
         <View testID="edit-bar-foot" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm }}>
@@ -529,12 +532,19 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, onReset, doneLabe
   );
 }
 
+/** Three rows of pills and half of the next, which shows that there are more. */
+const PILLS_MAX = 3 * (controlSize + space.sm) + controlSize / 2;
+/** The hold that lifts a pill out of a bar that scrolls, where a swipe up on it moves the pills. */
+const PILL_LIFT_MS = 250;
+const STILL = 10;
 /** How far a pill must be pulled up out of the bar before letting go places its card; less than this puts it back. */
 const PULL_OUT = 40;
 
 /** One card that can be added: a tap adds it at the end, and pulling it up out of the bar carries it to a chosen place. */
-function AddPill({ label, spoken, finger, onPress, onLift, onCarry, onLetGo }: {
+function AddPill({ label, spoken, hold, finger, onPress, onLift, onCarry, onLetGo }: {
   label: string; spoken: string; onPress: () => void;
+  /** The bar scrolls, so the pill lifts on a short hold. */
+  hold: boolean;
   /** Where the finger is on the screen, kept up to date while the pill is carried. */
   finger: SharedValue<{ x: number; y: number }>;
   onLift?: () => void;
@@ -544,17 +554,19 @@ function AddPill({ label, spoken, finger, onPress, onLift, onCarry, onLetGo }: {
 }) {
   const color = useColors();
   const { radius } = useTheme();
-  const handlers = useRef({ onLift, onCarry, onLetGo });
+  const handlers = useRef({ onPress, onLift, onCarry, onLetGo });
   useEffect(() => {
-    handlers.current = { onLift, onCarry, onLetGo };
+    handlers.current = { onPress, onLift, onCarry, onLetGo };
   });
+  const press = useCallback(() => handlers.current.onPress(), []);
   const lift = useCallback(() => handlers.current.onLift?.(), []);
   const carry = useCallback((x: number, y: number, out: boolean) => handlers.current.onCarry(x, y, out), []);
   const letGo = useCallback((x: number, y: number, dropped: boolean) => handlers.current.onLetGo(x, y, dropped), []);
   const wasOut = useSharedValue(false);
-  // Only an upward pull starts it, so a sideways slip of the finger on a pill does not carry it off.
   /* eslint-disable react-hooks/refs -- the handlers read the ref when the gesture fires, never while drawing */
-  const gesture = useMemo(() => Gesture.Pan().withTestId(`add-${label}`).activeOffsetY(-10).failOffsetX([-16, 16])
+  const gesture = useMemo(() => (hold ? Gesture.Pan().activateAfterLongPress(PILL_LIFT_MS)
+    // Only an upward pull starts it, so a sideways slip of the finger on a pill does not carry it off.
+    : Gesture.Pan().activeOffsetY(-10).failOffsetX([-16, 16])).withTestId(`add-${label}`)
     .onStart((e) => {
       finger.set({ x: e.absoluteX, y: e.absoluteY });
       wasOut.set(false);
@@ -567,8 +579,13 @@ function AddPill({ label, spoken, finger, onPress, onLift, onCarry, onLetGo }: {
       if (out || wasOut.get()) runOnJS(carry)(e.absoluteX, e.absoluteY, out);
       wasOut.set(out);
     })
-    .onEnd((e, ok) => { if (ok) runOnJS(letGo)(e.absoluteX, e.absoluteY, e.translationY < -PULL_OUT); })
-    .onFinalize((e, ok) => { if (!ok) runOnJS(letGo)(e.absoluteX, e.absoluteY, false); }), [label, finger, wasOut, lift, carry, letGo]);
+    .onEnd((e, ok) => {
+      if (!ok) return;
+      runOnJS(letGo)(e.absoluteX, e.absoluteY, e.translationY < -PULL_OUT);
+      // A slow tap is long enough to lift the pill, and still adds its card.
+      if (hold && Math.hypot(e.translationX, e.translationY) < STILL) runOnJS(press)();
+    })
+    .onFinalize((e, ok) => { if (!ok) runOnJS(letGo)(e.absoluteX, e.absoluteY, false); }), [label, hold, finger, wasOut, press, lift, carry, letGo]);
   /* eslint-enable react-hooks/refs */
   const pill = (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={spoken} hitSlop={4}
