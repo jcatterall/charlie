@@ -66,6 +66,7 @@ describe('MonthGrid', () => {
     expect(styleOf(screen.getByText('12'))).toMatchObject({ color: color.onPrimary });
     expect(styleOf(screen.getByTestId('date-November-10'))).toMatchObject({ backgroundColor: 'transparent' });
     expect(styleOf(screen.getByText('10'))).toMatchObject({ color: color.accent });
+    expect(styleOf(screen.getByText('31'))).toMatchObject({ color: color.placeholder });
     expect(screen.getAllByTestId(/^date-.*-dot$/)).toHaveLength(1);
     await rerender(grid({ value: 'November-10' }));
     phone.mockRestore();

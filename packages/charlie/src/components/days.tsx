@@ -117,7 +117,7 @@ function MonthDate({ day, on, circle, onPress }: { day: MonthDay; on: boolean; c
       <View testID={`date-${day.key}`} style={{ width: circle, height: circle, borderRadius: circle / 2, alignItems: 'center', justifyContent: 'center',
         backgroundColor: !on ? 'transparent' : day.today ? color.accent : color.ink }}>
         <Text variant="secondary" weight={day.today || on ? '700' : '500'} maxFontSizeMultiplier={DATE_CAP}
-          style={{ color: on ? color.onPrimary : day.today ? color.accent : day.outside ? color.subtle : color.ink }}>{day.day}</Text>
+          style={{ color: on ? color.onPrimary : day.today ? color.accent : day.outside ? color.placeholder : color.ink }}>{day.day}</Text>
       </View>
       <View testID={day.marked ? `date-${day.key}-dot` : undefined} style={{ width: 5, height: 5, borderRadius: 2.5, marginTop: 1, backgroundColor: day.marked ? color.accent : 'transparent' }} />
     </AnimatedPressable>
