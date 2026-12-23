@@ -85,6 +85,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `BlockGrid`: holding a `BlockCard` with a still finger starts editing. It opened the card.
 - On the web, a toast no longer blanks the whole page, and `SheetHeader` no longer logs an error as it opens. react-native-web lacks three of the accessibility functions they called.
 - `Button`, and the return key of `TextField` and `SearchField`, wait for the last letters typed. On a busy phone the letters and a tap on Save arrive together, and the save used the words from before them: "6.25" was saved as 6.
+- `TextField multiline` on iPhone: its placeholder shows when the last such field had none. iPhone uses a closed box again, and the words had no height.
 
 ## [0.4.0] - 2026-12-22
 

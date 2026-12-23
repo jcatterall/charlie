@@ -520,6 +520,12 @@ export function StepperRow({ label, value, unit, onMinus, onPlus, ...names }: { 
 }
 
 export type FieldKind = 'email' | 'code' | 'invite' | 'name' | 'otherName' | 'password' | 'newPassword' | 'search';
+/**
+ * iPhone keeps a closed multiline box to use again, and draws a placeholder put into it later only as tall as the last one. After a
+ * box with none, the next one's could not be seen, so a box with none is given a blank one.
+ */
+const BLANK = ' ';
+
 const FIELD_KINDS: Record<FieldKind, Pick<TextInputProps, 'keyboardType' | 'autoCapitalize' | 'autoComplete' | 'textContentType' | 'secureTextEntry' | 'returnKeyType'>> = {
   email: { keyboardType: 'email-address', autoCapitalize: 'none', autoComplete: 'email', textContentType: 'emailAddress' },
   // The phone offers the code from the email or message above the keyboard.
@@ -620,7 +626,7 @@ export function TextField({ value, onChange, placeholder, multiline, onBlur, aut
   const { edge, inset, ...focus } = useFieldEdge();
   const frame = { backgroundColor: color.surface, borderRadius: radius.md, ...edge, paddingHorizontal: space.lg - inset, minHeight: rowHeight };
   const field = (
-    <TextInput ref={input} {...inkCursor(color.ink)} value={value} onChangeText={typed} onFocus={focus.onFocus} onBlur={() => { focus.onBlur(); onBlur?.(); }} placeholder={optional && title ? title : placeholder} placeholderTextColor={color.placeholder}
+    <TextInput ref={input} {...inkCursor(color.ink)} value={value} onChangeText={typed} onFocus={focus.onFocus} onBlur={() => { focus.onBlur(); onBlur?.(); }} placeholder={(optional && title ? title : placeholder) || (withDoneBar ? BLANK : undefined)} placeholderTextColor={color.placeholder}
       multiline={multiline} autoCapitalize={fill?.autoCapitalize ?? autoCapitalize} maxLength={maxLength} keyboardType={fill?.keyboardType ?? keyboardType}
       accessibilityLabel={label ?? (title && unit ? `${title}, ${unit}` : title) ?? placeholder}
       autoComplete={fill?.autoComplete} textContentType={fill?.textContentType} secureTextEntry={fill?.secureTextEntry} autoCorrect={fill ? false : undefined} autoFocus={autoFocus}

@@ -275,6 +275,11 @@ describe('Stepper and StepperRow', () => {
 });
 
 describe('TextField', () => {
+  it('gives a multiline box with no placeholder a blank one on iPhone, which would hide the next box\'s', async () => {
+    await render(<><TextField label="Story" multiline value="" onChange={() => {}} /><TextField multiline placeholder="Note" value="" onChange={() => {}} /></>);
+    expect(screen.getByLabelText('Story').props.placeholder).toBe(' ');
+    expect(screen.getByLabelText('Note').props.placeholder).toBe('Note');
+  });
   it('shows a required field\'s label above the box, with no placeholder, and keeps the unit beside the value', async () => {
     await render(<TextField title="Weight" unit="kg" value="" onChange={() => {}} />);
     expect(screen.getByText('Weight')).toBeTruthy();
