@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+
+import { afterListening } from './listening';
 
 /** Longer than a double tap, and than the gap between quick taps down a list. */
 const HOLD_MS = 1000;
@@ -23,13 +25,12 @@ export function useStillRows(sorted: string[], { divider, holdMs = HOLD_MS, move
   const moved = useRef(new Set<string>());
   const before = useRef<string[]>(rows);
   const key = JSON.stringify(rows);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const now: string[] = JSON.parse(key);
     const was = before.current;
     before.current = now;
     moved.current = new Set(now.filter((id, i) => was[i] !== id));
-    const timer = setTimeout(() => moved.current.clear(), movedMs);
-    return () => clearTimeout(timer);
+    return afterListening(movedMs, () => moved.current.clear());
   }, [key, movedMs]);
 
   const hold = () => {

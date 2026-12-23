@@ -94,6 +94,7 @@ Many people tap twice. [`DoubleTapShield`](pages-and-sheets.md) guards what is u
 
 - **`useOneTap(onPress)`** is for a button that leaves its page. It ignores a second tap within 0.6 seconds, which would leave the page beneath as well. `SheetHeader` and `BackButton` have it already.
 - **`useSwapGuard(shown)`** is for a button whose place is taken by another once tapped, such as Start by Pause. The function it returns says whether the new button has been there for 0.4 seconds, so a tap is meant for it. `BlockCard`'s pill and toasts have it already. When a choice adds something above itself on a sheet, the choices stand lower until the phone draws the sheet's new height. Pass `useSwapGuard(choice, DOUBLE_TAP_MS)` there, which waits 0.6 seconds.
+- **`afterListening(ms, done)`** is for a guard of your own. It is a timer that runs only while the phone can hear a tap, so a tap made in time but handed over late by a busy phone is still caught. It gives back a function that calls it off. `useSwapGuard` and `useStillRows` count their time with it.
 
 ```tsx
 const settled = useSwapGuard(watering ? 'pause' : 'start');

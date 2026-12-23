@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
+
+import { afterListening } from './listening';
 
 /** Longer than a double tap: second taps have been measured landing up to 513 ms after the first. */
 export const DOUBLE_TAP_MS = 600;
@@ -32,14 +34,14 @@ const SETTLES_MS = 400;
 export function useSwapGuard(shown: string | number | null | undefined, forMs = SETTLES_MS): () => boolean {
   const settled = useRef(true);
   const before = useRef(shown);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const swapped = before.current !== undefined && before.current !== shown;
     before.current = shown;
     if (!swapped) return;
     settled.current = false;
-    const timer = setTimeout(() => { settled.current = true; }, forMs);
+    const stop = afterListening(forMs, () => { settled.current = true; });
     return () => {
-      clearTimeout(timer);
+      stop();
       settled.current = true;
     };
   }, [shown, forMs]);

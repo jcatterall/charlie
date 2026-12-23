@@ -7,6 +7,7 @@ export * from './components/press';
 export * from './components/Reveal';
 export * from './components/Breathing';
 export * from './components/taps';
+export * from './components/listening';
 export * from './components/DoubleTap';
 export * from './components/lists';
 export * from './components/stillRows';

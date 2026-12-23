@@ -30,6 +30,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `useOneTap(onPress)`: for a button of your own that leaves its page, so a double tap leaves once.
 - `DoubleTapShield page guarded`: put it round the app, and the second tap of a double tap that opens or closes a sheet, a form or a question does nothing. It used to press what was under it. `useHoldAround(open)` and `useHoldTouches()` do the same for a panel of your own.
 - `useSwapGuard(shown)`: for a button whose place is taken by another once tapped, such as Start by Pause, so a double tap does not undo itself. `useSwapGuard(shown, DOUBLE_TAP_MS)` waits 0.6 seconds, for a choice that makes its sheet taller.
+- `afterListening(ms, done)`: a timer that a busy phone does not run down, for a guard of your own. `useSwapGuard` and `useStillRows` count with it, so a tap handed over late never lands on the wrong button or row.
 - `AutoSaveField required`: an emptied box goes back to the words last saved.
 - `EditBar onReset` and `resetLabel`: a quiet "Reset cards" in the bar, on a row with Done, where the bar can never cover it.
 - `BlockGrid`: `removable: false` on an item that is always there, and `cardHeight` for a grid of your own cards.

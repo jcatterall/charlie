@@ -1,6 +1,7 @@
-import { act, renderHook } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { DOUBLE_TAP_MS, useSwapGuard } from '../components/taps';
+import { freeze } from './helpers';
 
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());
@@ -15,4 +16,13 @@ it.each([['0.4 seconds', undefined, 400], ['as long as it is asked to', DOUBLE_T
   expect(result.current()).toBe(false);
   await pass(20);
   expect(result.current()).toBe(true);
+});
+
+it('a tap made as the button changed, and handed over once a busy phone is free again, is still ignored', async () => {
+  jest.useRealTimers();
+  const { result, rerender } = await renderHook(({ shown }: { shown: string }) => useSwapGuard(shown), { initialProps: { shown: 'Start' } });
+  await rerender({ shown: 'Pause' });
+  await freeze(500);
+  expect(result.current()).toBe(false);
+  await waitFor(() => expect(result.current()).toBe(true));
 });

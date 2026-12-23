@@ -1,3 +1,4 @@
+import { act } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 
@@ -24,3 +25,10 @@ export const TOUCH = touch;
 export function styleNow(node: { props: Record<string, unknown> }): Record<string, unknown> {
   return { ...styleOf(node), ...(node.props.jestAnimatedStyle as { value?: object } | undefined)?.value };
 }
+
+/** With real timers: the app is too busy for anything else for `ms`, and what fell due meanwhile then runs before a tap that waited. */
+export const freeze = (ms: number) => act(async () => {
+  const from = performance.now();
+  while (performance.now() - from < ms);
+  await new Promise((done) => setTimeout(done, 5));
+});

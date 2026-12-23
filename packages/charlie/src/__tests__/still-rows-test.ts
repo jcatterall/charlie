@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 
 import { useStillRows } from '../components/stillRows';
+import { freeze } from './helpers';
 
 beforeEach(() => { jest.useFakeTimers(); });
 afterEach(() => { jest.useRealTimers(); });
@@ -40,6 +41,13 @@ describe('useStillRows', () => {
     expect(['fern', 'basil', 'mint'].map(list.now().settled)).toEqual([false, false, true]);
     await wait(320);
     expect(list.now().settled('fern')).toBe(true);
+  });
+  it('says so still when the phone was too busy to hear a tap for all of that moment', async () => {
+    jest.useRealTimers();
+    const list = await start();
+    await list.sort(['fern', 'basil', 'done', 'mint']);
+    await freeze(500);
+    expect(list.now().settled('fern')).toBe(false);
   });
   it('takes its times from you', async () => {
     const list = await start({ holdMs: 200, movedMs: 50 });
