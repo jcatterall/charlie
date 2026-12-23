@@ -21,7 +21,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `Highlight on`: scrolls the page to a thing just added and outlines it for two seconds.
 - `useStillRows(sorted)`: keeps the rows of a list that a tap sorts again where they are until the tapping stops.
 - `PageInFront value`: tells the panels on a page whether it is the page in front. Put it round every page.
-- `useGivesWay(open, close)`: for a `Modal` of your own, whether it must come down because its page is covered or the app has gone away.
+- `useGivesWay(open, close)`: for a `Modal` of your own, whether it must come down because its page is covered or an iPhone app has left the screen.
 
 ### Changed
 
@@ -36,7 +36,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 
 ### Fixed
 
-- `ChoiceSheet`, `ActionSheet` and `useConfirm`: one left open while the app goes away, or while another page opens over its own (with `PageInFront`), closes unanswered. On iPhone, a link opened then could leave the page beneath taking no taps.
+- `ChoiceSheet`, `ActionSheet` and `useConfirm`: one left open while another page opens over its own (with `PageInFront`), or while an iPhone app leaves the screen, closes unanswered. On iPhone, a link opened then could leave the page beneath taking no taps.
 - `ChoiceSheet` and `ActionSheet`: the space under Cancel is the phone's own. Over a page with a tab bar on iPhone, it left an empty band as tall as the bar.
 - `ChoiceSheet` with an `area`: its words no longer run over a shape in the corner. The block has none.
 - `useConfirm`: a question whose page is removed, or that another replaces, answers `false`. It never answered.

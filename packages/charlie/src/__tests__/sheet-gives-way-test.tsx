@@ -112,12 +112,14 @@ describe.each([['useConfirm', Question, [[true]]], ['ChoiceSheet', Choices, [[tr
     await works();
   });
 
-  it('stays in a browser when another tab is chosen', async () => {
-    jest.replaceProperty(Platform, 'OS', 'web');
+  // Android says the app has gone away for the list of open apps, a permission's question or the share sheet, and leaves the panel up.
+  it.each([['on Android', 'android'], ['in a browser when another tab is chosen', 'web']] as const)('stays %s', async (_where, os) => {
+    jest.replaceProperty(Platform, 'OS', os);
     await render(page(Panel));
     await open();
     await app('background', 'active');
     expect(screen.getByText('Panel')).toBeTruthy();
+    expect(done).not.toHaveBeenCalled();
   });
 
   it('listens for nothing once it has closed or its page has gone', async () => {
