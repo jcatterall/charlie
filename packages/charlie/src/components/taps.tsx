@@ -25,8 +25,11 @@ const SETTLES_MS = 400;
  * For a button whose place is taken by another once tapped, such as Start by Pause: the second tap of a double tap lands on the new
  * one and would undo the first. `shown` names what the button stands for now, or is undefined until that is known. The function
  * returned says whether the button has been there long enough for a tap to be meant for it.
+ *
+ * Also for a choice that adds to a sheet above itself: a phone may draw the sheet's new height a moment late, and until then the
+ * buttons stand lower. That takes longer to come to rest, so pass `DOUBLE_TAP_MS` as `forMs`.
  */
-export function useSwapGuard(shown: string | number | null | undefined): () => boolean {
+export function useSwapGuard(shown: string | number | null | undefined, forMs = SETTLES_MS): () => boolean {
   const settled = useRef(true);
   const before = useRef(shown);
   useEffect(() => {
@@ -34,11 +37,11 @@ export function useSwapGuard(shown: string | number | null | undefined): () => b
     before.current = shown;
     if (!swapped) return;
     settled.current = false;
-    const timer = setTimeout(() => { settled.current = true; }, SETTLES_MS);
+    const timer = setTimeout(() => { settled.current = true; }, forMs);
     return () => {
       clearTimeout(timer);
       settled.current = true;
     };
-  }, [shown]);
+  }, [shown, forMs]);
   return useCallback(() => settled.current, []);
 }
