@@ -97,7 +97,7 @@ Use `BarChart` for figures over days or weeks, `LineChart` for one measure taken
 ## Lists of figures
 
 - **The figure sits on the right, and when it happened on a grey line under the label.** Never chain figures with commas.
-- **Several figures a day go in aligned columns**, and each row is read aloud as one sentence.
+- **Several figures a day go in aligned columns**, in a `DayTable`, and each row is read aloud as one sentence.
 - **Write zero, in muted text**, in a table of days. An empty page is an `EmptyState`, never a chart of zeros.
 
 ```tsx

@@ -25,6 +25,7 @@ export * from './components/Skeleton';
 export * from './components/data';
 export * from './components/charts';
 export * from './components/LineChart';
+export * from './components/DayTable';
 export * from './components/Timeline';
 export * from './components/people';
 export * from './components/days';

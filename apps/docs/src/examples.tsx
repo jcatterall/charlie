@@ -1,5 +1,5 @@
 import {
-  ActionSheet, Avatar, AvatarStack, BackButton, BarChart, Block, BlockTitle, Button, Card, ChartLegend, ChoiceList, Chip, ChipGroup, createTheme, defaultTheme,
+  ActionSheet, Avatar, AvatarStack, BackButton, BarChart, Block, BlockTitle, Button, Card, ChartLegend, ChoiceList, Chip, ChipGroup, createTheme, DayTable, defaultTheme,
   Disclosure, EmptyState, Fact, FactRow, FigureCard, FormError, GroupRow, Header, ICONS, Icon, IconButton, IconLine, LineChart, ListGroup, ListRow, Mark, MarkBadge, MenuTile, Meter,
   MoreButton, Notice, Pager, PhotoGrid, PhotoTile, RangeBar, Row, SearchField, Segmented, SHAPE_NAMES, SheetArea, SheetHeader, Skeleton, SplitBar, Stack, StepList, Stepper, StepperRow, SwitchRow,
   swatches, Tag, Text, TextField, ThemeProvider, Tile, Timeline, TimelineItem, TimelineNow, ToastBar, useToast, WeekStrip, radius, space, useColors,
@@ -489,6 +489,21 @@ function LineChartExample() {
   );
 }
 
+const TABLE_DAYS = [['Today', 'Wednesday 9 December so far', 1, '2h 10m', '2 hours 10 minutes'], ['Tue 8', 'Tuesday 8 December', 3, '13h 37m', '13 hours 37 minutes'],
+  ['Mon 7', 'Monday 7 December', 0, '4h', '4 hours'], ['Sun 6', 'Sunday 6 December', null, '', '']] as const;
+
+function DayTableExample() {
+  return (
+    <DayTable columns={[{ key: 'water', label: 'Water', area: 'milk' }, { key: 'sun', label: 'Sun', area: 'butter', wide: true }]}
+      rows={TABLE_DAYS.map(([label, long, waterings, sun, sunSaid]) => ({
+        key: label, label, note: label === 'Today' ? 'so far' : undefined, onPress: () => {},
+        none: waterings === null ? 'Nothing noted' : undefined,
+        cells: [{ text: String(waterings), muted: waterings === 0 }, { text: sun }],
+        spoken: waterings === null ? `${long}: nothing noted` : `${long}: ${waterings} ${waterings === 1 ? 'watering' : 'waterings'}, ${sunSaid} of sun`,
+      }))} />
+  );
+}
+
 const DAY_TICKS = [{ at: 0, label: '00' }, { at: 0.25, label: '06' }, { at: 0.5, label: '12' }, { at: 0.75, label: '18' }];
 
 function RangeBarExample() {
@@ -799,6 +814,7 @@ export const examples: Record<string, ComponentType> = {
   'split-bar': SplitBarExample,
   'bar-chart': BarChartExample,
   'line-chart': LineChartExample,
+  'day-table': DayTableExample,
   'range-bar': RangeBarExample,
   timeline: TimelineExample,
   avatars: Avatars,

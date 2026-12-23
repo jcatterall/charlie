@@ -10,6 +10,7 @@ These components show one number, a share of a whole, progress towards a goal, o
 | How a whole divides into parts | `SplitBar` | 9 indoor plants and 3 outdoor |
 | A figure for each day, week or step | `BarChart`, with `ChartLegend` for stacked bars | Waterings each day this week |
 | One measure over time, with uneven gaps between figures | `LineChart` | A plant's height, measured now and then |
+| Several figures a day, side by side | `DayTable` | Waterings and hours of sun for each day this week |
 | When things happened along one stretch of time | `RangeBar` | Sun on a bed from 07:10 to 16:40 |
 | A week of small bars on a full-width grid card | `MiniBars` | Rain each day this week |
 
@@ -220,6 +221,36 @@ A `LineChart` draws one measure over time on a `Card`: a point for each figure, 
 
 **Do** put a list of the same figures on the page, for anyone who cannot hit a point. **Don't** draw a range a figure ought to be in, or two measures on one chart.
 
+## DayTable
+
+A `DayTable` shows several figures a day in aligned columns, one row for each day, so a measure can be read down its column. It is its own surface, like a `ListGroup`, so put it straight on the page.
+
+<!-- example: day-table -->
+
+```tsx
+<DayTable
+  columns={[{ key: 'water', label: 'Water', area: 'water' }, { key: 'sun', label: 'Sun', area: 'harvest', wide: true }]}
+  rows={days.map((d) => ({
+    key: d.iso, label: d.short, note: d.isToday ? 'so far' : undefined, none: d.noted ? undefined : 'Nothing noted',
+    cells: [{ text: String(d.waterings), muted: d.waterings === 0 }, { text: d.sun }],
+    spoken: d.sentence, onPress: () => openDay(d.iso),
+  }))} />
+```
+
+- **Each row is one stop** for a screen reader, read as `spoken`, so write the figures with their names: "Wednesday 9 December: 3 waterings, 5 hours of sun". The headings are not read by themselves.
+- **A row is a button** with an arrow only when it has an `onPress`.
+- **In larger text** the columns widen, and drop under the day when they no longer fit beside it, still aligned.
+- **It does not animate**, so there is nothing to change for Reduce Motion.
+
+### Props
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `columns` | `DayTableColumn[]` | required | Each column's `key`, `label` (one short word), optional `area` (draws its shape over the heading) and `wide` (room for a length of time such as "13h 37m"). |
+| `rows` | `DayTableRow[]` | required | Each day's `key`, `label` ("Wed 9"), `cells` (a `{ text, muted? }` for each column, in order) and `spoken`, with optional `onPress`, `note` (muted words under the day) and `none` (words in place of the figures). |
+
+**Do** write a zero in muted text, and `none` for a day nobody noted, which is not a day of zeros. **Don't** use more than four or five columns: they no longer fit beside the day on a narrow phone.
+
 ## RangeBar
 
 A `RangeBar` draws one stretch of time or distance as a bar, with a block for each span along it. Use it for a day from midnight to midnight, a growing season or a route.
@@ -297,3 +328,6 @@ The bar is one screen-reader stop, and `label` is the one sentence heard in its 
 | `RangeTick` | `{ at, label }` |
 | `LinePoint` | `{ key, x, y, detail }` |
 | `LineTick` | `{ at, label }` |
+| `DayTableColumn` | `{ key, label, area?, wide? }` |
+| `DayTableCell` | `{ text, muted? }` |
+| `DayTableRow` | `{ key, label, cells, spoken, onPress?, note?, none? }` |
