@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState, BackHandler, Platform, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
+import { touchLanded } from './afterTyping';
 import { DOUBLE_TAP_MS } from './taps';
 import { useScreenReader } from './toast';
 
@@ -103,7 +104,7 @@ export function DoubleTapShield({ page, guarded, children }: { page: string; gua
   }, [screenReader]);
   return (
     // On iPhone a sheet is drawn over everything here, the shield included, so touches in it are taken by the capture instead.
-    <View testID="page-touches" style={styles.page} onTouchStartCapture={touch} onTouchEndCapture={touch} onTouchCancelCapture={touch} onStartShouldSetResponderCapture={holds}>
+    <View testID="page-touches" style={styles.page} onTouchStartCapture={(e) => { touchLanded(); touch(e); }} onTouchEndCapture={touch} onTouchCancelCapture={touch} onStartShouldSetResponderCapture={holds}>
       <Hold.Provider value={hold}>{children}</Hold.Provider>
       {/* Android leaves out a view that draws nothing, which would let the tap through, unless it is not collapsable. */}
       {held ? <View testID="page-shield" collapsable={false} accessible={false} importantForAccessibility="no"

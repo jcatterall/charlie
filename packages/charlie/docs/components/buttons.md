@@ -84,9 +84,15 @@ async function save() {
 - Disable Save until a form is complete. People cannot tell why it does nothing.
 - Write "OK", "Submit" or "Yes".
 
-### Letters typed just before a tap
+### Letters and choices just before a tap
 
 On a busy phone the last letters typed and a tap on Save can arrive together. A `Button` waits for those letters to be drawn before it runs `onPress`, so a save never uses the words from before them. The return key of `TextField` and `SearchField` does the same.
+
+Inside a `DoubleTapShield`, a `Button` also waits for a choice tapped just before it, such as a `Chip` or a `Stepper`. Three functions do the same for controls of your own:
+
+- **`useAfterTyping(onPress)`** is for a button that saves.
+- **`useTyping(onChange)`** is for a field, or a wheel that sets a value.
+- **`touchLanded()`** is for a shield of your own in place of `DoubleTapShield`. Call it in its `onTouchStartCapture`.
 
 ### Double taps
 
