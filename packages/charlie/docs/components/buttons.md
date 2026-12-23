@@ -84,6 +84,10 @@ async function save() {
 - Disable Save until a form is complete. People cannot tell why it does nothing.
 - Write "OK", "Submit" or "Yes".
 
+### Letters typed just before a tap
+
+On a busy phone the last letters typed and a tap on Save can arrive together. A `Button` waits for those letters to be drawn before it runs `onPress`, so a save never uses the words from before them. The return key of `TextField` and `SearchField` does the same.
+
 ### Double taps
 
 Many people tap twice. [`DoubleTapShield`](pages-and-sheets.md) guards what is under a sheet or a question. Two hooks keep the second tap from doing something of its own on a page:

@@ -3,6 +3,7 @@ import { isValidElement, useContext, useEffect, useId, useImperativeHandle, useR
 import { ActivityIndicator, InputAccessoryView, Keyboard, Platform, Pressable, ScrollView, Text as RNText, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type TextProps, type ViewInstance, type ViewProps, type ViewStyle, type LayoutRectangle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
+import { useAfterTyping, useTyping } from './afterTyping';
 import { announce, useSayChange } from './announce';
 import { AnimatedPressable, usePress } from './press';
 import { Reveal } from './Reveal';
@@ -138,8 +139,9 @@ export function Button({ label, onPress, onLongPress, kind = 'primary', size = '
   const { bg, fg } = buttonColors(color)[kind];
   const small = size === 'sm';
   const { style: pressed, ...press } = usePress({ rest: disabled ? 0.4 : 1 });
+  const go = useAfterTyping(onPress);
   return (
-    <AnimatedPressable {...press} onPress={onPress} onLongPress={onLongPress} disabled={disabled || loading} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
+    <AnimatedPressable {...press} onPress={go} onLongPress={onLongPress} disabled={disabled || loading} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={loading ? { disabled: true, busy: true } : disabled ? { disabled: true } : undefined} hitSlop={small ? 6 : 0}
       style={[{
         // A quiet fill on a block of colour, or on a panel in the same fill, would not read as a button.
@@ -611,16 +613,18 @@ export function TextField({ value, onChange, placeholder, multiline, onBlur, aut
   const fill = kind ? FIELD_KINDS[kind] : null;
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   useImperativeHandle(ref, () => ({ focus: () => input.current?.focus() }), []);
+  const typed = useTyping(onChange);
+  const submit = useAfterTyping(onSubmit);
   const doneBar = useId();
   const withDoneBar = multiline && Platform.OS === 'ios';
   const { edge, inset, ...focus } = useFieldEdge();
   const frame = { backgroundColor: color.surface, borderRadius: radius.md, ...edge, paddingHorizontal: space.lg - inset, minHeight: rowHeight };
   const field = (
-    <TextInput ref={input} {...inkCursor(color.ink)} value={value} onChangeText={onChange} onFocus={focus.onFocus} onBlur={() => { focus.onBlur(); onBlur?.(); }} placeholder={optional && title ? title : placeholder} placeholderTextColor={color.placeholder}
+    <TextInput ref={input} {...inkCursor(color.ink)} value={value} onChangeText={typed} onFocus={focus.onFocus} onBlur={() => { focus.onBlur(); onBlur?.(); }} placeholder={optional && title ? title : placeholder} placeholderTextColor={color.placeholder}
       multiline={multiline} autoCapitalize={fill?.autoCapitalize ?? autoCapitalize} maxLength={maxLength} keyboardType={fill?.keyboardType ?? keyboardType}
       accessibilityLabel={label ?? (title && unit ? `${title}, ${unit}` : title) ?? placeholder}
       autoComplete={fill?.autoComplete} textContentType={fill?.textContentType} secureTextEntry={fill?.secureTextEntry} autoCorrect={fill ? false : undefined} autoFocus={autoFocus}
-      onSubmitEditing={onSubmit || next ? () => { onSubmit?.(); next?.current?.focus(); } : undefined}
+      onSubmitEditing={onSubmit || next ? () => { submit(); next?.current?.focus(); } : undefined}
       returnKeyType={returnKeyType ?? fill?.returnKeyType ?? (multiline ? undefined : onSubmit ? 'go' : next ? 'next' : 'done')} submitBehavior={next && !multiline ? 'submit' : undefined}
       inputAccessoryViewID={withDoneBar ? doneBar : undefined}
       style={[textStyle('body', undefined, fonts, type), { color: color.ink, paddingVertical: space.md - inset, textAlign: center ? 'center' : 'left' }, noWebOutline,
@@ -701,12 +705,14 @@ export function SearchField({ value, onChange, label, onSubmit, clearLabel = 'Cl
   const color = useColors();
   const { fonts, type, radius } = useTheme();
   const { edge, inset, ...focus } = useFieldEdge();
+  const typed = useTyping(onChange);
+  const submit = useAfterTyping(onSubmit);
   const CLEAR = 32;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: rowHeight, paddingLeft: space.lg - inset, paddingRight: space.sm - inset,
       backgroundColor: color.surface, borderRadius: radius.pill, ...edge }}>
       <Icon name="search" size={18} />
-      <TextInput {...inkCursor(color.ink)} autoFocus={autoFocus} value={value} onChangeText={onChange} placeholder={label} placeholderTextColor={color.placeholder} accessibilityLabel={label} onSubmitEditing={onSubmit} {...focus}
+      <TextInput {...inkCursor(color.ink)} autoFocus={autoFocus} value={value} onChangeText={typed} placeholder={label} placeholderTextColor={color.placeholder} accessibilityLabel={label} onSubmitEditing={onSubmit && submit} {...focus}
         {...FIELD_KINDS.search} autoCorrect={false} style={[textStyle('body', undefined, fonts, type), { flex: 1, color: color.ink, paddingVertical: space.md - inset, paddingHorizontal: 0 }, noWebOutline]} />
       {value ? (
         <Pressable onPress={() => onChange('')} accessibilityRole="button" accessibilityLabel={clearLabel} hitSlop={(touch - CLEAR) / 2}
