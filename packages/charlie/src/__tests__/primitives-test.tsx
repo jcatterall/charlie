@@ -424,6 +424,22 @@ describe('A field being typed in', () => {
     await fireEvent(screen.getByLabelText('Search plants'), 'focus');
     expect(styleOf(screen.getByLabelText('Search plants').parent!)).toMatchObject({ borderWidth: 2, borderColor: color.ink });
   });
+  it.each(['light', 'dark'] as const)('has an ink cursor in %s mode, and Android keeps its own see-through highlight', async (mode) => {
+    const { ink } = defaultTheme.palettes[mode];
+    const fields = <><TextField title="Name" value="" onChange={() => {}} /><SearchField label="Search plants" value="" onChange={() => {}} /></>;
+    const scheme = jest.spyOn(ReactNative, 'useColorScheme').mockReturnValue(mode);
+    await render(fields);
+    for (const name of ['Name', 'Search plants']) expect(screen.getByLabelText(name).props.selectionColor).toBe(ink);
+    await screen.unmount();
+    jest.replaceProperty(ReactNative.Platform, 'OS', 'android');
+    await render(fields);
+    for (const name of ['Name', 'Search plants']) {
+      expect(screen.getByLabelText(name).props).toMatchObject({ cursorColor: ink, selectionHandleColor: ink });
+      expect(screen.getByLabelText(name).props.selectionColor).toBeUndefined();
+    }
+    scheme.mockRestore();
+    jest.restoreAllMocks();
+  });
 });
 
 describe('SwitchRow', () => {

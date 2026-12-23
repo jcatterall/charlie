@@ -25,7 +25,7 @@ A box to type in. Its label goes one of two ways:
 <TextField title="Email" kind="email" value={email} onChange={setEmail} />
 ```
 
-The box is at least 52 points high: the surface colour with an `outline` edge. While it is typed in, the edge is 2 points of ink, and nothing inside moves. Its pale text is the `placeholder` colour. A required field's title is a muted line above the box. A field never shows an example value, because it would read as a real one.
+The box is at least 52 points high: the surface colour with an `outline` edge. While it is typed in, the edge is 2 points of ink, the text cursor is ink too, and nothing inside moves. Its pale text is the `placeholder` colour. A required field's title is a muted line above the box. A field never shows an example value, because it would read as a real one.
 
 ### Kinds
 
@@ -265,7 +265,7 @@ const pressed = useSayChange(said);
 
 A box that filters a list as you type. It has a search symbol, the typed words, and a button that clears them once there are any.
 
-The box is a pill at least 52 points high with an `outline` edge. While it is typed in, the edge is 2 points of ink. The clear button is drawn 32 points wide and is 48 points to tap. The keyboard's return key says "search", with no capitals and no autocorrect.
+The box is a pill at least 52 points high with an `outline` edge. While it is typed in, the edge is 2 points of ink and the text cursor is ink too. The clear button is drawn 32 points wide and is 48 points to tap. The keyboard's return key says "search", with no capitals and no autocorrect.
 
 <!-- example: search-field -->
 

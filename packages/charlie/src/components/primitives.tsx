@@ -574,6 +574,11 @@ function useFieldEdge() {
     onBlur: () => setOn(false),
   };
 }
+/**
+ * An ink text cursor. The phone's own is a dark blue that is hard to find on a dark field. An iPhone takes it from `selectionColor`
+ * and draws the highlight see-through. Android would paint the highlight solid over the words, so there only the cursor is set.
+ */
+const inkCursor = (ink: string) => (Platform.OS === 'ios' ? { selectionColor: ink } : { cursorColor: ink, selectionHandleColor: ink });
 const noWebOutline = Platform.OS === 'web' ? { outlineStyle: 'none' as never } : null;
 
 /**
@@ -611,7 +616,7 @@ export function TextField({ value, onChange, placeholder, multiline, onBlur, aut
   const { edge, inset, ...focus } = useFieldEdge();
   const frame = { backgroundColor: color.surface, borderRadius: radius.md, ...edge, paddingHorizontal: space.lg - inset, minHeight: rowHeight };
   const field = (
-    <TextInput ref={input} value={value} onChangeText={onChange} onFocus={focus.onFocus} onBlur={() => { focus.onBlur(); onBlur?.(); }} placeholder={optional && title ? title : placeholder} placeholderTextColor={color.placeholder}
+    <TextInput ref={input} {...inkCursor(color.ink)} value={value} onChangeText={onChange} onFocus={focus.onFocus} onBlur={() => { focus.onBlur(); onBlur?.(); }} placeholder={optional && title ? title : placeholder} placeholderTextColor={color.placeholder}
       multiline={multiline} autoCapitalize={fill?.autoCapitalize ?? autoCapitalize} maxLength={maxLength} keyboardType={fill?.keyboardType ?? keyboardType}
       accessibilityLabel={label ?? (title && unit ? `${title}, ${unit}` : title) ?? placeholder}
       autoComplete={fill?.autoComplete} textContentType={fill?.textContentType} secureTextEntry={fill?.secureTextEntry} autoCorrect={fill ? false : undefined} autoFocus={autoFocus}
@@ -701,7 +706,7 @@ export function SearchField({ value, onChange, label, onSubmit, clearLabel = 'Cl
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: rowHeight, paddingLeft: space.lg - inset, paddingRight: space.sm - inset,
       backgroundColor: color.surface, borderRadius: radius.pill, ...edge }}>
       <Icon name="search" size={18} />
-      <TextInput autoFocus={autoFocus} value={value} onChangeText={onChange} placeholder={label} placeholderTextColor={color.placeholder} accessibilityLabel={label} onSubmitEditing={onSubmit} {...focus}
+      <TextInput {...inkCursor(color.ink)} autoFocus={autoFocus} value={value} onChangeText={onChange} placeholder={label} placeholderTextColor={color.placeholder} accessibilityLabel={label} onSubmitEditing={onSubmit} {...focus}
         {...FIELD_KINDS.search} autoCorrect={false} style={[textStyle('body', undefined, fonts, type), { flex: 1, color: color.ink, paddingVertical: space.md - inset, paddingHorizontal: 0 }, noWebOutline]} />
       {value ? (
         <Pressable onPress={() => onChange('')} accessibilityRole="button" accessibilityLabel={clearLabel} hitSlop={(touch - CLEAR) / 2}

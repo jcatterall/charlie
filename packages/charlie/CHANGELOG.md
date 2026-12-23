@@ -102,6 +102,7 @@ A note editor, and small pieces that were written out by hand on settings pages 
 
 ### Fixed
 
+- `TextField` and `SearchField` have an ink text cursor. In dark mode the phone's own was a dark blue that was hard to find.
 - `TextField multiline` on iPhone: the first control beside the field ignored every tap, from the second time any such field was opened. React Native leaves an empty, live view where the keyboard's Done bar is written; it is now held in a box with no size.
 
 ## [0.3.0] - 2026-12-11
