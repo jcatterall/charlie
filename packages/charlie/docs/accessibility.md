@@ -14,13 +14,13 @@ Use this page to see what charlie's components already do for accessibility, and
 | A sheet holds the focus | While a sheet is open, the screens under it are hidden from screen readers (`UnderSheet`). Focus moves to the sheet's title once it has opened (`useSpokenTitle`) |
 | A swipe always has another way | A `GroupRow`'s swipe to remove is also an action on the row, and a row that opens nothing shows a Remove button. Cards in a `BlockGrid` offer Move earlier, Move later, resize and Remove as actions. `Block actions` offers a block's inner button and long press |
 | Titles are headings | `Header`, `SheetHeader`, `Section` and `EmptyState` set `accessibilityRole="header"` |
-| Text grows with the phone's text size | `Text` never caps it. Only the `timer` and `display` figures are capped, and a page `Header`'s title grows to twice its size at most |
+| Text grows with the phone's text size | `Text` never caps it. Only the `timer` and `display` figures are capped, and a page `Header`'s title and the words on a `LineChart`'s scales grow to twice their size at most |
 | Nothing is cut off with an ellipsis | Text wraps and containers grow. `oneLine` shrinks a short line rather than cutting it, and `useOneLine` lets it wrap at the largest text sizes, where side-by-side controls stack |
 | Changes are announced | A toast is announced when it appears ("Entry saved. Undo available"), after whatever the screen reader is saying. `FormError` and `WarningBanner` are alerts, announced on both phones. A stepper announces its new figure on each press. `announce(text)` and `useSayChange(text)` do the same for a control of your own |
 | Time limits can be met | A toast stays at least 8 seconds, or longer if the phone's own setting asks (Android's "Time to take action"). With a screen reader on, a toast with a button stays until it is used, dismissed or replaced. A toast can be swiped away, and offers Dismiss to a screen reader and to VoiceOver's two-finger scrub |
 | Motion can be turned off | Every animation has a complete still version (see [Motion](motion.md)) |
 | Decorative pictures are hidden | `Mark`, `Icon` and `EmptyState`'s drawing are hidden from screen readers |
-| Charts can be read without seeing them | Each `BarChart` bar is a button with its own sentence. `RangeBar` is one picture with one sentence. `SplitBar` reads out its rows. `FigureCard` is read as one sentence |
+| Charts can be read without seeing them | Each `BarChart` bar and `LineChart` point is a button with its own sentence. `RangeBar` is one picture with one sentence. `SplitBar` reads out its rows. `FigureCard` is read as one sentence |
 | Large text stacks rather than squeezes | At 1.6 times the usual size, `Header`, `Segmented`, `ListRow`, `Fact inline`, `TimelineItem`, `FigureCard` and other side-by-side layouts stack or wrap (`useStacked`, `useOneLine`) |
 | Open and closed are announced | `Disclosure` says "expanded" or "collapsed" |
 

@@ -39,6 +39,8 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `ClearOfToast`: wraps the buttons in a page's pinned `footer`, so the app can rest a toast above them, as `DockSpace` allows for a `dock`.
 - `PageTop opened`: takes its page to the top each time `opened` changes, for a page whose content is swapped part way down.
 - `EmptyState picture`: a drawing of your own, such as an illustration or a mascot, on the same coloured panel in place of `art`.
+- `LineChart`: one measure over time, as points joined by a line on a true scale. Each point is a button that says its sentence. It is drawn from plain views, so it needs no SVG library.
+- `useTextScale(cap)`: the phone's text size as a multiple of the usual one, for a shape of your own that grows with the text inside it.
 
 ### Changed
 

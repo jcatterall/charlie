@@ -9,6 +9,7 @@ These components show one number, a share of a whole, progress towards a goal, o
 | Progress towards a goal the person set | `Meter` | "Beds weeded: 3 of 5" |
 | How a whole divides into parts | `SplitBar` | 9 indoor plants and 3 outdoor |
 | A figure for each day, week or step | `BarChart`, with `ChartLegend` for stacked bars | Waterings each day this week |
+| One measure over time, with uneven gaps between figures | `LineChart` | A plant's height, measured now and then |
 | When things happened along one stretch of time | `RangeBar` | Sun on a bed from 07:10 to 16:40 |
 | A week of small bars on a full-width grid card | `MiniBars` | Rain each day this week |
 
@@ -181,6 +182,44 @@ Use `BarChart` on a page about one thing, where people tap bars to read them. On
 - Put two scales on one chart, or colour a bar as high or low.
 - Rely on tapping bars in a chart of 30 days. The bars are too thin to hit, so the list beside the chart does that job.
 
+## LineChart
+
+A `LineChart` draws one measure over time on a `Card`: a point for each figure, joined in order by a line. The distance between points is true, so a month with no figures shows as a gap. For a figure every day or week, use a `BarChart`.
+
+<!-- example: line-chart -->
+
+```tsx
+<Card>
+  <Stack gap="sm">
+    <Row><MarkBadge area="sow" /><Text variant="bodyStrong">Sunflower height</Text></Row>
+    <LineChart area="sow" unit="cm" xFrom={0} xTo={56}
+      xTicks={(most) => weekMarks(56, most)} yTicks={(most) => roundFigures(heights, most)}
+      points={heights.map((h) => ({ key: h.id, x: h.day, y: h.cm, detail: `${h.date}: ${h.cm} cm` }))} />
+  </Stack>
+</Card>
+```
+
+- **Each point is a button** read as its `detail`, and marked selected while it is the tapped one. Its touch target is its whole column, up to halfway to the next point. The band above the chart shows the tapped point's `detail`; tapping it again clears it.
+- **Your screen gives the marks on both scales.** `xTicks` and `yTicks` are called with how many there is room for, so fewer are drawn on a narrow phone or in larger text. The first and last of `yTicks` are the ends of the scale, so choose them to hold every point.
+- **In larger text** the words on the scales grow to twice their size at most, and the plot keeps its height.
+- **It does not animate**, so there is nothing to change for Reduce Motion.
+
+### Props
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `points` | `LinePoint[]` | required | Each point's `key`, `x` and `y` (in the units of the scales) and `detail` (its sentence), in order along the chart. |
+| `area` | `Area` | required | The points and line take this area's mark colour. |
+| `xFrom`, `xTo` | `number` | required | Where the chart starts and ends. |
+| `xTicks` | `(most: number) => LineTick[]` | required | The marks along the foot, each `{ at, label }`: at most `most` of them. Keep a label to about six letters. |
+| `yTicks` | `(most: number) => number[]` | required | Round figures for the scale up the side, lowest first. |
+| `yLabel` | `(value: number) => string` | `String` | How a figure on that scale is written. Keep it to about five characters. |
+| `unit` | `string` | required | The scale's unit, written once above it: "cm". |
+| `xTitle` | `string` | none | A line under the chart, only when its marks do not say it all: "Weeks from sowing". |
+| `tag` | `string` | none | A small label at the top left for how the chart is drawn: "Estimated". |
+
+**Do** put a list of the same figures on the page, for anyone who cannot hit a point. **Don't** draw a range a figure ought to be in, or two measures on one chart.
+
 ## RangeBar
 
 A `RangeBar` draws one stretch of time or distance as a bar, with a block for each span along it. Use it for a day from midnight to midnight, a growing season or a route.
@@ -256,3 +295,5 @@ The bar is one screen-reader stop, and `label` is the one sentence heard in its 
 | `LegendItem` | `{ label, area?, mark? }` |
 | `RangeSpan` | `{ key, start, end, area, expected? }` |
 | `RangeTick` | `{ at, label }` |
+| `LinePoint` | `{ key, x, y, detail }` |
+| `LineTick` | `{ at, label }` |

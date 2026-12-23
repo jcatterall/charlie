@@ -1,6 +1,6 @@
 import {
   ActionSheet, Avatar, AvatarStack, BackButton, BarChart, Block, BlockTitle, Button, Card, ChartLegend, ChoiceList, Chip, ChipGroup, createTheme, defaultTheme,
-  Disclosure, EmptyState, Fact, FactRow, FigureCard, FormError, GroupRow, Header, ICONS, Icon, IconButton, IconLine, ListGroup, ListRow, Mark, MarkBadge, MenuTile, Meter,
+  Disclosure, EmptyState, Fact, FactRow, FigureCard, FormError, GroupRow, Header, ICONS, Icon, IconButton, IconLine, LineChart, ListGroup, ListRow, Mark, MarkBadge, MenuTile, Meter,
   MoreButton, Notice, Pager, PhotoGrid, PhotoTile, RangeBar, Row, SearchField, Segmented, SHAPE_NAMES, SheetArea, SheetHeader, Skeleton, SplitBar, Stack, StepList, Stepper, StepperRow, SwitchRow,
   swatches, Tag, Text, TextField, ThemeProvider, Tile, Timeline, TimelineItem, TimelineNow, ToastBar, useToast, WeekStrip, radius, space, useColors,
   type IconName, type SwatchName, type TypeVariant,
@@ -474,6 +474,21 @@ function BarChartExample() {
   );
 }
 
+const HEIGHTS = [[0, 4, 'Sun 3 May'], [6, 9, 'Sat 9 May'], [15, 21, 'Mon 18 May'], [18, 26, 'Thu 21 May'], [19, 27, 'Fri 22 May'], [40, 74, 'Fri 12 June'], [52, 96, 'Wed 24 June']] as const;
+const everyNth = <T,>(all: T[], most: number) => all.filter((_, i) => i % Math.ceil(all.length / most) === 0);
+
+function LineChartExample() {
+  return (
+    <Card style={{ gap: space.sm }}>
+      <Row gap="sm"><MarkBadge area="pea" /><Text variant="bodyStrong">Sunflower height</Text></Row>
+      <LineChart area="pea" unit="cm" xFrom={0} xTo={56} xTitle="Weeks from sowing"
+        xTicks={(most) => everyNth([0, 1, 2, 3, 4, 5, 6, 7, 8].map((w) => ({ at: w * 7, label: String(w) })), most)}
+        yTicks={(most) => (most > 5 ? [0, 20, 40, 60, 80, 100] : [0, 50, 100])}
+        points={HEIGHTS.map(([day, cm, date]) => ({ key: date, x: day, y: cm, detail: `${date}: ${cm} cm` }))} />
+    </Card>
+  );
+}
+
 const DAY_TICKS = [{ at: 0, label: '00' }, { at: 0.25, label: '06' }, { at: 0.5, label: '12' }, { at: 0.75, label: '18' }];
 
 function RangeBarExample() {
@@ -783,6 +798,7 @@ export const examples: Record<string, ComponentType> = {
   meter: MeterExample,
   'split-bar': SplitBarExample,
   'bar-chart': BarChartExample,
+  'line-chart': LineChartExample,
   'range-bar': RangeBarExample,
   timeline: TimelineExample,
   avatars: Avatars,

@@ -61,6 +61,7 @@ Figures that change or line up use tabular digits (`variant="number"`), so they 
 ## Charts
 
 - **Bars for figures over time**: one bar a day, or one a week over a long run.
+- **A line for one measure taken now and then**, such as a plant's height, with the time between figures drawn to scale.
 - **One scale a chart.** Charts of a day share one axis, midnight to midnight, with ticks at 00, 06, 12 and 18, so rows can be read against each other.
 - **Tap a bar to read its value.** The tapped bar is named in the band above the bars. Nothing floats over the bars, and there is no "tap to see" hint.
 - **Title a chart with what and how**: "Waterings a day". Say the range once, in the page's title row, not on each chart.
@@ -78,7 +79,7 @@ Figures that change or line up use tabular digits (`variant="number"`), so they 
 </Card>
 ```
 
-Use `BarChart` for figures over days or weeks, `RangeBar` for spans along one day (when the sun is on a bed), and `SplitBar` for parts of a whole (tap water against rainwater).
+Use `BarChart` for figures over days or weeks, `LineChart` for one measure taken now and then, `RangeBar` for spans along one day (when the sun is on a bed), and `SplitBar` for parts of a whole (tap water against rainwater).
 
 ## Every chart can be read without seeing it
 

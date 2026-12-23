@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } fr
 
 import { useAfterTyping, useTyping } from './afterTyping';
 import { announce, useSayChange } from './announce';
+import { pressedOnWeb } from './onWeb';
 import { AnimatedPressable, usePress } from './press';
 import { Reveal } from './Reveal';
 import { controlSize, duration, italicStyle, OnBlock, pressFade, rowHeight, SheetArea, space, spring, textStyle, touch, useColors, useOptionalArea, useRaised, useStill, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
@@ -309,9 +310,6 @@ export function IconButton({ icon, onPress, label }: { icon: IconName | Exclude<
   );
 }
 
-// The web reads `selected` on a button as nothing; `aria-pressed` is how a browser says a toggle button is on.
-const pressedOnWeb = (on: boolean) => (Platform.OS === 'web' ? { 'aria-pressed': on } : {});
-
 /**
  * The one look of a chosen chip, segment or weekday: filled in `primary` on a page, and on a sheet with an area filled in that
  * area's colour, outlined in ink and set bolder, so the choice is never shown by a tint alone.
@@ -391,6 +389,14 @@ function ChipRow({ children }: { children: ReactNode }) {
 
 /** Text this many times its normal size or more stacks what normally sits side by side, because side by side it breaks mid-word. */
 export const STACK_SCALE = 1.6;
+
+/**
+ * The phone's text size as a multiple of the usual one, for a shape drawn round text that has to grow with it. `cap` holds it
+ * for a shape with only so much room; give the text inside the same cap as `maxFontSizeMultiplier`, so it always fits.
+ */
+export function useTextScale(cap = Infinity): number {
+  return Math.min(useWindowDimensions().fontScale || 1, cap);
+}
 
 /** True at the largest text sizes, where a `Segmented` control and a `ListRow` stack their parts. */
 export function useStacked() {

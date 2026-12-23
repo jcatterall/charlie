@@ -180,12 +180,13 @@ A divider is a thin line across the page, with an optional short word in the mid
 
 **Do** keep the label to one short word, such as "or". **Don't** put a divider between the rows of a list: a `ListGroup` draws its own lines.
 
-## useStacked, useOneLine and STACK_SCALE
+## useStacked, useOneLine, useTextScale and STACK_SCALE
 
 At 1.6 times the usual text size or more, parts that sit side by side would break mid-word, so they stack instead. `STACK_SCALE` holds that size, `1.6`.
 
 - **`useStacked()`** returns `true` once the phone's text size reaches `STACK_SCALE`. At that size `Segmented`, `ListRow`, `TimelineItem` and `FigureCard` stack their parts, and `PhotoGrid` shows one photo to a row. Use it in your own components for the same reason.
 - **`useOneLine()`** returns `oneLine` at usual sizes and `null` at the largest. At the largest sizes even a line shrunk to 70% would not fit and would be cut off, so the line wraps and the card grows.
+- **`useTextScale(cap)`** returns the phone's text size as a multiple of the usual one, up to `cap`. Use it for a shape drawn round a letter or a figure, so the shape grows with it, and give the text the same limit as `maxFontSizeMultiplier`.
 
 ```tsx
 const stacked = useStacked();
