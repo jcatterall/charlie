@@ -1,6 +1,6 @@
 import {
-  AnimatedPressable, BackButton, Breathing, Button, Card, ChoiceSheet, EmptyState, Fact, FactRow, GroupRow, Header, Highlight, IconButton, ListGroup, ListRow, Mark, NoteRow, Pager, Reveal, Section, SheetHeader, Spinner, Stack,
-  space, Segmented, Text, ToastBar, useColors, useConfirm, usePress, useToast, WarningBanner,
+  BackButton, Breathing, Button, Card, ChoiceSheet, EmptyState, Fact, FactRow, GroupRow, Header, Highlight, IconButton, ListGroup, ListRow, Mark, NoteRow, Pager, Press, Reveal, Section, SheetHeader, Spinner, Stack,
+  space, Segmented, Text, ToastBar, useColors, useConfirm, useToast, WarningBanner,
 } from '@jcatterall/charlie';
 import { useState, type ComponentType } from 'react';
 import { View } from 'react-native';
@@ -118,13 +118,12 @@ function GroupRowRemove() {
 function PressExample() {
   const color = useColors();
   const [times, setTimes] = useState(0);
-  const { style, ...press } = usePress();
   return (
-    <AnimatedPressable {...press} onPress={() => setTimes(times + 1)} accessibilityRole="button"
-      style={[{ padding: space.lg, borderRadius: 20, backgroundColor: color.surface }, style]}>
+    <Press onPress={() => setTimes(times + 1)} accessibilityRole="button"
+      style={{ padding: space.lg, borderRadius: 20, backgroundColor: color.surface }}>
       <Text variant="bodyStrong">Water the basil</Text>
       <Text variant="secondary" tone="muted">{times === 1 ? 'Watered once' : `Watered ${times} times`}</Text>
-    </AnimatedPressable>
+    </Press>
   );
 }
 

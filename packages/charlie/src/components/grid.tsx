@@ -1,4 +1,4 @@
-import { Children, createContext, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentRef, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react';
+import { Children, createContext, isValidElement, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentRef, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react';
 import { PixelRatio, Pressable, ScrollView, StyleSheet, View, type DimensionValue } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
@@ -6,11 +6,11 @@ import Sortable from 'react-native-sortables';
 
 import { controlSize, pressFade, space, touch, useColors, useRaised, useTheme, type Area, type Shape } from '../theme';
 import { dropIndex, packCards, resizeTarget, rowPartners, type CardRect, type CardSize } from '../grid';
-import { Block, BlockTitle } from './Block';
+import { Block, BlockTitle, spokenActions } from './Block';
 import { halfWidth } from './halfWidth';
 import { ScrollRefContext } from './layout';
 import { Fact } from './patterns';
-import { AnimatedPressable, usePress } from './press';
+import { AnimatedPressable, Press, usePress } from './press';
 import { Button, Icon, Text, useOneLine, useStacked, type IconName } from './primitives';
 import { useHoldTouches } from './DoubleTap';
 import { useSwapGuard } from './taps';
@@ -97,6 +97,70 @@ export function BlockCard({ size, title, area, shape, value, detail, facts, wide
       </View>
       {right}
     </Block>
+  );
+}
+
+/**
+ * A white card for a grid, for the one or two that are a short list. At full width it has a title, one link and its rows, and grows to
+ * fit them. At half width it is a figure and a line at the grid's one card height, and the whole card is the link. While `editing`,
+ * nothing on it can be pressed.
+ */
+export function ListCard({ size, title, link, value, detail, label, editing, onLongPress, longPressLabel, minHeight = CARD_H, children }: {
+  size: CardSize; title: string;
+  /** `spoken` says where it goes when its word alone does not: "All" is "All of this week's tasks". */
+  link: { label: string; spoken?: string; onPress: () => void };
+  /** The half card's figure and the line under it. */
+  value: ReactNode; detail?: string;
+  /** Read aloud for the half card in place of its title, figure and line, when the figure is not words. */
+  label?: string;
+  editing?: boolean;
+  /** What a long press does. On a `BlockGrid` it starts editing without being given. */
+  onLongPress?: () => void;
+  /** Offers the long press to a screen reader as an action, in a word or two: "Edit". */
+  longPressLabel?: string;
+  /** For a grid of cards of your own that are not `CARD_H` high. */
+  minHeight?: number;
+  /** The full card's rows, each under a thin line. */
+  children?: ReactNode;
+}) {
+  const color = useColors();
+  const { radius } = useTheme();
+  const fit = useOneLine();
+  const startEditing = useContext(StartEditing);
+  const longPress = onLongPress ?? startEditing;
+  const box = { flex: 1, minHeight, backgroundColor: color.surface, borderRadius: radius.lg, paddingHorizontal: space.lg } as const;
+  const press = {
+    onPress: link.onPress, onLongPress: longPress, delayLongPress: LIFT_MS, accessibilityRole: 'button',
+    ...spokenActions([longPress && longPressLabel ? { label: longPressLabel, onPress: longPress } : null]),
+  } as const;
+
+  if (size === 'half') {
+    const spoken = label ?? [title, typeof value === 'string' ? value : null, detail].filter(Boolean).join(', ');
+    const look = { ...box, paddingVertical: space.md, gap: space.xs };
+    const inside = (
+      <>
+        <Text variant="bodyStrong">{title}</Text>
+        {typeof value === 'string' ? <Text variant="heading" {...fit}>{value}</Text> : value}
+        {detail ? <Text variant="secondary" tone="muted">{detail}</Text> : null}
+      </>
+    );
+    return editing ? <View accessible accessibilityLabel={spoken} style={look}>{inside}</View>
+      : <Press fade="slight" {...press} accessibilityLabel={spoken} accessibilityHint={link.spoken ?? link.label} style={look}>{inside}</Press>;
+  }
+  return (
+    <View style={{ ...box, paddingVertical: space.sm }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: space.md, minHeight: touch }}>
+        <Text variant="bodyStrong" accessibilityRole="header">{title}</Text>
+        {editing ? null : (
+          <Press fade="strong" {...press} accessibilityLabel={link.spoken ?? link.label} style={{ minHeight: touch, minWidth: touch, alignItems: 'flex-end', justifyContent: 'center' }}>
+            <Text variant="section" tone="accent">{link.label}</Text>
+          </Press>
+        )}
+      </View>
+      <View testID="list-card-rows" pointerEvents={editing ? 'none' : 'auto'} accessibilityElementsHidden={editing} importantForAccessibility={editing ? 'no-hide-descendants' : 'auto'}>
+        {Children.toArray(children).map((row, i) => <View key={isValidElement(row) ? row.key : i} style={{ borderTopWidth: 1, borderTopColor: color.line }}>{row}</View>)}
+      </View>
+    </View>
   );
 }
 

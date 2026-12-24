@@ -163,6 +163,7 @@ function save() {
 | Prop | Type | Default | Use |
 |---|---|---|---|
 | `message` | `string \| null` | none | What the form still needs. While it is empty or `null`, nothing is drawn or said. |
+| `keepsRoom` | `boolean` | none | For a sheet as tall as its content. Once shown, the message's room stays when it goes, so quick taps on what is above it all land. |
 
 **Do** say what to do: "Enter a name". **Don't** blame ("You forgot the name") or show raw errors.
 

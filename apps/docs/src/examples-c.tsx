@@ -1,5 +1,5 @@
 import {
-  addCard, Block, BlockCard, BlockGrid, BlockTitle, Button, ChartLegend, EditBar, hiddenCards, Mark, MarkBadge, MiniBars, moveCard, orderCards, packCards,
+  addCard, Block, BlockCard, BlockGrid, BlockTitle, Button, ChartLegend, EditBar, GroupRow, hiddenCards, ListCard, Mark, MarkBadge, MiniBars, moveCard, orderCards, packCards,
   removeCard, resizeCard, Row, Stack, Text, useToast, space, type Area, type CardSize, type GridCard,
 } from '@jcatterall/charlie';
 import { useState, type ComponentType, type ReactNode } from 'react';
@@ -97,6 +97,16 @@ function BlockCardExample() {
   );
 }
 
+function ListCardExample() {
+  const card = (size: CardSize) => (
+    <ListCard size={size} title="Tasks" link={{ label: 'All', spoken: "All of this week's tasks", onPress: () => {} }} value="3 left" detail="Next: feed the tomatoes">
+      <GroupRow title="Feed the tomatoes" area="marmalade" onPress={() => {}} />
+      <GroupRow title="Water the basil" area="milk" onPress={() => {}} />
+    </ListCard>
+  );
+  return <Stack><View style={{ width: '48%' }}>{card('half')}</View>{card('full')}</Stack>;
+}
+
 /*
  * A small live grid. The docs app wraps every page in a GestureHandlerRootView (docs-ui/Providers.tsx) and
  * react-native-sortables is installed at the root, so the grid draws on the web as on a phone. The docs page is not a
@@ -156,5 +166,6 @@ export const examplesC: Record<string, ComponentType> = {
   'chart-legend': ChartLegendExample,
   'mini-bars': MiniBarsExample,
   'block-card': BlockCardExample,
+  'list-card': ListCardExample,
   'block-grid': BlockGridExample,
 };

@@ -116,6 +116,20 @@ Four helpers go with the contexts:
 - **`ClearOfToast`** wraps the buttons in a page's pinned `footer`. It reports their height to `DockSpace`, so a toast rests above them too.
 - **`PageTop`** takes the page it sits on to its top, with no slide, each time its `opened` changes. Use it where one page swaps its content for something else: `<PageTop opened={bed.id} />`.
 
+### A choice that changes a sheet's height
+
+An iPhone slides a sheet to its new height, but lays out what is in it at once. When a choice adds something to a sheet, what is below would be thrown down and slide back up. Put `StandsStill` round everything below it, and it stays where it is:
+
+```tsx
+<ChipGroup label="Plant">…</ChipGroup>
+{plant ? <ChipGroup label="Amount">…</ChipGroup> : null}
+<StandsStill>
+  <Button label="Save watering" onPress={save} />
+</StandsStill>
+```
+
+Its children stand 16 points apart. On Android, turn the sheet's own slide off instead, with `sheetResizeAnimationEnabled: false` in the route's options.
+
 ### Props
 
 | Prop | Type | Default | Use |

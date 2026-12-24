@@ -16,7 +16,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 
 - `spring` (`press`, `move`, `arrive`), `duration.pressIn` and `duration.leave`: one shared set of speeds, so nothing writes its own.
 - `useStill()`: whether Reduce Motion is on, kept up to date.
-- `usePress()` and `AnimatedPressable`: the shared answer to a finger, for a control of your own.
+- `usePress()` and `AnimatedPressable`: the shared answer to a finger, for a control of your own. `Press` is the two together.
 - `Reveal open`: content that fades in when a choice brings it, for the parts of a form that come and go. `FormError` and `Disclosure` use it.
 - `ListGroup glide`: rows slide as others come and go. It is on by itself when a row has `onRemove`.
 - `Breathing on`: a picture that swells a little and falls back while something is being timed.
@@ -40,6 +40,10 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `AutoSaveField required`: an emptied box goes back to the words last saved.
 - `EditBar onReset` and `resetLabel`: a quiet "Reset cards" in the bar, on a row with Done, where the bar can never cover it.
 - `BlockGrid`: `removable: false` on an item that is always there, and `cardHeight` for a grid of your own cards.
+- `ListCard`: a white card for a grid that is a short list at full width, and a figure and a line at half.
+- `GlidingRow`: goes round a row of a list that is sorted again while it is looked at. The row slides to its new place, or with `leaps` fades out and comes back in it. `leaping(from, to)` says which rows should leap.
+- `StandsStill`: goes round what is below a choice that adds to its sheet, so it stays where it is on an iPhone while the sheet changes height.
+- `FormError keepsRoom`: keeps the message's room once it has gone, so nothing in a sheet moves under a finger.
 - `BlockCard longPressLabel`, which offers its long press to a screen reader.
 - `ClearOfToast`: wraps the buttons in a page's pinned `footer`, so the app can rest a toast above them, as `DockSpace` allows for a `dock`.
 - `PageTop opened`: takes its page to the top each time `opened` changes, for a page whose content is swapped part way down.

@@ -89,7 +89,7 @@ An **area** is one kind of thing the app tracks or shows, such as watering in a 
 | Layout | `Stack`, `Row`, `Grow` |
 | A surface for mixed content or a chart | `Card` |
 | Something to tap or glance at, in an area's colour | `Block` with `BlockTitle`; `actions` offers a screen reader its inner button and long press |
-| Cards a person arranges on a home page | `BlockGrid` of `BlockCard`s, with `EditBar` while editing; cards move by dragging only, and a screen reader moves them with "Move earlier" and "Move later" |
+| Cards a person arranges on a home page | `BlockGrid` of `BlockCard`s (`ListCard` for a short list), with `EditBar` while editing; cards move by dragging only, and a screen reader moves them with "Move earlier" and "Move later" |
 | A thing with no picture of its own | `shape="dot"` on any `shape` prop |
 | An area's shape | `Mark`, or `MarkBadge` on a patch of its colour |
 | A list of like rows | `ListGroup` of `GroupRow` (with `image` for a row's photo, `trailing` for a small button at its end, `chevron={false}` when its tap adds rather than opens) or `ListRow`; `Disclosure` for a row that opens detail in place |
@@ -192,7 +192,7 @@ Use `EmptyState` with what is missing and for when ("No plants yet", "Nothing wa
 
 - **Every animation has a complete still version for Reduce Motion.** Nothing waits at opacity 0 for an animation that never runs. Read the setting with `useStill()`, never Reanimated's `useReducedMotion()`, which keeps the value the app started with.
 - **Three springs**: `spring.press` for a control coming back, `spring.move` for a change of place, `spring.arrive` for something new. Only an arrival overshoots, once. Lengths come from `duration`; never write one by hand.
-- **Do not write your own**: `usePress` for a control that is pressed, `Reveal` for what a choice brings, `Highlight` for the thing just added, `Breathing` for something being timed, and `useStillRows` for a list that a tap sorts again.
+- **Do not write your own**: `Press` for a control that is pressed, `Reveal` for what a choice brings, `Highlight` for the thing just added, `Breathing` for something being timed, `useStillRows` for a list that a tap sorts again, `GlidingRow` for its rows, and `StandsStill` for what is below a choice that adds to a sheet.
 - **Nothing waits for a movement.** Act on the tap at once; what is leaving takes no more taps.
 - **The more often something happens, the smaller its movement**: a save animates in under 200 ms, a sheet in 250 to 400 ms.
 

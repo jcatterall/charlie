@@ -8,6 +8,7 @@ Use it for a screen's opening figures when different people want different ones.
 |---|---|
 | The rules for a layout: read, move, resize, add, remove, pack | `@jcatterall/charlie/grid`: plain functions with no React Native, so a web app or a data layer can use them too |
 | One card, half or full width | `BlockCard` |
+| A card that is a short list | `ListCard` |
 | The grid, with editing | `BlockGrid` |
 | The bar under the cards while editing, with cards to add and Done | `EditBar` |
 | The root view that lets cards be dragged | `GestureRoot` |
@@ -114,6 +115,34 @@ The `action` pill is drawn 30 points high, so it adds no height to the title row
 - **`icon`** is an `IconName` drawn in place of the word, for a half-width card where the word would leave the title too little room. Give `accessibilityLabel` with it.
 - **`CARD_H`** is exported, for a card of your own that must match.
 
+## ListCard
+
+A white card for the one or two cards on a grid that are a short list, such as today's tasks. At full width it has a title, one link and its rows, and grows to fit them. At half width it is a figure and a line, and the whole card is the link.
+
+<!-- example: list-card -->
+
+```tsx
+<ListCard size={size} title="Tasks" link={{ label: 'All', spoken: "All of this week's tasks", onPress: openTasks }}
+  value="3 left" detail="Next: feed the tomatoes" editing={editing}>
+  <GroupRow title="Feed the tomatoes" area="feed" onPress={openTomatoes} />
+  <GroupRow title="Water the basil" area="water" onPress={openBasil} />
+</ListCard>
+```
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `size` | `'half' \| 'full'` | required | Its width on the grid. |
+| `title` | `string` | required | What the list is. |
+| `link` | `{ label: string; spoken?: string; onPress: () => void }` | required | Opens the whole list. `spoken` says where it goes when its word alone does not. |
+| `value` | `ReactNode` | required | The half card's figure. |
+| `detail` | `string` | none | The line under the figure. |
+| `label` | `string` | title, value and detail | Read aloud for the half card, for a `value` that is not words. |
+| `editing` | `boolean` | none | While the grid is edited, nothing on the card can be pressed. |
+| `onLongPress` | `() => void` | the grid's editing | What a long press does. |
+| `longPressLabel` | `string` | none | Offers the long press to a screen reader as an action. |
+| `minHeight` | `number` | `CARD_H` (104) | For a grid of cards of your own at another height. |
+| `children` | `ReactNode` | none | The full card's rows, each under a thin line. Give each a `key`. |
+
 ## BlockGrid and EditBar
 
 `BlockGrid` lays out the cards, two half-width cards to a row, and lets a person drag, resize and remove them. `EditBar` sits at the bottom of the screen while they edit, with the cards that can be added and a Done button.
@@ -213,4 +242,4 @@ Each pill is 40 points high with a 48-point tap area. A screen reader adds a car
 
 **Types:** `GridItem` is `{ key, size, label, children, resizable?, removable? }`. Set `resizable: false` for a card that only makes sense at one width. It has no resize badge or resize action, and can still be removed. Set `removable: false` for a card that is always there. `GridHandle` is `{ indexAt(x, y): Promise<number>; hover(at: { x, y, size, height? } | null): void }`.
 
-**Do** keep each card to one figure and one line, and give a new card the width that shows it best. **Don't** put a list, a control or a second figure in a card. Those belong on the screen the card opens.
+**Do** keep each card to one figure and one line, and give a new card the width that shows it best. **Don't** put a control or a second figure in a card, or a list in any but a `ListCard`. Those belong on the screen the card opens.

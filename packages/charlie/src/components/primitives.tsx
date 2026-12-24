@@ -804,21 +804,34 @@ export function SearchField({ value, onChange, label, onSubmit, clearLabel = 'Cl
   );
 }
 
+const ERROR_ICON = 16;
+
 /**
  * What a form still needs, in a few words ("Enter a name"), shown above its main button after a save was tapped without it.
  * It has an icon, so it never relies on red alone, and a screen reader says it when it appears or changes. It fades in quickly.
+ * `keepsRoom` is for a sheet as tall as its content, which stands on its foot: once shown, the message's room stays when it goes, so
+ * nothing above it moves under a finger that is still tapping.
  */
-export function FormError({ message }: { message?: string | null }) {
+export function FormError({ message, keepsRoom }: { message?: string | null; keepsRoom?: boolean }) {
   const color = useColors();
   const { fonts, type } = useTheme();
   // Android speaks it through the live region below. iPhone has no live regions, so there it is announced when it appears or changes.
   useEffect(() => {
     if (message && Platform.OS === 'ios') announce(message);
   }, [message]);
+  const [last, setLast] = useState(message);
+  if (message && message !== last) setLast(message);
+  if (keepsRoom && !message && last) {
+    return (
+      <View testID="error-room" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ opacity: 0, paddingLeft: ERROR_ICON + space.sm }}>
+        <Text variant="secondary">{last}</Text>
+      </View>
+    );
+  }
   return (
     <Reveal open={!!message} accessible accessibilityRole="alert" accessibilityLiveRegion="polite" accessibilityLabel={message ?? undefined} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.sm }}>
       {/* The icon sits level with the first line of the words. */}
-      <View style={{ height: textStyle('secondary', undefined, fonts, type).lineHeight, justifyContent: 'center' }}><Icon name="alert" size={16} tint={color.danger} /></View>
+      <View style={{ height: textStyle('secondary', undefined, fonts, type).lineHeight, justifyContent: 'center' }}><Icon name="alert" size={ERROR_ICON} tint={color.danger} /></View>
       <Text variant="secondary" tone="danger" style={{ flex: 1 }}>{message}</Text>
     </Reveal>
   );

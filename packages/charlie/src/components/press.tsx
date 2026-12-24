@@ -1,4 +1,5 @@
-import { Pressable } from 'react-native';
+import type { ComponentProps } from 'react';
+import { Pressable, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 import { duration, pressFade, spring, useStill } from '../theme';
@@ -16,6 +17,7 @@ export const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
  *   const { style, ...press } = usePress();
  *   <AnimatedPressable {...press} style={[look, style]} onPress={water} />
  *
+ * `Press` is the two together. *
  * `fade` is how far it fades: large surfaces least. Pass `shrink: false` for a part of a larger control or a row of a list,
  * which would come away from its neighbours. `rest` is its opacity when not pressed, for a control that is off.
  */
@@ -33,4 +35,12 @@ export function usePress({ fade = 'light', shrink = true, rest = 1 }: { fade?: k
     onPressOut: () => { down.set(still ? 0 : withSpring(0, spring.press)); },
     style,
   };
+}
+
+type PressProps = Omit<ComponentProps<typeof AnimatedPressable>, 'style' | 'onPressIn' | 'onPressOut'> & Parameters<typeof usePress>[0] & { style?: StyleProp<ViewStyle> };
+
+/** Something you draw yourself that can be tapped: it answers a finger as charlie's own controls do. `fade`, `shrink` and `rest` are `usePress`'s. */
+export function Press({ fade, shrink, rest, style, ...props }: PressProps) {
+  const { style: pressed, ...press } = usePress({ fade, shrink, rest });
+  return <AnimatedPressable {...props} {...press} style={[style, pressed]} />;
 }

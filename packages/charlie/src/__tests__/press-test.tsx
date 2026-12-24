@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Block } from '../components/Block';
 import { Button, Chip, Segmented, Text } from '../components/primitives';
 import { Tile } from '../components/patterns';
+import { Press } from '../components/press';
 import { pressFade } from '../theme';
 import { styleNow, styleOf } from './helpers';
 
@@ -35,6 +36,7 @@ describe('a pressed control', () => {
     ['a button', <Button key="b" label="Save plant" onPress={() => {}} />, pressFade.light],
     ['a chip', <Chip key="c" label="Large" onPress={() => {}} />, pressFade.light],
     ['a tile', <Tile key="t" title="Water" onPress={() => {}} />, pressFade.slight],
+    ['one of your own', <Press key="p" fade="strong" accessibilityRole="button" style={{ padding: 4 }} onPress={() => {}}><Text>Water</Text></Press>, pressFade.strong],
   ])('%s fades and gives way, and comes back to rest', async (_name, control, faded) => {
     await render(control);
     expect(look(button())).toEqual({ opacity: 1, scale: 1 });

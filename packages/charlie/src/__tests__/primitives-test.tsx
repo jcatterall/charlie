@@ -453,6 +453,18 @@ describe('FormError', () => {
     expect(said.mock.calls.map((c) => c[0])).toEqual(['Enter a name', 'Enter a date']);
     jest.restoreAllMocks();
   });
+  it('with keepsRoom, holds its place unseen and unspoken once the message has gone', async () => {
+    const { rerender, toJSON } = await render(<FormError keepsRoom message={null} />);
+    expect(toJSON()).toBeNull();
+    await rerender(<FormError keepsRoom message="Enter an amount" />);
+    expect(screen.getByRole('alert')).toBeTruthy();
+    await rerender(<FormError keepsRoom message={null} />);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByText('Enter an amount')).toBeNull();
+    expect(styleOf(screen.getByTestId('error-room', { includeHiddenElements: true }))).toMatchObject({ opacity: 0 });
+    await rerender(<FormError message={null} />);
+    expect(toJSON()).toBeNull();
+  });
 });
 
 describe('A field being typed in', () => {

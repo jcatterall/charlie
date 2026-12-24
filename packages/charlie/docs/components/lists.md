@@ -50,6 +50,24 @@ const { rows, hold, settled } = useStillRows(sortedIds);
 | `holdMs` | `number` | `1000` | How long the rows wait after the last tap. |
 | `movedMs` | `number` | `320` | How long a row that has moved is not settled. |
 
+## GlidingRow
+
+Goes round a row of a list that is sorted again while it is looked at, with the row's `key` on it. Outside a `ListGroup`, it is what `glide` is inside one. The row slides to its new place in 280 ms, before `useStillRows` lets it be tapped.
+
+```tsx
+{rows.map((id) => (
+  <GlidingRow key={id} leaps={moved.has(id)}><GroupRow title={tasks[id].name} /></GlidingRow>
+))}
+```
+
+A row that passes others would slide over them. With `leaps` it fades out and comes back in its new place while the rest make room. `leaping(from, to)` gives the rows that should: the fewest that have to pass the others, from the order before and the order now.
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `leaps` | `boolean` | `false` | Fades out and in at the new place, where it would pass other rows. |
+| `line` | `boolean` | none | Draws a thin line above the row, which moves with it. |
+| `children` | `ReactNode` | required | The row. |
+
 ## GroupRow
 
 A `GroupRow` shows one thing in a list. It has an area's badge (or a colour dot, or a small photo), a title, an optional detail line and value, and an arrow when it opens something.
