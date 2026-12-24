@@ -5,6 +5,7 @@ import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/R
 
 import { duration, pressFade, rowHeight, space, touch, useColors, useStill, useOptionalArea, type Area, type Shape, useTheme } from '../theme';
 import { spokenActions } from './Block';
+import { useCardHold } from './cardHold';
 import { ArrowAtEdge } from './edge';
 import { Mark, MarkBadge } from './Mark';
 import { Chevron, Grow, Icon, plainText, Row, Text, TurningChevron, useStacked, type RichText } from './primitives';
@@ -26,6 +27,7 @@ export function ListRow({ label, value, detail, onPress, children }: { label: Ri
   const box = { flexDirection: stacked ? 'column' : 'row', alignItems: stacked ? 'flex-start' : 'center', justifyContent: 'space-between', gap: stacked ? space.xxs : space.md,
     minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: space.sm, backgroundColor: color.surface, borderRadius: radius.md } as const;
   const testID = stacked ? 'list-row-stacked' : undefined;
+  const hold = useCardHold();
   // A label of two lines would otherwise take the whole row and leave its value no width to be drawn in.
   // A figure of one word, such as "14h 37m", cannot wrap, so the label gives way to it.
   const oneWord = value != null && !unsplit(value).includes(' ');
@@ -44,7 +46,7 @@ export function ListRow({ label, value, detail, onPress, children }: { label: Ri
   // Children keep their own names.
   if (!onPress) return <View testID={testID} accessible={!children} accessibilityLabel={children ? undefined : said(label, value, detail)} style={box}>{inside}</View>;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" testID={testID} style={({ pressed }) => ({ ...box, opacity: pressed ? pressFade.light : 1 })}>
+    <Pressable onPress={onPress} {...hold} accessibilityRole="button" testID={testID} style={({ pressed }) => ({ ...box, opacity: pressed ? pressFade.light : 1 })}>
       {inside}
     </Pressable>
   );
@@ -128,6 +130,7 @@ export function GroupRow({ title, subtitle, area, shape, tint, image, value, onP
 }) {
   const color = useColors();
   const shown = !!onRemove && !onPress;
+  const hold = useCardHold();
   const box = { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingVertical: space.sm, flex: trailing || shown ? 1 : undefined,
     ...(trailing ? { paddingLeft: space.lg, paddingRight: 0 } : { paddingHorizontal: space.lg }) } as const;
   const spoken = label ?? said(title, subtitle, trailing ? undefined : value);
@@ -148,7 +151,7 @@ export function GroupRow({ title, subtitle, area, shape, tint, image, value, onP
   );
   // A row that opens nothing is plain text read as one stop, never a button switched off.
   const main = onPress ? (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={spoken} {...actions}
+    <Pressable onPress={onPress} {...hold} accessibilityRole="button" accessibilityLabel={spoken} {...actions}
       style={({ pressed }) => ({ ...box, backgroundColor: pressed ? color.fill : 'transparent' })}>
       {inside}
     </Pressable>

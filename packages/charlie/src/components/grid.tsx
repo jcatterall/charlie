@@ -1,4 +1,4 @@
-import { Children, createContext, isValidElement, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentRef, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react';
+import { Children, isValidElement, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentRef, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react';
 import { PixelRatio, Pressable, ScrollView, StyleSheet, View, type DimensionValue } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
@@ -7,6 +7,7 @@ import Sortable from 'react-native-sortables';
 import { controlSize, pressFade, space, touch, useColors, useRaised, useStill, useTheme, type Area, type Shape } from '../theme';
 import { dropIndex, packCards, resizeTarget, rowPartners, type CardRect, type CardSize } from '../grid';
 import { Block, BlockTitle, spokenActions } from './Block';
+import { LIFT_MS, StartEditing } from './cardHold';
 import { halfWidth } from './halfWidth';
 import { showClear } from './inSight';
 import { FootRoom, ScrollRefContext } from './layout';
@@ -25,8 +26,7 @@ import { useSwapGuard } from './taps';
 /** The height every card on a grid shares, half or full width, so the rows line up. */
 export const CARD_H = 104;
 
-/** How long a press is held before a card lifts for editing, and the shorter hold once editing. */
-const LIFT_MS = 350;
+/** The shorter hold that lifts a card once editing. `LIFT_MS` starts it. */
 const EDIT_LIFT_MS = 150;
 /** How far the finger that picked a card up goes before it is moving the card, and not only holding it. */
 const HOLD_SLOP = 8;
@@ -45,9 +45,6 @@ export function GestureRoot({ children }: { children: ReactNode }) {
 
 /** The drawn height of a card's one-tap button. It sits in the title row without making the row taller; hitSlop brings its tap area to 48. */
 const PILL_H = 30;
-
-/** Starts editing the grid a card is on. */
-const StartEditing = createContext<(() => void) | undefined>(undefined);
 
 /** A one-tap job on a card that needs no sheet, such as starting a sleep. `strong` fills it, for the job that ends a running timer. */
 export type CardAction = {

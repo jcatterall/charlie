@@ -35,4 +35,5 @@ export * from './components/people';
 export * from './components/days';
 export * from './components/photos';
 export * from './grid';
+export { useCardHold } from './components/cardHold';
 export * from './components/grid';

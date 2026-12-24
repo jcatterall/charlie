@@ -143,6 +143,8 @@ A white card for the one or two cards on a grid that are a short list, such as t
 | `minHeight` | `number` | `CARD_H` (104) | For a grid of cards of your own at another height. |
 | `children` | `ReactNode` | none | The full card's rows, each under a thin line. Give each a `key`. |
 
+Holding a `TimelineItem`, `ListRow` or `GroupRow` in the card starts editing, as holding the card does. Give a pressable row of your own the same: `<Pressable onPress={open} {...useCardHold()}>`. Without it, a finger held still on the row opens the row.
+
 ## BlockGrid and EditBar
 
 `BlockGrid` lays out the cards, two half-width cards to a row, and lets a person drag, resize and remove them. `EditBar` sits at the bottom of the screen while they edit, with the cards that can be added and a Done button.

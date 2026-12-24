@@ -2,6 +2,7 @@ import { Children, createContext, useContext, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { pressFade, rowHeight, space, useColors, useOptionalArea, useTheme, type Area } from '../theme';
+import { useCardHold } from './cardHold';
 import { Text, useStacked } from './primitives';
 
 /** `done` has happened, `upcoming` is still to come, `overdue` was due and has not happened. */
@@ -94,6 +95,7 @@ export function TimelineItem({ time, title, subtitle, note, kind = 'done', area,
   const { type } = useTheme();
   // Beside the title the time takes the title's line height, so the two and the node between them are level on the first line.
   const timeText = time != null ? <Text variant="secondary" tone="muted" style={{ fontVariant: ['tabular-nums'], ...(stacked ? null : { lineHeight: type.bodyStrong.lineHeight }) }}>{time}</Text> : null;
+  const hold = useCardHold();
   const spoken = label ?? [time, title, subtitle, note].filter(Boolean).join(', ');
   const body = (
     <>
@@ -111,7 +113,7 @@ export function TimelineItem({ time, title, subtitle, note, kind = 'done', area,
   return (
     <View style={{ flexDirection: 'row', alignItems: 'stretch' }}>
       {onPress ? (
-        <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={spoken} accessibilityHint={hint} style={({ pressed }) => ({ ...row, opacity: pressed ? pressFade.medium : 1 })}>{body}</Pressable>
+        <Pressable onPress={onPress} {...hold} accessibilityRole="button" accessibilityLabel={spoken} accessibilityHint={hint} style={({ pressed }) => ({ ...row, opacity: pressed ? pressFade.medium : 1 })}>{body}</Pressable>
       ) : <View accessible accessibilityLabel={spoken} style={row}>{body}</View>}
       {action ? <View style={{ justifyContent: 'center', paddingLeft: space.sm }}>{action}</View> : null}
     </View>
