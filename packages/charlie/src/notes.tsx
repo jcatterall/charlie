@@ -229,7 +229,7 @@ export function NoteEditorView({ editor, backLabel, onBack, onDelete, deleteLabe
       </View>
       {caption ? <Text variant="caption" tone="muted" align="center">{caption}</Text> : null}
       <EditorKeyboardAvoidingView style={{ flex: 1 }}>
-        <View style={{ flex: 1, paddingHorizontal: space.md }}><RichText editor={editor} /></View>
+        <View style={{ flex: 1, paddingHorizontal: space.md }}><RichText editor={editor} showsHorizontalScrollIndicator={false} /></View>
         {/* A row, so the toolbar's sideways list keeps its own height instead of stretching down the screen. */}
         <View style={{ flexDirection: 'row' }}>
           {/* Shown whenever the note is being edited, not only above a docked keyboard: a floating keyboard, common on Android, never reports one. */}
