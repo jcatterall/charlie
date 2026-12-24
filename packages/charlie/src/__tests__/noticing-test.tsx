@@ -48,6 +48,12 @@ describe('Highlight', () => {
     await wait(100);
     expect(onDone).toHaveBeenCalledTimes(1);
   });
+  it('stands well clear of a button at the end of a row, and close round a card that fills its place', async () => {
+    const { rerender } = await render(thing(true));
+    expect(at('highlight')).toMatchObject({ left: -12, right: -12, top: -4, bottom: -4 });
+    await rerender(<Highlight on fill><Text>Basil</Text></Highlight>);
+    expect(at('highlight')).toMatchObject({ left: -4, right: -4 });
+  });
   it('takes no taps, and is not there when nothing was added', async () => {
     const { rerender } = await render(thing(true));
     expect(screen.getByTestId('highlight').props.pointerEvents).toBe('none');

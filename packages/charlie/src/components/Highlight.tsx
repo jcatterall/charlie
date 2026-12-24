@@ -59,12 +59,14 @@ export function Highlight({ on, onDone, fill, children }: {
     };
   }, [on, scroll, glow]);
   const outline = useAnimatedStyle(() => ({ opacity: glow.get() }));
+  // Wider than a row at its sides, where the row's own button may stand at its very end.
+  const side = fill ? -space.xs : -space.md;
   return (
     <View ref={node} collapsable={false} style={{ flex: fill ? 1 : undefined }}>
       {children}
       {on ? (
         <Animated.View testID="highlight" pointerEvents="none"
-          style={[{ position: 'absolute', top: -space.xs, bottom: -space.xs, left: -space.xs, right: -space.xs, borderRadius: radius.lg + space.xs, borderWidth: 3, borderColor: color.accent }, outline]} />
+          style={[{ position: 'absolute', top: -space.xs, bottom: -space.xs, left: side, right: side, borderRadius: radius.lg + space.xs, borderWidth: 3, borderColor: color.accent }, outline]} />
       ) : null}
     </View>
   );
