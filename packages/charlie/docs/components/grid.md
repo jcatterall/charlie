@@ -183,6 +183,7 @@ The screen keeps the layout. The grid only draws it and reports changes. Here is
 - **While editing, the cards' own content takes no taps.** A dashed outline goes round each card, with a remove badge on its top-left corner and a resize badge on its bottom-right. A tap on the resize badge switches the width. Dragging it sideways shows an outline of the size it will snap to (see `resizeTarget`), and letting go switches it. The badges are drawn 28 points across, with 48-point tap areas.
 - **Every change can be made without dragging.** While editing, each card is one screen-reader stop ("Rain, half width"). Its actions are Move earlier, Move later, Make full width or Make half width, and Remove. The first card has no Move earlier, and the last has no Move later. When not editing, each card is read as its own content.
 - **A card carried in from the edit bar gets a gap.** As `EditBar`'s `onHover` passes the point to the grid's `hover`, a dashed gap opens where the card would land, as tall as the card, and the other cards move aside. `indexAt(x, y)` then gives the place to add it. The gap stays until the new card arrives in `items`, or for 1.5 seconds if it never does.
+- **A card added while editing comes into view.** Inside a charlie `Screen`, the page scrolls no further than it must for the card to be clear of the edit bar. A card already in sight moves nothing.
 - **Two half-width cards on a row are drawn at the height of the taller**, and follow it when it changes.
 - **At 1.6 times the usual text size**, every card takes a full row.
 

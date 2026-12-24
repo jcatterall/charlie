@@ -20,6 +20,15 @@ export function placeOn(scroll: unknown, view: unknown) {
   return { page, from, top: from + box.top - page.getBoundingClientRect().top, height: box.height, end: Math.max(0, page.scrollHeight - page.clientHeight) };
 }
 
+/** Scrolls a page no further than it must for `view` to be in sight and clear of the `covered` points at its foot. One too tall for that is shown from its top. */
+export function showClear(scroll: unknown, view: unknown, covered: number, animated: boolean) {
+  const at = placeOn(scroll, view);
+  if (!at) return;
+  const { page, from, top, height, end } = at;
+  const to = Math.max(0, Math.min(end, top - space.lg, Math.max(from, top + height - (page.clientHeight - covered))));
+  if (Math.abs(to - from) > 1) page.scrollTo({ y: to, animated });
+}
+
 /** The same for the field being typed in, with the furthest the page may scroll before the field's label leaves its top. */
 export function fieldOn(scroll: unknown) {
   const at = placeOn(scroll, TextInput.State.currentlyFocusedInput());

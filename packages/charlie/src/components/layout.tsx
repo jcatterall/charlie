@@ -158,6 +158,9 @@ const SPOKEN_TITLE_MS = 400;
 /** The page's scroll view, for a child that needs to scroll it, such as a card dragged near the edge. */
 export const ScrollRefContext = createContext<AnimatedRef<Animated.ScrollView> | null>(null);
 
+/** How much of the page's foot is behind what floats over it, such as the tab bar and a `dock`, with a little air. */
+export const FootRoom = createContext(0);
+
 /**
  * Takes the page it sits on to its top, with no slide, each time `opened` changes: for a page whose content is swapped for
  * something else from part way down it, which would otherwise be opened part way down too. Draws nothing.
@@ -276,10 +279,10 @@ function Page({ children, scroll = true, tabs, modal, sheet, onRefresh, banner, 
       {header ? <View onStartShouldSetResponder={closeKeyboard} style={{ paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.md }}>{header}</View> : null}
       <View ref={body} testID="keyboard-space" onFocus={settle} style={{ flex: 1, paddingBottom: keyboardCover || underFooter }}>
         {scroll ? (
-          <ScrollRefContext.Provider value={scrollRef}>
+          <ScrollRefContext.Provider value={scrollRef}><FootRoom.Provider value={content.paddingBottom}>
             <Animated.ScrollView ref={scrollRef} onLayout={settle} contentContainerStyle={content} keyboardShouldPersistTaps="handled" keyboardDismissMode={DRAG_CLOSES_KEYBOARD}
               refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={color.muted} colors={[color.ink]} /> : undefined}>{children}</Animated.ScrollView>
-          </ScrollRefContext.Provider>
+          </FootRoom.Provider></ScrollRefContext.Provider>
         ) : (
           <View style={content}>{children}</View>
         )}

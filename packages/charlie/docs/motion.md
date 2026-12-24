@@ -41,6 +41,7 @@ In charlie, motion only shows that something happened. Nothing moves for decorat
 | Highlight | The page slides to the thing just added; an outline fades in, holds and fades out within 2 seconds | The page jumps to it; the outline is there for the same 2 seconds |
 | Screen and the keyboard | The page eases up with the keyboard on iPhone, and a focused field scrolls into view | The page moves at once; the field is shown with no scroll animation |
 | BlockGrid | A lifted card follows the finger and the others slide aside | The card still follows the finger; the others move with no slide (Reanimated's own Reduce Motion handling) |
+| A card added to a BlockGrid | The page slides until the card is in sight | The page jumps there |
 
 Charts, timelines and figure cards do not animate. People look at them often, so by the rule above they do not move at all.
 

@@ -4,11 +4,12 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-g
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import Sortable from 'react-native-sortables';
 
-import { controlSize, pressFade, space, touch, useColors, useRaised, useTheme, type Area, type Shape } from '../theme';
+import { controlSize, pressFade, space, touch, useColors, useRaised, useStill, useTheme, type Area, type Shape } from '../theme';
 import { dropIndex, packCards, resizeTarget, rowPartners, type CardRect, type CardSize } from '../grid';
 import { Block, BlockTitle, spokenActions } from './Block';
 import { halfWidth } from './halfWidth';
-import { ScrollRefContext } from './layout';
+import { showClear } from './inSight';
+import { FootRoom, ScrollRefContext } from './layout';
 import { Fact } from './patterns';
 import { AnimatedPressable, Press, usePress } from './press';
 import { Button, Icon, Text, useOneLine, useStacked, type IconName } from './primitives';
@@ -33,6 +34,9 @@ const HOLD_SLOP = 8;
 const SCROLL_SPEED = 1000;
 /** How long the cards wait in the order they were dropped in for it to be saved, before going back. */
 const UNSAVED_MS = 1500;
+
+/** By then a card just added is in its place, and the edit bar has the height it has without it. */
+const ADDED_MS = 350;
 
 /** Wraps the whole app once, so cards can be dragged. */
 export function GestureRoot({ children }: { children: ReactNode }) {
@@ -327,6 +331,19 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
     heldAt.current ??= { x, y };
     if (!carrying && Math.hypot(x - heldAt.current.x, y - heldAt.current.y) > HOLD_SLOP) setCarrying(true);
   };
+  // A card added from the edit bar goes where there is room for it, often behind the bar or off the page.
+  const still = useStill();
+  const covered = useContext(FootRoom);
+  const page = useRef({ still, covered });
+  useEffect(() => { page.current = { still, covered }; });
+  const known = useRef(keys);
+  useEffect(() => {
+    const added = keys.filter((k) => !known.current.includes(k));
+    known.current = keys;
+    if (!editing || added.length !== 1) return;
+    const timer = setTimeout(() => showClear(scrollRef?.current, cells.current.get(added[0]!), page.current.covered, !page.current.still), ADDED_MS);
+    return () => clearTimeout(timer);
+  }, [saved]); // eslint-disable-line react-hooks/exhaustive-deps
   // Widths in points once the grid is measured: the drag layout places each card itself, so it needs real sizes.
   const widthOf = (asked: CardSize): DimensionValue => {
     const size = stacked ? 'full' : asked;
