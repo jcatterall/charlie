@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { BlockGrid, GestureRoot, ListCard } from '../components/grid';
 import { GroupRow, ListRow } from '../components/lists';
@@ -22,6 +22,27 @@ it.each([/Timeline row/, /List row/, /Group row/])('holding %s in a card on the 
   await fireEvent(screen.getByRole('button', { name }), 'longPress');
   expect(edit).toHaveBeenCalledTimes(1);
   expect(open).not.toHaveBeenCalled();
+});
+
+it('letting go after a hold does not open the row, though the card is being edited by then', async () => {
+  const grid = (editing: boolean) => (
+    <GestureRoot>
+      <BlockGrid editing={editing} onEdit={edit} onMove={() => {}} onOrder={() => {}} onResize={() => {}} onRemove={() => {}}
+        items={[{ key: 'tasks', size: 'full', label: 'Tasks', children: rows[0] }]} />
+    </GestureRoot>);
+  const { rerender } = await render(grid(false));
+  await fireEvent(screen.getByTestId('grid-card-tasks').parent!.parent!, 'layout', { nativeEvent: { layout: { width: 370, height: 104 } } });
+  jest.useFakeTimers();
+  edit.mockClear();
+  open.mockClear();
+  const row = () => screen.getByLabelText('Timeline row', { includeHiddenElements: true });
+  const touch = { nativeEvent: { pageX: 5, pageY: 5, timestamp: 0 }, persist: () => {}, currentTarget: { measure: () => {} } };
+  await act(async () => { row().props.onResponderGrant(touch); jest.advanceTimersByTime(600); });
+  expect(edit).toHaveBeenCalledTimes(1);
+  await rerender(grid(true));
+  await act(async () => { row().props.onResponderRelease(touch); jest.advanceTimersByTime(600); });
+  expect(open).not.toHaveBeenCalled();
+  jest.useRealTimers();
 });
 
 it('a row off a grid has no hold of its own', async () => {

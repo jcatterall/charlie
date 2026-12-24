@@ -365,7 +365,8 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
   const ownKey = new Map(Children.toArray(cards).map((c, i) => [(c as ReactElement).key, String(cards[i]!.key)]));
 
   return (
-    <StartEditing.Provider value={editing ? undefined : () => { onLift?.(); onEdit(); }}>
+    // There while editing too: a press that lost its long press as it began would open the card once the finger lifts.
+    <StartEditing.Provider value={() => { if (editing) return; onLift?.(); onEdit(); }}>
     <View ref={grid} onLayout={(e) => { lastGridWidth = e.nativeEvent.layout.width; setGridWidth(lastGridWidth); }}>
       {gridWidth ? (
         <Sortable.Flex flexDirection="row" flexWrap="wrap" gap={gap} overflow="visible"
