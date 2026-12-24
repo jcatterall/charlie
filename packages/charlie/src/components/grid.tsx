@@ -27,6 +27,10 @@ export const CARD_H = 104;
 /** How long a press is held before a card lifts for editing, and the shorter hold once editing. */
 const LIFT_MS = 350;
 const EDIT_LIFT_MS = 150;
+/** How far the finger that picked a card up goes before it is moving the card, and not only holding it. */
+const HOLD_SLOP = 8;
+/** How fast the page scrolls, in points a second, for a card carried to its top or bottom. */
+const SCROLL_SPEED = 1000;
 /** How long the cards wait in the order they were dropped in for it to be saved, before going back. */
 const UNSAVED_MS = 1500;
 
@@ -316,6 +320,13 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
     const timer = setTimeout(() => setDropped(null), UNSAVED_MS);
     return () => clearTimeout(timer);
   }, [dropped, saved]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A card picked up near the top or bottom of the page must not set it scrolling, and the cards moving, under a finger that is still.
+  const heldAt = useRef<{ x: number; y: number } | null>(null);
+  const [carrying, setCarrying] = useState(false);
+  const follow = (x: number, y: number) => {
+    heldAt.current ??= { x, y };
+    if (!carrying && Math.hypot(x - heldAt.current.x, y - heldAt.current.y) > HOLD_SLOP) setCarrying(true);
+  };
   // Widths in points once the grid is measured: the drag layout places each card itself, so it needs real sizes.
   const widthOf = (asked: CardSize): DimensionValue => {
     const size = stacked ? 'full' : asked;
@@ -345,13 +356,18 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
       {gridWidth ? (
         <Sortable.Flex flexDirection="row" flexWrap="wrap" gap={gap} overflow="visible"
         dragActivationDelay={editing ? EDIT_LIFT_MS : LIFT_MS} activeItemScale={1.04} inactiveItemOpacity={1} inactiveItemScale={1}
-        scrollableRef={scrollRef ?? undefined} autoScrollEnabled={!!scrollRef} autoScrollActivationOffset={[90, 220]}
+        scrollableRef={scrollRef ?? undefined} autoScrollEnabled={!!scrollRef} autoScrollActivationOffset={[90, 220]} autoScrollMaxVelocity={carrying ? SCROLL_SPEED : 0}
+        // Snapping centres the card on the finger, so a tall card held by its lower half swapped with the one below before the finger moved.
+        enableActiveItemSnap={false}
         showDropIndicator dropIndicatorStyle={{ borderRadius: radius.lg, borderWidth: 2, borderStyle: 'dashed', borderColor: color.accent, backgroundColor: color.press }}
+        onDragMove={({ touchData }) => follow(touchData.absoluteX, touchData.absoluteY)}
         onDragStart={() => { onLift?.(); if (!editing) onEdit(); }}
         onOrderChange={() => onLift?.()}
         // `indexToKey` is the order on screen. The library's own `order` says nothing moved whenever the dragged card ends at the place it
         // was lifted from, though others may have, and the page and the saved order would then differ until the next drag.
         onDragEnd={({ indexToKey }) => {
+          heldAt.current = null;
+          setCarrying(false);
           const next = indexToKey.map((k) => ownKey.get(k) ?? GHOST).filter((k) => k !== GHOST);
           if (next.join() === drawn.join()) return;
           setDropped({ from: saved, order: next });
