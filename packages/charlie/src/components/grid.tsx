@@ -12,6 +12,7 @@ import { ScrollRefContext } from './layout';
 import { Fact } from './patterns';
 import { AnimatedPressable, usePress } from './press';
 import { Button, Icon, Text, useOneLine, useStacked, type IconName } from './primitives';
+import { useHoldTouches } from './DoubleTap';
 import { useSwapGuard } from './taps';
 
 /*
@@ -464,6 +465,9 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, onReset, doneLabe
   const { radius } = useTheme();
   // Adding a card moves the next one's pill into its place, where the second tap of a double tap would add that too.
   const settled = useSwapGuard(add.map((c) => c.key).join());
+  // As the bar goes, what stood over it, such as a toast with Undo, comes down to where Done was.
+  const hold = useHoldTouches();
+  const done = () => { hold(); onDone(); };
   const bar = useRef<ComponentRef<typeof View>>(null);
   const origin = useSharedValue<{ x: number; y: number } | null>(null);
   // The pill being carried. It follows the finger without the page being drawn again: `finger` is where it is on the screen, and
@@ -512,9 +516,9 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, onReset, doneLabe
       {onReset ? (
         <View testID="edit-bar-foot" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm }}>
           <Button label={resetLabel} kind="quiet" size="sm" onPress={onReset} />
-          <Button label={doneLabel} size="sm" onPress={onDone} />
+          <Button label={doneLabel} size="sm" onPress={done} />
         </View>
-      ) : <Button label={doneLabel} size="sm" onPress={onDone} />}
+      ) : <Button label={doneLabel} size="sm" onPress={done} />}
       {carried && held && card ? (
         <Animated.View pointerEvents="none" testID="edit-bar-carried-card" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
           style={[{ position: 'absolute', left: 0, top: 0, width: cardWidth }, follows]}>

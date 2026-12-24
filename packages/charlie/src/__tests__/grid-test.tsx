@@ -5,6 +5,7 @@ import { State } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
 import { BlockCard, BlockGrid, EditBar, GestureRoot, type GridHandle } from '../components/grid';
+import { DoubleTapShield } from '../components/DoubleTap';
 import { dropIndex } from '../grid';
 import { DOUBLE_TAP_MS } from '../components/taps';
 import { defaultTheme } from '../theme';
@@ -209,6 +210,14 @@ describe('BlockGrid', () => {
 });
 
 describe('EditBar', () => {
+  it('holds off the second tap of a double tap on Done, where a toast has come down', async () => {
+    const onDone = jest.fn();
+    await render(<DoubleTapShield page="/" guarded={() => false}><EditBar add={[]} onAdd={() => {}} onDone={onDone} /></DoubleTapShield>);
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('page-shield', { includeHiddenElements: true })).toBeTruthy();
+  });
+
   it('adds one card for a double tap, though the next one has taken its place, and that one a moment later', async () => {
     const onAdd = jest.fn();
     const bar = (...keys: string[]) => <EditBar add={keys.map((key) => ({ key, label: key }))} onAdd={onAdd} onDone={() => {}} />;
