@@ -125,11 +125,12 @@ export type GridItem = { key: string; size: CardSize; label: string; children: R
 /**
  * Lets a screen place a card carried in from the edit bar. `hover` opens a dashed gap where it would land, with the other cards
  * sliding aside as it moves, as when a card on the grid is dragged; null closes the gap. `indexAt` is the place in the list a card
- * dropped at a point should take, and after a hover it is where the gap is.
+ * dropped at a point should take, and after a hover it is where the gap is. `height` is the carried card's own, as `EditBar` gives it;
+ * without it the gap is the grid's `cardHeight`.
  */
 export type GridHandle = {
   indexAt: (x: number, y: number) => Promise<number>;
-  hover: (at: { x: number; y: number; size: CardSize } | null) => void;
+  hover: (at: { x: number; y: number; size: CardSize; height?: number } | null) => void;
 };
 
 /**
@@ -150,7 +151,7 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
   onRemove: (key: string) => void;
   /** Called as a card is picked up and each time it changes place, for a haptic tap. */
   onLift?: () => void;
-  /** How tall the gap for a carried card is, for a grid of cards of your own that are not `CARD_H` high. */
+  /** How tall the gap for a carried card is when `hover` is given no height, for a grid of cards of your own that are not `CARD_H` high. */
   cardHeight?: number;
 }) {
   const color = useColors();
@@ -188,7 +189,7 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
   };
   // The gap for a card carried in from the edit bar. Where it goes is worked out from the cards' places before it opened,
   // so the cards moving aside never move the gap.
-  const [ghost, setGhost] = useState<{ index: number; size: CardSize } | null>(null);
+  const [ghost, setGhost] = useState<{ index: number; size: CardSize; height?: number } | null>(null);
   const before = useRef<Awaited<ReturnType<typeof measure>> | null>(null);
   const measuring = useRef(false);
   // After a drop the gap stays until the new card arrives in `items`, so the cards do not slide back and forward again.
@@ -216,9 +217,9 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
       }
       const index = dropIndex(before.current, at.x, at.y);
       setGhost((g) => {
-        if (g && g.index === index && g.size === at.size) return g;
+        if (g && g.index === index && g.size === at.size) return g.height === at.height ? g : { ...g, height: at.height };
         onLift?.();
-        return { index, size: at.size };
+        return { index, size: at.size, height: at.height };
       });
     },
     indexAt: async (x, y) => {
@@ -266,7 +267,7 @@ export function BlockGrid({ items, editing, onEdit, onMove, onOrder, onResize, o
   if (drawn !== keys) cards.sort((a, b) => drawn.indexOf(String(a.key)) - drawn.indexOf(String(b.key)));
   if (ghost) {
     cards.splice(Math.min(ghost.index, cards.length), 0, (
-      <View key={GHOST} pointerEvents="none" testID="block-grid-gap" style={{ width: widthOf(ghost.size), height: cardHeight, borderRadius: radius.lg, borderWidth: 2, borderStyle: 'dashed',
+      <View key={GHOST} pointerEvents="none" testID="block-grid-gap" style={{ width: widthOf(ghost.size), height: ghost.height ?? cardHeight, borderRadius: radius.lg, borderWidth: 2, borderStyle: 'dashed',
         borderColor: color.accent, backgroundColor: color.press }} />
     ));
   }
@@ -452,8 +453,9 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, onReset, doneLabe
   /**
    * Where a carried pill is as it moves: the point on screen once it is pulled far enough out of the bar to be placed, and null
    * while it is still in the bar or is put back. A screen passes it to `BlockGrid`'s `hover`, so the cards make room as it passes.
+   * `height` is that of the card `preview` draws, so the gap is as tall as the card.
    */
-  onHover?: (key: string, at: { x: number; y: number } | null) => void;
+  onHover?: (key: string, at: { x: number; y: number; height?: number } | null) => void;
   onDone: () => void;
   /** Puts the cards back as they first were. Reset and Done then share a row of their own under the cards that can be added. */
   onReset?: () => void;
@@ -476,11 +478,13 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, onReset, doneLabe
   const finger = useSharedValue({ x: 0, y: 0 });
   // The bar is as wide as the page's cards, so a carried card is drawn at the width it will have once placed.
   const [barWidth, setBarWidth] = useState(0);
+  const stacked = useStacked();
+  const heldHeight = useRef<number>(undefined);
   const [pillsHeight, setPillsHeight] = useState(0);
   const scrolls = pillsHeight > PILLS_MAX;
   const held = carried ? add.find((c) => c.key === carried) : undefined;
   const card = held?.preview && barWidth ? held.preview() : null;
-  const cardWidth = held?.size === 'half' ? Math.floor((barWidth - space.md) / 2) : barWidth;
+  const cardWidth = held?.size === 'half' && !stacked ? Math.floor((barWidth - space.md) / 2) : barWidth;
   const asCard = !!card;
   const follows = useAnimatedStyle(() => {
     const o = origin.get(), f = finger.get();
@@ -504,10 +508,11 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, onReset, doneLabe
                 finger={finger}
                 onLift={onDrop ? () => {
                   origin.set(null);
+                  heldHeight.current = undefined;
                   bar.current?.measureInWindow((x, y) => origin.set({ x, y }));
                   setCarried(c.key);
                 } : undefined}
-                onCarry={(x, y, out) => onHover?.(c.key, out ? { x, y } : null)}
+                onCarry={(x, y, out) => onHover?.(c.key, out ? { x, y, height: heldHeight.current } : null)}
                 onLetGo={(x, y, dropped) => { setCarried(null); if (dropped) onDrop?.(c.key, x, y); else onHover?.(c.key, null); }} />
             ))}
           </View>
@@ -523,7 +528,7 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, onReset, doneLabe
         <Animated.View pointerEvents="none" testID="edit-bar-carried-card" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
           style={[{ position: 'absolute', left: 0, top: 0, width: cardWidth }, follows]}>
           {/* Lifted like a card picked up from the grid. */}
-          <View style={{ transform: [{ translateY: '-50%' }, { scale: 1.04 }], borderRadius: radius.lg,
+          <View testID="edit-bar-carried-lift" onLayout={(e) => { heldHeight.current = e.nativeEvent.layout.height; }} style={{ transform: [{ translateY: '-50%' }, { scale: 1.04 }], borderRadius: radius.lg,
             shadowColor: color.shadow, shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 12 }}>
             {card}
           </View>

@@ -153,7 +153,7 @@ The screen keeps the layout. The grid only draws it and reports changes. Here is
 - **A lifted card follows the finger.** The other cards slide aside as it passes, and a dashed outline shows where it will land. Inside a charlie `Screen`, the page scrolls when the card nears the top or bottom. When it is let go, `onOrder` gets the new order of keys, but only if the order changed. The cards then slide to the order you save, or back to the old one if `packCards` gives that or nothing is saved within 1.5 seconds.
 - **While editing, the cards' own content takes no taps.** A dashed outline goes round each card, with a remove badge on its top-left corner and a resize badge on its bottom-right. A tap on the resize badge switches the width. Dragging it sideways shows an outline of the size it will snap to (see `resizeTarget`), and letting go switches it. The badges are drawn 28 points across, with 48-point tap areas.
 - **Every change can be made without dragging.** While editing, each card is one screen-reader stop ("Rain, half width"). Its actions are Move earlier, Move later, Make full width or Make half width, and Remove. The first card has no Move earlier, and the last has no Move later. When not editing, each card is read as its own content.
-- **A card carried in from the edit bar gets a gap.** As `EditBar`'s `onHover` passes the point to the grid's `hover`, a dashed gap opens where the card would land, and the other cards move aside. `indexAt(x, y)` then gives the place to add it. The gap stays until the new card arrives in `items`, or for 1.5 seconds if it never does.
+- **A card carried in from the edit bar gets a gap.** As `EditBar`'s `onHover` passes the point to the grid's `hover`, a dashed gap opens where the card would land, as tall as the card, and the other cards move aside. `indexAt(x, y)` then gives the place to add it. The gap stays until the new card arrives in `items`, or for 1.5 seconds if it never does.
 - **Two half-width cards on a row are drawn at the height of the taller**, and follow it when it changes.
 - **At 1.6 times the usual text size**, every card takes a full row.
 
@@ -186,7 +186,7 @@ charlie gives the grid no still version of its own.
 | `onResize` | `(key: string) => void` | required | Switches a card between half and full width. |
 | `onRemove` | `(key: string) => void` | required | Removes a card. |
 | `onLift` | `() => void` | none | Called as a card is picked up, each time it changes place, and each time a carried card's gap moves. Use it for a haptic tap. |
-| `cardHeight` | `number` | `CARD_H` (104) | How tall the gap for a carried card is, for cards of your own at another height. |
+| `cardHeight` | `number` | `CARD_H` (104) | How tall the gap for a carried card is when `hover` is given no height, for cards of your own at another height. |
 | `ref` | `Ref<GridHandle>` | none | Gives `hover` and `indexAt`, for placing a card carried in from the `EditBar`. |
 
 **EditBar**
@@ -197,7 +197,7 @@ charlie gives the grid no still version of its own.
 | `onAdd` | `(key: string) => void` | required | Called on a tap on a pill. Add the card at the end. |
 | `onDone` | `() => void` | required | Called by Done. End editing here. |
 | `onDrop` | `(key: string, x: number, y: number) => void` | none | Turns on carrying. A pill pulled up out of the bar by more than 40 points and let go over the page gives the point on screen. Less than that puts it back. Only an upward pull starts it, so a sideways slip does not. |
-| `onHover` | `(key: string, at: { x: number; y: number } \| null) => void` | none | Where a carried pill is, once it is far enough out to be placed, and `null` while it is in the bar or put back. Pass it to `BlockGrid`'s `hover`. |
+| `onHover` | `(key: string, at: { x: number; y: number; height?: number } \| null) => void` | none | Where a carried pill is, once it is far enough out to be placed, and `null` while it is in the bar or put back. `height` is that of the card `preview` draws. Pass it to `BlockGrid`'s `hover`. |
 | `onReset` | `() => void` | none | Adds a quiet reset button. It and Done then have a row of their own under the pills. |
 | `doneLabel` | `string` | `'Done'` | The word on the Done button. |
 | `resetLabel` | `string` | `'Reset cards'` | The words on the reset button. |
@@ -211,6 +211,6 @@ Each pill is 40 points high with a 48-point tap area. A screen reader adds a car
 |---|---|---|---|
 | `children` | `ReactNode` | required | The whole app. Wrap it once, at the root. |
 
-**Types:** `GridItem` is `{ key, size, label, children, resizable?, removable? }`. Set `resizable: false` for a card that only makes sense at one width. It has no resize badge or resize action, and can still be removed. Set `removable: false` for a card that is always there. `GridHandle` is `{ indexAt(x, y): Promise<number>; hover(at: { x, y, size } | null): void }`.
+**Types:** `GridItem` is `{ key, size, label, children, resizable?, removable? }`. Set `resizable: false` for a card that only makes sense at one width. It has no resize badge or resize action, and can still be removed. Set `removable: false` for a card that is always there. `GridHandle` is `{ indexAt(x, y): Promise<number>; hover(at: { x, y, size, height? } | null): void }`.
 
 **Do** keep each card to one figure and one line, and give a new card the width that shows it best. **Don't** put a list, a control or a second figure in a card. Those belong on the screen the card opens.

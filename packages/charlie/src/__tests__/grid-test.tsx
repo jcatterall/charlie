@@ -4,7 +4,7 @@ import { Dimensions, Text } from 'react-native';
 import { State } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
-import { BlockCard, BlockGrid, EditBar, GestureRoot, type GridHandle } from '../components/grid';
+import { BlockCard, BlockGrid, CARD_H, EditBar, GestureRoot, type GridHandle } from '../components/grid';
 import { DoubleTapShield } from '../components/DoubleTap';
 import { dropIndex } from '../grid';
 import { DOUBLE_TAP_MS } from '../components/taps';
@@ -130,6 +130,19 @@ describe('BlockGrid', () => {
     await render(<GestureRoot><BlockGrid ref={ref} cardHeight={122} items={items} editing onEdit={() => {}} onMove={() => {}} onOrder={() => {}} onResize={() => {}} onRemove={() => {}} /></GestureRoot>);
     await act(async () => { await ref.current!.hover({ x: 10, y: 10, size: 'half' }); });
     expect(styleOf(screen.getByTestId('block-grid-gap'))).toMatchObject({ height: 122 });
+  });
+
+  it("draws the gap at the carried card's own height, and follows it as it is laid out", async () => {
+    const ref = createRef<GridHandle>();
+    const onLift = jest.fn();
+    await render(<GestureRoot><BlockGrid ref={ref} items={items} editing onEdit={() => {}} onMove={() => {}} onOrder={() => {}} onResize={() => {}} onRemove={() => {}} onLift={onLift} /></GestureRoot>);
+    await act(async () => { await ref.current!.hover({ x: 10, y: 10, size: 'full' }); });
+    expect(styleOf(screen.getByTestId('block-grid-gap'))).toMatchObject({ height: CARD_H });
+    const lifts = onLift.mock.calls.length;
+    await act(async () => { await ref.current!.hover({ x: 10, y: 12, size: 'full', height: 310 }); });
+    expect(styleOf(screen.getByTestId('block-grid-gap'))).toMatchObject({ height: 310 });
+    // It has not moved, so there is no haptic tap.
+    expect(onLift).toHaveBeenCalledTimes(lifts);
   });
 
   it('sizes each card by its width, and shows no editing controls until editing', async () => {
@@ -317,6 +330,41 @@ describe('a finger on the grid', () => {
     expect(onDrop).toHaveBeenCalledWith('rain', 100, 500);
     expect(onAdd).not.toHaveBeenCalled();
     expect(screen.queryByTestId('edit-bar-carried')).toBeNull();
+  });
+  describe('with a card drawn in place of its pill', () => {
+    type Fire = Record<'onStart' | 'onUpdate', (e: object) => void>;
+    // Called one by one, as the bar draws the card and lays it out between them.
+    const fire = (label: string, on: keyof Fire, up: number) => act(async () => {
+      (getByGestureTestId(`add-${label}`) as unknown as { handlers: Fire }).handlers[on]({ translationX: 0, translationY: -up, absoluteX: 100, absoluteY: 700 - up });
+    });
+    const carried = (id: string) => screen.getByTestId(id, { includeHiddenElements: true });
+    const show = async () => {
+      const onHover = jest.fn();
+      const add = ['Rain', 'Tasks'].map((label) => ({ key: label, label, size: 'half' as const, preview: () => <Text>{label} card</Text> }));
+      await render(<GestureRoot><EditBar add={add} onAdd={() => {}} onDrop={() => {}} onHover={onHover} onDone={() => {}} /></GestureRoot>);
+      await fireEvent(screen.getByTestId('edit-bar'), 'layout', { nativeEvent: { layout: { width: 340 } } });
+      return onHover;
+    };
+
+    it('says how tall that card is, and not the height of the one before', async () => {
+      const onHover = await show();
+      await fire('Rain', 'onStart', 12);
+      await fireEvent(carried('edit-bar-carried-lift'), 'layout', { nativeEvent: { layout: { height: 310 } } });
+      await fire('Rain', 'onUpdate', 200);
+      expect(onHover).toHaveBeenLastCalledWith('Rain', { x: 100, y: 500, height: 310 });
+      await fire('Tasks', 'onStart', 12);
+      await fire('Tasks', 'onUpdate', 200);
+      expect(onHover).toHaveBeenLastCalledWith('Tasks', { x: 100, y: 500, height: undefined });
+    });
+
+    it('draws a half-width card at the full row it will take at 1.6 times the text size', async () => {
+      await show();
+      await fire('Rain', 'onStart', 12);
+      expect(styleOf(carried('edit-bar-carried-card'))).toMatchObject({ width: 164 });
+      await act(async () => Dimensions.set({ window: { ...usualText, fontScale: 1.6 }, screen: { ...usualText, fontScale: 1.6 } }));
+      expect(styleOf(carried('edit-bar-carried-card'))).toMatchObject({ width: 340 });
+      await act(async () => Dimensions.set({ window: { ...usualText, fontScale: 1 }, screen: { ...usualText, fontScale: 1 } }));
+    });
   });
   it('puts a pill back when it is let go still in the bar, or the touch is taken away', async () => {
     const onDrop = jest.fn(), onHover = jest.fn();
