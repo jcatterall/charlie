@@ -462,6 +462,8 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, onReset, doneLabe
 }) {
   const color = useColors();
   const { radius } = useTheme();
+  // Adding a card moves the next one's pill into its place, where the second tap of a double tap would add that too.
+  const settled = useSwapGuard(add.map((c) => c.key).join());
   const bar = useRef<ComponentRef<typeof View>>(null);
   const origin = useSharedValue<{ x: number; y: number } | null>(null);
   // The pill being carried. It follows the finger without the page being drawn again: `finger` is where it is on the screen, and
@@ -494,7 +496,7 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, onReset, doneLabe
         <ScrollView testID="edit-bar-scroll" scrollEnabled={scrolls} onContentSizeChange={(_, h) => setPillsHeight(h)} style={{ flex: onReset ? undefined : 1, flexGrow: onReset ? 0 : 1, maxHeight: PILLS_MAX }}>
           <View testID="edit-bar-add" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {add.map((c) => (
-              <AddPill key={c.key} label={c.label} spoken={addLabel(c.label)} hold={scrolls} onPress={() => onAdd(c.key)}
+              <AddPill key={c.key} label={c.label} spoken={addLabel(c.label)} hold={scrolls} onPress={() => { if (settled()) onAdd(c.key); }}
                 finger={finger}
                 onLift={onDrop ? () => {
                   origin.set(null);

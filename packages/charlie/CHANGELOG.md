@@ -96,6 +96,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `ToastProvider`: a double tap on Undo no longer presses what was under the toast, and a double tap on the button that raised a toast no longer presses its Undo. A test that presses a toast's button has to wait 0.4 seconds first.
 - `Screen sheet` on Android: the main button can always be reached. A sheet taller than the screen could not be scrolled, and the keyboard covered its button. It is now never taller than the screen, scrolls whatever does not fit, and keeps the button in sight as a note grows. A sheet that already fitted looks the same.
 - `AutoSaveField` shows a new `initial`, such as a name saved on another device, unless something else has been typed. Key it by whose value it is rather than by the value, which saved half-typed words.
+- `EditBar`: a double tap on a card to add adds that one alone. It used to add the next one too, which moves into its place.
 - `NoteEditorView`: a double tap on Done no longer presses Delete, which moves into its place.
 - `BlockGrid`: after every drop the cards settle into the saved order. When packing gave back the order there was, or the save failed, they stayed where they were dropped, with gaps beside them.
 - `BlockGrid`: at 1.6 times the text size every card takes a full row, as other side-by-side things do. Half a row was too narrow for a figure.

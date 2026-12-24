@@ -6,6 +6,7 @@ import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-han
 
 import { BlockCard, BlockGrid, EditBar, GestureRoot, type GridHandle } from '../components/grid';
 import { dropIndex } from '../grid';
+import { DOUBLE_TAP_MS } from '../components/taps';
 import { defaultTheme } from '../theme';
 import { styleOf, tapHeight, TOUCH } from './helpers';
 
@@ -208,6 +209,19 @@ describe('BlockGrid', () => {
 });
 
 describe('EditBar', () => {
+  it('adds one card for a double tap, though the next one has taken its place, and that one a moment later', async () => {
+    const onAdd = jest.fn();
+    const bar = (...keys: string[]) => <EditBar add={keys.map((key) => ({ key, label: key }))} onAdd={onAdd} onDone={() => {}} />;
+    const { rerender } = await render(bar('rain', 'wind'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add rain card' }));
+    await rerender(bar('wind'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add wind card' }));
+    expect(onAdd.mock.calls).toEqual([['rain']]);
+    await act(() => new Promise((r) => { setTimeout(r, DOUBLE_TAP_MS); }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add wind card' }));
+    expect(onAdd.mock.calls).toEqual([['rain'], ['wind']]);
+  });
+
   const add = [{ key: 'rain', label: 'Rain' }];
   it('with a reset has it beside Done, on a row of their own under the cards to add', async () => {
     const onReset = jest.fn(), onDone = jest.fn();
