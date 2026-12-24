@@ -1,11 +1,12 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
-import { AccessibilityInfo, Keyboard, LayoutAnimation, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text as RNText, TextInput, View, type KeyboardEvent } from 'react-native';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
+import { AccessibilityInfo, Keyboard, LayoutAnimation, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text as RNText, useWindowDimensions, View, type KeyboardEvent } from 'react-native';
 import Animated, { useAnimatedRef, type AnimatedRef } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { controlSize, OnBlock, pressFade, SheetArea, space, useColors, useStill, type Area, type Shape, useTheme } from '../theme';
 import { Block } from './Block';
 import { ArrowAtEdge } from './edge';
+import { showField, showSheetEnd } from './inSight';
 import { Button, Chevron, Icon, IconButton, oneLine, Row, Text, useStacked, type IconName, type RichText } from './primitives';
 import { SheetFoot, SheetRoom } from './sheetRoom';
 import { useOneTap } from './taps';
@@ -26,20 +27,27 @@ const closeKeyboard = () => {
   return false;
 };
 
-/** Kept in view under a field brought up from behind the keyboard: room for the button that follows it. */
-const BELOW_FIELD = space.lg + DOCK_HEIGHT;
-
 type Measurable = { measureInWindow: (callback: (x: number, y: number, width: number, height: number) => void) => void };
-type KeyboardScroller = Partial<Measurable> & { getInnerViewRef?: () => unknown; scrollTo?: (to: { y: number; animated: boolean }) => void; scrollToEnd?: (how: { animated: boolean }) => void };
+
+/** Android can only scroll to what it has already drawn, which is a moment after React has laid it out. */
+const DRAWN_MS = 50;
 
 /**
- * How much of `body` the open keyboard covers. `gap` is how far the body's foot is from the foot of the screen. Once the body
- * has made room, a focused field still out of sight is scrolled to the foot of what is left.
+ * How much of `body` the open keyboard covers. `gap` is how far the body's foot is from the foot of the screen, and `room` the most a
+ * sheet can be tall. While the keyboard is open the field being typed in is kept in sight: as the page makes room, and whenever
+ * `settle` is called because the page changed or another field took the keyboard.
  */
-function useKeyboardCover(body: { current: Measurable | null }, scroll: { current: unknown }, sheet: boolean, gap: number): number {
+function useKeyboardCover(body: { current: Measurable | null }, scroll: { current: unknown }, sheet: boolean, gap: number, room: number): { cover: number; settle: () => void } {
   const [cover, setCover] = useState(0);
   const opened = useRef<number | null>(null);
+  /** How long the page takes to make room, while the keyboard is open. */
+  const settles = useRef<number | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const still = useStill();
+  const settle = useCallback(() => {
+    clearTimeout(timer.current);
+    if (settles.current != null) timer.current = setTimeout(() => showField(scroll.current, !still), settles.current);
+  }, [scroll, still]);
   useEffect(() => {
     const ios = Platform.OS === 'ios';
     const move = (e: KeyboardEvent | null, to: number) => {
@@ -47,11 +55,11 @@ function useKeyboardCover(body: { current: Measurable | null }, scroll: { curren
       setCover(to);
     };
     const shown = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', (e) => {
-      const top = e.endCoordinates.screenY;
+      const { screenY: top, height: keyboard } = e.endCoordinates;
+      const wait = ios ? (e.duration ?? 0) + DRAWN_MS : DRAWN_MS;
       if (sheet && ios) {
-        // An iPhone sheet rises with the keyboard, and one too tall to clear it is left with its main button behind the keyboard's
-        // bar. Its scroll view has the room to bring the button up, so it is scrolled to its end.
-        setTimeout(() => (scroll.current as KeyboardScroller | null)?.scrollToEnd?.({ animated: !still }), (e.duration ?? 0) + 50);
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => showSheetEnd(scroll.current, !still, keyboard, room), wait);
         return;
       }
       if (sheet) {
@@ -60,37 +68,27 @@ function useKeyboardCover(body: { current: Measurable | null }, scroll: { curren
         opened.current ??= top;
         return move(e, Math.max(0, opened.current - top));
       }
+      settles.current = wait;
       body.current?.measureInWindow((_x, y, _w, height) => {
         // Android's measurement is on screen, so it is nothing where the window already shrank. An iPhone card-style modal is
         // measured from its own top, not the screen's, so there the body's known distance from the foot of the screen is used.
-        move(e, Math.max(0, ios ? e.endCoordinates.height - gap : y + height - top));
-        // After the body has been laid out with its new padding: a field outside what is left of the scroll view is brought to its foot.
-        setTimeout(() => {
-          const field = TextInput.State.currentlyFocusedInput() as (Measurable & { measureLayout: (within: unknown, done: (left: number, top: number) => void, failed: () => void) => void }) | null;
-          const view = scroll.current as KeyboardScroller | null;
-          const inner = view?.getInnerViewRef?.() as Measurable | null | undefined;
-          if (!field || !view?.measureInWindow || !inner) return;
-          view.measureInWindow((_sx, sy, _sw, sh) => field.measureInWindow((_fx, fy, _fw, fh) => {
-            if (fy + fh + BELOW_FIELD <= sy + sh) return;
-            // Never past the end of the page. It fails, and does nothing, when the field belongs to another page than this one.
-            inner.measureInWindow((_ix, _iy, _iw, all) => field.measureLayout(inner, (_left, inContent) => {
-              const to = Math.min(inContent + fh + BELOW_FIELD - sh, all - sh);
-              if (to > 0) view.scrollTo?.({ y: to, animated: !still });
-            }, () => {}));
-          }));
-        }, ios ? (e.duration ?? 0) + 50 : 50);
+        move(e, Math.max(0, ios ? keyboard - gap : y + height - top));
+        settle();
       });
     });
     const hidden = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', (e) => {
       opened.current = null;
+      settles.current = null;
+      clearTimeout(timer.current);
       move(e, 0);
     });
     return () => {
+      clearTimeout(timer.current);
       shown.remove();
       hidden.remove();
     };
-  }, [body, scroll, still, sheet, gap]);
-  return cover;
+  }, [body, scroll, still, sheet, gap, room, settle]);
+  return { cover, settle };
 }
 
 /**
@@ -201,8 +199,8 @@ type PageProps = {
  * a block of that colour, and its chosen chips and steppers take the colour too.
  *
  * The keyboard: dragging the page closes it, and so does a tap on the empty part of a pinned header or footer. While it is
- * open, the page is padded by however much of it the keyboard covers, so a pinned footer rides above it and a focused field
- * is scrolled into view with room for the button under it.
+ * open, the page is padded by however much of it the keyboard covers, so a pinned footer rides above it. The focused field and its
+ * label are kept in view, with room for the button under it where there is any.
  */
 export function Screen({ area, shape, loading, children, ...props }: PageProps & {
   area?: Area;
@@ -243,7 +241,7 @@ function Page({ children, scroll = true, tabs, modal, sheet, onRefresh, banner, 
   // shows the button under a field. So every full page's body is padded by however much of it the keyboard covers.
   const body = useRef<ComponentRef<typeof View>>(null);
   const sheetScroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const keyboardCover = useKeyboardCover(sheet ? sheetScroll : body, sheet ? sheetScroll : scrollRef, !!sheet, modal ? insets.bottom : 0);
+  const { cover: keyboardCover, settle } = useKeyboardCover(sheet ? sheetScroll : body, sheet ? sheetScroll : scrollRef, !!sheet, modal ? insets.bottom : 0, useWindowDimensions().height - insets.top);
   const refresh = () => {
     setRefreshing(true);
     onRefresh?.().finally(() => setRefreshing(false));
@@ -276,10 +274,10 @@ function Page({ children, scroll = true, tabs, modal, sheet, onRefresh, banner, 
     <SafeAreaView testID="page" style={{ flex: 1, backgroundColor: color.bg }} edges={edges} {...hiddenUnderSheet(under)}>
       {banner}
       {header ? <View onStartShouldSetResponder={closeKeyboard} style={{ paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.md }}>{header}</View> : null}
-      <View ref={body} testID="keyboard-space" style={{ flex: 1, paddingBottom: keyboardCover || underFooter }}>
+      <View ref={body} testID="keyboard-space" onFocus={settle} style={{ flex: 1, paddingBottom: keyboardCover || underFooter }}>
         {scroll ? (
           <ScrollRefContext.Provider value={scrollRef}>
-            <Animated.ScrollView ref={scrollRef} contentContainerStyle={content} keyboardShouldPersistTaps="handled" keyboardDismissMode={DRAG_CLOSES_KEYBOARD}
+            <Animated.ScrollView ref={scrollRef} onLayout={settle} contentContainerStyle={content} keyboardShouldPersistTaps="handled" keyboardDismissMode={DRAG_CLOSES_KEYBOARD}
               refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={color.muted} colors={[color.ink]} /> : undefined}>{children}</Animated.ScrollView>
           </ScrollRefContext.Provider>
         ) : (

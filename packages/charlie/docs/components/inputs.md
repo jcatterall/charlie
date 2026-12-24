@@ -9,6 +9,7 @@ These components let a person type or set a value: text fields, a field that sav
 | A number changed in steps: "Pots: 3" | `Stepper` for the main figure, `StepperRow` for several small ones |
 | Filter a list as you type | `SearchField` |
 | Say what a form still needs | `FormError` |
+| Bring what it asks for into sight | `Needed` |
 
 ## TextField
 
@@ -164,6 +165,34 @@ function save() {
 | `message` | `string \| null` | none | What the form still needs. While it is empty or `null`, nothing is drawn or said. |
 
 **Do** say what to do: "Enter a name". **Don't** blame ("You forgot the name") or show raw errors.
+
+## Needed
+
+Goes round the part of a form that `FormError` may ask for, on a form that scrolls. When that part is out of sight, `Needed` closes the keyboard and scrolls to it. When it is in sight, the page and the keyboard stay as they are.
+
+```tsx
+const [tries, setTries] = useState(0);
+
+function save() {
+  if (!size) return setTries(tries + 1);
+  savePot({ size });
+}
+
+<Needed asked={size ? 0 : tries}>
+  <StepperRow label="Size" value={size ? String(size) : 'Not set'} onMinus={smaller} onPlus={larger} />
+</Needed>
+```
+
+Count the taps on Save, so a second tap brings the part back. It jumps rather than slides with Reduce Motion on.
+
+### Props
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `asked` | `number` | required | Each change to another number above 0 brings the part into sight. 0 does nothing. |
+| `children` | `ReactNode` | required | The part of the form. |
+
+**Do** put it round only what is missing. **Don't** ask as someone types: ask when Save is tapped.
 
 ## Stepper, StepperRow and StepButton
 

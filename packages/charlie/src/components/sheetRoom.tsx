@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
-import { Keyboard, TextInput, useWindowDimensions, View, type HostInstance, type ScrollView } from 'react-native';
+import { Keyboard, useWindowDimensions, View, type ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { space, useColors, useStill } from '../theme';
+import { fieldOn } from './inSight';
 
 /**
  * Longer than the keyboard takes to slide away. A sheet that grows before then, by what was typed, is held by Android to the room
@@ -89,20 +90,17 @@ export function SheetFoot({ scroll }: { scroll: RefObject<ComponentRef<typeof Sc
 }
 
 /**
- * Scrolls `sheet` to its foot, or as near as leaves the focused field in sight. A field too tall to fit is shown by its last lines.
+ * Scrolls `sheet` to its foot, or as near as leaves the focused field and its label in sight. A field too tall to fit is shown by its last lines.
  * Returns how far down that is, to pass as `last` when the content has since grown: the sheet then moves on with it, at once and
  * only down, unless the person has scrolled up meanwhile.
  */
 export function showFoot(sheet: ComponentRef<typeof ScrollView> | null, animated: boolean, last: number | null = null): number | null {
-  const page = sheet as unknown as (HostInstance & { scrollTo: (to: { y: number; animated: boolean }) => void }) | null;
-  const field = TextInput.State.currentlyFocusedInput() as HostInstance | null;
-  if (!page || !field || !page.contains(field)) return null;
-  const from = page.scrollTop;
+  const at = fieldOn(sheet);
+  if (!at) return null;
+  const { page, from, top, height, highest, end } = at;
   if (last != null && from < last - LEFT_THERE) return last;
-  const foot = Math.max(0, page.scrollHeight - page.clientHeight);
-  const box = field.getBoundingClientRect();
-  const fits = box.height + 2 * space.lg <= page.clientHeight;
-  const to = fits ? Math.max(0, Math.min(foot, from + box.top - space.lg - page.getBoundingClientRect().top)) : foot;
+  const fits = top + height + space.lg - highest <= page.clientHeight;
+  const to = fits ? Math.min(end, highest) : end;
   if (last == null ? to !== from : to > from) page.scrollTo({ y: to, animated: animated && last == null });
   return to;
 }

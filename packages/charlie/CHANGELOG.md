@@ -49,6 +49,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `MonthGrid`: a month of days to choose from, with a dot on the marked ones, to go with `WeekStrip`.
 - `DayPicker`: a round toggle for each day of the week, at least one of them always on.
 - `AreaPicker` and `ShapePicker`: a colour and a picture for something the person makes, such as a kind of task.
+- `Needed asked`: goes round the part of a form that `FormError` may ask for. Out of sight, it closes the keyboard and is scrolled to.
 - `useTextScale(cap)`: the phone's text size as a multiple of the usual one, for a shape of your own that grows with the text inside it.
 - `Header hideRight`: keeps the room of the button on the right without drawing it, such as Edit while editing, so nothing under the header moves.
 
@@ -76,6 +77,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 
 ### Fixed
 
+- `Screen`: the field being typed in stays in sight with its label. On a short screen, making room for the button under it pushed the field up behind the header, and a message above the button could cover it. An iPhone `sheet` too tall to clear the keyboard keeps it in sight too.
 - `ToastBar`: a message with no badge and no button is centred in its bar. It sat near the top edge.
 - `ChoiceSheet`, `ActionSheet`, `useConfirm` and `useGivesWay` on Android: opened while the keyboard is up, they wait a moment for it to close. The sheet beneath was left raised, with the page showing under it.
 - `ChoiceSheet`, `ActionSheet` and `useConfirm`: one left open while another page opens over its own (with `PageInFront`) closes unanswered. On iPhone, a link opened then could leave the page beneath taking no taps.

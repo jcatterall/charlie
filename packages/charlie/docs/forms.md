@@ -90,7 +90,7 @@ A chosen option is filled, outlined and announced as selected, so the choice nev
 
 ## Saving
 
-- **Save is always enabled.** A disabled button gives no reason. Tapped with something missing, the form stays open and `FormError` above the button says what to do, in a few words: "Enter a name", "Choose seed or plant".
+- **Save is always enabled.** A disabled button gives no reason. Tapped with something missing, the form stays open and `FormError` above the button says what to do, in a few words: "Enter a name", "Choose seed or plant". On a form that scrolls, put `Needed` round what it may ask for, so that part is brought into sight.
 - **Save, close, then say what happened** in a toast with Undo.
 - **If the save fails, stay open** with everything in place, and say "Could not save".
 - **Close through one helper** that knows where to go when nothing is behind the form, as when it was opened from a link.
