@@ -15,7 +15,9 @@ const SLIDE_MS = 600;
 export function againstSheet(v: LayoutAnimationsValues): LayoutAnimation {
   'worklet';
   const size = { originX: v.targetOriginX, width: v.targetWidth, height: v.targetHeight };
-  return { initialValues: { ...size, originY: v.currentOriginY }, animations: { originY: withSpring(v.targetOriginY, SHEET_SLIDE) } };
+  // Its foot stands still, where Save is, so anything new in it opens upwards.
+  const originY = v.currentOriginY + v.currentHeight - v.targetHeight;
+  return { initialValues: { ...size, originY }, animations: { originY: withSpring(v.targetOriginY, SHEET_SLIDE) } };
 }
 
 /**

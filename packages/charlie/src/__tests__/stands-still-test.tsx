@@ -11,9 +11,9 @@ const values = (from: ReturnType<typeof at>, to: ReturnType<typeof at>) => ({
 
 afterEach(() => { jest.restoreAllMocks(); });
 
-it('starts what is below a new choice from where it was, at its new size', () => {
+it('starts what is below a new choice with its foot where it was, at its new size', () => {
   const { initialValues, animations } = againstSheet(values(at(100, 400), at(230, 420)));
-  expect(initialValues).toEqual({ originX: 0, originY: 100, width: 300, height: 420 });
+  expect(initialValues).toEqual({ originX: 0, originY: 80, width: 300, height: 420 });
   expect(Object.keys(animations)).toEqual(['originY']);
 });
 
