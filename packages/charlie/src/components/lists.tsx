@@ -130,6 +130,8 @@ export function GroupRow({ title, subtitle, area, shape, tint, image, value, onP
 }) {
   const color = useColors();
   const shown = !!onRemove && !onPress;
+  /** The finger on the row has begun to swipe it. An iPhone can still report the end of that as a tap. */
+  const swiped = useRef(false);
   const hold = useCardHold();
   const box = { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingVertical: space.sm, flex: trailing || shown ? 1 : undefined,
     ...(trailing ? { paddingLeft: space.lg, paddingRight: 0 } : { paddingHorizontal: space.lg }) } as const;
@@ -151,7 +153,7 @@ export function GroupRow({ title, subtitle, area, shape, tint, image, value, onP
   );
   // A row that opens nothing is plain text read as one stop, never a button switched off.
   const main = onPress ? (
-    <Pressable onPress={onPress} {...hold} accessibilityRole="button" accessibilityLabel={spoken} {...actions}
+    <Pressable onPressIn={() => { swiped.current = false; }} onPress={() => { if (!swiped.current) onPress(); }} {...hold} accessibilityRole="button" accessibilityLabel={spoken} {...actions}
       style={({ pressed }) => ({ ...box, backgroundColor: pressed ? color.fill : 'transparent' })}>
       {inside}
     </Pressable>
@@ -175,7 +177,7 @@ export function GroupRow({ title, subtitle, area, shape, tint, image, value, onP
       {remove}
     </View>
   ) : main;
-  return onRemove ? <SwipeToRemove onRemove={onRemove}>{whole}</SwipeToRemove> : whole;
+  return onRemove ? <SwipeToRemove onRemove={onRemove} onSwipe={() => { swiped.current = true; }}>{whole}</SwipeToRemove> : whole;
 }
 
 /**
@@ -218,11 +220,11 @@ const SWIPE_AWAY = 120;
  * Lets a row be swiped left to remove it. The row follows the finger over a strip in the danger colour that names the action,
  * and let go past `SWIPE_AWAY` it slides off and is removed. With Reduce Motion on it still follows the finger, and settles at once.
  */
-function SwipeToRemove({ onRemove, children }: { onRemove: () => void | Promise<unknown>; children: ReactNode }) {
+function SwipeToRemove({ onRemove, onSwipe, children }: { onRemove: () => void | Promise<unknown>; onSwipe: () => void; children: ReactNode }) {
   const color = useColors();
   const swipe = useRef<SwipeableMethods>(null);
   return (
-    <Swipeable ref={swipe} testID="swipe-to-remove" friction={1} overshootRight={false} rightThreshold={SWIPE_AWAY}
+    <Swipeable ref={swipe} testID="swipe-to-remove" friction={1} overshootRight={false} rightThreshold={SWIPE_AWAY} onSwipeableOpenStartDrag={onSwipe}
       onSwipeableOpen={() => { Promise.resolve(onRemove()).catch(() => swipe.current?.close()); }}
       renderRightActions={() => (
         // As wide as the row, so an open row has slid away whole.

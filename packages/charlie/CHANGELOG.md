@@ -84,6 +84,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 
 ### Fixed
 
+- Swiping a `GroupRow` away could also open it, when an iPhone reported the end of the swipe as a tap.
 - On Android a `Button` that had been at work went on being read out as "busy".
 - A `Button` at work keeps a tap to itself. The second tap of a double tap used to go through it to the row or card it was on, and open that.
 - `Screen`: the field being typed in stays in sight with its label. On a short screen, making room for the button under it pushed the field up behind the header, and a message above the button could cover it. An iPhone `sheet` too tall to clear the keyboard keeps it in sight too.

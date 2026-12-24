@@ -636,6 +636,19 @@ describe('ListGroup, GroupRow and ListRow', () => {
     await fireEvent.press(row);
     expect(open).toHaveBeenCalledTimes(1);
   });
+  it('is not opened by the swipe that removes it, and opens again on the next tap', async () => {
+    const open = jest.fn();
+    await render(<GroupRow title="Vitamin D" onPress={open} onRemove={jest.fn()} />);
+    const row = () => screen.getByRole('button', { name: 'Vitamin D' });
+    await fireEvent(row(), 'pressIn');
+    await act(async () => { screen.getByTestId('swipe-to-remove').props.onSwipeableOpenStartDrag(); });
+    await fireEvent.press(row());
+    expect(open).not.toHaveBeenCalled();
+    await fireEvent(row(), 'pressIn');
+    await fireEvent.press(row());
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
   it('removes when a swiped row is let go, and names the action on the strip behind it', async () => {
     const onRemove = jest.fn();
     await render(<GroupRow title="Pruning" label="Edit pruning" onPress={() => {}} onRemove={onRemove} />);
