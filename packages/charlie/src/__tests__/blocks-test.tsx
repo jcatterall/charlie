@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import { Block, BlockTitle } from '../components/Block';
+import { Block, BlockTitle, spokenActions } from '../components/Block';
 import { EmptyState } from '../components/EmptyState';
 import { Mark, MarkBadge, shapeImage } from '../components/Mark';
 import { Text } from '../components/primitives';
@@ -189,4 +189,9 @@ describe('EmptyState', () => {
     await render(<EmptyState area="pea" title="No pea entries" />);
     expect(screen.getAllByTestId('mark-leaf', { includeHiddenElements: true })).toHaveLength(3);
   });
+});
+
+// Android keeps the last actions it was given until it is given others, so a row now done still offered Done.
+it('spokenActions with none left says there are none', () => {
+  expect(spokenActions([null, false]).accessibilityActions).toEqual([]);
 });

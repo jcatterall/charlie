@@ -182,7 +182,7 @@ describe('swiping a toast away', () => {
   it('cannot be swiped without onDismiss, and draws the same bar', async () => {
     await render(<ToastBar message="Saved" actions={[]} />);
     expect(screen.getByTestId('toast-swipe-bar')).toBeTruthy();
-    expect(screen.getByLabelText('Saved').props.accessibilityActions).toBeUndefined();
+    expect(screen.getByLabelText('Saved').props.accessibilityActions).toEqual([]);
   });
 });
 

@@ -12,11 +12,10 @@ export type SpokenAction = { label: string; onPress: () => void };
 /**
  * The props that offer `actions` in VoiceOver's and TalkBack's actions menu. A button inside a pressable card cannot be reached
  * by VoiceOver, and a long press is a gesture some people cannot make, so each is also an action named for what it does.
- * Empty entries are skipped, so `[canEdit && { label: 'Edit', onPress }]` works.
+ * With none left it says so, as Android keeps offering the last ones otherwise. Empty entries are skipped, so `[canEdit && { label: 'Edit', onPress }]` works.
  */
 export function spokenActions(actions: (SpokenAction | null | undefined | false)[]) {
   const all = actions.filter((a): a is SpokenAction => !!a);
-  if (!all.length) return null;
   return {
     accessibilityActions: all.map((a) => ({ name: a.label, label: a.label })),
     onAccessibilityAction: (e: AccessibilityActionEvent) => all.find((a) => a.label === e.nativeEvent.actionName)?.onPress(),
