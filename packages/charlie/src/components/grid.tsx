@@ -542,13 +542,14 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, onReset, doneLabe
   const finger = useSharedValue({ x: 0, y: 0 });
   // The bar is as wide as the page's cards, so a carried card is drawn at the width it will have once placed.
   const [barWidth, setBarWidth] = useState(0);
+  // Stacked, a half-width card is carried narrower than it will stand, so its height is not the one it will have.
   const stacked = useStacked();
   const heldHeight = useRef<number>(undefined);
   const [pillsHeight, setPillsHeight] = useState(0);
   const scrolls = pillsHeight > PILLS_MAX;
   const held = carried ? add.find((c) => c.key === carried) : undefined;
   const card = held?.preview && barWidth ? held.preview() : null;
-  const cardWidth = held?.size === 'half' && !stacked ? Math.floor((barWidth - space.md) / 2) : barWidth;
+  const cardWidth = held?.size === 'half' ? Math.floor((barWidth - space.md) / 2) : barWidth;
   const asCard = !!card;
   const follows = useAnimatedStyle(() => {
     const o = origin.get(), f = finger.get();
@@ -592,7 +593,7 @@ export function EditBar({ add, onAdd, onDrop, onHover, onDone, onReset, doneLabe
         <Animated.View pointerEvents="none" testID="edit-bar-carried-card" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
           style={[{ position: 'absolute', left: 0, top: 0, width: cardWidth }, follows]}>
           {/* Lifted like a card picked up from the grid. */}
-          <View testID="edit-bar-carried-lift" onLayout={(e) => { heldHeight.current = e.nativeEvent.layout.height; }} style={{ transform: [{ translateY: '-50%' }, { scale: 1.04 }], borderRadius: radius.lg,
+          <View testID="edit-bar-carried-lift" onLayout={(e) => { if (!stacked || held.size !== 'half') heldHeight.current = e.nativeEvent.layout.height; }} style={{ transform: [{ translateY: '-50%' }, { scale: 1.04 }], borderRadius: radius.lg,
             shadowColor: color.shadow, shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 12 }}>
             {card}
           </View>

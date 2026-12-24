@@ -357,13 +357,15 @@ describe('a finger on the grid', () => {
       expect(onHover).toHaveBeenLastCalledWith('Tasks', { x: 100, y: 500, height: undefined });
     });
 
-    it('draws a half-width card at the full row it will take at 1.6 times the text size', async () => {
-      await show();
+    it('gives no height for a half-width card at 1.6 times the text size, where it will stand wider than it is carried', async () => {
+      const large = { ...usualText, fontScale: 1.6 }, usual = { ...usualText, fontScale: 1 };
+      Dimensions.set({ window: large, screen: large });
+      const onHover = await show();
       await fire('Rain', 'onStart', 12);
-      expect(styleOf(carried('edit-bar-carried-card'))).toMatchObject({ width: 164 });
-      await act(async () => Dimensions.set({ window: { ...usualText, fontScale: 1.6 }, screen: { ...usualText, fontScale: 1.6 } }));
-      expect(styleOf(carried('edit-bar-carried-card'))).toMatchObject({ width: 340 });
-      await act(async () => Dimensions.set({ window: { ...usualText, fontScale: 1 }, screen: { ...usualText, fontScale: 1 } }));
+      await fireEvent(carried('edit-bar-carried-lift'), 'layout', { nativeEvent: { layout: { height: 310 } } });
+      await fire('Rain', 'onUpdate', 200);
+      expect(onHover).toHaveBeenLastCalledWith('Rain', { x: 100, y: 500, height: undefined });
+      await act(async () => Dimensions.set({ window: usual, screen: usual }));
     });
   });
   it('puts a pill back when it is let go still in the bar, or the touch is taken away', async () => {
