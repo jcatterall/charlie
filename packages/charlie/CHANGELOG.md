@@ -35,6 +35,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `afterListening(ms, done)`: a timer that a busy phone does not run down, for a guard of your own. `useSwapGuard` and `useStillRows` count with it, so a tap handed over late never lands on the wrong button or row.
 - `useAfterTyping(onPress)`: what `Button` and `TextField` use so a save has the last letters and the last choice, for a button of your own.
 - `useButtonsWaitFor(whenStill)`: for a time wheel that still turns when the finger has gone. Every `Button` waits for it, so Save keeps the time it stops on.
+- `NoteEditorView`: the space round a checklist circle ticks it too, so a tap just beside it no longer misses.
 - `AutoSaveField required`: an emptied box goes back to the words last saved.
 - `EditBar onReset` and `resetLabel`: a quiet "Reset cards" in the bar, on a row with Done, where the bar can never cover it.
 - `BlockGrid`: `removable: false` on an item that is always there, and `cardHeight` for a grid of your own cards.

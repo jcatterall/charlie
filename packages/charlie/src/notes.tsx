@@ -30,7 +30,8 @@ const css = (body: string) => `
   a { color: var(--accent); }
   ul[data-type="taskList"] { list-style: none; padding-left: 0; margin: 4px 0; }
   ul[data-type="taskList"] li { display: flex; align-items: flex-start; gap: 10px; margin: 6px 0; }
-  ul[data-type="taskList"] li > label { flex: none; margin-top: 1px; }
+  /* The space round a circle ticks it too, up to the next row and the words. */
+  ul[data-type="taskList"] li > label { flex: none; padding: 7px 10px 7px 12px; margin: -6px -10px -7px -12px; }
   ul[data-type="taskList"] li > div { flex: 1; }
   ul[data-type="taskList"] li > label input { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin: 0; border-radius: 50%;
     border: 1.5px solid var(--outline); background: transparent; }
