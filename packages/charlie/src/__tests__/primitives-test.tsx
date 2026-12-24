@@ -31,6 +31,13 @@ describe('Text', () => {
     expect(node.props.maxFontSizeMultiplier).toBeUndefined();
     expect(node.props.allowFontScaling).not.toBe(false);
   });
+  it('never breaks a length of time between its parts, wherever the words around it wrap', async () => {
+    await render(<><Text testID="whole">Night 10h 34m, 4 naps, 4h 3m</Text><Text testID="parts">Slept {'14h 37m'} in all</Text><Text testID="runs">{[{ text: 'Nap 1h 5m' }]}</Text></>);
+    const drawn = (id: string) => [screen.getByTestId(id).props.children].flat().join('');
+    expect(drawn('whole')).toBe('Night 10h\u00a034m, 4 naps, 4h\u00a03m');
+    expect(drawn('parts')).toBe('Slept 14h\u00a037m in all');
+    expect(drawn('runs')).toBe('Nap 1h\u00a05m');
+  });
 });
 
 describe('Button', () => {

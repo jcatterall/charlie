@@ -8,6 +8,7 @@ import { announce, useSayChange } from './announce';
 import { pressedOnWeb } from './onWeb';
 import { AnimatedPressable, usePress } from './press';
 import { Reveal } from './Reveal';
+import { unsplit } from './unsplit';
 import { controlSize, duration, italicStyle, OnBlock, pressFade, rowHeight, SheetArea, space, spring, textStyle, touch, useColors, useOptionalArea, useRaised, useStill, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
 
 /**
@@ -35,8 +36,10 @@ function isRuns(value: unknown): value is readonly TextRun[] {
     && value.every((run) => run !== null && typeof run === 'object' && !isValidElement(run) && typeof (run as TextRun).text === 'string');
 }
 
+const unsplitWithin = (node: ReactNode) => (typeof node === 'string' ? unsplit(node) : Array.isArray(node) ? Children.map(node, (part: ReactNode) => (typeof part === 'string' ? unsplit(part) : part)) : node);
+
 /**
- * All text. `weight` makes it bolder or lighter within the variant's own typeface; never set a font weight in a style.
+ * All text. A length of time, such as "14h 37m", stays on one line wherever the words round it wrap. `weight` makes it bolder or lighter within the variant's own typeface; never set a font weight in a style.
  * Its children may be `RichText` runs, whose italic ones take the italic file for the line's weight.
  */
 export function Text({ variant = 'body', tone = 'ink', weight, align, style, children, ...rest }: Omit<TextProps, 'children'> & {
@@ -47,8 +50,8 @@ export function Text({ variant = 'body', tone = 'ink', weight, align, style, chi
   const onBlock = useContext(OnBlock);
   // Each run is a span inside the one line, so it wraps, counts toward numberOfLines and is read aloud as one piece of text.
   const content = isRuns(children)
-    ? children.map((run, i) => run.italic ? <RNText key={i} style={italicStyle(variant, weight, fonts, type)}>{run.text}</RNText> : run.text)
-    : children as ReactNode;
+    ? children.map((run, i) => run.italic ? <RNText key={i} style={italicStyle(variant, weight, fonts, type)}>{unsplit(run.text)}</RNText> : unsplit(run.text))
+    : unsplitWithin(children as ReactNode);
   return <RNText {...rest} style={[textStyle(variant, weight, fonts, type), { color: color[tone === 'muted' && onBlock ? 'onBlockMuted' : tone] }, align && { textAlign: align }, style]}>{content}</RNText>;
 }
 

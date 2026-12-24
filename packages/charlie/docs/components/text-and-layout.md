@@ -25,7 +25,7 @@ These components set words on screen and space things out: `Text` for all words,
 | `children` | `ReactNode \| RichText` | none | The words. `RichText` runs set some words in italic (see below). |
 | `ref` | `Ref` to React Native's `Text` | none | A ref to the text view, for example to move a screen reader to a heading. |
 
-Other React Native `Text` props, such as `accessibilityRole`, pass through. `Text` sets no `numberOfLines` and never limits how far the phone's text size setting scales it. By default it wraps and grows with the reader's setting.
+Other React Native `Text` props, such as `accessibilityRole`, pass through. `Text` sets no `numberOfLines` and never limits how far the phone's text size setting scales it. By default it wraps and grows with the reader's setting. A length of time written "14h 37m" stays on one line: the space inside it does not break.
 
 ### Italic, for botanical names
 

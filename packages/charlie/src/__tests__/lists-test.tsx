@@ -104,6 +104,12 @@ describe('ListRow at the largest text sizes', () => {
 });
 
 describe('ListRow with a long label', () => {
+  it('gives a value that is a figure all the width it needs, and lets one of several words wrap', async () => {
+    await render(<><ListRow label="Asleep" value="14h 37m" detail="Night 10h 34m, 4 naps, 4h 3m" /><ListRow label="Units" value="Metric, ml and kg" /></>);
+    expect(styleOf(screen.getByText('14h 37m')).flexShrink).toBe(0);
+    expect(styleOf(screen.getByText('Metric, ml and kg')).flexShrink).toBe(1);
+  });
+
   // A label of two lines took the whole row, and its value was laid out with no width.
   it.each([undefined, 'As the file does not say'])('leaves room for the value beside a label of two lines (detail: %s)', async (detail) => {
     const label = 'Entries with no amount, as the file does not say how much';

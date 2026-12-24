@@ -8,6 +8,7 @@ import { spokenActions } from './Block';
 import { ArrowAtEdge } from './edge';
 import { Mark, MarkBadge } from './Mark';
 import { Chevron, Grow, Icon, plainText, Row, Text, TurningChevron, useStacked, type RichText } from './primitives';
+import { unsplit } from './unsplit';
 import { Reveal } from './Reveal';
 
 /** The parts of a row as one spoken sentence, leaving out any it lacks: "Longest gap, 3h, Tue 00:53". */
@@ -26,7 +27,9 @@ export function ListRow({ label, value, detail, onPress, children }: { label: Ri
     minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: space.sm, backgroundColor: color.surface, borderRadius: radius.md } as const;
   const testID = stacked ? 'list-row-stacked' : undefined;
   // A label of two lines would otherwise take the whole row and leave its value no width to be drawn in.
-  const words = stacked ? undefined : children ? { flexShrink: 1 } : ({ maxWidth: '75%' } as const);
+  // A figure of one word, such as "14h 37m", cannot wrap, so the label gives way to it.
+  const oneWord = value != null && !unsplit(value).includes(' ');
+  const words = stacked ? undefined : children ? { flexShrink: 1 } : ({ maxWidth: '75%', ...(oneWord ? { flexShrink: 1 } : null) } as const);
   const inside = (
     <>
       {detail ? (
@@ -35,7 +38,7 @@ export function ListRow({ label, value, detail, onPress, children }: { label: Ri
           <Text variant="secondary" tone="muted">{detail}</Text>
         </View>
       ) : <Text tone="muted" style={words}>{label}</Text>}
-      {children ?? <Text variant="bodyStrong" style={{ flexShrink: 1, textAlign: stacked ? 'left' : 'right' }}>{value}</Text>}
+      {children ?? <Text variant="bodyStrong" style={{ flexShrink: oneWord ? 0 : 1, textAlign: stacked ? 'left' : 'right' }}>{value}</Text>}
     </>
   );
   // Children keep their own names.
