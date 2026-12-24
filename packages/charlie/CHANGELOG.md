@@ -34,6 +34,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `useSwapGuard(shown)`: for a button whose place is taken by another once tapped, such as Start by Pause, so a double tap does not undo itself. `useSwapGuard(shown, DOUBLE_TAP_MS)` waits 0.6 seconds, for a choice that makes its sheet taller.
 - `afterListening(ms, done)`: a timer that a busy phone does not run down, for a guard of your own. `useSwapGuard` and `useStillRows` count with it, so a tap handed over late never lands on the wrong button or row.
 - `useAfterTyping(onPress)`: what `Button` and `TextField` use so a save has the last letters and the last choice, for a button of your own.
+- `useButtonsWaitFor(whenStill)`: for a time wheel that still turns when the finger has gone. Every `Button` waits for it, so Save keeps the time it stops on.
 - `AutoSaveField required`: an emptied box goes back to the words last saved.
 - `EditBar onReset` and `resetLabel`: a quiet "Reset cards" in the bar, on a row with Done, where the bar can never cover it.
 - `BlockGrid`: `removable: false` on an item that is always there, and `cardHeight` for a grid of your own cards.
@@ -73,6 +74,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 
 ### Fixed
 
+- `ToastBar`: a message with no badge and no button is centred in its bar. It sat near the top edge.
 - `ChoiceSheet`, `ActionSheet`, `useConfirm` and `useGivesWay` on Android: opened while the keyboard is up, they wait a moment for it to close. The sheet beneath was left raised, with the page showing under it.
 - `ChoiceSheet`, `ActionSheet` and `useConfirm`: one left open while another page opens over its own (with `PageInFront`) closes unanswered. On iPhone, a link opened then could leave the page beneath taking no taps.
 - `useConfirm`: a question an iPhone never showed, such as one asked under the phone's own Share sheet, comes up when it is asked again. It was taken for one already showing.

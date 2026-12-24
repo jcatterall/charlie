@@ -165,7 +165,7 @@ export function ToastBar({ message, detail, area, shape, actions, bottom, lifeMs
   const bar = (
     <Animated.View entering={still ? undefined : FadeInDown.springify(spring.arrive.duration).dampingRatio(spring.arrive.dampingRatio)} exiting={still || away ? undefined : LEAVES} onAccessibilityEscape={onDismiss}
       style={{ backgroundColor: color.bar, borderRadius: radius.lg, borderWidth: 1, borderColor: mix(color.bar, color.onBar, 0.2), padding: space.sm, paddingRight: space.md,
-        minHeight: TOAST_BADGE + space.sm * 2, overflow: 'hidden', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.md, shadowColor: color.shadow, ...elevation.float }}>
+        minHeight: TOAST_BADGE + space.sm * 2, overflow: 'hidden', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', gap: space.md, shadowColor: color.shadow, ...elevation.float }}>
       {area ? <Animated.View entering={still ? undefined : ZoomIn.springify(spring.arrive.duration).dampingRatio(spring.arrive.dampingRatio).delay(80)}><MarkBadge area={area} shape={shape} size={TOAST_BADGE} /></Animated.View> : <View style={{ width: space.xs }} />}
       <View accessible accessibilityLabel={[message, detail].filter(Boolean).join('. ')} style={{ flex: 1, minWidth: TOAST_WORDS * (fontScale || 1) }}
         {...spokenActions([...actions, onDismiss ? { label: 'Dismiss', onPress: onDismiss } : null])}>

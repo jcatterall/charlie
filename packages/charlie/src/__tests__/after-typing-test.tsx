@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
 
+import { useButtonsWaitFor } from '../components/afterTyping';
 import { Button, Chip, SearchField, TextField } from '../components/primitives';
 
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
@@ -69,5 +70,28 @@ describe('a choice tapped just before a press', () => {
       for (const tap of taps) tap({ persist: () => {}, stopPropagation: () => {} });
     });
     expect(onSave.mock.calls).toEqual([['Fern']]);
+  });
+});
+
+describe('a wheel that is still turning', () => {
+  it('holds a button until it has stopped, and saves what it stopped on', async () => {
+    const onSave = jest.fn();
+    let stop = (_hour: string) => {};
+    function Wheel({ onChange }: { onChange: (hour: string) => void }) {
+      useButtonsWaitFor((done) => { stop = (hour) => { onChange(hour); done(); }; });
+      return null;
+    }
+    function Page({ wheel }: { wheel: boolean }) {
+      const [hour, setHour] = useState('08');
+      return <>{wheel ? <Wheel onChange={setHour} /> : null}<Button label="Save" onPress={() => onSave(hour)} /></>;
+    }
+    await render(<Page wheel />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave).not.toHaveBeenCalled();
+    await act(async () => stop('10'));
+    expect(onSave.mock.calls).toEqual([['10']]);
+    await screen.rerender(<Page wheel={false} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave).toHaveBeenCalledTimes(2);
   });
 });
