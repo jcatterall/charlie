@@ -135,6 +135,18 @@ describe('DayPicker', () => {
     expect(styleOf(screen.getByTestId('day-picker'))).toMatchObject({ flexWrap: 'wrap', justifyContent: 'flex-start', gap: 8 });
   });
 
+  // The width of the row and the text size, and the circle that comes of them.
+  it.each([[328, 1.3, 55], [288, 1.3, 55], [328, 2, 75]])('stands in rows of four and three, never leaving one day alone: %i wide at %f times the text size', async (width, scale, size) => {
+    await textScale(scale);
+    await render(<DayPicker days={WEEK} value={[1]} onChange={() => {}} />);
+    await layout(width);
+    expect(styleOf(day('Monday'))).toMatchObject({ width: size, height: size });
+    const { paddingRight, gap } = styleOf(screen.getByTestId('day-picker')) as { paddingRight: number; gap: number };
+    const room = width - paddingRight;
+    expect(room).toBeGreaterThanOrEqual(4 * size + 3 * gap);
+    expect(room).toBeLessThan(5 * size + 4 * gap);
+  });
+
   it('only fades under a finger with Reduce Motion on', async () => {
     mockReduced = true;
     await render(<DayPicker days={WEEK} value={[1]} onChange={() => {}} />);

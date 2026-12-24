@@ -225,11 +225,13 @@ Each button is 56 points, at either end of a track. On a `Screen` with an `area`
 
 Better still, say what one tap does with `less` and `more`: "50 ml less".
 
+**Holding a button** goes on stepping, about seven times a second, until it is let go. A tap is always one step.
+
 **Announcements.** Each press announces the new figure once it has changed ("Water 300 ml"), so nobody has to swipe back to hear it. A press that changes nothing, such as minus at the lowest value, says nothing. So does a change made somewhere else.
 
 ### StepperRow
 
-A label, then minus, the value and plus, on one filled row at least 60 points high. It takes `less` and `more` too, names its buttons the same way ("Every, less"), and announces each press.
+A label, then minus, the value and plus, on one filled row at least 60 points high. It takes `less` and `more` too, names its buttons the same way ("Every, less"), announces each press, and goes on stepping while a button is held.
 
 ### StepButton
 
@@ -270,6 +272,7 @@ When nothing beside it says what it changes, give it `amount` ("5m"). The amount
 | `onPress` | `() => void` | required | Runs when the button is tapped. |
 | `label` | `string` | required | What a screen reader says: what one tap does, such as "5 minutes less". |
 | `amount` | `string` | none | A short figure drawn after the sign, such as "5m", in a pill at least 64 points wide. |
+| `repeats` | `boolean` | none | Goes on stepping while it is held. Leave it out where each step is saved at once. |
 
 **Do** step by amounts people need, even if the steps are uneven. Give every `Stepper` a `label`. **Don't** type a "−" character; the buttons draw the phone's own symbols.
 

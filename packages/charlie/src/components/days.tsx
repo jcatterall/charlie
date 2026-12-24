@@ -129,8 +129,8 @@ const DAY_CAP = 2;
 
 /**
  * The days of the week something happens on, as a round toggle for each. At least one stays on: the last cannot be turned off.
- * A chosen day takes the one chosen look (`useChosen`). The circles grow with the phone's text size and wrap onto a second row
- * when they no longer fit.
+ * A chosen day takes the one chosen look (`useChosen`). The circles grow with the phone's text size and stand in
+ * two even rows when they no longer fit in one, a little smaller if four would not fit either.
  */
 export function DayPicker<T extends string | number>({ days, value, onChange }: {
   /** Each day in the order shown: its value, its letter, and its name in full for a screen reader. */
@@ -139,16 +139,20 @@ export function DayPicker<T extends string | number>({ days, value, onChange }: 
   /** Given the chosen days in the order of `days`. */
   onChange: (value: T[]) => void;
 }) {
-  const size = Math.round(DAY_CIRCLE * useTextScale(DAY_CAP));
+  const grown = Math.round(DAY_CIRCLE * useTextScale(DAY_CAP));
   const [width, setWidth] = useState(0);
-  const wraps = width > 0 && days.length * size + (days.length - 1) * space.xs > width;
+  const wraps = width > 0 && days.length * grown + (days.length - 1) * space.xs > width;
+  const inRow = Math.ceil(days.length / 2);
+  // With a point to spare, as a row filled exactly can lose its last circle to rounding.
+  const spare = width - (inRow - 1) * space.sm - 1;
+  const size = wraps ? Math.min(grown, Math.floor(spare / inRow)) : grown;
   const toggle = (day: T) => {
     const next = days.map(([v]) => v).filter((v) => value.includes(v) !== (v === day));
     if (next.length) onChange(next);
   };
   return (
     <View testID="day-picker" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-      style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: wraps ? 'flex-start' : 'space-between', gap: wraps ? space.sm : 0 }}>
+      style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: wraps ? 'flex-start' : 'space-between', gap: wraps ? space.sm : 0, paddingRight: wraps ? spare - inRow * size : 0 }}>
       {days.map(([v, letter, name]) => <DayToggle key={v} letter={letter} name={name} on={value.includes(v)} size={size} onPress={() => toggle(v)} />)}
     </View>
   );

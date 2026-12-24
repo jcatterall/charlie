@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { createRef } from 'react';
+import { createRef, useState } from 'react';
 import * as ReactNative from 'react-native';
 import { StyleSheet } from 'react-native';
 
@@ -289,6 +289,28 @@ describe('Stepper and StepperRow', () => {
     await rerender(<Row value="9" />);
     expect(said).toHaveBeenCalledWith('Left 9 min', { queue: true });
     jest.restoreAllMocks();
+  });
+  it('goes on stepping while a button is held and stops when it is let go, and a double tap is two steps', async () => {
+    jest.useFakeTimers();
+    const Count = () => {
+      const [n, setN] = useState(0);
+      return <StepperRow label="Pots" value={String(n)} onMinus={() => setN(n - 1)} onPlus={() => setN(n + 1)} />;
+    };
+    await render(<Count />);
+    const more = screen.getByRole('button', { name: 'Pots, more' });
+    const shown = (n: number) => expect(screen.getByLabelText(`Pots ${n}`)).toBeTruthy();
+    const held = (ms: number) => act(async () => { jest.advanceTimersByTime(ms); });
+    await fireEvent.press(more);
+    await fireEvent.press(more);
+    shown(2);
+    await fireEvent(more, 'longPress');
+    shown(3);
+    for (let i = 0; i < 4; i++) await held(150);
+    shown(7);
+    await fireEvent(more, 'pressOut');
+    await held(1000);
+    shown(7);
+    jest.useRealTimers();
   });
   it('a step button with an amount is a pill of one width whatever its figure, and shows the amount after the sign', async () => {
     await render(<><StepButton icon="minus" amount="1m" label="One minute less" onPress={() => {}} /><StepButton icon="plus" label="More" onPress={() => {}} /></>);

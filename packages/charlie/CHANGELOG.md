@@ -50,6 +50,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `DayPicker`: a round toggle for each day of the week, at least one of them always on.
 - `AreaPicker` and `ShapePicker`: a colour and a picture for something the person makes, such as a kind of task.
 - `Needed asked`: goes round the part of a form that `FormError` may ask for. Out of sight, it closes the keyboard and is scrolled to.
+- `StepButton repeats`: goes on stepping while it is held.
 - `useTextScale(cap)`: the phone's text size as a multiple of the usual one, for a shape of your own that grows with the text inside it.
 - `Header hideRight`: keeps the room of the button on the right without drawing it, such as Edit while editing, so nothing under the header moves.
 
@@ -73,11 +74,13 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - Lists are tidier: a `ListGroup`'s lines are set in by 16 points, the arrows of `GroupRow`, `MenuTile`, `Disclosure`, `IconLine` and `BackButton` line up with the margin. Heights do not change; the words beside an arrow gain up to 8 points of width.
 - `MoreButton`: its dashes are the `outline` colour, 3:1 against the page in both modes, as the edge of any other control. They were hard to see in dark mode.
 - `TimelineItem`: the time, the node and the title are level on the first line at every text size. At large sizes the node sat above its line. No size changes.
+- `Stepper` and `StepperRow`: a held button goes on stepping until it is let go. A tap is still one step.
 - A `Button`'s label that wraps is centred, and the unit beside a `Stepper`'s or `FigureCard`'s figure has its own letter spacing, about 1 point a letter wider ("ml" by 2, "this week" by 9).
 
 ### Fixed
 
 - `Screen`: the field being typed in stays in sight with its label. On a short screen, making room for the button under it pushed the field up behind the header, and a message above the button could cover it. An iPhone `sheet` too tall to clear the keyboard keeps it in sight too.
+- `DayPicker`: in larger text the days stand in rows of four and three. The seventh was left alone on a second row.
 - `ToastBar`: a message with no badge and no button is centred in its bar. It sat near the top edge.
 - `ChoiceSheet`, `ActionSheet`, `useConfirm` and `useGivesWay` on Android: opened while the keyboard is up, they wait a moment for it to close. The sheet beneath was left raised, with the page showing under it.
 - `ChoiceSheet`, `ActionSheet` and `useConfirm`: one left open while another page opens over its own (with `PageInFront`) closes unanswered. On iPhone, a link opened then could leave the page beneath taking no taps.

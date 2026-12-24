@@ -143,7 +143,7 @@ const [days, setDays] = useState([1, 4]);
 - **At least one day stays on.** A tap on the last one does nothing.
 - **A chosen day** takes the one chosen look (`useChosen`), as a `Chip` does.
 - **A screen reader** hears a checkbox with the day's full name. Each is at least 48 points to tap.
-- **In larger text** the circles grow to twice their size, and wrap onto a second row when they no longer fit.
+- **In larger text** the circles grow to twice their size. When seven no longer fit in one row they stand in rows of four and three, a little smaller if four would not fit.
 
 ### Props
 

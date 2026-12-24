@@ -496,8 +496,8 @@ const stepNames = (label: string, { less, more }: StepNames) => ({ less: less ??
 
 /**
  * One large number with minus and plus at each end of a track. `label` names what it sets, in a few words ("Days between
- * waterings"); `less` and `more` say what one tap on each button does, and each press announces the new figure. On a sheet with
- * an area, the track takes the area's wash.
+ * waterings"); `less` and `more` say what one tap on each button does, and each press announces the new figure. A held button goes on
+ * stepping. On a sheet with an area, the track takes the area's wash.
  */
 export function Stepper({ label, value, unit, onMinus, onPlus, ...names }: { label: string; value: string; unit?: string; onMinus: () => void; onPlus: () => void } & StepNames) {
   const { radius } = useTheme();
@@ -516,14 +516,35 @@ export function Stepper({ label, value, unit, onMinus, onPlus, ...names }: { lab
   );
 }
 
+/** How often a stepper's button steps again while it is held. */
+const HELD_STEP_MS = 150;
+
+/** The presses of a stepper's button: a tap is one step, and a held button goes on stepping until it is let go. `onPressOut` is what else letting go does. */
+function useHeldSteps(step: () => void, onPressOut: () => void) {
+  const latest = useRef(step);
+  useEffect(() => { latest.current = step; });
+  const timer = useRef<ReturnType<typeof setInterval>>(undefined);
+  const stop = () => clearInterval(timer.current);
+  useEffect(() => stop, []);
+  return {
+    onPress: step,
+    onLongPress: () => {
+      step();
+      timer.current = setInterval(() => latest.current(), HELD_STEP_MS);
+    },
+    onPressOut: () => { stop(); onPressOut(); },
+  };
+}
+
 /** The round button at each end of a `Stepper`. */
 function StepperEnd({ icon, onPress, label }: { icon: 'minus' | 'plus'; onPress: () => void; label: string }) {
   const { radius } = useTheme();
   const color = useColors();
   const raised = useRaised();
   const { style: pressed, ...press } = usePress({ fade: 'medium' });
+  const steps = useHeldSteps(onPress, press.onPressOut);
   return (
-    <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
+    <AnimatedPressable {...press} {...steps} accessibilityRole="button" accessibilityLabel={label}
       style={[{ width: 56, height: 56, borderRadius: radius.pill, backgroundColor: raised, alignItems: 'center', justifyContent: 'center' }, pressed]}>
       <Icon name={icon} size={22} tint={color.ink} />
     </AnimatedPressable>
@@ -537,12 +558,17 @@ const STEP_PILL_W = 64;
  * A 44pt minus or plus button with a 48pt tap area. It draws the phone's own symbol, never a typed "−". With no figure beside
  * it to say what it changes, give `amount` ("1m"), drawn after the sign.
  */
-export function StepButton({ icon, onPress, label, amount }: { icon: 'minus' | 'plus'; onPress: () => void; label: string; amount?: string }) {
+export function StepButton({ icon, onPress, label, amount, repeats }: {
+  icon: 'minus' | 'plus'; onPress: () => void; label: string; amount?: string;
+  /** Goes on stepping while it is held. Leave it out where each step is saved at once. */
+  repeats?: boolean;
+}) {
   const { radius } = useTheme();
   const color = useColors();
   const { style: pressed, ...press } = usePress({ fade: 'medium' });
+  const steps = useHeldSteps(onPress, press.onPressOut);
   return (
-    <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
+    <AnimatedPressable {...press} {...(repeats ? steps : { onPress })} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
       style={[{ minWidth: amount ? STEP_PILL_W : 44, minHeight: 44, borderRadius: radius.pill, backgroundColor: color.fill, flexDirection: 'row', gap: space.xxs,
         paddingHorizontal: amount ? space.md : 0, alignItems: 'center', justifyContent: 'center' }, pressed]}>
       <Icon name={icon} size={amount ? 14 : 20} tint={color.ink} />
@@ -551,7 +577,7 @@ export function StepButton({ icon, onPress, label, amount }: { icon: 'minus' | '
   );
 }
 
-/** A label with minus and plus beside its value, on one row. For several small numbers in one form. Each press announces the new figure. */
+/** A label with minus and plus beside its value, on one row. For several small numbers in one form. Each press announces the new figure, and a held button goes on stepping. */
 export function StepperRow({ label, value, unit, onMinus, onPlus, ...names }: { label: string; value: string; unit?: string; onMinus: () => void; onPlus: () => void } & StepNames) {
   const { radius } = useTheme();
   const color = useColors();
@@ -560,11 +586,11 @@ export function StepperRow({ label, value, unit, onMinus, onPlus, ...names }: { 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: touch + 12, paddingHorizontal: space.lg, paddingVertical: space.sm, backgroundColor: color.surface, borderRadius: radius.md }}>
       <Text tone="muted" style={{ flex: 1 }}>{label}</Text>
-      <StepButton icon="minus" onPress={() => { stepped(); onMinus(); }} label={stepNames(label, names).less} />
+      <StepButton icon="minus" repeats onPress={() => { stepped(); onMinus(); }} label={stepNames(label, names).less} />
       <Text variant="bodyStrong" align="center" style={{ minWidth: 72, fontVariant: ['tabular-nums'] }} accessibilityLabel={said}>
         {value}{unit ? <Text variant="secondary" tone="muted"> {unit}</Text> : null}
       </Text>
-      <StepButton icon="plus" onPress={() => { stepped(); onPlus(); }} label={stepNames(label, names).more} />
+      <StepButton icon="plus" repeats onPress={() => { stepped(); onPlus(); }} label={stepNames(label, names).more} />
     </View>
   );
 }
