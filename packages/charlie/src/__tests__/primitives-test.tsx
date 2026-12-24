@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { createRef, useState } from 'react';
 import * as ReactNative from 'react-native';
-import { StyleSheet } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
 import { Disclosure, GroupRow, ListGroup, ListRow } from '../components/lists';
 import {
@@ -47,6 +47,14 @@ describe('Button', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
+  it('keeps a tap to itself while at work, so the row it is on is not opened', async () => {
+    const onPress = jest.fn(), openRow = jest.fn();
+    await render(<Pressable onPress={openRow}><Button label="Done" onPress={onPress} loading /></Pressable>);
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(onPress).not.toHaveBeenCalled();
+    expect(openRow).not.toHaveBeenCalled();
+  });
+
   it('does nothing when disabled, and says so to a screen reader', async () => {
     const onPress = jest.fn();
     await render(<Button label="Save" onPress={onPress} disabled />);

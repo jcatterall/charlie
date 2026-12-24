@@ -125,11 +125,12 @@ const buttonColors = (color: Palette): Record<ButtonKind, { bg: string; fg: stri
   warn: { bg: color.warn, fg: color.onPrimary },
 });
 
-/**
+const noop = () => {};
+
 /**
  * A pill button. Name it for what it does, in two or three words: "Save entry", "Delete entry". `icon` sits before the label,
  * in the label's colour, and is never read aloud: the label says it. While `loading` it shows a spinner where its words were,
- * keeps its size, takes no taps and is announced as busy.
+ * keeps its size, does nothing when tapped and is announced as busy.
  */
 export function Button({ label, onPress, onLongPress, kind = 'primary', size = 'md', disabled, loading, accessibilityLabel, icon }: {
   label: string; onPress: () => void; onLongPress?: () => void; kind?: ButtonKind; size?: 'md' | 'sm'; disabled?: boolean; accessibilityLabel?: string; icon?: IconName;
@@ -145,7 +146,8 @@ export function Button({ label, onPress, onLongPress, kind = 'primary', size = '
   const { style: pressed, ...press } = usePress({ rest: disabled ? 0.4 : 1 });
   const go = useAfterTyping(onPress);
   return (
-    <AnimatedPressable {...press} onPress={go} onLongPress={onLongPress} disabled={disabled || loading} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
+    // At work it takes a tap and does nothing with it. Switched off, it would let the second tap of a double tap through to the row or card it is on.
+    <AnimatedPressable {...press} onPress={loading ? noop : go} onLongPress={loading ? noop : onLongPress} disabled={disabled || undefined} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={loading ? { disabled: true, busy: true } : disabled ? { disabled: true } : undefined} hitSlop={small ? 6 : 0}
       style={[{
         // A quiet fill on a block of colour, or on a panel in the same fill, would not read as a button.
