@@ -2,13 +2,13 @@ import { act, fireEvent, render, renderHook, screen } from '@testing-library/rea
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ListGroup, NoteRow } from '../components/lists';
-import { NoteEditorView, useSavedNote, type NoteContent } from '../notes';
+import { NOTE_PAGE, NoteEditorView, useSavedNote, type NoteContent } from '../notes';
 import { defaultTheme } from '../theme';
 import { tapHeight, TOUCH } from './helpers';
 
 /** The web view's editor, held as plain text: `type` is a person typing, `setContent` the app putting other words in. */
 const mockEditor = {
-  html: '', focused: false, answers: true, options: {} as { initialContent: string; autofocus: boolean; onChange: () => void }, css: [] as string[],
+  html: '', focused: false, answers: true, options: {} as { initialContent: string; autofocus: boolean; customSource: string; onChange: () => void }, css: [] as string[],
   getHTML: () => (mockEditor.answers ? Promise.resolve(mockEditor.html) : new Promise<string>(() => {})),
   getText: () => Promise.resolve(mockEditor.html.replace(/<[^>]*>/g, '')),
   setContent: (html: string) => { mockEditor.html = html; },
@@ -18,6 +18,8 @@ const mockEditor = {
 jest.mock('@10play/tentap-editor', () => {
   const { View } = jest.requireActual('react-native');
   return {
+    // The real page. Its file is an ES module, which jest does not load.
+    editorHtml: JSON.parse(/editorHtml = (".*")/.exec(jest.requireActual('node:fs').readFileSync(require.resolve('@10play/tentap-editor/src/simpleWebEditor/build/editorHtml'), 'utf8'))![1]!),
     DEFAULT_TOOLBAR_ITEMS: ['Bold', 'Italic', 'Task list', 'Bullet list'].map((label) => ({ label })), TenTapStartKit: [],
     CoreBridge: { configureCSS: (css: string) => { mockEditor.css.push(css); return {}; } }, PlaceholderBridge: { configureExtension: () => ({}) },
     EditorKeyboardAvoidingView: View, RichText: View,
@@ -143,6 +145,17 @@ describe('useSavedNote', () => {
     await wait(1000);
     await result.current.finish();
     expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('loads nothing from the web, so a pasted picture tells no website that the note was opened', async () => {
+    await open('');
+    expect(mockEditor.options.customSource).toBe(NOTE_PAGE);
+    const head = NOTE_PAGE.indexOf('<head>');
+    const policy = NOTE_PAGE.indexOf('http-equiv="Content-Security-Policy" content="img-src data:;');
+    expect(head).toBeGreaterThan(-1);
+    expect(policy).toBeGreaterThan(head);
+    // Only what comes after the policy is held to it.
+    expect(NOTE_PAGE.slice(head, policy)).not.toMatch(/<(script|img|link)/);
   });
 
   it("draws the note in the theme's colours", async () => {

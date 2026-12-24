@@ -106,6 +106,7 @@ It returns `editor`, `finish: () => Promise<'empty' | 'kept'>` and `discard: () 
 - **The first line is the title.**
 - **The words use the phone's own font**, because a web page cannot reach the app's font files.
 - **The colours are the theme's**, and change between light and dark while the note is open.
+- **Nothing is loaded from the web.** A picture pasted in from a website stays in the note's HTML but is not fetched, so no website learns when the note is opened.
 
 ### Props
 
@@ -127,3 +128,5 @@ It returns `editor`, `finish: () => Promise<'empty' | 'kept'>` and `discard: () 
 ```tsx
 const editor = useNoteEditor({ initialHtml: recipe.methodHtml, onChange: () => setDirty(true) });
 ```
+
+For an editor of your own, built straight on TenTap's `useEditorBridge`, pass `NOTE_PAGE` as its `customSource`. It is TenTap's own page with everything from the web refused.

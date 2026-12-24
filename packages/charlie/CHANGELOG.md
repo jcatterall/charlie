@@ -106,6 +106,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `AutoSaveField` shows a new `initial`, such as a name saved on another device, unless something else has been typed. Key it by whose value it is rather than by the value, which saved half-typed words.
 - `EditBar` and `BlockGrid`: the gap for a carried card is as tall as the card its `preview` draws, so a tall card no longer moves those under it when it is dropped. `onHover` and `hover` take an optional `height`. At 1.6 times the text size, a half-width card is carried at the full row it will take.
 - `EditBar`: a double tap on a card to add adds that one alone. It used to add the next one too, which moves into its place.
+- The note editor loads nothing from the web. A pasted picture was fetched from its website each time the note was opened, which told that site when. `NOTE_PAGE` is that page, for an editor of your own.
 - `NoteEditorView`: a double tap on Done no longer presses Delete, which moves into its place.
 - `BlockGrid`: after every drop the cards settle into the saved order. When packing gave back the order there was, or the save failed, they stayed where they were dropped, with gaps beside them.
 - `BlockGrid`: at 1.6 times the text size every card takes a full row, as other side-by-side things do. Half a row was too narrow for a figure.

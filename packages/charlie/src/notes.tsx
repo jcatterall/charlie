@@ -1,5 +1,5 @@
 import {
-  CoreBridge, DEFAULT_TOOLBAR_ITEMS, EditorKeyboardAvoidingView, PlaceholderBridge, RichText, TenTapStartKit, Toolbar, useBridgeState, useEditorBridge,
+  CoreBridge, DEFAULT_TOOLBAR_ITEMS, editorHtml, EditorKeyboardAvoidingView, PlaceholderBridge, RichText, TenTapStartKit, Toolbar, useBridgeState, useEditorBridge,
   type EditorBridge, type EditorBridgeOptions,
 } from '@10play/tentap-editor';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -56,6 +56,12 @@ type Bridges = EditorBridgeOptions['bridgeExtensions'];
 const bridges = (title: string, body: string) =>
   [...TenTapStartKit, CoreBridge.configureCSS(css(body)), PlaceholderBridge.configureExtension({ placeholder: title })] as Bridges;
 
+/**
+ * The editor's page, refused anything from the web: a picture pasted into a note would otherwise be fetched from its website each time the
+ * note is opened, which tells that site when, and from where. For an editor of your own, pass it as TenTap's `customSource`.
+ */
+export const NOTE_PAGE = editorHtml.replace('<head>', `<head><meta http-equiv="Content-Security-Policy" content="img-src data:; media-src data:; font-src data:; frame-src 'none'; connect-src 'none'">`);
+
 const editorTheme = (color: Neutrals, corner: number) => ({
   webview: { backgroundColor: color.bg },
   webviewContainer: { backgroundColor: color.bg },
@@ -83,7 +89,7 @@ export function useNoteEditor({ initialHtml, onChange, titlePlaceholder = 'Title
   const { radius } = useTheme();
   const theme = useMemo(() => editorTheme(color, radius.sm), [color, radius.sm]);
   const [bridgeExtensions] = useState(() => bridges(titlePlaceholder, bodyPlaceholder));
-  const editor = useEditorBridge({ autofocus: !initialHtml, avoidIosKeyboard: true, initialContent: initialHtml || '<h1></h1>', bridgeExtensions, theme, onChange });
+  const editor = useEditorBridge({ autofocus: !initialHtml, avoidIosKeyboard: true, initialContent: initialHtml || '<h1></h1>', bridgeExtensions, customSource: NOTE_PAGE, theme, onChange });
   useEffect(() => {
     editor.injectCSS(colourVars(color), 'note-colours');
   }, [editor, color]);
