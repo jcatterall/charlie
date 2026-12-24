@@ -4,6 +4,7 @@ import { ActivityIndicator, InputAccessoryView, Keyboard, Platform, Pressable, S
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 import { useAfterTyping } from './afterTyping';
+import { SlideReach } from './slideReach';
 import { announce, useSayChange } from './announce';
 import { pressedOnWeb } from './onWeb';
 import { AnimatedPressable, usePress } from './press';
@@ -145,11 +146,12 @@ export function Button({ label, onPress, onLongPress, kind = 'primary', size = '
   const small = size === 'sm';
   const { style: pressed, ...press } = usePress({ rest: disabled ? 0.4 : 1 });
   const go = useAfterTyping(onPress);
+  const reach = useContext(SlideReach);
   return (
     // At work it takes a tap and does nothing with it. Switched off, it would let the second tap of a double tap through to the row or card it is on.
     <AnimatedPressable {...press} onPress={loading ? noop : go} onLongPress={loading ? noop : onLongPress} disabled={disabled || undefined} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
       // Always both: Android goes on saying "busy" when a state it was given is taken away again.
-      accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }} hitSlop={small ? 6 : 0}
+      accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }} hitSlop={small ? 6 : reach ? { top: Math.max(0, -reach), bottom: Math.max(0, reach) } : 0}
       style={[{
         // A quiet fill on a block of colour, or on a panel in the same fill, would not read as a button.
         backgroundColor: kind === 'secondary' && onBlock ? raised : bg, borderRadius: radius.pill, minHeight: small ? 40 : 54, minWidth: small ? 72 : undefined,

@@ -44,7 +44,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `ListCard`: a white card for a grid that is a short list at full width, and a figure and a line at half.
 - `useCardHold()`: what holding a card does, for a row of your own inside a `ListCard`. `TimelineItem`, `ListRow` and `GroupRow` have it, so holding a row starts editing and no longer opens the row.
 - `GlidingRow`: goes round a row of a list that is sorted again while it is looked at. The row slides to its new place, or with `leaps` fades out and comes back in it. `useLeaping(rows)` says which rows should.
-- `StandsStill`: goes round what is below a choice that adds to its sheet, so it stays where it is on an iPhone while the sheet changes height.
+- `StandsStill`: goes round what is below a choice that adds to its sheet, so it stays where it is on an iPhone while the sheet changes height. A `Button` in it takes taps where it is drawn all the while.
 - `FormError keepsRoom`: keeps the message's room once it has gone, so nothing in a sheet moves under a finger.
 - `BlockCard longPressLabel`, which offers its long press to a screen reader.
 - `ClearOfToast`: wraps the buttons in a page's pinned `footer`, so the app can rest a toast above them, as `DockSpace` allows for a `dock`.
