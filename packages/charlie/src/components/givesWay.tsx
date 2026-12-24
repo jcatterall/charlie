@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { Keyboard, Platform, View } from 'react-native';
+import { Keyboard, Platform, TextInput, View } from 'react-native';
 
 const InFront = createContext(true);
 
@@ -43,6 +43,20 @@ export const usePanelOpen = (): boolean => useSyncExternalStore(subscribe, () =>
 
 /** Android's keyboard has slid away by then. */
 const KEYBOARD_LEAVES_MS = 350;
+
+/**
+ * For a page the app opens by itself, such as from a notification or a link, over a sheet that may be being typed in. It closes Android's
+ * keyboard and is done once that has gone. Opened sooner, Android stops telling the sheet where the keyboard is, and it stays raised.
+ * Null when there is nothing to wait for, as on an iPhone, so the page can be opened at once.
+ *
+ *   const leaving = keyboardLeaves();
+ *   if (leaving) void leaving.then(open); else open();
+ */
+export function keyboardLeaves(): Promise<void> | null {
+  if (Platform.OS !== 'android' || !(Keyboard.isVisible() || TextInput.State.currentlyFocusedInput())) return null;
+  Keyboard.dismiss();
+  return new Promise((done) => { setTimeout(done, KEYBOARD_LEAVES_MS); });
+}
 
 /**
  * True while a window has to wait for Android's keyboard to close. Once the window is up, Android stops telling the page under it where

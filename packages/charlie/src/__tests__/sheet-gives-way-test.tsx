@@ -193,6 +193,33 @@ describe('a question that is never answered', () => {
   });
 });
 
+describe('keyboardLeaves', () => {
+  const { OS } = Platform;
+  afterEach(() => { Platform.OS = OS; });
+
+  it('closes the keyboard on Android and is done once it has gone', async () => {
+    Platform.OS = 'android';
+    jest.spyOn(Keyboard, 'isVisible').mockReturnValue(true);
+    const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {});
+    const gone = jest.fn();
+    void charlie.keyboardLeaves()!.then(gone);
+    expect(dismiss).toHaveBeenCalled();
+    await wait(300);
+    expect(gone).not.toHaveBeenCalled();
+    await wait(100);
+    expect(gone).toHaveBeenCalled();
+  });
+
+  it('has nothing to wait for on an iPhone, or with no keyboard up', () => {
+    Platform.OS = 'ios';
+    const up = jest.spyOn(Keyboard, 'isVisible').mockReturnValue(true);
+    expect(charlie.keyboardLeaves()).toBeNull();
+    Platform.OS = 'android';
+    up.mockReturnValue(false);
+    expect(charlie.keyboardLeaves()).toBeNull();
+  });
+});
+
 describe.each([['useConfirm', Question], ['ChoiceSheet', Choices], ['ActionSheet', Actions], ['a window of the app\'s own', Own]])('%s, opened while the keyboard is up', (_name, Panel) => {
   const { OS } = Platform;
   beforeEach(() => { jest.spyOn(Keyboard, 'isVisible').mockReturnValue(true); });

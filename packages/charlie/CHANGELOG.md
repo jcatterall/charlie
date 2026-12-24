@@ -25,6 +25,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `useRaised()`: the fill of a control that stands on a block or a `fill` panel, for a control of your own.
 - `PageInFront value`: tells the panels on a page whether it is the page in front. Put it round every page.
 - `SlideUp`: brings a panel up from the foot of a `Modal` of your own, as `ChoiceSheet` comes.
+- `keyboardLeaves()`: closes Android's keyboard before the app opens a page by itself, such as from a notification, so a sheet beneath comes back down.
 - `useGivesWay(open, close)`: for a `Modal` of your own, whether it must come down because its page is covered.
 - `PanelHost`: goes round a `Modal` of your own, so one an iPhone never shows does not leave the page taking no taps. `ChoiceSheet` and `ActionSheet` have it.
 - `usePanelOpen()`: whether a panel is up on any page, for anything the app shows by itself, which should wait.
