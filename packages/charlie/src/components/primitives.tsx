@@ -253,6 +253,8 @@ export const ICONS = {
   timer: { ios: 'stopwatch', android: 'timer' },
   history: { ios: 'clock.arrow.circlepath', android: 'history' },
   note: { ios: 'note.text', android: 'description' },
+  /** On a row or card that can be dragged into order. */
+  grip: { ios: 'line.3.horizontal', android: 'drag_handle' },
   up: { ios: 'arrow.up', android: 'arrow_upward' },
   down: { ios: 'arrow.down', android: 'arrow_downward' },
   same: { ios: 'equal', android: 'equal' },

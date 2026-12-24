@@ -68,6 +68,19 @@ describe('the lines and arrows of a list', () => {
   });
 });
 
+describe('GroupRow onLongPress', () => {
+  it('holding a row does that and opens nothing, and a screen reader is offered it by name beside Remove', async () => {
+    const open = jest.fn(), hold = jest.fn();
+    await render(<GroupRow title="Vitamin D" onPress={open} onLongPress={hold} longPressLabel="Reorder" onRemove={() => {}} />);
+    const row = screen.getByRole('button', { name: 'Vitamin D' });
+    expect(row.props.accessibilityActions.map((a: { label: string }) => a.label)).toEqual(['Reorder', 'Remove']);
+    await fireEvent(row, 'longPress');
+    await fireEvent(row, 'accessibilityAction', { nativeEvent: { actionName: 'hold' } });
+    expect(hold).toHaveBeenCalledTimes(2);
+    expect(open).not.toHaveBeenCalled();
+  });
+});
+
 describe('GroupRow onRemove', () => {
   it('shows Remove as a named 48-point button on a row that opens nothing, and keeps the swipe and the action', async () => {
     const onRemove = jest.fn();

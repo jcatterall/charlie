@@ -5,7 +5,7 @@ import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/R
 
 import { duration, pressFade, rowHeight, space, touch, useColors, useStill, useOptionalArea, type Area, type Shape, useTheme } from '../theme';
 import { spokenActions } from './Block';
-import { useCardHold } from './cardHold';
+import { LIFT_MS, useCardHold } from './cardHold';
 import { ArrowAtEdge } from './edge';
 import { Mark, MarkBadge } from './Mark';
 import { Chevron, Grow, Icon, plainText, Row, Text, TurningChevron, useStacked, type RichText } from './primitives';
@@ -109,9 +109,13 @@ const SLIDES = { layout: LinearTransition.duration(duration.sheet), entering: Fa
  * nothing also shows "Remove" as a button at its end, so the swipe is never the only way; one that opens something has its
  * delete inside what it opens.
  */
-export function GroupRow({ title, subtitle, area, shape, tint, image, value, onPress, label, onRemove, chevron = !!onPress, trailing }: {
+export function GroupRow({ title, subtitle, area, shape, tint, image, value, onPress, onLongPress, longPressLabel = 'Edit', label, onRemove, chevron = !!onPress, trailing }: {
   /** A string, or `RichText` runs to set a botanical name's genus and species in italic. */
   title: RichText; subtitle?: RichText; area?: Area; tint?: string; value?: string; onPress?: () => void;
+  /** What holding a row that opens something does, such as starting to put the list in order. */
+  onLongPress?: () => void;
+  /** The long press as a screen reader offers it, as an action. */
+  longPressLabel?: string;
   /** What a screen reader says for the row, in place of its title, detail and value. */
   label?: string;
   /**
@@ -132,13 +136,18 @@ export function GroupRow({ title, subtitle, area, shape, tint, image, value, onP
   const shown = !!onRemove && !onPress;
   /** The finger on the row has begun to swipe it. An iPhone can still report the end of that as a tap. */
   const swiped = useRef(false);
-  const hold = useCardHold();
+  const onCard = useCardHold();
+  const hold = onLongPress ? { onLongPress: () => { if (!swiped.current) onLongPress(); }, delayLongPress: LIFT_MS } : onCard;
   const box = { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingVertical: space.sm, flex: trailing || shown ? 1 : undefined,
     ...(trailing ? { paddingLeft: space.lg, paddingRight: 0 } : { paddingHorizontal: space.lg }) } as const;
   const spoken = label ?? said(title, subtitle, trailing ? undefined : value);
+  const held = onPress ? onLongPress : undefined;
   const actions = {
-    accessibilityActions: onRemove ? [{ name: 'remove', label: 'Remove' }] : undefined,
-    onAccessibilityAction: onRemove ? (e: AccessibilityActionEvent) => { if (e.nativeEvent.actionName === 'remove') Promise.resolve(onRemove()).catch(() => {}); } : undefined,
+    accessibilityActions: onRemove || held ? [...(held ? [{ name: 'hold', label: longPressLabel }] : []), ...(onRemove ? [{ name: 'remove', label: 'Remove' }] : [])] : undefined,
+    onAccessibilityAction: onRemove || held ? (e: AccessibilityActionEvent) => {
+      if (e.nativeEvent.actionName === 'hold') held?.();
+      if (e.nativeEvent.actionName === 'remove' && onRemove) Promise.resolve(onRemove()).catch(() => {});
+    } : undefined,
   };
   const inside = (
     <>

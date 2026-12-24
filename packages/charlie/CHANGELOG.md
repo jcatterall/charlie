@@ -18,6 +18,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `useStill()`: whether Reduce Motion is on, kept up to date.
 - `usePress()` and `AnimatedPressable`: the shared answer to a finger, for a control of your own. `Press` is the two together.
 - `Reveal open`: content that fades in when a choice brings it, for the parts of a form that come and go. `FormError` and `Disclosure` use it.
+- `GroupRow onLongPress` and `longPressLabel`: what holding a row does, offered to a screen reader too. The `grip` icon marks a row that can be dragged.
 - `ListGroup glide`: rows slide as others come and go. It is on by itself when a row has `onRemove`.
 - `Breathing on`: a picture that swells a little and falls back while something is being timed.
 - `Highlight on`: scrolls the page to a thing just added and outlines it for two seconds.
