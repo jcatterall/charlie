@@ -46,7 +46,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `EmptyState picture`: a drawing of your own, such as an illustration or a mascot, on the same coloured panel in place of `art`.
 - `LineChart`: one measure over time, as points joined by a line on a true scale. Each point is a button that says its sentence. It is drawn from plain views, so it needs no SVG library.
 - `DayTable`: several figures a day in aligned columns, each row read aloud as one sentence.
-- `MonthGrid`: a month of days to choose from, with a dot on the marked ones, to go with `WeekStrip`.
+- `MonthGrid`: a month of days to choose from, with a dot on the marked ones, to go with `WeekStrip`. A `disabled` day cannot be chosen.
 - `DayPicker`: a round toggle for each day of the week, at least one of them always on.
 - `AreaPicker` and `ShapePicker`: a colour and a picture for something the person makes, such as a kind of task.
 - `Needed asked`: goes round the part of a form that `FormError` may ask for. Out of sight, it closes the keyboard and is scrolled to.

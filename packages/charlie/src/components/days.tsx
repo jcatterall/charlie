@@ -61,6 +61,8 @@ export type MonthDay = {
   marked?: boolean;
   /** A day of the month before or after, there to fill the week: its number is fainter. */
   outside?: boolean;
+  /** A day that cannot be chosen, such as one still to come: its number is fainter and it takes no tap. */
+  disabled?: boolean;
 };
 
 const DATE_CIRCLE = 34;
@@ -112,12 +114,12 @@ function MonthDate({ day, on, circle, onPress }: { day: MonthDay; on: boolean; c
   const color = useColors();
   const { style: pressed, ...press } = usePress({ fade: 'strong' });
   return (
-    <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={day.label} accessibilityState={{ selected: on }} {...pressedOnWeb(on)}
+    <AnimatedPressable {...press} disabled={day.disabled} onPress={onPress} accessibilityRole="button" accessibilityLabel={day.label} accessibilityState={{ selected: on, disabled: day.disabled }} {...pressedOnWeb(on)}
       style={[{ flex: 1, minHeight: Math.max(touch, circle + space.md), alignItems: 'center', justifyContent: 'center' }, pressed]}>
       <View testID={`date-${day.key}`} style={{ width: circle, height: circle, borderRadius: circle / 2, alignItems: 'center', justifyContent: 'center',
         backgroundColor: !on ? 'transparent' : day.today ? color.accent : color.ink }}>
         <Text variant="secondary" weight={day.today || on ? '700' : '500'} maxFontSizeMultiplier={DATE_CAP}
-          style={{ color: on ? color.onPrimary : day.today ? color.accent : day.outside ? color.placeholder : color.ink }}>{day.day}</Text>
+          style={{ color: on ? color.onPrimary : day.today ? color.accent : day.outside || day.disabled ? color.placeholder : color.ink }}>{day.day}</Text>
       </View>
       <View testID={day.marked ? `date-${day.key}-dot` : undefined} style={{ width: 5, height: 5, borderRadius: 2.5, marginTop: 1, backgroundColor: day.marked ? color.accent : 'transparent' }} />
     </AnimatedPressable>

@@ -44,6 +44,16 @@ describe('MonthGrid', () => {
     expect(onNext).toHaveBeenCalled();
   });
 
+  it('draws a day that cannot be chosen fainter, says so, and takes no tap on it', async () => {
+    const onChange = jest.fn();
+    await render(grid({ onChange, days: NOVEMBER.map((d) => ({ ...d, disabled: d.key === 'November-13' })) }));
+    const day = screen.getByRole('button', { name: 'Friday 13 November', disabled: true });
+    await fireEvent.press(day);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(styleOf(screen.getByText('13')).color).toBe(light.placeholder);
+    expect(screen.getByRole('button', { name: 'Saturday 14 November', disabled: false })).toBeTruthy();
+  });
+
   it('is seven columns, every day and arrow at least 48 points to tap', async () => {
     await render(grid());
     expect(screen.getAllByRole('button')).toHaveLength(42 + 2);

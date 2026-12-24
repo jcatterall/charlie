@@ -101,6 +101,7 @@ A `MonthGrid` shows a month of days on its own card, a week to a row, to pick on
 **How each day looks:**
 - The chosen day is a filled circle with a bolder number.
 - Today's number is bold and in the accent colour, and its circle is too when it is chosen.
+- A `disabled` day is fainter and takes no tap.
 - A marked day has a small dot under its number.
 - A day outside the month is fainter.
 
@@ -114,13 +115,13 @@ A `MonthGrid` shows a month of days on its own card, a week to a row, to pick on
 |---|---|---|---|
 | `title` | `string` | required | The month in words: "December 2026". |
 | `weekdays` | `string[]` | required | The heading of each column, in a letter or two. |
-| `days` | `MonthDay[]` | required | Each day's `key`, `day` ("7"), `label` (what a screen reader says), and optional `today`, `marked` and `outside`. |
+| `days` | `MonthDay[]` | required | Each day's `key`, `day` ("7"), `label` (what a screen reader says), and optional `today`, `marked`, `outside` and `disabled`. |
 | `value` | `string` | required | The chosen day's `key`. |
 | `onChange` | `(key: string) => void` | required | Called with the tapped day's `key`. |
 | `onPrevious`, `onNext` | `() => void` | none | Show another month. Leave one out to hide its arrow. |
 | `previousLabel`, `nextLabel` | `string` | `'Previous month'`, `'Next month'` | What a screen reader says for each arrow. |
 
-**Types:** `MonthDay` is `{ key, day, label, today?, marked?, outside? }`.
+**Types:** `MonthDay` is `{ key, day, label, today?, marked?, outside?, disabled? }`.
 
 **Do** list what is on the chosen day under it. **Don't** put it inside a `Card`: it is one.
 
