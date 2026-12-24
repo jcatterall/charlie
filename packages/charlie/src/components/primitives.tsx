@@ -148,7 +148,8 @@ export function Button({ label, onPress, onLongPress, kind = 'primary', size = '
   return (
     // At work it takes a tap and does nothing with it. Switched off, it would let the second tap of a double tap through to the row or card it is on.
     <AnimatedPressable {...press} onPress={loading ? noop : go} onLongPress={loading ? noop : onLongPress} disabled={disabled || undefined} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={loading ? { disabled: true, busy: true } : disabled ? { disabled: true } : undefined} hitSlop={small ? 6 : 0}
+      // Always both: Android goes on saying "busy" when a state it was given is taken away again.
+      accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }} hitSlop={small ? 6 : 0}
       style={[{
         // A quiet fill on a block of colour, or on a panel in the same fill, would not read as a button.
         backgroundColor: kind === 'secondary' && onBlock ? raised : bg, borderRadius: radius.pill, minHeight: small ? 40 : 54, minWidth: small ? 72 : undefined,
