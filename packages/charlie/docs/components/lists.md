@@ -55,12 +55,15 @@ const { rows, hold, settled } = useStillRows(sortedIds);
 Goes round a row of a list that is sorted again while it is looked at, with the row's `key` on it. Outside a `ListGroup`, it is what `glide` is inside one. The row slides to its new place in 280 ms, before `useStillRows` lets it be tapped.
 
 ```tsx
+const { rows } = useStillRows(sortedIds);
+const leaps = useLeaping(rows);
+
 {rows.map((id) => (
-  <GlidingRow key={id} leaps={moved.has(id)}><GroupRow title={tasks[id].name} /></GlidingRow>
+  <GlidingRow key={id} leaps={leaps.includes(id)}><GroupRow title={tasks[id].name} /></GlidingRow>
 ))}
 ```
 
-A row that passes others would slide over them. With `leaps` it fades out and comes back in its new place while the rest make room. `leaping(from, to)` gives the rows that should: the fewest that have to pass the others, from the order before and the order now.
+A row that passes others would slide over them. With `leaps` it fades out and comes back in its new place while the rest make room. `useLeaping(rows)` gives the rows that should: the fewest that passed the others when the list was last sorted.
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
