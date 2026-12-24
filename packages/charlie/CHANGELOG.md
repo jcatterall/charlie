@@ -73,6 +73,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 
 ### Fixed
 
+- `ChoiceSheet`, `ActionSheet`, `useConfirm` and `useGivesWay` on Android: opened while the keyboard is up, they wait a moment for it to close. The sheet beneath was left raised, with the page showing under it.
 - `ChoiceSheet`, `ActionSheet` and `useConfirm`: one left open while another page opens over its own (with `PageInFront`) closes unanswered. On iPhone, a link opened then could leave the page beneath taking no taps.
 - `useConfirm`: a question an iPhone never showed, such as one asked under the phone's own Share sheet, comes up when it is asked again. It was taken for one already showing.
 - `ChoiceSheet` and `ActionSheet` on Android: the panel rises straight to its place. It could stop too high and then drop.

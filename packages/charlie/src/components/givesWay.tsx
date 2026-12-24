@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { Keyboard, Platform, View } from 'react-native';
 
 const InFront = createContext(true);
 
@@ -41,12 +41,37 @@ const subscribe = (hear: () => void) => {
  */
 export const usePanelOpen = (): boolean => useSyncExternalStore(subscribe, () => panels > 0, () => false);
 
+/** Android's keyboard has slid away by then. */
+const KEYBOARD_LEAVES_MS = 350;
+
+/**
+ * True while a window has to wait for Android's keyboard to close. Once the window is up, Android stops telling the page under it where
+ * the keyboard is, so a sheet beneath stayed raised with the page showing under it.
+ */
+function useKeyboardLeaving(open: boolean): boolean {
+  const [was, setWas] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  if (was !== open) {
+    setWas(open);
+    setLeaving(open && Platform.OS === 'android' && Keyboard.isVisible());
+  }
+  useEffect(() => {
+    if (!leaving) return;
+    Keyboard.dismiss();
+    const timer = setTimeout(() => setLeaving(false), KEYBOARD_LEAVES_MS);
+    return () => clearTimeout(timer);
+  }, [leaving]);
+  return leaving;
+}
+
 /**
  * For anything of your own drawn in a `Modal`: true once it must come down, because its page is no longer in front, and calls
  * `close` so it is left as Cancel would leave it. It stays up while the app is away, such as for a call or a look at the notifications.
  *
  * An iPhone takes a `Modal` down by itself to open a page over it, and never says so. React Native goes on believing it is up, and
  * the page beneath takes no taps. So it comes down first, at once, and does not come back by itself.
+ *
+ * On Android it is also true for a moment as one opens while the keyboard is up, until the keyboard has closed.
  *
  *   const away = useGivesWay(open, close);
  *   <PanelHost><Modal visible={open && !away} onRequestClose={close}>
@@ -57,11 +82,12 @@ export function useGivesWay(open: boolean, close: () => void): boolean {
   if (open ? !inFront && !away : away) setAway(open);
   // Not only as `away` turns true: one opened again in the same breath is closed too, rather than left open and unseen.
   useEffect(() => { if (open && away) close(); });
-  const up = open && inFront && !away;
+  const leaving = useKeyboardLeaving(open);
+  const up = open && inFront && !away && !leaving;
   useLayoutEffect(() => {
     if (!up) return;
     count(1);
     return () => count(-1);
   }, [up]);
-  return away;
+  return away || leaving;
 }

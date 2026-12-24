@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useState, type ReactNode } from 'react';
-import { AppState, Modal, Platform, StyleSheet, type AppStateStatus } from 'react-native';
+import { AppState, Keyboard, Modal, Platform, StyleSheet, type AppStateStatus } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import * as charlie from '../index';
@@ -190,5 +190,30 @@ describe('a question that is never answered', () => {
     expect(screen.queryByText('First')).toBeNull();
     await fireEvent.press(screen.getByText('Delete second'));
     expect(answers).toEqual(['first false', 'second true']);
+  });
+});
+
+describe.each([['useConfirm', Question], ['ChoiceSheet', Choices], ['ActionSheet', Actions], ['a window of the app\'s own', Own]])('%s, opened while the keyboard is up', (_name, Panel) => {
+  const { OS } = Platform;
+  beforeEach(() => { jest.spyOn(Keyboard, 'isVisible').mockReturnValue(true); });
+  afterEach(() => { Platform.OS = OS; });
+
+  it('waits on Android until the keyboard has closed, so the page beneath comes back down', async () => {
+    Platform.OS = 'android';
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    await render(page(Panel));
+    await open();
+    expect(dismiss).toHaveBeenCalled();
+    expect(screen.queryByText('Panel')).toBeNull();
+    await wait(400);
+    expect(screen.getByText('Panel')).toBeOnTheScreen();
+    expect(done).not.toHaveBeenCalled();
+  });
+
+  it('comes at once on an iPhone', async () => {
+    Platform.OS = 'ios';
+    await render(page(Panel));
+    await open();
+    expect(screen.getByText('Panel')).toBeOnTheScreen();
   });
 });
