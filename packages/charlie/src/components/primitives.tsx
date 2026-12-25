@@ -714,7 +714,7 @@ export function TextField({ value, onChange, placeholder, multiline, onBlur, aut
     <TextInput ref={input} {...inkCursor(color.ink)} value={value} onChangeText={onChange} onFocus={focus.onFocus} onBlur={() => { focus.onBlur(); onBlur?.(); }} placeholder={(optional && title ? title : placeholder) || (withDoneBar ? BLANK : undefined)} placeholderTextColor={color.placeholder}
       multiline={multiline} autoCapitalize={fill?.autoCapitalize ?? autoCapitalize} maxLength={maxLength} keyboardType={fill?.keyboardType ?? keyboardType}
       accessibilityLabel={label ?? (title && unit ? `${title}, ${unit}` : title) ?? placeholder}
-      autoComplete={fill?.autoComplete} textContentType={fill?.textContentType} secureTextEntry={fill?.secureTextEntry} autoCorrect={fill ? false : undefined} autoFocus={autoFocus}
+      autoComplete={fill?.autoComplete} textContentType={fill?.textContentType} secureTextEntry={fill?.secureTextEntry} autoCorrect={fill ? false : undefined} spellCheck={fill ? false : undefined} autoFocus={autoFocus}
       onSubmitEditing={onSubmit || next ? () => { submit(); next?.current?.focus(); } : undefined}
       returnKeyType={returnKeyType ?? fill?.returnKeyType ?? (multiline ? undefined : onSubmit ? 'go' : next ? 'next' : 'done')} submitBehavior={next && !multiline ? 'submit' : undefined}
       inputAccessoryViewID={withDoneBar ? doneBar : undefined}
