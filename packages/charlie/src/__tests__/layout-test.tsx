@@ -104,6 +104,13 @@ describe('Header and Section', () => {
 });
 
 describe('WarningBanner', () => {
+  it('has no strip or line behind it when it floats over a page', async () => {
+    await render(<WarningBanner message="Checking" floating />);
+    const strip = screen.getByTestId('banner-strip').props.style;
+    expect(strip.borderBottomWidth).toBeUndefined();
+    expect(strip.backgroundColor).toBeUndefined();
+  });
+
   it('announces its message as an alert, on a solid strip of the page colour', async () => {
     await render(<WarningBanner message="You are offline" />);
     expect(screen.getByRole('alert')).toBeTruthy();

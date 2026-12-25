@@ -297,9 +297,10 @@ function Page({ children, scroll = true, tabs, modal, sheet, onRefresh, banner, 
 /**
  * A small, calm pill under the status bar for a state that affects the whole app, such as being offline. Keep it to a few
  * words so it fits on one line. `onPress` makes it a button that leads to where the state can be dealt with; without it the
- * pill is a notice, read as an alert, never a button switched off.
+ * pill is a notice, read as an alert, never a button switched off. `floating` leaves out the strip behind the pill, for one laid
+ * over a page rather than above it.
  */
-export function WarningBanner({ message, icon = 'offline', onPress, hint }: { message: string; icon?: IconName; onPress?: () => void; hint?: string }) {
+export function WarningBanner({ message, icon = 'offline', onPress, hint, floating }: { message: string; icon?: IconName; onPress?: () => void; hint?: string; floating?: boolean }) {
   const { radius } = useTheme();
   const color = useColors();
   const pill = { flexDirection: 'row', alignItems: 'center', gap: space.xs, backgroundColor: color.fill, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.xs } as const;
@@ -311,7 +312,7 @@ export function WarningBanner({ message, icon = 'offline', onPress, hint }: { me
   );
   return (
     // A solid strip with a hairline under it, so scrolled content passes under the pill rather than meeting it at its edge.
-    <View testID="banner-strip" style={{ alignItems: 'center', paddingTop: space.xs, paddingBottom: space.sm, backgroundColor: color.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line }}>
+    <View testID="banner-strip" style={{ alignItems: 'center', paddingTop: space.xs, ...(floating ? null : { paddingBottom: space.sm, backgroundColor: color.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line }) }}>
       {onPress ? (
         <Pressable accessible accessibilityRole="button" accessibilityLabel={message} accessibilityHint={hint} onPress={onPress} hitSlop={8}
           style={({ pressed }) => ({ ...pill, opacity: pressed ? pressFade.medium : 1 })}>
