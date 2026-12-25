@@ -84,6 +84,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 
 ### Fixed
 
+- On Android in dark mode, pulling a page down to refresh showed a pale arrow on a white disc.
 - `AutoSaveField` lost what was typed when the app was left with the cursor in it and then closed by the phone. It saves as the app is left.
 - Swiping a `GroupRow` away could also open it, when an iPhone reported the end of the swipe as a tap.
 - On Android a `Button` that had been at work went on being read out as "busy".

@@ -281,7 +281,7 @@ function Page({ children, scroll = true, tabs, modal, sheet, onRefresh, banner, 
         {scroll ? (
           <ScrollRefContext.Provider value={scrollRef}><FootRoom.Provider value={content.paddingBottom}>
             <Animated.ScrollView ref={scrollRef} onLayout={settle} contentContainerStyle={content} keyboardShouldPersistTaps="handled" keyboardDismissMode={DRAG_CLOSES_KEYBOARD}
-              refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={color.muted} colors={[color.ink]} /> : undefined}>{children}</Animated.ScrollView>
+              refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={color.muted} colors={[color.ink]} progressBackgroundColor={color.surface} /> : undefined}>{children}</Animated.ScrollView>
           </FootRoom.Provider></ScrollRefContext.Provider>
         ) : (
           <View style={content}>{children}</View>
