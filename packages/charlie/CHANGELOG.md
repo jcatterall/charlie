@@ -84,6 +84,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 
 ### Fixed
 
+- `AutoSaveField` lost what was typed when the app was left with the cursor in it and then closed by the phone. It saves as the app is left.
 - Swiping a `GroupRow` away could also open it, when an iPhone reported the end of the swipe as a tap.
 - On Android a `Button` that had been at work went on being read out as "busy".
 - A `Button` at work keeps a tap to itself. The second tap of a double tap used to go through it to the row or card it was on, and open that.

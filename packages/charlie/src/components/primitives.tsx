@@ -1,6 +1,6 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { Children, isValidElement, useContext, useEffect, useId, useImperativeHandle, useRef, useState, type ComponentRef, type ReactNode, type Ref, type RefObject } from 'react';
-import { ActivityIndicator, InputAccessoryView, Keyboard, Platform, Pressable, ScrollView, Text as RNText, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type TextProps, type ViewInstance, type ViewProps, type ViewStyle, type LayoutRectangle } from 'react-native';
+import { ActivityIndicator, AppState, InputAccessoryView, Keyboard, Platform, Pressable, ScrollView, Text as RNText, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type TextProps, type ViewInstance, type ViewProps, type ViewStyle, type LayoutRectangle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 import { useAfterTyping } from './afterTyping';
@@ -746,7 +746,7 @@ export function TextField({ value, onChange, placeholder, multiline, onBlur, aut
 /**
  * A `TextField` with no Save button, such as a name on a settings page. What was typed is saved, trimmed, when the cursor leaves the
  * field (the keyboard's Done key or a tap elsewhere) and when the field goes away with the keyboard still open, as it does when the
- * page is left. Nothing is saved when the words are the same as last saved. A save that fails (its promise rejects) is forgotten, so
+ * page is left. It is saved as the app is left too, as the phone may close it there. Nothing is saved when the words are the same as last saved. A save that fails (its promise rejects) is forgotten, so
  * the words still in the box are sent again the next time the field is left; saying why it failed is `onSave`'s job.
  * A new `initial`, such as a name saved on another device, fills the box unless something else has been typed in it. So key the
  * field by whose name it is, never by the name: a new key closes the field, which saves a half-typed name.
@@ -779,6 +779,11 @@ export function AutoSaveField({ initial, title, kind, required, onSave }: {
   };
   // Runs once, on the way out, with the latest words held in `pending`.
   useEffect(() => save, []);
+  useEffect(() => {
+    // An emptied box is left as it is, for whoever is still typing in it.
+    const app = AppState.addEventListener('change', (s) => { if (s === 'background' && pending.current.value.trim()) save(); });
+    return () => app.remove();
+  }, []);
   return <TextField title={title} kind={kind} value={value} onChange={setValue} onBlur={save} />;
 }
 

@@ -58,6 +58,20 @@ describe('AutoSaveField', () => {
     expect(onSave).toHaveBeenCalledWith('Alex');
   });
 
+  it('saves as the app is left, but not a box emptied for new words', async () => {
+    const listen = jest.mocked(ReactNative.AppState.addEventListener);
+    listen.mockClear();
+    const onSave = jest.fn();
+    await render(<AutoSaveField initial="Sam" title="Name" required onSave={onSave} />);
+    const leave = () => act(async () => listen.mock.calls.forEach(([, heard]) => (heard as (s: string) => void)('background')));
+    await fireEvent.changeText(field(), '');
+    await leave();
+    expect(field().props.value).toBe('');
+    await fireEvent.changeText(field(), 'Alex');
+    await leave();
+    expect(onSave.mock.calls).toEqual([['Alex']]);
+  });
+
   it('saves nothing when the words are the same as last saved', async () => {
     const onSave = jest.fn();
     await render(<AutoSaveField initial="Sam" title="Name" onSave={onSave} />);
