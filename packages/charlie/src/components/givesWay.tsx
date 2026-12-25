@@ -43,6 +43,8 @@ export const usePanelOpen = (): boolean => useSyncExternalStore(subscribe, () =>
 
 /** Android's keyboard has slid away by then. */
 const KEYBOARD_LEAVES_MS = 350;
+/** An iPhone's field has let go of its keyboard by then. */
+const FIELD_LETS_GO_MS = 50;
 
 /**
  * For a page the app opens by itself, such as from a notification or a link, over a sheet that may be being typed in. It closes Android's
@@ -59,20 +61,21 @@ export function keyboardLeaves(): Promise<void> | null {
 }
 
 /**
- * True while a window has to wait for Android's keyboard to close. Once the window is up, Android stops telling the page under it where
- * the keyboard is, so a sheet beneath stayed raised with the page showing under it.
+ * True while a window has to wait for the keyboard to close. Once the window is up, Android stops telling the page under it where
+ * the keyboard is, so a sheet beneath stayed raised with the page showing under it. An iPhone needs only a moment: a field still being typed
+ * in as the window comes up gets its keyboard back when the window goes.
  */
 function useKeyboardLeaving(open: boolean): boolean {
   const [was, setWas] = useState(false);
   const [leaving, setLeaving] = useState(false);
   if (was !== open) {
     setWas(open);
-    setLeaving(open && Platform.OS === 'android' && Keyboard.isVisible());
+    setLeaving(open && Keyboard.isVisible());
   }
   useEffect(() => {
     if (!leaving) return;
     Keyboard.dismiss();
-    const timer = setTimeout(() => setLeaving(false), KEYBOARD_LEAVES_MS);
+    const timer = setTimeout(() => setLeaving(false), Platform.OS === 'android' ? KEYBOARD_LEAVES_MS : FIELD_LETS_GO_MS);
     return () => clearTimeout(timer);
   }, [leaving]);
   return leaving;
@@ -85,7 +88,7 @@ function useKeyboardLeaving(open: boolean): boolean {
  * An iPhone takes a `Modal` down by itself to open a page over it, and never says so. React Native goes on believing it is up, and
  * the page beneath takes no taps. So it comes down first, at once, and does not come back by itself.
  *
- * On Android it is also true for a moment as one opens while the keyboard is up, until the keyboard has closed.
+ * It is also true for a moment as one opens while the keyboard is up, until the keyboard has closed.
  *
  *   const away = useGivesWay(open, close);
  *   <PanelHost><Modal visible={open && !away} onRequestClose={close}>

@@ -438,7 +438,7 @@ function Cell({ item, index, count, editing, width, minHeight, gridWidth, grid, 
 
   return (
     <View ref={(node) => { cell.current = node; register(node); }} testID={`grid-card-${item.key}`}
-      accessible={editing} accessibilityLabel={editing ? `${item.label}, ${half ? 'half' : 'full'} width` : undefined}
+      accessible={editing} accessibilityLabel={editing ? (item.resizable === false ? item.label : `${item.label}, ${half ? 'half' : 'full'} width`) : undefined}
       accessibilityActions={editing ? actions : undefined}
       onAccessibilityAction={(e) => {
         const name = e.nativeEvent.actionName;

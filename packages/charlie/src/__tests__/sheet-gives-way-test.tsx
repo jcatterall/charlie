@@ -237,10 +237,12 @@ describe.each([['useConfirm', Question], ['ChoiceSheet', Choices], ['ActionSheet
     expect(done).not.toHaveBeenCalled();
   });
 
-  it('comes at once on an iPhone', async () => {
+  it('waits on an iPhone only until the field has let go of it', async () => {
     Platform.OS = 'ios';
     await render(page(Panel));
     await open();
+    expect(screen.queryByText('Panel')).toBeNull();
+    await act(async () => { jest.advanceTimersByTime(50); });
     expect(screen.getByText('Panel')).toBeOnTheScreen();
   });
 });

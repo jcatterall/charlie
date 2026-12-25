@@ -91,7 +91,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `Screen`: the field being typed in stays in sight with its label. On a short screen, making room for the button under it pushed the field up behind the header, and a message above the button could cover it. An iPhone `sheet` too tall to clear the keyboard keeps it in sight too.
 - `DayPicker`: in larger text the days stand in rows of four and three. The seventh was left alone on a second row.
 - `ToastBar`: a message with no badge and no button is centred in its bar. It sat near the top edge.
-- `ChoiceSheet`, `ActionSheet`, `useConfirm` and `useGivesWay` on Android: opened while the keyboard is up, they wait a moment for it to close. The sheet beneath was left raised, with the page showing under it.
+- `ChoiceSheet`, `ActionSheet`, `useConfirm` and `useGivesWay` on Android: opened while the keyboard is up, they wait a moment for it to close. The sheet beneath was left raised, with the page showing under it. On an iPhone they wait 50 ms, so closing one no longer brings the keyboard back up.
 - `ChoiceSheet`, `ActionSheet` and `useConfirm`: one left open while another page opens over its own (with `PageInFront`) closes unanswered. On iPhone, a link opened then could leave the page beneath taking no taps.
 - `useConfirm`: a question an iPhone never showed, such as one asked under the phone's own Share sheet, comes up when it is asked again. It was taken for one already showing.
 - `ChoiceSheet` and `ActionSheet` on Android: the panel rises straight to its place. It could stop too high and then drop.
