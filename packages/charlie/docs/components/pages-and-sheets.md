@@ -118,17 +118,9 @@ Four helpers go with the contexts:
 
 ### A choice that changes a sheet's height
 
-An iPhone slides a sheet to its new height, but lays out what is in it at once. When a choice adds something to a sheet, what is below would be thrown down and slide back up. Put `StandsStill` round everything below it, and it stays where it is:
+When a choice adds something to a sheet, the phone slides the sheet to its new height, and what is below is carried away and back under the finger. An iPhone also draws the sliding sheet in one place and takes its taps in another, so a quick tap lands on something else. Turn the slide off for that sheet, with `sheetResizeAnimationEnabled: false` in the route's options. What is new then opens upwards, and Save stays where it is.
 
-```tsx
-<ChipGroup label="Plant">…</ChipGroup>
-{plant ? <ChipGroup label="Amount">…</ChipGroup> : null}
-<StandsStill>
-  <Button label="Save watering" onPress={save} />
-</StandsStill>
-```
-
-Its children stand 16 points apart. On Android, turn the sheet's own slide off instead, with `sheetResizeAnimationEnabled: false` in the route's options.
+`react-native-screens` 4.31 follows that option on Android only. On an iPhone it needs a small patch: in `RNSScreen.mm`, pass the option's value as `animate` where the sheet's detents are set.
 
 ### Props
 

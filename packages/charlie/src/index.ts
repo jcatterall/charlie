@@ -19,7 +19,6 @@ export * from './components/Needed';
 export * from './components/givesWay';
 export * from './components/SlideUp';
 export * from './components/sheets';
-export * from './components/StandsStill';
 export * from './components/patterns';
 export * from './components/pickers';
 export * from './components/EmptyState';

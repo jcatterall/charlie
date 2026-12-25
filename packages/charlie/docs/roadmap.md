@@ -29,7 +29,7 @@ If an app needs one of these now, build it in charlie rather than in the app.
 
 ## Added in 0.5.0
 
-`EmptyState picture`, `EditBar onReset`, `AutoSaveField required`, `ClearOfToast`, `PageTop`, `useKeyboardHeight`, `useOneTap`, `useSwapGuard`, `DoubleTapShield`, `PageInFront`, `useGivesWay`, `PanelHost`, `usePanelOpen`, `SlideUp`, `usePress`, `Press`, `useStill`, `useStillRows`, `GlidingRow`, `StandsStill`, `FormError keepsRoom`, `ListCard`, `Reveal`, `Breathing`, `Highlight`, `LineChart`, `DayTable`, `MonthGrid`, `DayPicker`, `AreaPicker` and `ShapePicker`.
+`EmptyState picture`, `EditBar onReset`, `AutoSaveField required`, `ClearOfToast`, `PageTop`, `useKeyboardHeight`, `useOneTap`, `useSwapGuard`, `DoubleTapShield`, `PageInFront`, `useGivesWay`, `PanelHost`, `usePanelOpen`, `SlideUp`, `usePress`, `Press`, `useStill`, `useStillRows`, `GlidingRow`, `FormError keepsRoom`, `ListCard`, `Reveal`, `Breathing`, `Highlight`, `LineChart`, `DayTable`, `MonthGrid`, `DayPicker`, `AreaPicker` and `ShapePicker`.
 
 ## Added in 0.4.0
 

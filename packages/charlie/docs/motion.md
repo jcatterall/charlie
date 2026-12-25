@@ -32,7 +32,6 @@ In charlie, motion only shows that something happened. Nothing moves for decorat
 | GroupRow swipe | Follows the finger, slides away | Still follows the finger, settles at once |
 | Rows of a ListGroup that can be removed | A removed row fades in 160 ms and the rest slide into place in 280 ms | They change places at once |
 | GlidingRow | A row of a list sorted again slides to its place in 280 ms; one that `leaps` fades out and comes back there | It is there at once |
-| StandsStill | On iPhone, slides against a sheet that changes height, so it stays where it is | The same, as the phone slides the sheet either way |
 | Disclosure's arrow | Turns to point up in 180 ms | Points up at once |
 | Disclosure, FormError and `Reveal` | What appears fades in, in 180 ms; it goes at once | It is there at once |
 | Meter | The bar moves to its new length in 180 ms | Drawn at its new length at once |
