@@ -8,6 +8,22 @@ All notable changes to `@jcatterall/charlie` are listed here. The format follows
 
 While the version is 0.x, a minor release may break things; each break is listed under **Changed** with what to do.
 
+## [Unreleased]
+
+### Added
+
+- An area's colours take an optional `shape`: the large shape in a block's corner. It is worked out from the block when left out, as before.
+- `mix` accepts a CSS `var(...)` colour on the web and leaves the mixing to the browser, so a web page can switch between light and dark with CSS variables, before React has started.
+
+### Fixed
+
+- A `ThemeProvider` inside another keeps the outer one's scheme. Before, it went back to the phone's own, so a themed part of a page stayed light in an app set to dark.
+- On the web, a toast or a `SheetHeader` no longer crashes the page, and a toast goes away by itself. React Native on the web lacks several screen reader calls, and says a screen reader is on for everyone.
+- On the web, a switch, radio choice, segment, day, tile, chart bar and `Disclosure` tell a screen reader whether they are on, chosen or open.
+- `Spinner` with Reduce Motion on no longer makes React redraw a page that came as static HTML.
+- `WarningBanner` with `onPress` is 48 points to tap. It was about 42.
+- `WarningBanner` is announced when it appears and when its words change: on Android through a polite live region, on iPhone through `announce`. Before, iPhone said nothing until someone moved to it.
+
 ## [0.4.0] - 2026-12-22
 
 A note editor, and small pieces that were written out by hand on settings pages and sheets.

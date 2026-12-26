@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { areaLook, space, useColors, useScheme, useTheme, type Area } from '../theme';
 import { oneLine, Text } from './primitives';
+import { ariaOnWeb } from './web';
 
 const CHART_H = 160;
 /** The band above the bars: the scale's top figure on the left, the tapped bar's sentence on the right. */
@@ -76,7 +77,7 @@ export function BarChart({ bars, area, average, averageLabel = 'Avg', hint, heig
             const dim = chosen != null && chosen.key !== b.key;
             return (
               <Pressable key={b.key} testID={`bar-${b.key}`} onPress={() => setPicked(picked === b.key ? null : b.key)} accessibilityRole="button" accessibilityLabel={b.detail}
-                accessibilityState={{ selected: picked === b.key }} style={{ flex: 1, height: '100%', justifyContent: 'flex-end', paddingHorizontal: bars.length > 20 ? 1 : 2 }}>
+                accessibilityState={{ selected: picked === b.key }} {...ariaOnWeb({ pressed: picked === b.key })} style={{ flex: 1, height: '100%', justifyContent: 'flex-end', paddingHorizontal: bars.length > 20 ? 1 : 2 }}>
                 {sum === 0 ? (
                   <View testID={`bar-${b.key}-none`} style={{ height: 2, borderRadius: 1, backgroundColor: color.line }} />
                 ) : (

@@ -1,6 +1,6 @@
 # Accessibility
 
-Use this page to see what charlie's components already do for accessibility, and the few things each screen must still do itself. Charlie aims at WCAG 2.2 level AA and at Apple's and Google's accessibility guidance.
+See what the components already do, and the few things each screen must still do itself. Charlie aims at WCAG 2.2 level AA and at Apple's and Google's guidance.
 
 ## What is built in
 
@@ -8,15 +8,15 @@ Use this page to see what charlie's components already do for accessibility, and
 |---|---|
 | Text reaches 4.5:1 contrast; shapes and chosen controls reach 3:1 | `checkThemeContrast(theme)` checks every pair a theme can produce, in light and dark |
 | Touch targets are at least 48 points | Every control is 48 or larger, or uses `hitSlop` to reach 48. Tests check each one |
-| Colour is never the only signal | Areas have shapes; chosen chips and tiles are outlined and ticked; outlined blocks mark a state |
+| Colour is never the only signal | Areas have shapes. A chosen chip changes its fill and its edge, from an outline to solid; on a sheet with an area its words turn bold too, inside an ink outline. A chosen tile is outlined and ticked. An outlined block marks a state |
 | Every control has a role and a label | Buttons, tabs, radios, switches and alerts set `accessibilityRole` and their state |
-| Only controls are buttons | A `ListRow`, `GroupRow`, `Block`, `IconLine` or `WarningBanner` with no `onPress` is one plain stop, read as a sentence ("Longest gap, 3h, Tue, 00:53"). It is never a button that a screen reader calls "dimmed" |
+| Only controls are buttons | A `ListRow`, `GroupRow`, `Block`, `IconLine` or `WarningBanner` with no `onPress` is one plain stop, read as a sentence ("Longest gap, 3 days, Tue to Fri"). It is never a button that a screen reader calls "dimmed" |
 | A sheet holds the focus | While a sheet is open, the screens under it are hidden from screen readers (`UnderSheet`). Focus moves to the sheet's title once it has opened (`useSpokenTitle`) |
 | A swipe always has another way | A `GroupRow`'s swipe to remove is also an action on the row, and a row that opens nothing shows a Remove button. Cards in a `BlockGrid` offer Move earlier, Move later, resize and Remove as actions. `Block actions` offers a block's inner button and long press |
 | Titles are headings | `Header`, `SheetHeader`, `Section` and `EmptyState` set `accessibilityRole="header"` |
-| Text grows with the phone's text size | `Text` never caps it. Only the `timer` and `display` figures are capped, and a page `Header`'s title grows to twice its size at most |
-| Nothing is cut off with an ellipsis | Text wraps and containers grow. `oneLine` shrinks a short line rather than cutting it, and `useOneLine` lets it wrap at the largest text sizes, where side-by-side controls stack |
-| Changes are announced | A toast is announced when it appears ("Entry saved. Undo available"), after whatever the screen reader is saying. `FormError` and `WarningBanner` are alerts, announced on both phones. A stepper announces its new figure on each press. `announce(text)` and `useSayChange(text)` do the same for a control of your own |
+| Text grows with the phone's text size | `Text` never caps it. The one cap is a page `Header`'s title, which is already the largest text on the page and grows to twice its size at most. An app may cap its own `timer` and `display` figures |
+| Nothing is cut off with an ellipsis | Text wraps and containers grow. `oneLine` shrinks a short line rather than cutting it, and `useOneLine` lets it wrap at the largest text sizes, where side-by-side controls stack. The one exception is a [`NoteRow`](components/notes.md#noterow), a glimpse of a note: its two lines can end in an ellipsis, and a screen reader still hears them in full |
+| Changes are announced | A toast is announced when it appears ("Entry saved. Undo available"), after whatever the screen reader is saying. `FormError` and `WarningBanner` are announced on both phones when they appear and when their words change. A stepper announces its new figure on each press. `announce(text)` and `useSayChange(text)` do the same for a control of your own |
 | Time limits can be met | A toast stays at least 8 seconds, or longer if the phone's own setting asks (Android's "Time to take action"). With a screen reader on, a toast with a button stays until it is used, dismissed or replaced. A toast can be swiped away, and offers Dismiss to a screen reader and to VoiceOver's two-finger scrub |
 | Motion can be turned off | Every animation has a complete still version (see [Motion](motion.md)) |
 | Decorative pictures are hidden | `Mark`, `Icon` and `EmptyState`'s drawing are hidden from screen readers |
@@ -36,31 +36,64 @@ Use this page to see what charlie's components already do for accessibility, and
 ## Do and don't, in code
 
 ```tsx
-// Do: a label that makes sense on its own, and a hint where the result is not obvious.
+// Do: a label that makes sense on its own, and a hint where
+// the result is not obvious.
 <IconButton icon="plus" label="Add plant" onPress={add} />
-<Block area="water" onPress={open} label="Water, 2h ago" hint="Opens watering">…</Block>
+<Block
+  area="water"
+  onPress={open}
+  label="Water, 2h ago"
+  hint="Opens watering">
+  …
+</Block>
 
-// Don't: a picture with no words, or a label that only makes sense with the screen around it.
+// Don't: a picture with no words, or a label that only makes
+// sense with the screen around it.
 <IconButton icon="plus" label="+" onPress={add} />
 <GroupRow title="Basil" label="Edit" onPress={edit} />
 ```
 
 ```tsx
 // Do: show a state with a shape and words.
-<TimelineItem title="Repot the fern" subtitle="Was due 08:00" kind="overdue" area="sow" />
-<Chip label="Indoor" selected={place === 'in'} onPress={() => setPlace('in')} />
+<TimelineItem
+  title="Repot the fern"
+  subtitle="Was due 08:00"
+  kind="overdue"
+  area="sow"
+/>
+<Chip
+  label="Indoor"
+  selected={place === 'in'}
+  onPress={() => setPlace('in')}
+/>
 
 // Don't: show it with colour alone.
 <Text tone="danger">Repot the fern</Text>
 ```
 
 ```tsx
-// Do: give a chart a sentence for each bar, and the same figures as a list.
-<BarChart area="water" bars={days.map((d) => ({ key: d.key, label: d.short, amount: d.count, detail: `${d.long}, ${d.count} waterings` }))} />
-<ListGroup>{days.map((d) => <ListRow key={d.key} label={d.long} value={String(d.count)} />)}</ListGroup>
+// Do: give a chart a sentence for each bar, and the same
+// figures as a list.
+<BarChart
+  area="water"
+  bars={days.map((d) => ({
+    key: d.key,
+    label: d.short,
+    amount: d.count,
+    detail: `${d.long}, ${d.count} waterings`,
+  }))}
+/>
+<ListGroup>
+  {days.map((d) => (
+    <ListRow key={d.key} label={d.long} value={String(d.count)} />
+  ))}
+</ListGroup>
 
 // Do: give a picture one sentence in its place.
-<RangeBar label="Sun on the bed from 07:10 to 16:40" spans={spans} />
+<RangeBar
+  label="Sun on the bed from 07:10 to 16:40"
+  spans={spans}
+/>
 ```
 
 ```tsx

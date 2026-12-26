@@ -3,5 +3,6 @@ dist/
 public/docs/
 public/llms.txt
 public/llms-full.txt
-src/content.generated.ts
+src/*.generated.ts*
+src/site/*.generated.ts*
 expo-env.d.ts

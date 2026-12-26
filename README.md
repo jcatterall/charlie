@@ -70,7 +70,7 @@ export function Today({ due, waterAll, undoWatering, addPlant, openWatering }: T
 }
 ```
 
-Wrap the app in `<ThemeProvider theme={theme}>`. [Getting started](https://jamescatterall.dev/charlie/getting-started) covers fonts, toasts, the lint config and the contrast test, in about 15 minutes.
+Wrap the app in `<ThemeProvider theme={theme}>`. [Getting started](https://jamescatterall.dev/charlie/getting-started) covers fonts, toasts, the lint config and the contrast test.
 
 ## Why charlie
 

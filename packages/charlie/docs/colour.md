@@ -1,23 +1,25 @@
 # Colour
 
-Pick the right colour for each job on a screen: which colour role to use, and how to make sure colour is never the only signal.
+Name the job, and the theme supplies the colour, in light and dark.
 
-Every colour in charlie has one job, called its role. A screen never picks a colour value. It names a role, and the theme supplies the value in light and dark. The values are in [Tokens](tokens.md). To choose your app's own, see [Theming](theming.md).
+Every colour in charlie has one job, called its role. A screen names the role and never writes a value. The values are in [Tokens](tokens.md#colours). To choose your app's own, see [Theming](theming.md).
+
+<!-- swatches -->
 
 ## The roles
 
 | Role | Tokens | Job |
 |---|---|---|
-| Ground | `bg`, `surface`, `fill`, `line` | The page, cards on it, quiet controls, hairlines |
-| Text | `ink`, `muted`, `onBlockMuted` | Reading text and secondary text; `onBlockMuted` is muted text on a block, picked by `Text` itself. Nothing else is for reading |
-| A field's name | `placeholder` | The name inside an empty optional field, its only label, so it reaches 4.5:1 on a card |
-| An edge | `outline` | The edge of a control not chosen: a field, chip, option tile, radio ring or switch track. 3:1 on a card and the page |
-| Decoration | `subtle` | Rules and quiet chevrons only: it does not reach 4.5:1 |
-| The main action | `primary`, `onPrimary` | The one filled button on a screen, and a chosen chip, segment or day on a page (`useChosen`). On a sheet with an area, a chosen one takes the area's block with an ink outline instead |
-| A floating bar | `bar`, `onBar` | A bar over the page, such as a toast. Dark on light; a dim raised surface on dark |
-| The accent | `accent` | Links, quiet buttons and "now" markers. One accent, and nothing else stands in for it |
-| An area | `<area>`, `<area>Mark` | Which kind of thing this is: its block and the shape drawn on it |
-| Status | `ok`, `warn`, `danger` | A confirming button, a caution, an error or delete. Always with words or a symbol |
+| Ground | `bg`, `surface`, `fill`, `line` | The page, the cards on it, quiet controls and hairlines |
+| Text | `ink`, `muted`, `onBlockMuted` | The only colours for reading. `Text` picks `onBlockMuted` for muted text on a block |
+| The main action | `primary`, `onPrimary` | The one filled button on a screen, and a chosen chip, segment or day on a page (`useChosen`). On a sheet with an area, a chosen one takes the area's block with an ink outline |
+| The accent | `accent` | Links, quiet buttons and "now" markers. Nothing else stands in for it |
+| An area | `water`, `waterMark` | Which kind of thing this is: its block, and the shape drawn on it. Every area you name adds these two |
+| Status | `ok`, `warn`, `danger` | Success, a caution, an error or delete. Always with words or a symbol |
+| A confirming button | `okButton`, `onOkButton` | Solid green on light, a dim green on dark |
+| A floating bar | `bar`, `onBar` | A bar over the page, such as a toast |
+| Edges and hints | `outline`, `placeholder`, `subtle` | `outline` edges a control not chosen, at 3:1. `placeholder` names an empty optional field, at 4.5:1 on a card. `subtle` is for rules and quiet chevrons, never text |
+| Shade | `scrim`, `press`, `shadow` | The dimmed page behind a sheet, the Android press ripple, and shadows |
 
 ## Colour says which, never how well
 
@@ -29,12 +31,22 @@ An area's colour says which kind of thing something is. It never says whether a 
 - **`danger` is for errors and deletes**, `warn` for a caution about the app. Neither is for a person's own figures.
 
 ```tsx
-<FigureCard title="Waterings" value="2" comparison="Was 5" direction="down" area="water" />
+<FigureCard
+  title="Waterings"
+  value="2"
+  comparison="Was 5"
+  direction="down"
+  area="water"
+/>
 ```
 
 <!-- example: do-dont-figure -->
 
-**Do** let the person decide what a change means. **Don't** turn a low figure red or a high one green.
+**Do**
+- Let the person decide what a change means.
+
+**Don't**
+- Turn a low figure red or a high one green.
 
 ## Colour never works alone
 
@@ -43,7 +55,8 @@ About 1 man in 12 cannot tell some colours apart, and in bright sun nobody can. 
 | What | Besides colour |
 |---|---|
 | An area | Its shape, and its name in words |
-| A chosen chip, tile, segment or day | A fill and an outline, bolder text, a tick; announced as selected |
+| A chosen chip, segment or day | A solid fill and edge; on a sheet with an area, an ink outline and bolder words. Announced as selected |
+| A chosen tile | An ink outline and a tick. Announced as selected |
 | A running or special state on a block | An ink outline and a word |
 | A chart series | The area's shape in the legend, and a spoken sentence per bar |
 | An expected span, an unfinished bar | A dashed outline |
@@ -63,7 +76,12 @@ An area is one kind of thing the app shows. It keeps its colour and shape everyw
 - **Amounts of one thing are steps of one hue**, each at least 3:1 from the next. For example, light, medium and heavy rain are three blues. Different hues are for different kinds of thing.
 
 ```tsx
-<Block area="water" onPress={open} label="Water, 2h ago" hint="Opens watering">
+<Block
+  area="water"
+  onPress={open}
+  label="Water, 2h ago"
+  hint="Opens watering"
+>
   <BlockTitle area="water" title="Water" />
   <Text variant="heading">2h ago</Text>
   <Text variant="secondary" tone="muted">3 times today</Text>
@@ -72,13 +90,15 @@ An area is one kind of thing the app shows. It keeps its colour and shape everyw
 
 ## Light and dark
 
+<!-- example: dark-mode -->
+
 - **Every colour exists in both schemes under one name.** Read colours with `useColors()` inside the component. A colour kept outside a component keeps its light value, even in dark mode.
 - **Dark is dim, never black**, so the screen does not glare in a dark room.
 - **Never assume the page is light**: no black text, white card or fixed shadow written by hand.
-- **Contrast is tested, not judged by eye.** `checkThemeContrast(theme)` checks text at 4.5:1 and shapes at 3:1 for every pair a theme can make, including each area's mark on the page, cards and chart tracks.
+- **Contrast is tested, not judged by eye.** One line in your tests checks every pair a theme can make: see [the contrast test](linting-and-testing.md#the-contrast-test).
 
-```ts
-test('theme contrast', () => expect(checkThemeContrast(theme)).toEqual([]));
-```
+**Do**
+- Check every change in both schemes.
 
-**Do** check every change in both schemes. **Don't** add a second accent, or a colour that exists in only one scheme.
+**Don't**
+- Add a second accent, or a colour that exists in only one scheme.

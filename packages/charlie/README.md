@@ -20,7 +20,7 @@ This is version 0.4.0. It needs:
 - **A `GestureHandlerRootView` at the app's root.**
 - **`react-native-sortables`**, even if you never show a card grid. It draws the grid, and the main entry exports the grid, so install it in every app.
 
-Upgrading from 0.2.1? See [Upgrading from 0.2.1 to 0.3.0](docs/migrating.md).
+Already on charlie? See [Upgrading](docs/upgrading.md).
 
 ## Use
 
@@ -62,7 +62,7 @@ The `declare module` block registers your theme, so TypeScript rejects an area t
 |---|---|
 | Theming | `createTheme`, `ThemeProvider`, typed areas, 21 swatches, eight shapes and your own, and overrides for brand colour, type, corners and shadows |
 | Components | Text with italic runs, layout, cards, blocks, buttons, chips, segmented controls, tiles, fields, search, steppers, switches, lists, disclosures, menu tiles, photos, screens, sheets, action sheets, toasts you can swipe away, notices, spinners, skeletons, empty states, figure cards, meters, split bars, bar charts, mini bars, range bars, timelines, avatars, week strips, and a card grid people arrange themselves |
-| Behaviour | 48-point touch targets; text wraps and is never cut off; a still version of every animation under Reduce Motion; rows with no action read as one sentence; `Screen` handles the keyboard |
+| Behaviour | 48-point touch targets; text wraps rather than being cut off; a still version of every animation under Reduce Motion; rows with no action read as one sentence; `Screen` handles the keyboard |
 | Other entries | `@jcatterall/charlie/grid` (the card grid's rules as plain functions), `@jcatterall/charlie/widgets` (colours, shapes and fonts for home-screen widgets), `@jcatterall/charlie/fonts`, `@jcatterall/charlie/notes` (a note editor that saves as you type; needs `@10play/tentap-editor` and `react-native-webview`) |
 | Design language | Guides to principles, wording, layout, colour, motion, feedback, data display, forms, empty states and accessibility, each with do and don't examples, plus whole-screen patterns |
 | Checks | `checkThemeContrast`, `@jcatterall/charlie/eslint` |

@@ -4,6 +4,7 @@ import { ActivityIndicator, InputAccessoryView, Keyboard, Platform, Pressable, S
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { announce, useSayChange } from './announce';
+import { ariaOnWeb, useHydrated } from './web';
 import { controlSize, italicStyle, OnBlock, pressFade, rowHeight, SheetArea, space, textStyle, touch, useColors, useOptionalArea, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
 
 /**
@@ -134,7 +135,7 @@ export function Button({ label, onPress, onLongPress, kind = 'primary', size = '
   const small = size === 'sm';
   return (
     <Pressable onPress={onPress} onLongPress={onLongPress} disabled={disabled || loading} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={loading ? { disabled: true, busy: true } : disabled ? { disabled: true } : undefined} hitSlop={small ? 6 : 0}
+      accessibilityState={loading ? { disabled: true, busy: true } : disabled ? { disabled: true } : undefined} {...ariaOnWeb({ busy: loading })} hitSlop={small ? 6 : 0}
       style={({ pressed }) => ({
         backgroundColor: bg, borderRadius: radius.pill, minHeight: small ? 40 : 54, minWidth: small ? 72 : undefined,
         paddingHorizontal: small ? space.lg : space.xl, flexDirection: 'row', gap: space.xs, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : pressed ? pressFade.light : 1,
@@ -272,9 +273,6 @@ export function IconButton({ icon, onPress, label }: { icon: IconName | Exclude<
   );
 }
 
-// The web reads `selected` on a button as nothing; `aria-pressed` is how a browser says a toggle button is on.
-const pressedOnWeb = (on: boolean) => (Platform.OS === 'web' ? { 'aria-pressed': on } : {});
-
 /**
  * The one look of a chosen chip, segment or weekday: filled in `primary` on a page, and on a sheet with an area filled in that
  * area's colour, outlined in ink and set bolder, so the choice is never shown by a tint alone.
@@ -294,7 +292,7 @@ export function Chip({ label, selected, onPress, accessibilityLabel }: { label: 
   const color = useColors();
   const chosen = useChosen();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ selected: !!selected }} {...pressedOnWeb(!!selected)} hitSlop={(touch - controlSize) / 2}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ selected: !!selected }} {...ariaOnWeb({ pressed: !!selected })} hitSlop={(touch - controlSize) / 2}
       style={{ minHeight: controlSize, paddingHorizontal: space.lg, borderRadius: radius.pill, justifyContent: 'center',
         borderWidth: 1.5, borderColor: selected ? chosen.line : color.outline, backgroundColor: selected ? chosen.fill : color.surface }}>
       <Text variant="section" weight={selected && chosen.onArea ? '700' : undefined} style={{ color: selected ? chosen.text : color.ink }}>{label}</Text>
@@ -350,7 +348,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
       style={{ flexDirection: stacked ? 'column' : 'row', backgroundColor: color.fill, borderRadius: stacked ? radius.lg : radius.pill, padding: SEGMENT_PAD }}>
       {options.map(([v, label]) => (
         // Side by side, a segment is drawn 40 high and tapped across the track's full 48. Stacked, each is 48 high itself, so no two tap areas overlap.
-        <Pressable key={v} onPress={() => onChange(v)} accessibilityRole="tab" accessibilityState={{ selected: v === value }} hitSlop={stacked ? undefined : { top: SEGMENT_PAD, bottom: SEGMENT_PAD }}
+        <Pressable key={v} onPress={() => onChange(v)} accessibilityRole="tab" accessibilityState={{ selected: v === value }} {...ariaOnWeb({ selected: v === value })} hitSlop={stacked ? undefined : { top: SEGMENT_PAD, bottom: SEGMENT_PAD }}
           style={{ flex: stacked ? undefined : 1, minHeight: stacked ? touch : controlSize, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill,
             borderWidth: 1.5, borderColor: v === value ? chosen.line : 'transparent', backgroundColor: v === value ? chosen.fill : 'transparent' }}>
           <Text variant="secondary" weight={v === value ? '700' : '500'} style={{ color: v === value ? chosen.text : color.muted }}>{label}</Text>
@@ -646,7 +644,7 @@ export function SwitchRow({ label, detail, value, onChange, disabled }: { label:
   const look = switchLook(color, value);
   return (
     <Pressable onPress={() => onChange(!value)} disabled={disabled} accessibilityRole="switch" accessibilityLabel={label} accessibilityHint={detail}
-      accessibilityState={disabled ? { checked: value, disabled: true } : { checked: value }}
+      accessibilityState={disabled ? { checked: value, disabled: true } : { checked: value }} {...ariaOnWeb({ checked: value })}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, minHeight: rowHeight,
         paddingHorizontal: space.lg, paddingVertical: space.sm, backgroundColor: color.surface, borderRadius: radius.md, opacity: disabled ? 0.4 : pressed ? pressFade.light : 1 })}>
       {detail ? (
@@ -689,7 +687,9 @@ export function Spinner({ label = 'Loading', tint }: {
   tint?: string;
 }) {
   const color = useColors();
-  const still = useReducedMotion();
+  const hydrated = useHydrated();
+  // Server HTML is drawn with the moving spinner, so the still one waits until React has matched it.
+  const still = useReducedMotion() && hydrated;
   const shade = tint ?? color.muted;
   if (still) {
     return (

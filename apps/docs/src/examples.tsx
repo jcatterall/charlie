@@ -8,10 +8,12 @@ import {
 import { useState, type ComponentProps, type ComponentType, type ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { Verdict } from './docs-ui/Markdown';
+import { Verdict } from './docs-ui/Verdict';
 import { examplesA } from './examples-a';
 import { examplesB } from './examples-b';
 import { examplesC } from './examples-c';
+import { examplesD } from './examples-d';
+import { siteTheme } from './site/siteTheme';
 
 /** A theme with every swatch as an area, to show them all. */
 const everySwatch = createTheme({
@@ -35,11 +37,11 @@ function BothSchemes({ children }: { children: ReactNode }) {
   );
 }
 
-function SchemePanel({ label, children }: { label: string; children: ReactNode }) {
+function SchemePanel({ label, children }: { label?: string; children: ReactNode }) {
   const color = useColors();
   return (
     <View style={{ flex: 1, minWidth: 260, padding: space.md, gap: space.sm, borderRadius: radius.md, backgroundColor: color.bg, borderWidth: 1, borderColor: color.line }}>
-      <Text variant="caption" tone="muted">{label}</Text>
+      {label ? <Text variant="caption" tone="muted">{label}</Text> : null}
       {children}
     </View>
   );
@@ -102,18 +104,18 @@ function CardExample() {
   return (
     <Card style={{ gap: space.sm }}>
       <Text variant="heading">This week</Text>
-      <FactRow><Fact label="Entries" value="24" detail="Was 19" /><Fact label="Longest gap" value="2 days" /></FactRow>
+      <FactRow><Fact label="Waterings" value="24" detail="Was 19" /><Fact label="Longest gap" value="2 days" /></FactRow>
     </Card>
   );
 }
 
 /** The same card in Soft Blocks and in a theme with other corners and a card shadow, with each of Card's options. */
-const shadowed = createTheme({
+const shadowed = {
+  ...siteTheme,
   name: 'Shadowed',
-  areas: { milk: { shape: 'drop', ...swatches.milk } },
-  radius: { lg: 18 },
-  elevation: { card: { boxShadow: '0 1px 3px rgb(0 0 0 / 0.08), 0 4px 12px rgb(0 0 0 / 0.08)' } },
-});
+  radius: { ...siteTheme.radius, lg: 18 },
+  elevation: { ...siteTheme.elevation, card: { boxShadow: '0 1px 3px rgb(0 0 0 / 0.08), 0 4px 12px rgb(0 0 0 / 0.08)' } },
+};
 
 function CardOptions() {
   const sample = (title: string, props: Partial<ComponentProps<typeof Card>>) => (
@@ -141,23 +143,23 @@ function CardOptions() {
 
 function Blocks() {
   return (
-    <Wrap gap={space.md}>
-      <Block area="milk" width={220} onPress={() => {}} label="Water, 2h ago" hint="Opens watering">
+    <Stack>
+      <Block area="milk" onPress={() => {}} label="Water, 2h ago" hint="Opens watering">
         <BlockTitle area="milk" title="Water" />
         <Text variant="heading">2h ago</Text>
         <Text variant="secondary" tone="muted">3 times today</Text>
       </Block>
-      <Block area="lilac" width={220} soft>
-        <BlockTitle area="lilac" title="Next rest" />
-        <Text variant="heading">Around 20:30</Text>
+      <Block area="lilac" soft>
+        <BlockTitle area="lilac" title="Next frost" />
+        <Text variant="heading">Around 4 Nov</Text>
         <Text variant="secondary" tone="muted">A guess, so the paler block</Text>
       </Block>
-      <Block area="pea" width={220} outlined>
+      <Block area="pea" outlined>
         <BlockTitle area="pea" title="Running" />
         <Text variant="heading">14m</Text>
         <Text variant="secondary" tone="muted">Outlined, not only coloured</Text>
       </Block>
-    </Wrap>
+    </Stack>
   );
 }
 
@@ -175,32 +177,34 @@ function Marks() {
   );
 }
 
-function SwatchGrid({ scheme }: { scheme: 'light' | 'dark' }) {
-  return (
-    <ThemeProvider theme={everySwatch} scheme={scheme}>
-      <SchemePanel label={scheme === 'light' ? 'Light' : 'Dark'}>
-        <Wrap>
-          {everySwatch.areaNames.map((area) => (
-            <Block key={area} area={area as never} width={150}>
-              <Row gap="xs"><Mark area={area as never} size={18} /><Text variant="section">{area}</Text></Row>
-              <Text variant="caption" tone="muted">{everySwatch.areas[area][scheme].block}</Text>
-            </Block>
-          ))}
-        </Wrap>
-      </SchemePanel>
-    </ThemeProvider>
-  );
-}
-
 function Swatches() {
-  return <Stack><SwatchGrid scheme="light" /><SwatchGrid scheme="dark" /></Stack>;
+  const [scheme, setScheme] = useState<'light' | 'dark'>('light');
+  return (
+    <Stack>
+      <Segmented options={[['light', 'Light'], ['dark', 'Dark']]} value={scheme} onChange={setScheme} />
+      <ThemeProvider theme={everySwatch} scheme={scheme}>
+        <SchemePanel>
+          <Wrap>
+            {everySwatch.areaNames.map((area) => (
+              <View key={area} style={{ flexGrow: 1, flexBasis: 118 }}>
+                <Block area={area as never}>
+                  <Row gap="xs"><Mark area={area as never} size={18} /><Text variant="section">{area}</Text></Row>
+                  <Text variant="caption" tone="muted">{everySwatch.areas[area][scheme].block}</Text>
+                </Block>
+              </View>
+            ))}
+          </Wrap>
+        </SchemePanel>
+      </ThemeProvider>
+    </Stack>
+  );
 }
 
 function ListGroupExample() {
   return (
     <ListGroup>
       <GroupRow title="Watering" subtitle="Every 3 days" area="milk" onPress={() => {}} />
-      <GroupRow title="Pruning" subtitle="Swipe left to remove" area="pea" onPress={() => {}} onRemove={() => {}} />
+      <GroupRow title="Pruning" subtitle="Every spring" area="pea" onPress={() => {}} onRemove={() => {}} />
       <ListRow label="Started" value="2 Nov" detail="Mon, 08:00" />
     </ListGroup>
   );
@@ -289,7 +293,7 @@ function StepListExample() {
 function IconLineExample() {
   return (
     <Stack gap="xs">
-      <IconLine icon="calendar" text="Dentist at 14:00" onPress={() => {}} />
+      <IconLine icon="calendar" text="Seed swap at 14:00" onPress={() => {}} />
       <IconLine area="pea" text="Pruning due today" />
     </Stack>
   );
@@ -332,7 +336,7 @@ function Tags() {
 
 function ChoiceListExample() {
   const [value, setValue] = useState<'csv' | 'zip'>('csv');
-  return <ChoiceList options={[['csv', 'Spreadsheet'], ['zip', 'Archive']]} value={value} onChange={setValue} />;
+  return <ChoiceList options={[['csv', 'Spreadsheet'], ['zip', 'Archive', 'Photos included']]} value={value} onChange={setValue} />;
 }
 
 function Tiles() {
@@ -358,8 +362,8 @@ function TilesPhoto() {
 function SheetHeaderExample() {
   return (
     <Stack>
-      <SheetArea.Provider value="marmalade"><SheetHeader title="Marmalade" subtitle="Last: 19:10" onClose={() => {}} /></SheetArea.Provider>
-      <SheetHeader title="Log" onClose={() => {}} />
+      <SheetArea.Provider value="milk"><SheetHeader title="Watering" subtitle="Last: 250 ml, 08:10" onClose={() => {}} /></SheetArea.Provider>
+      <SheetHeader title="Settings" onClose={() => {}} />
     </Stack>
   );
 }
@@ -492,7 +496,7 @@ function TimelineExample() {
   return (
     <Timeline>
       <TimelineItem time="07:40" title="Watered basil" subtitle="250 ml, by Ada" note="Leaves looking better" area="milk" onPress={() => {}} />
-      <TimelineItem time="08:00" title="Repot the fern" subtitle="Overdue" kind="overdue" area="pea"
+      <TimelineItem time="08:00" title="Repot the fern" subtitle="Not done yet" kind="overdue" area="pea"
         action={<Button label="Done" kind="ok" size="sm" onPress={() => toast({ message: 'Fern repotted', area: 'pea', undo: () => {} })} />} />
       <TimelineNow />
       <TimelineItem time="16:00" title="Feed tomatoes" kind="upcoming" area="marmalade" />
@@ -639,6 +643,8 @@ function DoDontDensity() {
   );
 }
 
+const PLACE: Record<string, string> = { Basil: 'Kitchen window', Fern: 'Hallway', Rosemary: 'By the back door', Tomatoes: 'Greenhouse' };
+
 function PatternList() {
   const toast = useToast();
   const [plants, setPlants] = useState(PLANTS);
@@ -658,7 +664,7 @@ function PatternList() {
         <>
           <SearchField label="Search plants" value={query} onChange={setQuery} />
           {shown.length ? (
-            <ListGroup>{shown.map((p) => <GroupRow key={p} title={p} subtitle="Swipe left to remove" area="pea" label={`Open ${p}`} onPress={() => {}} onRemove={() => remove(p)} />)}</ListGroup>
+            <ListGroup>{shown.map((p) => <GroupRow key={p} title={p} subtitle={PLACE[p]} area="pea" label={`Open ${p}`} onPress={() => {}} onRemove={() => remove(p)} />)}</ListGroup>
           ) : <Text tone="muted">No plants match</Text>}
         </>
       )}
@@ -707,7 +713,7 @@ function PatternDetails() {
         <BackButton label="Plants" onPress={() => {}} />
         <Header title="Basil" subtitle="Kitchen window" right={<IconButton icon="more" label="More for Basil" onPress={() => setMore(true)} />} />
       </Stack>
-      <FigureCard title="Watered" value="2h ago" comparison="Usually every 3 days" area="milk" size="lg" facts={[{ label: 'This week', value: '3' }, { label: 'Last', value: '250 ml' }]} />
+      <FigureCard title="Watered" value="2h ago" comparison="Usually every 3 days" area="milk" size="lg" />
       <ListGroup>
         <ListRow label="Sown" value="2 Nov" />
         <ListRow label="Longest gap" value="6 days" detail="From Tue 3 Mar" />
@@ -731,9 +737,8 @@ function PatternDashboard() {
     <Stack gap="lg">
       <Header title="Garden" />
       <Segmented options={[['week', '7 days'], ['month', '30 days']]} value={range} onChange={setRange} />
-      <Pager label={range === 'week' ? 'Last 7 days' : 'Last 30 days'} onPrevious={() => {}} previousLabel="Earlier" />
-      <FigureCard title="Waterings" value="3.3" unit="a day" comparison="Was 2.7 a day" direction="up" area="milk"
-        facts={[{ label: 'Most', value: '6, Sat' }, { label: 'Longest gap', value: '2 days' }]} onPress={() => {}} hint="Opens watering" />
+      <FigureCard title="Waterings" value={range === 'week' ? '3.3' : '2.9'} unit="a day" comparison={range === 'week' ? 'Was 2.7 a day' : 'Was 3.1 a day'}
+        direction={range === 'week' ? 'up' : 'down'} area="milk" onPress={() => {}} hint="Opens watering" />
       <Row>
         <FigureCard fill title="Sown" value="12" comparison="Was 9" direction="up" area="pea" />
         <FigureCard fill title="Harvested" value="3 kg" comparison="About the same" direction="same" area="marmalade" />
@@ -801,4 +806,5 @@ export const examples: Record<string, ComponentType> = {
   ...examplesA,
   ...examplesB,
   ...examplesC,
+  ...examplesD,
 };

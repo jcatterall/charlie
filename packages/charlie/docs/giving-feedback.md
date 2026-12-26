@@ -1,16 +1,22 @@
 # Giving feedback
 
-Use this page to pick how the app answers an action: a toast, an error, a notice, a banner or a loading state, and what each one says. Small answers suit things that happen often; failures get plain words. The components themselves are on the [Feedback](components/feedback.md) page.
+Pick how the app answers an action, and what the answer says. The components themselves are on the [Feedback](components/feedback.md) page.
 
 ## Save first, offer Undo
 
 Everyday actions happen at once. A toast then says what happened and offers Undo for at least 8 seconds. This replaces "Are you sure?": people learn to tap through a question asked before every action, so it stops nobody.
 
+<!-- example: toast -->
+
 ```tsx
 async function remove(plant: Plant) {
   await archivePlant(plant.id);
-  toast({ message: `${plant.name} removed`, detail: 'Its history is kept', area: 'water',
-    undo: () => restorePlant(plant.id) });
+  toast({
+    message: `${plant.name} removed`,
+    detail: 'Its history is kept',
+    area: 'water',
+    undo: () => restorePlant(plant.id),
+  });
 }
 ```
 
@@ -20,14 +26,24 @@ Ask first only when Undo cannot put it right: a permanent delete, or a choice of
 const [ask, sheet] = useConfirm();
 
 async function deleteForGood(plant: Plant) {
-  if (!(await ask({ title: `Delete ${plant.name}?`, message: 'Its history is deleted too. This cannot be undone.',
-    confirm: 'Delete plant' }))) return;
+  if (
+    !(await ask({
+      title: `Delete ${plant.name}?`,
+      message: 'Its history is deleted too. This cannot be undone.',
+      confirm: 'Delete plant',
+    }))
+  )
+    return;
   await deletePlant(plant.id);
   toast({ message: `${plant.name} deleted` });
 }
 ```
 
-**Do** make everything that can be undone undoable, and then never ask about it. **Don't** ask "Are you sure?", use the system alert, or label the answers "Yes" and "No".
+**Do**
+- Make everything that can be undone undoable, and then never ask about it.
+
+**Don't**
+- Ask "Are you sure?", use the system alert, or label the answers "Yes" and "No".
 
 ## Which answer to use
 
@@ -71,11 +87,18 @@ try {
   close();
   toast({ message: `${draft.name} saved`, area: 'sow' });
 } catch {
-  toast({ message: 'Could not save', detail: 'Nothing was lost. Try again.' });
+  toast({
+    message: 'Could not save',
+    detail: 'Nothing was lost. Try again.',
+  });
 }
 ```
 
-**Do** treat a failure as the app's, in the app's words. **Don't** blame the person ("You entered an invalid name") or show nothing at all.
+**Do**
+- Treat a failure as the app's, in the app's words.
+
+**Don't**
+- Blame the person ("You entered an invalid name") or show nothing at all.
 
 ## Loading
 
@@ -84,7 +107,14 @@ try {
 - **Never block the whole screen** for something that can finish in the background.
 
 ```tsx
-{plants ? <PlantList plants={plants} /> : <Stack><Skeleton height={104} card /><Skeleton lines={3} /></Stack>}
+{plants ? (
+  <PlantList plants={plants} />
+) : (
+  <Stack>
+    <Skeleton height={104} card />
+    <Skeleton lines={3} />
+  </Stack>
+)}
 ```
 
 ## Touch and sound

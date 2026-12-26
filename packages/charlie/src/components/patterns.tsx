@@ -5,6 +5,7 @@ import { pressFade, rowHeight, space, touch, useArea, useColors, useOptionalArea
 import { ListGroup } from './lists';
 import { Mark } from './Mark';
 import { Card, Chevron, Icon, Text, useOneLine, type IconName } from './primitives';
+import { ariaOnWeb } from './web';
 
 /** One quiet line with an icon, or with `area` that area's shape. Tapping it goes to the thing it names. */
 export function IconLine({ icon, area, text, onPress, label }: { icon?: IconName; area?: Area; text: string; onPress?: () => void; label?: string }) {
@@ -109,7 +110,7 @@ export function Tile({ title, subtitle, area, onPress, height = 104, center, fil
   const fillColor = choice && !selected ? color.surface : tint;
   const photo = image !== undefined;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')} accessibilityState={choice ? { selected } : undefined}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')} accessibilityState={choice ? { selected } : undefined} {...(choice ? ariaOnWeb({ pressed: !!selected }) : null)}
       style={({ pressed }) => ({ flex: fill ? 1 : undefined, minHeight: height, backgroundColor: fillColor, borderRadius: radius.md, padding: photo ? TILE_PHOTO_GAP : space.lg, gap: photo ? space.sm : undefined,
         borderWidth: choice ? 2 : 3, borderColor: selected ? color.ink : choice ? color.outline : 'transparent',
         justifyContent: photo ? 'flex-start' : center ? 'center' : 'space-between', alignItems: center && !photo ? 'center' : 'stretch', opacity: pressed ? pressFade.slight : 1 })}>
@@ -156,7 +157,7 @@ export function ChoiceList<T extends string>({ options, value, onChange, mark = 
       {options.map(([v, label, detail]) => {
         const on = v === value;
         return (
-          <Pressable key={v} onPress={() => onChange(v)} accessibilityRole="radio" accessibilityState={{ checked: on }}
+          <Pressable key={v} onPress={() => onChange(v)} accessibilityRole="radio" accessibilityState={{ checked: on }} {...ariaOnWeb({ checked: on })}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: detail ? space.sm : 0,
               backgroundColor: pressed || (on && mark === 'tick') ? color.fill : 'transparent' })}>
             {/* The empty ring is the outline colour, 3:1 on a card, so it reads as a control. */}

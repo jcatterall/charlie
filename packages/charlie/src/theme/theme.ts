@@ -140,6 +140,7 @@ export function createTheme<
       checkHex(`${name}.${scheme}.block`, colours.block);
       checkHex(`${name}.${scheme}.mark`, colours.mark);
       checkHex(`${name}.${scheme}.soft`, colours.soft);
+      checkHex(`${name}.${scheme}.shape`, colours.shape);
     }
     const shape = areas[name].shape;
     if (typeof shape === 'string' && !(shape in shapes) && !isShapeName(shape)) {
@@ -197,7 +198,7 @@ export function areaLook<A extends string>(theme: Theme<A>, scheme: Scheme, area
     block,
     mark: colours.mark,
     // Two tones per block: in light mode a step towards the mark, in dark a step towards the page.
-    shape: scheme === 'dark' ? mix(block, bg, 0.4) : mix(block, colours.mark, 0.22),
+    shape: colours.shape ?? (scheme === 'dark' ? mix(block, bg, 0.4) : mix(block, colours.mark, 0.22)),
     wash: mix(colours.block, bg, 0.55),
     source: spec.shape,
   };

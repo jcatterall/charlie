@@ -1,82 +1,25 @@
 # Inputs
 
-These components let a person type or set a value: text fields, a field that saves on its own, number steppers, a search box, and the message a form shows when something is missing.
+Type or set a value: text fields, number steppers, a search box, and the message a form shows when something is missing.
 
-| Need | Component |
-|---|---|
-| Typed text in a form with a Save button | `TextField` |
-| Typed text that saves on its own, such as a name in settings | `AutoSaveField` |
-| A number changed in steps: "Pots: 3" | `Stepper` for the main figure, `StepperRow` for several small ones |
-| Filter a list as you type | `SearchField` |
-| Say what a form still needs | `FormError` |
+Not sure which? See [Which one to use](#which-one-to-use).
 
 ## TextField
 
-A box to type in. Its label goes one of two ways:
-
-- **Required**: the `title` sits above the box, so it stays visible once typing starts.
-- **Optional**: the title sits inside the box as pale text, with no "Optional" tag.
+A box to type in. A required field's `title` sits above the box; an `optional` one's sits inside it.
 
 <!-- example: text-field -->
 
 ```tsx
 <TextField title="Name" value={name} onChange={setName} />
-<TextField title="Height" unit="cm" optional keyboardType="decimal-pad" value={height} onChange={setHeight} />
-<TextField title="Email" kind="email" value={email} onChange={setEmail} />
+<TextField
+  title="Note"
+  optional
+  multiline
+  value={note}
+  onChange={setNote}
+/>
 ```
-
-The box is at least 52 points high: the surface colour with an `outline` edge. Its pale text is the `placeholder` colour. A required field's title is a muted line above the box. A field never shows an example value, because it would read as a real one.
-
-### Kinds
-
-`kind` sets the keyboard and lets the phone fill the field in. Any `kind` also turns autocorrect off.
-
-| `kind` | Keyboard and filling in |
-|---|---|
-| `email` | The email keyboard, no capitals, filled with the phone owner's email. |
-| `code` | The number pad, filled with the code from an email or message, offered above the keyboard. |
-| `invite` | A code someone shared, typed in capitals and never filled in. |
-| `name` | The phone owner's own first name, with a capital at each word. |
-| `otherName` | Someone else's name, such as a friend's: a capital at each word, never filled in. |
-| `password` | Hidden, filled with a saved password. |
-| `newPassword` | Hidden, and the phone offers a strong new password. |
-| `search` | No capitals, never filled in, and a return key that says "search". |
-
-### Units
-
-`unit` sits inside the box after the value. A tap anywhere on the box opens the keyboard, not only a tap on the text. The field is one screen-reader stop, named by `label` or by its title and unit ("Weight, kg"). The unit is not a stop of its own. Give `label` when the unit needs words: `label="Length in centimetres"`.
-
-<!-- example: text-field-unit -->
-
-### The return key
-
-The return key says what it does:
-
-- "go" when the field has `onSubmit`.
-- "next" when the field has `next`.
-- "search" on a `search` field.
-- Otherwise "done", which closes the keyboard.
-
-`returnKeyType` overrides all of these. A `multiline` field keeps return for a new line. On iPhone it gets a Done bar above the keyboard that closes it.
-
-### Moving to the next field
-
-To move the keyboard down a form, make a ref with `useFieldRef()`. Give it to the next field as `ref`, and to this field as `next`. The return key then says "next", runs `onSubmit` if there is one, and moves the keyboard to the next field without closing it.
-
-<!-- example: text-field-next -->
-
-```tsx
-const depth = useFieldRef();
-
-<TextField title="Width" unit="cm" keyboardType="number-pad" value={width} onChange={setWidth} next={depth} autoFocus />
-<TextField ref={depth} title="Depth" unit="cm" keyboardType="number-pad" value={depthCm} onChange={setDepthCm} />
-```
-
-A ref also moves the keyboard to a field from code: `depth.current?.focus()`.
-
-`autoFocus` opens the keyboard with the page. Use it only where typing in this field is the page's one job, such as a sheet opened only to name a new list. Never use it where a tile or chip is the main choice.
-
-**Types.** `FieldKind` is the union of the kinds above. `FieldHandle` is `{ focus: () => void }`, what a field's `ref` holds. `useFieldRef()` returns a `RefObject<FieldHandle | null>` to pass as `ref` and `next`.
 
 ### Props
 
@@ -102,26 +45,85 @@ A ref also moves the keyboard to a field from code: `depth.current?.focus()`.
 | `autoFocus` | `boolean` | none | Opens the keyboard in this field as soon as it appears. Only where typing here is the page's one job. |
 | `ref` | `Ref<FieldHandle>` | none | The field, so code can move the keyboard to it with `focus()`. Make one with `useFieldRef()`. |
 
-**Do** keep labels to one or two words. **Don't** show an example value, which reads as a real one, or write "(optional)". **Don't** give `autoFocus` to more than one field on a screen.
+**Do**
+- Keep labels to one or two words.
+- Use `autoFocus` only where typing in this field is the page's one job.
+
+**Don't**
+- Show an example value, which reads as a real one, or write "(optional)".
+- Give `autoFocus` to more than one field on a screen.
+
+### Kinds
+
+`kind` sets the keyboard and lets the phone fill the field in.
+
+| `kind` | Keyboard and filling in |
+|---|---|
+| `email` | The email keyboard, no capitals, filled with the phone owner's email. |
+| `code` | The number pad, filled with the code from an email or message, offered above the keyboard. |
+| `invite` | A code someone shared, typed in capitals and never filled in. |
+| `name` | The phone owner's own first name, with a capital at each word. |
+| `otherName` | Someone else's name, such as a friend's: a capital at each word, never filled in. |
+| `password` | Hidden, filled with a saved password. |
+| `newPassword` | Hidden, and the phone offers a strong new password. |
+| `search` | No capitals, never filled in, and a return key that says "search". |
+
+### Units
+
+`unit` sits inside the box after the value. A screen reader hears it with the title: "Weight, kg". Give `label` when the unit needs words: `label="Length in centimetres"`.
+
+<!-- example: text-field-unit -->
+
+### Moving to the next field
+
+Make a ref with `useFieldRef()`. Give it to the next field as `ref`, and to this field as `next`.
+
+<!-- example: text-field-next -->
+
+```tsx
+const depth = useFieldRef();
+
+<TextField
+  title="Width"
+  unit="cm"
+  keyboardType="number-pad"
+  value={width}
+  onChange={setWidth}
+  next={depth}
+/>
+<TextField
+  ref={depth}
+  title="Depth"
+  unit="cm"
+  keyboardType="number-pad"
+  value={depthCm}
+  onChange={setDepthCm}
+/>
+```
+
+### Good to know
+
+- **The return key** says what it does: "go", "next", "search" or "done". `returnKeyType` overrides it.
+- **With both `next` and `onSubmit`**, the return key runs `onSubmit`, then moves on.
+- **A `multiline` field** keeps return for a new line. On iPhone, a Done bar closes the keyboard.
+- **To move the keyboard from code**, call `depth.current?.focus()`.
+
+**Types:** `FieldKind` is the union of the kinds above. `FieldHandle` is `{ focus: () => void }`. `useFieldRef()` returns a `RefObject<FieldHandle | null>`.
 
 ## AutoSaveField
 
-A `TextField` with no Save button, for a settings page. Use it where each field saves on its own, such as a garden's name. Use a plain `TextField` in a form that has a Save button.
+A `TextField` with no Save button, for a settings page where each field saves on its own.
+
+<!-- example: auto-save-field -->
 
 ```tsx
-<AutoSaveField title="Garden name" initial={garden.name} onSave={(name) => saveGarden({ name })} />
+<AutoSaveField
+  key={garden.name}
+  title="Garden name"
+  initial={garden.name}
+  onSave={(name) => saveGarden({ name })}
+/>
 ```
-
-It saves the typed words, trimmed, at two moments:
-
-1. When the cursor leaves the field: the keyboard's Done key, or a tap elsewhere.
-2. When the field goes away with the keyboard still open, as it does when the page is left.
-
-Words that match the last saved words are not sent again.
-
-If `onSave` returns a promise that rejects, the save is forgotten. The words still in the box are sent again the next time the field is left. Telling the person why it failed is `onSave`'s job, for example with an alert.
-
-Give it a `key` that changes when the saved value changes somewhere else (`key={garden.name}`). The box then shows the new value.
 
 ### Props
 
@@ -129,16 +131,25 @@ Give it a `key` that changes when the saved value changes somewhere else (`key={
 |---|---|---|---|
 | `title` | `string` | required | Shown above the box, and the field's spoken name. |
 | `initial` | `string` | required | The saved value the box starts with. |
-| `onSave` | `(value: string) => unknown` | required | Saves the trimmed words. A promise that rejects means the save failed. |
+| `onSave` | `(value: string) => unknown` | required | Saves the trimmed words, or `''` when the box was cleared. A promise that rejects means the save failed. |
 | `kind` | `FieldKind` | none | What the box holds, as on `TextField`. |
 
-**Do** use it where each field saves on its own. **Don't** use it in a form with a Save button, which saves everything at once.
+**Do**
+- Give it a `key` that changes with the saved value, so the box shows a change made elsewhere.
+- Tell the person when a save fails, inside `onSave`.
+
+**Don't**
+- Use it in a form with a Save button, which saves everything at once.
+
+### Good to know
+
+- **When it saves**: when the cursor leaves the field, or when the page is left with the keyboard open.
+- **Unchanged words** are not sent again.
+- **A failed save**: if `onSave`'s promise rejects, the words stay in the box. They are sent again the next time the field is left.
 
 ## FormError
 
-What a form still needs, in a few words, shown above its main button after Save was tapped without it. It has an alert icon, so it never relies on red alone.
-
-It is one screen-reader stop with the alert role. A screen reader says it when it appears or changes: on Android through a polite live region, on iPhone through `announce`.
+What a form still needs, in a few words, shown above its main button after Save was tapped without it.
 
 <!-- example: form-error -->
 
@@ -160,58 +171,38 @@ function save() {
 |---|---|---|---|
 | `message` | `string \| null` | none | What the form still needs. While it is empty or `null`, nothing is drawn or said. |
 
-**Do** say what to do: "Enter a name". **Don't** blame ("You forgot the name") or show raw errors.
+**Do**
+- Say what to do: "Enter a name".
+
+**Don't**
+- Blame ("You forgot the name") or show raw errors.
+
+### Good to know
+
+It has an alert icon, so it never relies on red alone. A screen reader says it when it appears or changes.
 
 ## Stepper, StepperRow and StepButton
 
-These set a number one step at a time.
-
-- **`Stepper`**: one large figure between a round minus and plus button. Use it for the one number that matters on a form, such as how much water.
-- **`StepperRow`**: a label with minus and plus beside its value, on one row. Use it for several small numbers in one form, such as "Pots: 3" and "Every 3 days".
-- **`StepButton`**: one minus or plus button on its own, for a control you build yourself.
+Set a number one step at a time: `Stepper` for a form's main number, `StepperRow` for several small ones, and `StepButton` for a control you build yourself.
 
 <!-- example: stepper -->
 
-<!-- example: stepper-names -->
-
 ```tsx
-<Stepper label="Water" value={String(ml)} unit="ml" less="50 ml less" more="50 ml more"
-  onMinus={() => setMl(ml - 50)} onPlus={() => setMl(ml + 50)} />
-
-<StepperRow label="Pots" value={String(pots)} onMinus={() => setPots(pots - 1)} onPlus={() => setPots(pots + 1)} />
-<StepperRow label="Every" value={String(days)} unit="days" onMinus={() => setDays(days - 1)} onPlus={() => setDays(days + 1)} />
-```
-
-### Stepper
-
-Each button is 56 points, at either end of a track. On a `Screen` with an `area`, the track takes the area's wash.
-
-**Labels.** `label` is required. It names what the stepper sets, in a few words: "Water", "Days between waterings". A screen reader reads:
-
-- the figure as "Water 250 ml";
-- the buttons as "Water, less" and "Water, more". They lead with what they change, so they never sound like a direction.
-
-Better still, say what one tap does with `less` and `more`: "50 ml less".
-
-**Announcements.** Each press announces the new figure once it has changed ("Water 300 ml"), so nobody has to swipe back to hear it. A press that changes nothing, such as minus at the lowest value, says nothing. So does a change made somewhere else.
-
-### StepperRow
-
-A label, then minus, the value and plus, on one filled row at least 60 points high. It takes `less` and `more` too, names its buttons the same way ("Every, less"), and announces each press.
-
-### StepButton
-
-A 44-point button. Its tap area reaches 4 points past each edge, so it is 52 points to tap. It draws the phone's own minus and plus symbols.
-
-When nothing beside it says what it changes, give it `amount` ("5m"). The amount is drawn after the sign, in a pill at least 64 points wide, so a pair is two pills of one size whatever their figures.
-
-<!-- example: step-buttons -->
-
-```tsx
-<Row gap="sm">
-  <StepButton icon="minus" amount="5m" label="5 minutes less" onPress={() => shift(-5)} />
-  <StepButton icon="plus" amount="5m" label="5 minutes more" onPress={() => shift(5)} />
-</Row>
+<Stepper
+  label="Water"
+  value={String(ml)}
+  unit="ml"
+  less="50 ml less"
+  more="50 ml more"
+  onMinus={() => setMl(ml - 50)}
+  onPlus={() => setMl(ml + 50)}
+/>
+<StepperRow
+  label="Pots"
+  value={String(pots)}
+  onMinus={() => setPots(pots - 1)}
+  onPlus={() => setPots(pots + 1)}
+/>
 ```
 
 ### Props
@@ -239,46 +230,68 @@ When nothing beside it says what it changes, give it `amount` ("5m"). The amount
 | `label` | `string` | required | What a screen reader says: what one tap does, such as "5 minutes less". |
 | `amount` | `string` | none | A short figure drawn after the sign, such as "5m", in a pill at least 64 points wide. |
 
-**Do** step by amounts people need, even if the steps are uneven. Give every `Stepper` a `label`. **Don't** type a "−" character; the buttons draw the phone's own symbols.
+**Do**
+- Step by amounts people need, even if the steps are uneven.
+- Say what one tap does with `less` and `more`: "50 ml less".
 
-## announce and useSayChange
+**Don't**
+- Type a "−" character; the buttons draw the phone's own symbols.
 
-These say an outcome aloud through VoiceOver or TalkBack, when nothing moves the screen reader to it. With no screen reader on, they do nothing.
+<!-- example: stepper-names -->
 
-- **`announce(text)`** says `text` once. On iPhone it waits until the current speech has finished, because the button just tapped is read again first. `FormError` uses it on iPhone.
-- **`useSayChange(text)`** is for a control whose press changes a figure shown beside it. Call the function it returns inside the press. If `text` changes within a second, it is announced. A press that changes nothing says nothing, and so does a change from anywhere else. `Stepper` and `StepperRow` use it.
+### StepButton
+
+Give it `amount` when nothing beside it says what it changes.
+
+<!-- example: step-buttons -->
 
 ```tsx
-const said = `${count} seedlings`;
-const pressed = useSayChange(said);
-
-<Text>{said}</Text>
-<Button label="Add seedling" size="sm" onPress={() => { pressed(); setCount(count + 1); }} />
+<Row gap="sm">
+  <StepButton
+    icon="minus"
+    amount="5m"
+    label="5 minutes less"
+    onPress={() => shift(-5)}
+  />
+  <StepButton
+    icon="plus"
+    amount="5m"
+    label="5 minutes more"
+    onPress={() => shift(5)}
+  />
+</Row>
 ```
 
-**Do** announce the result of an action that changes something to one side of the control. **Don't** announce what the screen reader is already moving to, or every keystroke.
+### Good to know
+
+- **A press on a `Stepper` or `StepperRow`** is announced once the figure has changed: "Water 300 ml". A press that changes nothing says nothing.
+- **A `StepButton`** announces nothing itself. Use [`useSayChange`](#announce-and-usesaychange) with it.
+- **In an area**: on a `Screen` with an [area](../areas-and-shapes.md), a `Stepper`'s track takes that area's colour.
+- **Tap areas**: a `Stepper`'s buttons are 56 points, and a `StepButton` is 52.
 
 ## SearchField
 
-A box that filters a list as you type. It has a search symbol, the typed words, and a button that clears them once there are any.
-
-The box is a pill at least 52 points high with an `outline` edge. The clear button is drawn 32 points wide and is 48 points to tap. The keyboard's return key says "search", with no capitals and no autocorrect.
+A box that filters a list as you type, with a button that clears it.
 
 <!-- example: search-field -->
 
 ```tsx
 const [query, setQuery] = useState('');
-const shown = plants.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()));
+const words = query.toLowerCase();
+const shown = plants.filter((p) =>
+  p.name.toLowerCase().includes(words));
 
-<SearchField label="Search plants" value={query} onChange={setQuery} />
+<SearchField
+  label="Search plants"
+  value={query}
+  onChange={setQuery}
+/>
 {shown.length ? (
-  <ListGroup>{shown.map((p) => <GroupRow key={p.id} title={p.name} area="water" onPress={() => open(p.id)} />)}</ListGroup>
+  <PlantList plants={shown} />
 ) : (
   <Text tone="muted">No plants match</Text>
 )}
 ```
-
-Filter as each letter is typed; there is no Search button. When nothing matches, say so in words under the box ("No plants match") and keep the box, so the words can be changed.
 
 ### Props
 
@@ -291,4 +304,48 @@ Filter as each letter is typed; there is no Search button. When nothing matches,
 | `clearLabel` | `string` | `'Clear search'` | What a screen reader says for the clear button. |
 | `autoFocus` | `boolean` | none | Opens the keyboard as the box appears. Only on a screen opened to search, such as a Find tab's quick action. |
 
-**Do** name what is searched: "Search plants". **Don't** put a search box over a list short enough to see whole, or clear the words when nothing matches.
+**Do**
+- Name what is searched: "Search plants".
+- Filter as each letter is typed.
+- Say when nothing matches, and keep the box so the words can be changed.
+
+**Don't**
+- Put a search box over a list short enough to see whole.
+- Clear the words when nothing matches.
+
+## announce and useSayChange
+
+These say an outcome aloud through VoiceOver or TalkBack. With no screen reader on, they do nothing.
+
+- **`announce(text)`** says `text` once. On iPhone it waits for the current speech to finish.
+- **`useSayChange(text)`** is for a control that changes a figure beside it. Call the function it returns inside the press. `text` is announced if it changes within a second.
+
+```tsx
+const said = `${count} seedlings`;
+const pressed = useSayChange(said);
+
+const add = () => {
+  pressed();
+  setCount(count + 1);
+};
+
+<Text>{said}</Text>
+<Button label="Add seedling" size="sm" onPress={add} />
+```
+
+**Do**
+- Announce a result that shows somewhere other than the control.
+
+**Don't**
+- Announce what the screen reader is already moving to, or every keystroke.
+- Add it to a `Stepper`, `StepperRow` or `FormError`, which already speak.
+
+## Which one to use
+
+| Need | Component |
+|---|---|
+| Typed text in a form with a Save button | `TextField` |
+| Typed text that saves on its own, such as a name in settings | `AutoSaveField` |
+| A number changed in steps: "Pots: 3" | `Stepper` for the main figure, `StepperRow` for several small ones |
+| Filter a list as you type | `SearchField` |
+| Say what a form still needs | `FormError` |

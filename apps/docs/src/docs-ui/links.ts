@@ -21,7 +21,8 @@ export function slugOf(path: string): string {
 export function routeFor(href: string, fromSlug: string, known?: ReadonlySet<string>): string | null {
   if (/^[a-z]+:/i.test(href) || href.startsWith('//')) return null;
   const [path, hash] = href.split('#');
-  if (!path) return null;
+  // "#props" alone is a heading of the page it is written on.
+  if (!path) return hash ? `/${fromSlug}#${hash}` : null;
   if (!path.endsWith('.md')) return null;
   const fromDir = fromSlug.startsWith('components-') ? ['components'] : [];
   const parts = [...fromDir];

@@ -1,13 +1,16 @@
-import { Stack } from 'expo-router';
+import { Slot } from 'expo-router';
 
-import { Shell } from '../docs-ui/Nav';
-import { Providers } from '../docs-ui/Providers';
+import { Providers } from '../site/Providers';
+import { Shell } from '../site/shell/Shell';
+
+import '../site/site.css';
+import '../site/shell/shell.css';
 
 export default function Layout() {
   return (
     <Providers>
       <Shell>
-        <Stack screenOptions={{ headerShown: false, animation: 'none' }} />
+        <Slot />
       </Shell>
     </Providers>
   );

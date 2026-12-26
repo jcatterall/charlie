@@ -1,92 +1,177 @@
 # Card grid
 
-The card grid lets a person choose, order and size the cards on a home page, like widgets on a phone's home screen.
+Let a person choose, order and size the cards on a home page, like widgets on a phone's home screen.
 
-Use it for a screen's opening figures when different people want different ones. For example, one gardener wants rain and frost first, and another wants tasks due. A screen that everyone reads the same way keeps plain `Block`s.
+## BlockGrid and EditBar
 
-| Need | Part |
-|---|---|
-| The rules for a layout: read, move, resize, add, remove, pack | `@jcatterall/charlie/grid`: plain functions with no React Native, so a web app or a data layer can use them too |
-| One card, half or full width | `BlockCard` |
-| The grid, with editing | `BlockGrid` |
-| The bar under the cards while editing, with cards to add and Done | `EditBar` |
-| The root view that lets cards be dragged | `GestureRoot` |
-| A week of bars on a full-width card | `MiniBars` (see [Figures and charts](figures-and-charts.md#minibars)) |
+`BlockGrid` lays out the cards and lets a person drag, resize and remove them. `EditBar` sits at the bottom while they edit, with cards to add and Done. [Install three libraries](#what-to-install) first.
 
-## What to install
-
-`BlockGrid` and `EditBar` need `react-native-sortables` 1.10 or later, `react-native-gesture-handler` and `react-native-reanimated`.
-
-- **Every app on 0.3.0 or later needs `react-native-sortables`**, even one that never draws a grid, because the package's main entry exports the grid.
-- **The app must sit inside a `GestureHandlerRootView`**, or charlie's `GestureRoot`, which is the same view filling the screen.
-- **The rules subpath, `@jcatterall/charlie/grid`, needs none of these.**
+<!-- example: block-grid -->
 
 ```tsx
-export default function App() {
-  return <GestureRoot><ThemeProvider theme={theme}>…</ThemeProvider></GestureRoot>;
-}
+<BlockGrid
+  editing={editing}
+  onEdit={() => setEditing(true)}
+  onMove={(from, to) =>
+    save(packCards(moveCard(cards, from, to)))}
+  onOrder={(keys) => save(packCards(orderCards(cards, keys)))}
+  onResize={(key) =>
+    save(packCards(resizeCard(cards, key as CardId)))}
+  onRemove={(key) => save(removeCard(cards, key as CardId))}
+  items={cards.map(({ id, size }) => ({
+    key: id,
+    size,
+    label: TITLES[id],
+    children: <HomeCard id={id} size={size} />,
+  }))}
+/>
 ```
 
-## The layout
+### Props
 
-A layout is a list of `{ id, size }`, where `size` is `'half'` or `'full'`. Keep it on the device as JSON. Each device keeps its own, because a phone and a tablet often want different cards.
+**BlockGrid**
 
-```ts
-import { addCard, packCards, parseCards } from '@jcatterall/charlie/grid'
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `items` | `GridItem[]` | required | The cards in order. Each has a `key`, a `size`, a `label` (its name, read while editing and in the badges' labels), `children` (the card, usually a `BlockCard`) and `resizable`. |
+| `editing` | `boolean` | required | Whether the cards are being edited. Badges and outlines show, and the cards' own taps are off. |
+| `onEdit` | `() => void` | required | Called when a long press picks a card up while not editing. Set `editing` to true here. |
+| `onMove` | `(from: number, to: number) => void` | required | Moves one card by one place, for the screen reader's Move earlier and Move later. |
+| `onOrder` | `(keys: string[]) => void` | required | The order of the keys after a drag. Called only when the order changed. |
+| `onResize` | `(key: string) => void` | required | Switches a card between half and full width. |
+| `onRemove` | `(key: string) => void` | required | Removes a card. |
+| `onLift` | `() => void` | none | Called as a card is picked up or changes place, and as a carried card's gap moves. Use it for a haptic tap. |
+| `ref` | `Ref<GridHandle>` | none | Gives `hover` and `indexAt`, for placing a card carried in from the `EditBar`. |
 
-const CARD_IDS = ['rain', 'frost', 'sown', 'tasks'] as const
-type CardId = (typeof CARD_IDS)[number]
-const isCard = (id: string): id is CardId => (CARD_IDS as readonly string[]).includes(id)
+**EditBar**
 
-const cards = parseCards(localStorage.getItem(KEY), isCard, DEFAULT_CARDS)
-save(packCards(addCard(cards, 'rain', 'full')))
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `add` | `{ key: string; label: string; size?: CardSize; preview?: () => ReactNode }[]` | required | The cards that can be added, each shown as a pill with a plus. With none, the bar shows only Done. `preview` draws the card itself, at `size`, to be carried in place of the pill. |
+| `onAdd` | `(key: string) => void` | required | Called on a tap on a pill. Add the card at the end. |
+| `onDone` | `() => void` | required | Called by Done. End editing here. |
+| `onDrop` | `(key: string, x: number, y: number) => void` | none | Turns on carrying. Called with the point on screen where a pill is let go, once it is pulled more than 40 points up out of the bar. |
+| `onHover` | `(key: string, at: { x: number; y: number } \| null) => void` | none | Where a carried pill is, or `null` while it is in the bar. Pass it to `BlockGrid`'s `hover`. |
+| `doneLabel` | `string` | `'Done'` | The word on the Done button. |
+| `addLabel` | `(label: string) => string` | `` (label) => `Add ${label} card` `` | What a screen reader says for a pill. |
+
+**GestureRoot**
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `children` | `ReactNode` | required | The whole app. Wrap it once, at the root. |
+
+**Types:** `GridItem` is `{ key, size, label, children, resizable? }`. Set `resizable: false` for a card that only makes sense at one width. `GridHandle` is `{ indexAt(x, y): Promise<number>; hover(at: { x, y, size } | null): void }`.
+
+**Do**
+- Use it when different people want different figures first.
+- Keep each card to one figure and one line.
+- Put an Edit button in the header, so editing does not depend on a long press.
+- End editing when the person leaves the tab.
+
+**Don't**
+- Put a list, a control or a second figure in a card. Those belong on the screen the card opens.
+- Add a second Done button beside the bar's.
+
+### A whole screen
+
+This one also lets a card be carried in from the bar:
+
+```tsx
+const grid = useRef<GridHandle>(null)
+const [editing, setEditing] = useState(false)
+const hidden = hiddenCards(CARD_IDS, cards)
+
+const add = (id: CardId, at?: number) =>
+  save(packCards(addCard(cards, id, SIZES[id], at)))
+
+const bar = (
+  <EditBar
+    add={hidden.map((id) => ({
+      key: id,
+      label: TITLES[id],
+      size: SIZES[id],
+    }))}
+    onAdd={(id) => add(id as CardId)}
+    onHover={(id, at) =>
+      grid.current?.hover(
+        at && { ...at, size: SIZES[id as CardId] },
+      )}
+    onDrop={async (id, x, y) =>
+      add(id as CardId, await grid.current!.indexAt(x, y))}
+    onDone={() => setEditing(false)}
+  />
+)
+
+return (
+  <Screen dock={editing ? bar : undefined}>
+    <BlockGrid
+      ref={grid}
+      editing={editing}
+      onEdit={() => setEditing(true)}
+      onLift={haptics.tap}
+      onMove={(from, to) =>
+        save(packCards(moveCard(cards, from, to)))}
+      onOrder={(keys) =>
+        save(packCards(orderCards(cards, keys)))}
+      onResize={(key) =>
+        save(packCards(resizeCard(cards, key as CardId)))}
+      onRemove={(key) =>
+        save(removeCard(cards, key as CardId))}
+      items={cards.map(({ id, size }) => ({
+        key: id,
+        size,
+        label: TITLES[id],
+        children: <HomeCard id={id} size={size} />,
+      }))}
+    />
+  </Screen>
+)
 ```
 
-`BlockGrid` draws the cards in the order it is given and does not pack them. So run `packCards` on every write. Then no half-width card sits alone on a row while another half-width card waits further down.
+### Good to know
 
-### The rules
-
-Every function returns a new list and never changes the one it was given. When nothing changes, such as `moveCard` to the same place or `addCard` of a card already there, it returns the list it was given.
-
-| Function | What it does |
-|---|---|
-| `parseCards(text: string \| null \| undefined, known: (id: string) => id is Id, fallback: GridCard<Id>[]): GridCard<Id>[]` | Reads a saved layout. Drops repeats, and ids that `known` rejects, such as cards the app has retired. A size that is not `'full'` becomes `'half'`. Missing, broken or non-list JSON gives `fallback`. |
-| `packCards<T extends { size: CardSize }>(cards: T[]): T[]` | Pairs each half-width card with the next half-width card, pulled up past any full-width ones. Only an odd half-width card at the end has a gap beside it. |
-| `moveCard<T>(cards: T[], from: number, to: number): T[]` | Moves the card at `from` to `to`, with `to` kept within the list. A `from` outside the list changes nothing. Used for the screen reader's Move earlier and Move later. |
-| `orderCards<T extends GridCard>(cards: T[], ids: readonly string[]): T[]` | Puts the cards in the order of `ids`, as when a drag ends. A card missing from `ids` goes to the end, keeping its order. |
-| `resizeCard<T extends GridCard>(cards: T[], id: T['id']): T[]` | Switches one card between half and full width. |
-| `removeCard<T extends GridCard>(cards: T[], id: T['id']): T[]` | Takes one card out. |
-| `addCard<T extends GridCard>(cards: T[], id: T['id'], size: CardSize = 'half', at?: number): T[]` | Adds a card at the end, or at `at` (kept within the list), such as the place `BlockGrid`'s `indexAt` gives for a card dropped there. A card already in the list is not added twice. |
-| `hiddenCards<Id extends string>(all: readonly Id[], cards: readonly GridCard<Id>[]): Id[]` | The ids in `all` that are not in the layout, in `all`'s order. These are what an `EditBar` offers to add. |
-| `resizeTarget(size: CardSize, dx: number, gridWidth: number): CardSize` | The size a card snaps to when its resize handle is dragged `dx` points sideways. A half-width card grows to full when dragged more than a quarter of `gridWidth` either way. A full-width card shrinks when dragged more than a quarter to the left. Less snaps back. |
-| `dropIndex(cards: ((CardRect & { size: CardSize }) \| null)[], x: number, y: number): number` | The place in the list for a card dropped at the point `x, y`, in reading order: after every card that ends above the point. On the row under the point, it goes after a half-width card when the point is right of that card's middle, and after a full-width card when the point is below its middle. `null` entries are skipped. A web grid uses it with `getBoundingClientRect`. |
-| `rowPartners(items: readonly { size: CardSize }[]): Map<number, number>` | Which cards share a row: each pair of half-width cards side by side, by their place in the list, mapped both ways. |
-
-**Types:** `CardSize` is `'half' | 'full'`. `GridCard<Id>` is `{ id: Id; size: CardSize }`. `CardRect` is `{ x, y, w, h }`, a card's place on screen.
+- **Picking up**: a long press on any card lifts it and starts editing.
+- **Dragging**: the other cards slide aside, and inside a `Screen` the page scrolls near its edges.
+- **While editing**, a card's own content takes no taps. Tap its corner badges to remove or resize it, or drag the resize badge sideways.
+- **Without dragging**: each card is one screen-reader stop while editing, with Move earlier, Move later, resize and Remove as actions.
+- **Carrying a card in**: a gap shows where it will land. The gap closes after 1.5 seconds if the card never arrives in `items`.
+- **Row height**: two half-width cards on a row are drawn at the height of the taller.
+- **Reduce Motion**: a lifted card still follows the finger, and the others jump to their places.
 
 ## BlockCard
 
-A `BlockCard` is a `Block` at least the grid's one card height, `CARD_H` (104 points), so the cards on a row line up.
-
-- **A half-width card** holds a title, a figure and one line.
-- **A full-width card** can add up to three `facts` down its right side, or anything in `wide`, such as `MiniBars`. The corner shape is then left out to give them room.
+A `BlockCard` is a `Block` made for the grid, half or full width, in the colour and shape of its [area](../areas-and-shapes.md).
 
 <!-- example: block-card -->
 
 ```tsx
-<BlockCard size="half" title="Rain" area="water" value="14 mm" detail="Most on Thursday"
-  label="Rain: 14 mm, most on Thursday" onPress={openWeather} hint="Opens the weather" />
-
-<BlockCard size="half" title="Timer" area="harvest" value="12 min" outlined
-  label="Timer: running, 12 minutes" onPress={openTimer}
-  action={{ label: 'Stop', strong: true, onPress: stopTimer, accessibilityLabel: 'Stop timer' }} />
+<BlockCard
+  size="half"
+  area="water"
+  title="Rain"
+  value="14 mm"
+  detail="Most on Thursday"
+  label="Rain: 14 mm, most on Thursday"
+  hint="Opens the weather"
+  onPress={openWeather}
+/>
+<BlockCard
+  size="half"
+  area="harvest"
+  title="Timer"
+  value="12 min"
+  outlined
+  label="Timer: running, 12 minutes"
+  onPress={openTimer}
+  action={{
+    label: 'Stop',
+    strong: true,
+    onPress: stopTimer,
+    accessibilityLabel: 'Stop timer',
+  }}
+/>
 ```
-
-At usual text sizes, the figure and its line each stay on one line and shrink to fit, down to 70%. So a long one neither makes the card taller nor is cut off. At the largest text sizes they wrap, and the card grows. On a row of two in a `BlockGrid`, the shorter card is drawn at the height of the taller.
-
-The card is one screen-reader stop, read by `label`. When `label` is left out, it is the `title` alone, so put the figure in `label` ("Rain: 14 mm, most on Thursday") or a screen reader will not hear it. A long press waits 350 ms, the grid's lift time.
-
-The `action` pill is drawn 30 points high, so it adds no height to the title row, and its tap area is 48 points. `BlockCard` does not offer the pill or its long press as screen-reader actions. Inside a card with `onPress`, VoiceOver cannot reach the pill on its own. So make sure the screen the card opens can do the same job.
 
 ### Props
 
@@ -107,104 +192,87 @@ The `action` pill is drawn 30 points high, so it adds no height to the title row
 | `outlined` | `boolean` | none | Adds an ink outline, so a state such as a running timer is not shown by colour alone. |
 | `label` | `string` | `title` | What a screen reader says for the card. Include the figure. |
 
-**Types:** `CardAction` is `{ label, onPress, strong?, accessibilityLabel?, icon? }`.
+**Types:** `CardAction` is `{ label, onPress, strong?, accessibilityLabel?, icon? }`. `strong` fills the pill in the primary colour. `icon` is an `IconName` drawn in place of the word; give `accessibilityLabel` with it.
 
-- **`strong`** fills the pill in the primary colour, for the job that ends a running timer.
-- **`icon`** is an `IconName` drawn in place of the word, for a half-width card where the word would leave the title too little room. Give `accessibilityLabel` with it.
-- **`CARD_H`** is exported, for a card of your own that must match.
+**Do**
+- Put the figure in `label`: "Rain: 14 mm, most on Thursday". Left out, a screen reader hears only the title.
+- Make sure the screen a card opens can also do its `action`. VoiceOver cannot reach the pill inside a tappable card.
 
-## BlockGrid and EditBar
+### Good to know
 
-`BlockGrid` lays out the cards, two half-width cards to a row, and lets a person drag, resize and remove them. `EditBar` sits at the bottom of the screen while they edit, with the cards that can be added and a Done button.
+- **Height**: every card is at least `CARD_H` (104 points) high. Use it for a card of your own that must match.
+- **Long figures** shrink to fit one line, down to 70%. At the largest text sizes they wrap and the card grows.
+- **`facts` and `wide`** take the place of the corner shape.
+- **The `action` pill** has a 48-point tap area.
 
-<!-- example: block-grid -->
+## The layout
 
-```tsx
-const grid = useRef<GridHandle>(null)
-const [editing, setEditing] = useState(false)
-const hidden = hiddenCards(CARD_IDS, cards)
+A layout is a list of `{ id, size }`, where `size` is `'half'` or `'full'`. Keep it on the device as JSON.
 
-<Screen
-  dock={editing ? (
-    <EditBar
-      add={hidden.map((id) => ({ key: id, label: TITLES[id], size: SIZES[id] }))}
-      onAdd={(id) => save(packCards(addCard(cards, id as CardId, SIZES[id])))}
-      onHover={(id, at) => grid.current?.hover(at && { ...at, size: SIZES[id] })}
-      onDrop={async (id, x, y) => save(packCards(addCard(cards, id as CardId, SIZES[id], await grid.current!.indexAt(x, y))))}
-      onDone={() => setEditing(false)} />
-  ) : undefined}>
-  <BlockGrid
-    ref={grid}
-    editing={editing}
-    onEdit={() => setEditing(true)}
-    onLift={haptics.tap}
-    onMove={(from, to) => save(packCards(moveCard(cards, from, to)))}
-    onOrder={(keys) => save(packCards(orderCards(cards, keys)))}
-    onResize={(key) => save(packCards(resizeCard(cards, key as CardId)))}
-    onRemove={(key) => save(removeCard(cards, key as CardId))}
-    items={cards.map((c) => ({ key: c.id, size: c.size, label: TITLES[c.id], children: <Card id={c.id} size={c.size} /> }))} />
-</Screen>
+```ts
+import {
+  addCard,
+  packCards,
+  parseCards,
+} from '@jcatterall/charlie/grid'
+
+const CARD_IDS = ['rain', 'frost', 'sown', 'tasks'] as const
+type CardId = (typeof CARD_IDS)[number]
+const isCard = (id: string): id is CardId =>
+  (CARD_IDS as readonly string[]).includes(id)
+
+const saved = localStorage.getItem(KEY)
+const cards = parseCards(saved, isCard, DEFAULT_CARDS)
+save(packCards(addCard(cards, 'rain', 'full')))
 ```
 
-The screen keeps the layout. The grid only draws it and reports changes. Here is what the grid does:
+Run `packCards` on every write. `BlockGrid` does not pack the cards, so without it a half-width card can sit alone on a row.
 
-- **A long press on any card picks it up and starts editing.** After 350 ms the card lifts. `onEdit` is called if the grid was not already editing, and `onLift` is called for a haptic tap. While editing, a 150 ms hold picks a card up.
-- **A lifted card follows the finger.** The other cards slide aside as it passes, and a dashed outline shows where it will land. Inside a charlie `Screen`, the page scrolls when the card nears the top or bottom. When it is let go, `onOrder` gets the new order of keys, but only if the order changed.
-- **While editing, the cards' own content takes no taps.** A dashed outline goes round each card, with a remove badge on its top-left corner and a resize badge on its bottom-right. A tap on the resize badge switches the width. Dragging it sideways shows an outline of the size it will snap to (see `resizeTarget`), and letting go switches it. The badges are drawn 28 points across, with 48-point tap areas.
-- **Every change can be made without dragging.** While editing, each card is one screen-reader stop ("Rain, half width"). Its actions are Move earlier, Move later, Make full width or Make half width, and Remove. The first card has no Move earlier, and the last has no Move later. When not editing, each card is read as its own content.
-- **A card carried in from the edit bar gets a gap.** As `EditBar`'s `onHover` passes the point to the grid's `hover`, a dashed gap opens where the card would land, and the other cards move aside. `indexAt(x, y)` then gives the place to add it. The gap stays until the new card arrives in `items`, or for 1.5 seconds if it never does.
-- **Two half-width cards on a row are drawn at the height of the taller**, and follow it when it changes.
+### The rules
 
-What the screen should do:
+No function changes the list you give it. `moveCard` and `addCard` return that same list when nothing changes.
 
-1. Put an Edit button on the right of the header, hidden while editing, so editing does not depend on a long press.
-2. While editing, show only the cards, a quiet "Reset cards" button under them, and the `EditBar` in `Screen`'s `dock`. A second Done button beside the bar's Done would be tapped by mistake.
-3. End editing when the person leaves the tab, for example with your router's focus effect.
+| Function | What it does |
+|---|---|
+| `parseCards(text: string \| null \| undefined, known: (id: string) => id is Id, fallback: GridCard<Id>[]): GridCard<Id>[]` | Reads a saved layout. Drops repeats, and ids that `known` rejects, such as cards the app has retired. A size that is not `'full'` becomes `'half'`. Missing, broken or non-list JSON gives `fallback`. |
+| `packCards<T extends { size: CardSize }>(cards: T[]): T[]` | Pairs each half-width card with the next half-width card, pulled up past any full-width ones. |
+| `moveCard<T>(cards: T[], from: number, to: number): T[]` | Moves the card at `from` to `to`, with `to` kept within the list. A `from` outside the list changes nothing. |
+| `orderCards<T extends GridCard>(cards: T[], ids: readonly string[]): T[]` | Puts the cards in the order of `ids`, as when a drag ends. A card missing from `ids` goes to the end, keeping its order. |
+| `resizeCard<T extends GridCard>(cards: T[], id: T['id']): T[]` | Switches one card between half and full width. |
+| `removeCard<T extends GridCard>(cards: T[], id: T['id']): T[]` | Takes one card out. |
+| `addCard<T extends GridCard>(cards: T[], id: T['id'], size: CardSize = 'half', at?: number): T[]` | Adds a card at the end, or at `at` (kept within the list). A card already in the list is not added twice. |
+| `hiddenCards<Id extends string>(all: readonly Id[], cards: readonly GridCard<Id>[]): Id[]` | The ids in `all` that are not in the layout, in `all`'s order. These are what an `EditBar` offers to add. |
+| `resizeTarget(size: CardSize, dx: number, gridWidth: number): CardSize` | The size a card snaps to when its resize handle is dragged `dx` points sideways. It changes past a quarter of `gridWidth`: either way for a half-width card, to the left for a full-width one. |
+| `dropIndex(cards: ((CardRect & { size: CardSize }) \| null)[], x: number, y: number): number` | The place in the list for a card dropped at the point `x, y`, in reading order. `null` entries are skipped. A web grid uses it with `getBoundingClientRect`. |
+| `rowPartners(items: readonly { size: CardSize }[]): Map<number, number>` | Which cards share a row: each pair of half-width cards side by side, by their place in the list, mapped both ways. |
 
-### Reduce Motion
+**Types:** `CardSize` is `'half' | 'full'`. `GridCard<Id>` is `{ id: Id; size: CardSize }`. `CardRect` is `{ x, y, w, h }`, a card's place on screen.
 
-charlie gives the grid no still version of its own.
+## What to install
 
-- **The card under the finger** moves with it, because the person is moving it.
-- **The other cards sliding aside, the lift and the drop** are animated by `react-native-sortables` with Reanimated. By default, Reanimated skips an animation to its end when Reduce Motion is on, so the cards jump to their new places.
-- **The resize outline, the gap and a carried pill** appear and move with no animation of their own.
+`BlockGrid` and `EditBar` need `react-native-sortables` 1.10 or later, `react-native-gesture-handler` and `react-native-reanimated`.
 
-### Props
+- **Every app on 0.3.0 or later needs `react-native-sortables`**, even without a grid, because the main import includes it.
+- **Wrap the app in `GestureRoot`**, or in your own `GestureHandlerRootView`.
+- **`@jcatterall/charlie/grid`**, the layout functions alone, needs none of these.
 
-**BlockGrid**
+```tsx
+export default function App() {
+  return (
+    <GestureRoot>
+      <ThemeProvider theme={theme}>…</ThemeProvider>
+    </GestureRoot>
+  );
+}
+```
 
-| Prop | Type | Default | Use |
-|---|---|---|---|
-| `items` | `GridItem[]` | required | The cards in order. Each has a `key`, a `size`, a `label` (its name, read while editing and in the badges' labels), `children` (the card, usually a `BlockCard`) and `resizable`. |
-| `editing` | `boolean` | required | Whether the cards are being edited. Badges and outlines show, and the cards' own taps are off. |
-| `onEdit` | `() => void` | required | Called when a long press picks a card up while not editing. Set `editing` to true here. |
-| `onMove` | `(from: number, to: number) => void` | required | Moves one card by one place, for the screen reader's Move earlier and Move later. |
-| `onOrder` | `(keys: string[]) => void` | required | The order of the keys after a drag. Called only when the order changed. |
-| `onResize` | `(key: string) => void` | required | Switches a card between half and full width. |
-| `onRemove` | `(key: string) => void` | required | Removes a card. |
-| `onLift` | `() => void` | none | Called as a card is picked up, each time it changes place, and each time a carried card's gap moves. Use it for a haptic tap. |
-| `ref` | `Ref<GridHandle>` | none | Gives `hover` and `indexAt`, for placing a card carried in from the `EditBar`. |
+## The parts
 
-**EditBar**
-
-| Prop | Type | Default | Use |
-|---|---|---|---|
-| `add` | `{ key: string; label: string; size?: CardSize; preview?: () => ReactNode }[]` | required | The cards that can be added, each shown as a pill with a plus. The pills wrap onto more rows, so all are in view. With none, the bar shows only Done, on the right. `preview` draws the card itself, at `size`, to be carried in place of the pill. |
-| `onAdd` | `(key: string) => void` | required | Called on a tap on a pill. Add the card at the end. |
-| `onDone` | `() => void` | required | Called by Done. End editing here. |
-| `onDrop` | `(key: string, x: number, y: number) => void` | none | Turns on carrying. A pill pulled up out of the bar by more than 40 points and let go over the page gives the point on screen. Less than that puts it back. Only an upward pull starts it, so a sideways slip does not. |
-| `onHover` | `(key: string, at: { x: number; y: number } \| null) => void` | none | Where a carried pill is, once it is far enough out to be placed, and `null` while it is in the bar or put back. Pass it to `BlockGrid`'s `hover`. |
-| `doneLabel` | `string` | `'Done'` | The word on the Done button. |
-| `addLabel` | `(label: string) => string` | `` (label) => `Add ${label} card` `` | What a screen reader says for a pill. |
-
-Each pill is 40 points high with a 48-point tap area. A screen reader adds a card with a tap, and the carried copy is hidden from it.
-
-**GestureRoot**
-
-| Prop | Type | Default | Use |
-|---|---|---|---|
-| `children` | `ReactNode` | required | The whole app. Wrap it once, at the root. |
-
-**Types:** `GridItem` is `{ key, size, label, children, resizable? }`. Set `resizable: false` for a card that only makes sense at one width. It has no resize badge or resize action, and can still be removed. `GridHandle` is `{ indexAt(x, y): Promise<number>; hover(at: { x, y, size } | null): void }`.
-
-**Do** keep each card to one figure and one line, and give a new card the width that shows it best. **Don't** put a list, a control or a second figure in a card. Those belong on the screen the card opens.
+| Need | Part |
+|---|---|
+| The rules for a layout | `@jcatterall/charlie/grid`, which also works on the web |
+| One card, half or full width | `BlockCard` |
+| The grid, with editing | `BlockGrid` |
+| The bar shown while editing | `EditBar` |
+| The root view that lets cards be dragged | `GestureRoot` |
+| A week of bars on a full-width card | [`MiniBars`](figures-and-charts.md#minibars) |

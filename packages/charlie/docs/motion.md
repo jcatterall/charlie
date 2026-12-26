@@ -54,7 +54,12 @@ Use Reanimated's layout animations, and read the Reduce Motion setting with `use
 ```tsx
 const still = useReducedMotion();
 return (
-  <Animated.View entering={still ? undefined : FadeInDown.springify().dampingRatio(SETTLE)}>
+  <Animated.View
+    entering={
+      still
+        ? undefined
+        : FadeInDown.springify().dampingRatio(SETTLE)
+    }>
     {children}
   </Animated.View>
 );

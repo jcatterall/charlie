@@ -8,8 +8,8 @@ import { View } from 'react-native';
 function HeaderAndSection() {
   return (
     <Stack>
-      <Header title="Garden" subtitle="12 plants" right={<IconButton icon="plus" label="Add plant" onPress={() => {}} />} />
-      <Section title="Due today" action={<Button label="Add" kind="quiet" size="sm" onPress={() => {}} />}>
+      <Header title="Garden" subtitle="12 plants" right={<Button label="Add" size="sm" onPress={() => {}} />} />
+      <Section title="Due today">
         <ListGroup>
           <GroupRow title="Basil" subtitle="Water, 250 ml" area="milk" onPress={() => {}} />
           <GroupRow title="Fern" subtitle="Mist" area="mint" onPress={() => {}} />
@@ -94,7 +94,7 @@ function ToastSwipe() {
 function ListRowExample() {
   return (
     <ListGroup>
-      <ListRow label="Longest gap" value="3h" detail="Tue, 00:53" />
+      <ListRow label="Longest gap" value="3 days" detail="Tue to Fri" />
       <ListRow label="Units" value="Metric" onPress={() => {}} />
       <ListRow label="Watering"><IconButton icon="more" label="More for watering" onPress={() => {}} /></ListRow>
     </ListGroup>
@@ -110,7 +110,7 @@ function GroupRowRemove() {
   };
   return plants.length ? (
     <ListGroup>
-      {plants.map((p) => <GroupRow key={p} title={p} subtitle="Swipe left, or tap Remove" area="pea" onRemove={() => remove(p)} />)}
+      {plants.map((p) => <GroupRow key={p} title={p} area="pea" onRemove={() => remove(p)} />)}
     </ListGroup>
   ) : <Button label="Put the plants back" size="sm" kind="secondary" onPress={() => setPlants(['Basil', 'Fern', 'Mint'])} />;
 }
@@ -143,7 +143,7 @@ function SpinnerExample() {
 }
 
 function EmptyStatePlay() {
-  return <EmptyState art="play" area="lilac" shapes={['leaf', 'scallop', 'pebble']} title="No activities yet" line="Add the things you do together." action={{ label: 'Add activity', onPress: () => {} }} />;
+  return <EmptyState art="play" area="lilac" shapes={['leaf', 'scallop', 'pebble']} title="No recipes yet" line="Start with something you grew." action={{ label: 'Add recipe', onPress: () => {} }} />;
 }
 
 function NoteRows() {

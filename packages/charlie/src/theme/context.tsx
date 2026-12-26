@@ -36,14 +36,16 @@ const warned = new WeakSet<Theme>();
 
 /**
  * Gives every component below it the app's theme. `scheme` follows the phone by default; pass `light` or `dark` to force one,
- * for example from a setting.
+ * for example from a setting. A provider inside another keeps the outer one's scheme unless it is given its own.
  */
-export function ThemeProvider({ theme, scheme = 'system', children }: { theme: Theme<string>; scheme?: Scheme | 'system'; children: ReactNode }) {
+export function ThemeProvider({ theme, scheme: own, children }: { theme: Theme<string>; scheme?: Scheme | 'system'; children: ReactNode }) {
   if (typeof __DEV__ !== 'undefined' && __DEV__ && !warned.has(theme)) {
     warned.add(theme);
     const failures = checkThemeContrast(theme);
     if (failures.length) console.warn(`charlie: the theme "${theme.name}" has ${failures.length} colour pairs below WCAG AA:\n${failures.join('\n')}`);
   }
+  const outer = useContext(ThemeContext).scheme;
+  const scheme = own ?? outer;
   const value = useMemo(() => ({ theme, scheme }), [theme, scheme]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

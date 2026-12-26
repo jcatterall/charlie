@@ -1,69 +1,22 @@
 # Pages and sheets
 
-These components frame every page, sheet and form: the screen itself, its title, its groups, and the sheets that ask a question or offer actions.
+Frame every page, sheet and form: the screen, its title, its groups, and the sheets that ask a question or offer actions.
 
 ## Screen
 
-Start every page, sheet and form with `Screen`. It sets the page colour, safe areas, scrolling and the keyboard. These differ between iPhone and Android, so a screen should never work around them itself.
+Start every page, sheet and form with `Screen`. It handles the page colour, safe areas, scrolling and the keyboard.
 
-| To make | Use |
-|---|---|
-| A tab's page | `tabs`, which adds room so the last item clears the tab bar |
-| A bottom sheet that fits its content | `sheet` |
-| A full-screen form | `modal`, with `header` pinned at the top and `footer` (the main button) pinned at the bottom |
-| A pushed page with its main button pinned | `footer` |
-| Pull to refresh | `onRefresh={() => reload()}` |
-| An app-wide state above the content | `banner={<WarningBanner … />}` |
-| Something floating within a thumb's reach | `dock` |
-| A form about one area | `area="water"` |
-
-Use `sheet` for a short form of two or three fields, such as logging one watering. Use `modal` for a longer form that needs its main button pinned, such as adding a plant with a name, a photo and a schedule.
+<!-- example: screen -->
 
 ```tsx
-<Screen modal area="water"
-  header={<SheetHeader title="Watering" onClose={close} />}
-  footer={<><FormError message={error} /><Button label="Save watering" onPress={save} /></>}>
-  <Section title="Amount"><Stepper value="250" unit="ml" label="Water" onMinus={less} onPlus={more} /></Section>
+<Screen tabs>
+  <Header
+    title="Garden"
+    right={<Button label="Add" size="sm" onPress={addPlant} />}
+  />
+  <ListGroup>…</ListGroup>
 </Screen>
 ```
-
-With `area`, the `SheetHeader` becomes a block of that area's colour, and chosen chips and steppers use it too. So a light-mode sheet is never only black and white.
-
-A modal's safe area always includes the top edge. Without it, a modal opened first from a link would show at full height with its title under the clock.
-
-### The keyboard
-
-`Screen` handles the keyboard the same way on both phones, so a form never needs its own keyboard code.
-
-- **While the keyboard is open**, the page is padded by however much of it the keyboard covers. A pinned `footer` moves up above the keyboard. A focused field that is out of sight scrolls up, with room for the button under it.
-- **To close the keyboard**, drag the page, or tap an empty part of a pinned header or footer.
-- **A `sheet` too tall to clear the keyboard** scrolls to its end on iPhone, so its main button shows above the keyboard. On Android, it grows when the keyboard grows after the sheet has risen, as when a number pad turns into letters.
-- **With Reduce Motion on**, the page makes room and scrolls to the field at once, with no animation.
-
-### What floats over the page
-
-Set these three contexts once, around all pages, in the app's root layout.
-
-| Context | Value | What `Screen` does with it |
-|---|---|---|
-| `BottomOverlay` | The height of anything floating over every page, such as a bar for a running timer | Scrolls a page's last item clear of it (and of the home indicator, when there is no tab bar). Lifts a pinned footer above it. Places a `dock` above it. |
-| `DockSpace` | A function given the docked bar's height while it shows, and 0 when it goes | Lets the app draw a toast above the docked bar, so the toast never covers the bar's Done button. |
-| `UnderSheet` | `true` while a bottom sheet is open | Hides every `Screen` under the sheet from screen readers, so TalkBack and Voice Access cannot reach a card the sheet covers. Wrap the tab bar in `UnderSheetHidden` to hide it too on Android. On iPhone this does nothing, because iPhone sheets are already modal. |
-
-```tsx
-<BottomOverlay.Provider value={timerBarHeight}>
-  <DockSpace.Provider value={setDockHeight}>
-    <UnderSheet.Provider value={sheetOpen}>
-      <Stack />
-    </UnderSheet.Provider>
-  </DockSpace.Provider>
-</BottomOverlay.Provider>
-```
-
-Two helpers go with these:
-
-- **`aboveTabBar(bottomInset)`** returns how far above the bottom of an iPhone screen a docked bar sits, so it rests just above the floating tab bar. Inside a tab, the bottom inset already reaches the tab bar. If the inset is only the home indicator's (40 points or less), the tab bar's 64 points are added. `Screen` uses it for `dock`. On Android the tab bar is not drawn over the page, so a dock there sits at the bottom.
-- **`ScrollRefContext`** holds the page's scroll view, for a child that needs to scroll it, such as a card dragged near the edge. It is `null` outside a scrolling `Screen`, and on a `sheet`.
 
 ### Props
 
@@ -81,36 +34,99 @@ Two helpers go with these:
 | `dock` | `ReactNode` | none | Floats over the bottom of the page, above the tab bar and within reach of a thumb. The page scrolls its last item clear of it, and its height is passed to `DockSpace`. |
 | `area` | `Area` | none | Makes it a form for that area: its `SheetHeader`, chosen chips and steppers use the area's colour. |
 | `shape` | `Shape` | none | A different shape for the header's corner. |
-| `loading` | `boolean` | none | The content is still being read. The page or sheet is drawn in its own colours with nothing on it, and its children appear once it is `false`. Nothing is drawn from a guess that then changes. |
+| `loading` | `boolean` | none | The content is still being read. The page is drawn empty, and its children appear once it is `false`. |
 
-A `sheet` draws only its children, in a scroll view that fits them. `banner`, `header`, `footer`, `dock`, `onRefresh` and `scroll` are for full pages.
+A `sheet` draws only its children. `banner`, `header`, `footer`, `dock`, `onRefresh` and `scroll` are for full pages.
 
-While a page's data is still being read, pass `loading` rather than drawing a guess: `<Screen sheet area="water" loading />`.
+**Do**
+- Start every page, sheet and form with `Screen`.
 
-**Do** start every page, sheet and form with `Screen`. **Don't** add safe-area padding or keyboard handling of your own.
+**Don't**
+- Add safe-area padding or keyboard handling of your own.
+
+### Kinds of screen
+
+| To make | Use |
+|---|---|
+| A tab's page | `tabs` |
+| A short form of two or three fields | `sheet` |
+| A longer form with its main button pinned | `modal`, with `header` and `footer` |
+| A pushed page with its main button pinned | `footer` |
+| A form about one [area](../areas-and-shapes.md), such as watering | `area="water"` |
+
+```tsx
+<Screen
+  modal
+  area="water"
+  header={<SheetHeader title="Watering" onClose={close} />}
+  footer={
+    <>
+      <FormError message={error} />
+      <Button label="Save watering" onPress={save} />
+    </>
+  }>
+  <Section title="Amount">
+    <Stepper
+      label="Water"
+      value="250"
+      unit="ml"
+      onMinus={less}
+      onPlus={more}
+    />
+  </Section>
+</Screen>
+```
+
+### What floats over the page
+
+Set these contexts once, around all pages, in the app's root layout.
+
+| Context | Value | What it does |
+|---|---|---|
+| `BottomOverlay` | The height of anything floating over every page, such as a timer bar | Keeps the last item, a pinned footer and a `dock` clear of it. |
+| `DockSpace` | A function given the docked bar's height, and 0 when it goes | Lets the app draw a toast above the docked bar. |
+| `UnderSheet` | `true` while a bottom sheet is open | Hides every `Screen` under the sheet from screen readers. On Android, wrap the tab bar in `UnderSheetHidden` to hide it too. |
+
+```tsx
+<BottomOverlay.Provider value={timerBarHeight}>
+  <DockSpace.Provider value={setDockHeight}>
+    <UnderSheet.Provider value={sheetOpen}>
+      <Stack />
+    </UnderSheet.Provider>
+  </DockSpace.Provider>
+</BottomOverlay.Provider>
+```
+
+`<Stack />` here is Expo Router's, not charlie's.
+
+### Good to know
+
+- **Keyboard open**: a pinned `footer` moves above it, and a hidden focused field scrolls into view.
+- **Closing the keyboard**: drag the page, or tap an empty part of a pinned header or footer.
+- **Reduce Motion**: the page makes room for the keyboard at once, with no animation.
+- **`aboveTabBar(bottomInset)`** returns how far up a docked bar of your own sits to clear an iPhone's floating tab bar.
+- **`ScrollRefContext`** holds the page's scroll view, for a child that needs to scroll it. It is `null` on a `sheet` or when `scroll` is off.
 
 ## Header and SheetHeader
 
-`Header` is a page's title, with a line under it and room on the right for buttons. `SheetHeader` is the title of every sheet and form, always with the same round close button.
-
-<!-- example: sheet-header -->
+`Header` is a page's title, with room on the right for a button. `SheetHeader` is the title of a sheet or form, with a round close button.
 
 <!-- example: header-and-section -->
 
+<!-- example: sheet-header -->
+
 ```tsx
-<Header title="Garden" subtitle="12 plants" right={<IconButton icon="plus" label="Add plant" onPress={addPlant} />} />
-<SheetHeader title="Edit plant" subtitle="Last watered 09:10" onClose={close} />
-<SheetHeader onClose={close} /> {/* only the close button, for a sheet whose rows name themselves */}
+<Header
+  title="Garden"
+  subtitle="12 plants"
+  right={<Button label="Add" size="sm" onPress={addPlant} />}
+/>
+<SheetHeader
+  title="Edit plant"
+  subtitle="Last watered 09:10"
+  onClose={close}
+/>
 ```
-
-- **`Header` text size**: it is already the largest text on the page, so it grows to at most twice its size.
-- **Screen reader focus**: once a sheet has opened, a screen reader moves to its title, so the first words heard say what the sheet is.
-- **No title**: leave out `title` for a sheet whose rows name themselves. Only the close button shows.
-- **With an area**: on a `Screen` with `area`, `SheetHeader` is a block of that colour, with the area's shape (or the screen's `shape`) in its corner.
-
-For a sheet of your own, `useSpokenTitle(open)` returns a ref to put on its title `Text`. About 400 milliseconds after the sheet opens, once it has slid in, a screen reader moves to that title. Pass `open` as `false` while a sheet that stays mounted is hidden; it is `true` when left out.
-
-<!-- example: sheet-header-close -->
 
 ### Props
 
@@ -120,7 +136,7 @@ For a sheet of your own, `useSpokenTitle(open)` returns a ref to put on its titl
 |---|---|---|---|
 | `title` | `string` | required | The page's title, announced as a heading. It grows with the text size to at most twice its size. |
 | `subtitle` | `RichText` | none | A muted line under the title: a string, or runs with italic for a botanical name. |
-| `right` | `ReactNode` | none | One or two buttons on the right. |
+| `right` | `ReactNode` | none | One button on the right: the thing the page adds, or "More" on a page about one thing. |
 
 **SheetHeader**
 
@@ -131,16 +147,44 @@ For a sheet of your own, `useSpokenTitle(open)` returns a ref to put on its titl
 | `subtitle` | `string` | none | A muted line under the title. |
 | `closeLabel` | `string` | `'Close'` | What a screen reader says for the close button. |
 
-**Do** close a form through one helper that knows where to go when nothing is behind it, as when the form opened from a link. Don't call `router.back()` directly.
+**Do**
+- Close a form through one helper that knows where to go when nothing is behind it, as when a link opened it.
+
+**Don't**
+- Call `router.back()` directly.
+
+<!-- example: sheet-header-close -->
+
+### Good to know
+
+- **No title**: leave out `title` when a sheet's rows name themselves. Only the close button shows.
+- **With an area**: on a `Screen` with `area`, `SheetHeader` is a block of that colour, with its shape in the corner.
+- **A sheet of your own**: put the ref from `useSpokenTitle(open)` on its title `Text`. A screen reader then moves to the title once the sheet has opened. Pass `false` while a mounted sheet is hidden.
 
 ## Section
 
-A `Section` is a titled group, with an optional action on the right of the title, such as an "Add" button. The heading is in ink, one step stronger than a field label in `muted` just under it, so the two never look alike.
+A `Section` is a titled group, with an optional action on the right of the title.
+
+<!-- example: section -->
 
 ```tsx
-<Section title="Due today" action={<Button label="Add" kind="quiet" size="sm" onPress={addTask} />}>
+<Section
+  title="Due today"
+  action={
+    <Button
+      label="See all"
+      kind="quiet"
+      size="sm"
+      onPress={openTasks}
+    />
+  }>
   <ListGroup>
-    <GroupRow title="Water the basil" subtitle="Kitchen window" area="water" onPress={() => openTask('basil')} />
+    <GroupRow
+      title="Water the basil"
+      subtitle="Kitchen window"
+      area="water"
+      onPress={() => openTask('basil')}
+    />
   </ListGroup>
 </Section>
 ```
@@ -151,22 +195,29 @@ A `Section` is a titled group, with an optional action on the right of the title
 |---|---|---|---|
 | `title` | `string` | required | The group's name, announced as a heading. |
 | `children` | `ReactNode` | required | The group's content. |
-| `action` | `ReactNode` | none | One action on the right of the title, such as an "Add" button. |
+| `action` | `ReactNode` | none | One action on the right of the title, such as "See all". |
 
-**Do** name the group in a few words: "Due today". **Don't** put more than one action beside the title.
+**Do**
+- Name the group in a few words: "Due today".
+
+**Don't**
+- Put more than one action beside the title.
 
 ## BackButton and Pager
 
-`BackButton` is a text link back, for a pushed page without a native header. It shows an arrow and words in the accent colour. Name where it goes: a label of "Settings" is read as "Back to Settings".
-
-`Pager` puts previous and next arrows around a label, such as a day. Leave out a handler to hide that arrow. A hidden arrow keeps its space, so the label stays centred.
+`BackButton` is a text link back, for a pushed page without a native header. `Pager` puts previous and next arrows around a label, such as a day.
 
 <!-- example: back-and-pager -->
 
 ```tsx
 <BackButton label="Settings" onPress={() => router.back()} />
-<Pager label="Tue 3 Mar" onPrevious={showDayBefore} onNext={isToday ? undefined : showDayAfter}
-  previousLabel="Day before" nextLabel="Day after" />
+<Pager
+  label="Tue 3 Mar"
+  onPrevious={showDayBefore}
+  onNext={isToday ? undefined : showDayAfter}
+  previousLabel="Day before"
+  nextLabel="Day after"
+/>
 ```
 
 ### Props
@@ -188,40 +239,33 @@ A `Section` is a titled group, with an optional action on the right of the title
 | `previousLabel` | `string` | `'Previous'` | What a screen reader says for the previous arrow. |
 | `nextLabel` | `string` | `'Next'` | What a screen reader says for the next arrow. |
 
-**Do** name where a `BackButton` goes: "Settings". **Don't** write "Back" in its label, because a screen reader already says "Back to".
+**Do**
+- Name where a `BackButton` goes: "Settings".
+
+**Don't**
+- Write "Back" in its label, because a screen reader already says "Back to".
+
+### Good to know
+
+A `Pager`'s hidden arrow keeps its space, so the label stays centred.
 
 ## ChoiceSheet and useConfirm
 
-A `ChoiceSheet` asks a short question from the bottom of the screen. It has a full-width button for each answer and Cancel last. It looks the same on both phones and replaces the system dialog.
+A `ChoiceSheet` asks a short question from the bottom of the screen, with a button for each answer and Cancel last.
 
 <!-- example: choice-sheet -->
 
 ```tsx
-<ChoiceSheet visible={asking} onClose={() => setAsking(false)} title="Change which dates?" choices={[
-  { label: 'Only Tue 3 Mar', onPress: changeOne },
-  { label: 'This and later dates', onPress: changeLater },
-]} />
+<ChoiceSheet
+  visible={asking}
+  onClose={() => setAsking(false)}
+  title="Change which dates?"
+  choices={[
+    { label: 'Only Tue 3 Mar', onPress: changeOne },
+    { label: 'This and later dates', onPress: changeLater },
+  ]}
+/>
 ```
-
-- **Answers**: each is a `secondary` button on the quiet fill, or a filled red button with `danger`.
-- **On opening**, it closes any open keyboard and moves a screen reader to its question. VoiceOver stays inside the panel.
-- **To leave without answering**, tap the dimmed page above it. That page is not a stop for a screen reader; Cancel, VoiceOver's two-finger scrub and Android's back do the same job.
-- **With Reduce Motion on**, it appears without sliding or fading.
-
-`useConfirm` covers the most common case: a question with one red answer.
-
-```tsx
-const [ask, sheet] = useConfirm();
-
-async function removePlant() {
-  if (!(await ask({ title: 'Delete this plant?', message: 'Its watering history is deleted too. This cannot be undone.', confirm: 'Delete plant' }))) return;
-  await deletePlant(id);
-}
-
-return <Screen>{/* … */}{sheet}</Screen>;
-```
-
-Use `useConfirm` before a permanent delete. Use `ChoiceSheet` when there are two or more real answers, such as which dates a change applies to.
 
 ### Props
 
@@ -240,7 +284,7 @@ Use `useConfirm` before a permanent delete. Use `ChoiceSheet` when there are two
 
 **useConfirm**
 
-The hook takes nothing and returns `[ask, sheet]`. Render `sheet` once anywhere in the screen. `ask` takes one `Question` object with the fields below. It resolves `true` for the red answer, and `false` for Cancel, a tap above the sheet or Android's back. The sheet keeps its words while it fades out.
+`useConfirm()` returns `[ask, sheet]`. `ask` takes one `Question` object with these fields:
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
@@ -250,26 +294,67 @@ The hook takes nothing and returns `[ask, sheet]`. Render `sheet` once anywhere 
 | `area` | `Area` | none | Puts the title and message on that area's block. |
 | `cancelLabel` | `string` | `'Cancel'` | The words on the last button. |
 
-**Do** ask only before something Undo cannot reverse, or for a choice of scope ("Change which dates?"). **Don't** ask before everyday actions. Do them, then offer Undo on a toast.
+**Do**
+- Ask only before something Undo cannot reverse, or for a choice of scope ("Change which dates?").
+
+**Don't**
+- Ask before everyday actions. Do them, then offer Undo on a toast.
+
+### One red answer: useConfirm
+
+Use it before a permanent delete. Render `sheet` once anywhere in the screen. `ask` resolves `true` for the red answer, and `false` for any other way out.
+
+```tsx
+const [ask, sheet] = useConfirm();
+
+async function removePlant() {
+  const sure = await ask({
+    title: 'Delete this plant?',
+    message: 'Its history goes too. This cannot be undone.',
+    confirm: 'Delete plant',
+  });
+  if (sure) await deletePlant(id);
+}
+
+return <Screen>{/* … */}{sheet}</Screen>;
+```
+
+### How it opens and closes
+
+- **On opening**, it closes the keyboard and moves a screen reader to the question.
+- **To leave without answering**, use Cancel, tap the dimmed page, use Android's back or VoiceOver's two-finger scrub.
+- **With Reduce Motion on**, it appears without sliding or fading.
 
 ## ActionSheet
 
-An `ActionSheet` lists what can be done to one item. It slides up from a "More" button, with a symbol and two or three words for each action, and Cancel last. Each action closes the sheet, then runs.
+An `ActionSheet` slides up from a "More" button and lists what can be done to one item. Each action closes the sheet, then runs.
 
 <!-- example: action-sheet -->
 
 ```tsx
 const [more, setMore] = useState(false);
 
-<IconButton icon="more" label="More for Basil" onPress={() => setMore(true)} />
-<ActionSheet visible={more} onClose={() => setMore(false)} title="Basil" actions={[
-  { label: 'Edit plant', icon: 'edit', onPress: editPlant },
-  { label: 'Share plant', icon: 'share', onPress: sharePlant },
-  { label: 'Delete plant', icon: 'trash', danger: true, onPress: removePlant },
-]} />
+<IconButton
+  icon="more"
+  label="More for Basil"
+  onPress={() => setMore(true)}
+/>
+<ActionSheet
+  visible={more}
+  onClose={() => setMore(false)}
+  title="Basil"
+  actions={[
+    { label: 'Edit plant', icon: 'edit', onPress: editPlant },
+    { label: 'Share plant', icon: 'share', onPress: sharePlant },
+    {
+      label: 'Delete plant',
+      icon: 'trash',
+      danger: true,
+      onPress: removePlant,
+    },
+  ]}
+/>
 ```
-
-It uses the same panel as `ChoiceSheet`. So it also closes the keyboard as it opens and moves a screen reader to its `title`. It closes on a tap above it, Cancel, VoiceOver's two-finger scrub or Android's back. A `danger` action's symbol and words are in the danger colour.
 
 ### Props
 
@@ -281,20 +366,31 @@ It uses the same panel as `ChoiceSheet`. So it also closes the keyboard as it op
 | `title` | `string` | none | What the actions apply to, such as the item's name. |
 | `cancelLabel` | `string` | `'Cancel'` | The words on the last button. |
 
-**Do** put the action people use most on the item itself, and the rest here. **Don't** hide a page's one main action in the sheet, or list more than about five. A `danger` action that Undo cannot reverse still asks first, with `useConfirm`.
+**Do**
+- Put the action people use most on the item itself, and the rest here.
+- Ask with `useConfirm` before a `danger` action that Undo cannot reverse.
+
+**Don't**
+- Hide a page's one main action in the sheet.
+- List more than about five actions.
+
+### Good to know
+
+It [opens and closes](#how-it-opens-and-closes) the same way as `ChoiceSheet`. A screen reader moves to its `title`, if it has one.
 
 ## WarningBanner
 
-A `WarningBanner` is a small pill under the status bar for a state that affects the whole app, such as being offline. Keep it to a few words on one line.
+A `WarningBanner` is a small pill under the status bar for a state that affects the whole app, such as being offline.
 
 <!-- example: warning-banner -->
 
 ```tsx
-<Screen banner={offline ? <WarningBanner message="Offline. Changes will sync." /> : null}>
-<WarningBanner icon="alert" message="Backup is off" onPress={openBackup} hint="Opens backup settings" />
-```
+const banner = offline
+  ? <WarningBanner message="Offline. Changes will sync." />
+  : null;
 
-With `onPress`, it is a button that leads to where the state can be fixed. Without it, it is a notice read as an alert, never a disabled button. The pill sits on a strip of the page colour with a thin line under it, so content scrolls under the strip rather than touching the pill.
+<Screen banner={banner}>…</Screen>
+```
 
 ### Props
 
@@ -305,4 +401,13 @@ With `onPress`, it is a button that leads to where the state can be fixed. Witho
 | `onPress` | `() => void` | none | Makes the pill a button that leads to where the state can be fixed. |
 | `hint` | `string` | none | A spoken line that says where a tap leads. Used only with `onPress`. |
 
-**Do** keep it to a few words on one line. **Don't** use it for something that has happened and passed: use a toast for that.
+**Do**
+- Keep it to a few words on one line.
+
+**Don't**
+- Use it for something that has happened and passed: use a toast for that.
+
+### Good to know
+
+- **With `onPress`**, it is a button, 48 points to tap. Without it, it is a notice.
+- **A screen reader** says it when it appears and when its words change.

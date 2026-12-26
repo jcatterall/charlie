@@ -73,8 +73,13 @@ export const darkNeutrals: Neutrals = {
   danger: '#FF8A7A',
 };
 
-/** `share` of the way from colour `a` to colour `b`, both "#RRGGBB". Use it for steps of one hue that must each stay visible. */
+/**
+ * `share` of the way from colour `a` to colour `b`, both "#RRGGBB". Use it for steps of one hue that must each stay visible.
+ * On the web a colour may also be a CSS `var(...)`, whose value is not known here, so the browser is left to mix the two.
+ */
 export function mix(a: string, b: string, share: number): string {
+  // Written as the fallback of a variable nobody sets, because react-native-web only lets a colour it cannot read through as `var(`.
+  if (!a.startsWith('#') || !b.startsWith('#')) return `var(--charlie-mix, color-mix(in srgb, ${b} ${Math.round(share * 100)}%, ${a}))`;
   const channel = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
   return `#${[0, 1, 2].map((i) => Math.round(channel(a, i) * (1 - share) + channel(b, i) * share).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
 }

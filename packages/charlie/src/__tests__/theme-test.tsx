@@ -83,6 +83,33 @@ describe('createTheme', () => {
   });
 });
 
+describe('a corner shape of the area\'s own', () => {
+  const shaped = createTheme({ areas: { water: { shape: 'drop', light: { ...swatches.milk.light, shape: '#AABBCC' }, dark: swatches.milk.dark } } });
+
+  it('is drawn as given, on the soft block too, and worked out in a scheme that gives none', () => {
+    expect(areaLook(shaped, 'light', 'water').shape).toBe('#AABBCC');
+    expect(areaLook(shaped, 'light', 'water', true).shape).toBe('#AABBCC');
+    expect(areaLook(shaped, 'dark', 'water').shape).toBe(mix(swatches.milk.dark.block, shaped.neutrals.dark.bg, 0.4));
+  });
+
+  it('must be #RRGGBB, and is checked under text like any other', () => {
+    const own = (shape: string) => createTheme({ areas: { water: { shape: 'drop', light: { ...swatches.milk.light, shape }, dark: swatches.milk.dark } } });
+    expect(() => own('navy')).toThrow(/water\.light\.shape must be a "#RRGGBB"/);
+    expect(checkThemeContrast(own('#1E1A2E')).length).toBeGreaterThan(0);
+  });
+});
+
+describe('mix', () => {
+  it('works out a step between two hex colours', () => {
+    expect(mix('#000000', '#FFFFFF', 0.5)).toBe('#808080');
+  });
+
+  it('leaves the browser to mix a CSS variable, whichever side it is on', () => {
+    expect(mix('var(--block)', '#FFFFFF', 0.25)).toBe('var(--charlie-mix, color-mix(in srgb, #FFFFFF 25%, var(--block)))');
+    expect(mix('#FFFFFF', 'var(--bg)', 0.55)).toContain('color-mix(in srgb, var(--bg) 55%, #FFFFFF)');
+  });
+});
+
 describe('ThemeProvider', () => {
   const garden = createTheme({ name: 'Garden', areas: { water: { shape: 'drop', ...swatches.sky } } });
 
@@ -97,6 +124,19 @@ describe('ThemeProvider', () => {
     scheme.mockRestore();
     expect(styleOf(screen.getByText('Phone'))).toMatchObject({ color: defaultTheme.palettes.dark.ink });
     expect(styleOf(screen.getByText('Forced'))).toMatchObject({ color: garden.palettes.light.ink });
+  });
+
+  it('inside another keeps the outer scheme, unless it is given its own', async () => {
+    await render(
+      <ThemeProvider theme={defaultTheme} scheme="dark">
+        <ThemeProvider theme={garden}><Text>Inner</Text></ThemeProvider>
+        <ThemeProvider theme={garden} scheme="light"><Text>Forced</Text></ThemeProvider>
+        <ThemeProvider theme={garden} scheme="system"><Text>Phone</Text></ThemeProvider>
+      </ThemeProvider>,
+    );
+    expect(styleOf(screen.getByText('Inner'))).toMatchObject({ color: garden.palettes.dark.ink });
+    expect(styleOf(screen.getByText('Forced'))).toMatchObject({ color: garden.palettes.light.ink });
+    expect(styleOf(screen.getByText('Phone'))).toMatchObject({ color: garden.palettes.light.ink });
   });
 
   it('warns once in development about a theme that fails contrast', async () => {

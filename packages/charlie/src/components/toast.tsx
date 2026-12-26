@@ -1,10 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Pressable, View } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { mix, pressFade, SETTLE, space, touch, useColors, type Area, type Shape, useTheme } from '../theme';
+import { announce } from './announce';
 import { spokenActions } from './Block';
 import { MarkBadge } from './Mark';
 import { Text } from './primitives';
@@ -36,6 +37,8 @@ function toastSwipe(x: number, y: number, vx: number, vy: number, width: number)
 export function useScreenReader(): boolean {
   const [on, setOn] = useState(false);
   useEffect(() => {
+    // A web page cannot tell, and react-native-web answers yes for everyone, which would keep every toast up for ever.
+    if (Platform.OS === 'web') return;
     let live = true;
     AccessibilityInfo.isScreenReaderEnabled().then((now) => { if (live) setOn(now); }).catch(() => {});
     const sub = AccessibilityInfo.addEventListener('screenReaderChanged', setOn);
@@ -87,7 +90,7 @@ export function ToastBar({ message, detail, area, shape, actions, bottom, lifeMs
   useEffect(() => {
     // Android's live region does not speak a view as it first appears, and iPhone has none, so the bar is announced on both.
     // Queued, so it waits for what the screen reader is already saying as a sheet closes.
-    AccessibilityInfo.announceForAccessibilityWithOptions(`${message}.${canUndo ? ' Undo available' : ''}`, { queue: true });
+    announce(`${message}.${canUndo ? ' Undo available' : ''}`);
   }, [message, canUndo]);
   const drain = useAnimatedStyle(() => ({ transform: [{ scaleX: left.get() }] }));
   const x = useSharedValue(0);
@@ -214,6 +217,8 @@ export function ToastProvider({ children, offset = 72, lifeMs = TOAST_LIFE_MS, h
     const key = ++count.current;
     setToast({ ...t, key });
     // Never shorter than the app's own time; a phone with no such setting, iPhone included, gives the same time back.
+    // The person's own setting, which only Android has; the web has no such function.
+    if (Platform.OS === 'web') return;
     AccessibilityInfo.getRecommendedTimeoutMillis(lifeMs).then((ms) => setLife(Math.max(lifeMs, ms))).catch(() => setLife(lifeMs));
   }, [lifeMs]);
 

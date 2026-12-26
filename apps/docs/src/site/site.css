@@ -1,0 +1,66 @@
+/* The docs site's own look. Colours are the --c-* variables written by swatchCss.ts; never a hex value here. */
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --display: 'BricolageGrotesque_800ExtraBold', 'Arial Black', system-ui, sans-serif;
+  --heading: 'BricolageGrotesque_700Bold', 'Arial Black', system-ui, sans-serif;
+  --text: 'Figtree_400Regular', system-ui, sans-serif;
+  --medium: 'Figtree_500Medium', system-ui, sans-serif;
+  --strong: 'Figtree_600SemiBold', system-ui, sans-serif;
+  --bold: 'Figtree_700Bold', system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --r-sm: 12px; --r-md: 20px; --r-lg: 28px; --r-xl: 44px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --page: 1320px;
+  --bar: 68px;
+  /* One small overshoot, never a bounce: charlie's own spring. */
+  --settle: cubic-bezier(.3, 1.45, .5, 1);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+html { background: var(--c-bg); scroll-padding-top: calc(var(--bar) + 20px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--c-bg); color: var(--c-ink); font: 17px/1.6 var(--text); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: clip; }
+h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
+h1, h2, h3, h4 { font-weight: normal; text-wrap: balance; }
+p { text-wrap: pretty; }
+strong, b { font-family: var(--bold); font-weight: normal; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+svg { display: block; flex: none; }
+::selection { background: var(--block); color: var(--c-ink); }
+:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; border-radius: 8px; }
+
+/* Changing scheme or swatch: every colour changes in the same frame, then transitions come back. */
+.switching *, .switching *::before, .switching *::after { transition: none !important; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.revealing::view-transition-new(root) { animation: reveal .52s var(--ease); }
+@keyframes reveal { from { clip-path: circle(0 at var(--reveal-x) var(--reveal-y)); } to { clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y)); } }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; left: 16px; top: -80px; z-index: 100; padding: 12px 20px; border-radius: 999px; background: var(--c-primary); color: var(--c-onPrimary); font-family: var(--strong); text-decoration: none; }
+.skip:focus { top: 14px; }
+
+/* Shared pieces */
+.wrap { width: 100%; max-width: var(--page); margin-inline: auto; padding-inline: var(--gutter); }
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--c-fill); color: var(--c-ink); font: 16px/1 var(--strong); text-decoration: none; white-space: nowrap; transition: transform .18s var(--settle), background-color .18s; }
+.pill:hover { background: color-mix(in srgb, var(--c-fill) 88%, var(--c-ink)); }
+.pill:active { transform: scale(.96); }
+.pill.main { background: var(--c-primary); color: var(--c-onPrimary); }
+.pill.main:hover { background: color-mix(in srgb, var(--c-primary) 86%, var(--c-bg)); }
+.pill.big { min-height: 58px; padding: 0 28px; font-size: 18px; }
+.pill.small { min-height: 40px; padding: 0 16px; font-size: 15px; }
+.pill svg, .round svg { width: 20px; height: 20px; }
+.round { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--c-fill); color: var(--c-ink); transition: transform .18s var(--settle), background-color .18s; }
+.round:hover { background: color-mix(in srgb, var(--c-fill) 88%, var(--c-ink)); }
+.round:active { transform: scale(.92); }
+/* A Soft Block on the page itself: the block colour, with the shape large and cut off in the corner. */
+.block { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--r-lg); background: var(--block); color: var(--c-ink); }
+.block > .corner { position: absolute; z-index: -1; right: -6%; bottom: -18%; color: var(--shape); transform: rotate(-8deg); transition: transform .5s var(--settle); }
+a.block:hover > .corner, button.block:hover > .corner { transform: rotate(4deg) scale(1.08); }
+.block .quiet { color: var(--c-onBlockMuted); }
+.eyebrow { display: flex; align-items: center; gap: 8px; font: 15px/20px var(--strong); }
+.eyebrow svg { width: 18px; height: 18px; color: var(--mark); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media print { .top, .side, .foot, .toc { display: none !important; } }

@@ -14,6 +14,7 @@ Charlie is a mobile-first design system for Expo apps on iPhone and Android: sof
 | Working on | Read first |
 |---|---|
 | A whole new screen | The essence below, then `references/screen-patterns.md` (a list with add, a form sheet, a details page, a dashboard; a photo at the top of a page, a reorder mode, a start page, a free-limit sheet) |
+| Moving to a newer version of charlie | `references/upgrading.md` |
 | Moving an existing app onto charlie, or redesigning one | `references/migrating.md`, and "What to cut, and what to keep" in `references/design-language.md` |
 | A form or sheet | `references/forms.md` |
 | Cards a person arranges: the grid, its rules and the edit bar | `references/components/grid.md` |
@@ -30,7 +31,7 @@ Charlie is a mobile-first design system for Expo apps on iPhone and Android: sof
 
 ## The essence: read this before building any screen
 
-Soft Blocks is simple, soft and blocky: few things on a screen, each large, and nothing that asks to be read. Using the components is not enough, because a screen made only of charlie components can still be cluttered. First decide what the screen holds, using these twelve rules. Each rule's reason and example are in `references/design-language.md`. Cite the rules by number.
+Soft Blocks is simple, soft and blocky: few things on a screen, each large, and nothing that asks to be read. Using the components is not enough, because a screen made only of charlie components can still be cluttered. First decide what the screen holds, using these twelve rules. Each rule's reason, and a check you can make from a screenshot, are in `references/design-language.md`. Cite the rules by number.
 
 1. **Few things, each large.** A first screenful is a title, at most three blocks, at most one control that changes the view, and the start of one list. Six kinds of thing above the fold is too many.
 2. **A big title with at most one action pill** (`Header`, `right`), or one "More" `IconButton` on a page about one thing.
@@ -72,7 +73,7 @@ Never weaken the lint rule or add a disable comment.
 
 ## Areas
 
-An **area** is one kind of thing the app tracks or shows, such as watering in a gardening app. It has a block colour, a mark colour and a shape, set in the app's `createTheme` call (usually `src/theme.ts`).
+An **area** is one kind of thing the app tracks or shows, such as watering in a gardening app. It has a block colour, a mark colour and a shape, in both light and dark, set in the app's `createTheme` call (usually `src/theme.ts`).
 
 - **Screens only name the area**: `<Block area="water">`, `toast({ area: 'water' })`, `<GroupRow area="water">`, `<Screen area="water">`. Never pass colours for an area.
 - **The app's own shapes are named once** in the theme's `shapes`, then used by name (`shape="kettle"`). Never `require` a PNG in a screen.
@@ -160,7 +161,7 @@ Use `EmptyState` with what is missing and for when ("No plants yet", "Nothing wa
 
 ## Look
 
-- **Colours come from `useColors()`, called inside the component.** A colour read outside a component keeps its light-mode value when the phone switches to dark.
+- **Colours come from `useColors()`, called inside the component.** A colour read outside a component keeps its light-mode value when the phone switches to dark. A `ThemeProvider` inside another keeps the outer one's scheme.
 - **Text on a block is ink or muted**, never the mark colour.
 - **One accent colour.** An area colour never stands in for it.
 - **Blocks are for things you tap or glance at.** Charts stay on a `Card` with a `MarkBadge`.
@@ -177,7 +178,7 @@ Use `EmptyState` with what is missing and for when ("No plants yet", "Nothing wa
 - **A swipe is never the only way.** `GroupRow onRemove` also offers Remove as a screen-reader action.
 - **Leave the keyboard to `Screen`.** It pads the page, keeps a pinned footer above the keyboard, and scrolls a focused field into view. Never add a `KeyboardAvoidingView`.
 - **Keep a `GestureHandlerRootView` at the app's root.** Toasts are swiped away, rows swiped to remove and grid cards dragged through it.
-- **Text scales and wraps.** Never cut it off with an ellipsis or fix a height around it. No `numberOfLines` limits.
+- **Text scales and wraps.** Never cut it off with an ellipsis or fix a height around it. No `numberOfLines` limits. `NoteRow` is the one exception, inside charlie.
 - **A short line on a card of fixed height uses `useOneLine()`.** It shrinks the line to fit at usual text sizes and lets it wrap at the largest.
 - **At 1.6 times the usual text size, side-by-side things stack** (`useStacked`).
 - **A state is a shape and words**: overdue is `TimelineItem kind="overdue"` with "Was due 08:00", never red.

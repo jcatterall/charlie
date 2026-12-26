@@ -1,6 +1,6 @@
 # Layout and density
 
-Use this page to decide where things sit on a screen, how much one screen holds, and what happens when text grows.
+Decide where things sit, how much one screen holds, and what happens when text grows.
 
 ## One column, one thumb
 
@@ -10,14 +10,31 @@ Use this page to decide where things sit on a screen, how much one screen holds,
 - **Restyle, never rearrange.** People find controls by habit. A redesign may change colour, type and shape, but not where a control sits.
 
 ```tsx
-<Screen modal header={<SheetHeader title="New plant" onClose={close} />}
-  footer={<><FormError message={error} /><Button label="Save plant" onPress={save} /></>}>
+<Screen
+  modal
+  header={<SheetHeader title="New plant" onClose={close} />}
+  footer={
+    <>
+      <FormError message={error} />
+      <Button label="Save plant" onPress={save} />
+    </>
+  }>
   <TextField title="Name" value={name} onChange={setName} />
-  <TextField title="Note" optional multiline value={note} onChange={setNote} />
+  <TextField
+    title="Note"
+    optional
+    multiline
+    value={note}
+    onChange={setNote}
+  />
 </Screen>
 ```
 
-**Do** put the action people came for at the bottom. **Don't** put it in the header, in a menu, or after a long scroll with nothing pinned.
+**Do**
+- Put the action people came for at the bottom.
+
+**Don't**
+- Put it in the header, in a menu, or after a long scroll with nothing pinned.
 
 ## Spacing
 
@@ -36,11 +53,23 @@ Closer means more related. If two things need a divider to look separate, give t
 ```tsx
 <Stack gap="lg">
   <Section title="Amount">
-    <Stepper label="Water" value="250" unit="ml" onMinus={less} onPlus={more} />
+    <Stepper
+      label="Water"
+      value="250"
+      unit="ml"
+      onMinus={less}
+      onPlus={more}
+    />
   </Section>
   <Stack gap="xs">
     <ListRow label="When" value="Now" onPress={pickWhen} />
-    <TextField title="Note" optional multiline value={note} onChange={setNote} />
+    <TextField
+      title="Note"
+      optional
+      multiline
+      value={note}
+      onChange={setNote}
+    />
   </Stack>
 </Stack>
 ```
@@ -57,24 +86,36 @@ A phone screen holds less than it seems to. Aim for a screen someone can take in
 
 <!-- example: do-dont-density -->
 
-**Do** cut what the screen can do without. **Don't** add a caption to a control that explains itself, or a hint such as "Tap to see more".
+**Do**
+- Cut what the screen can do without.
+
+**Don't**
+- Add a caption to a control that explains itself, or a hint such as "Tap to see more".
 
 ## Text is never cut off
 
-Text never ends in an ellipsis. Running text wraps, and its container grows.
+Text wraps, and its container grows. It never ends in an ellipsis, with one exception: a [`NoteRow`](components/notes.md#noterow) keeps a note's title and next line to one line each, because the whole note is one tap away.
 
 - **Never fix a height around text.** Use `minHeight`, so a row grows at larger text sizes.
 - **A short line on a card shrinks to fit**, with `useOneLine()`. Write it short enough to fit at full size on most phones. At the largest text sizes it wraps and the card grows instead, because shrunk to 0.7 of its size it would still be cut off.
 - **At 1.6 times the usual text size, things side by side stack.** `useStacked()` tells you when. `Segmented`, `ListRow`, `Fact inline`, `TimelineItem`, `FigureCard` and the other side-by-side components already do this.
-- **Only the largest text stops growing**: the `timer` and `display` figures, and a page `Header`'s title, which grows to twice its size at most.
+- **Only the largest text may stop growing.** A page `Header`'s title grows to twice its size at most. `timer` and `display` figures are not capped, but an app may cap them with `maxFontSizeMultiplier`.
 
 ```tsx
 const fit = useOneLine();
-<Text variant="heading" {...fit}>Around 20:30</Text>   // shrinks to fit; wraps at the largest sizes
-<Text>{plant.notes}</Text>                              // wraps; the card grows
+
+// Shrinks to fit; wraps at the largest sizes.
+<Text variant="heading" {...fit}>Around 20:30</Text>
+
+// Wraps; the card grows.
+<Text>{plant.notes}</Text>
 ```
 
-**Do** check every screen at the phone's largest text size. **Don't** put `numberOfLines={1}` on running text, or cap `maxFontSizeMultiplier` to save a layout.
+**Do**
+- Check every screen at the phone's largest text size.
+
+**Don't**
+- Put `numberOfLines={1}` on running text, or cap any other text to save a layout.
 
 ## Corners and surfaces
 

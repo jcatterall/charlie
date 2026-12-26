@@ -2,6 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { space, touch, useColors, useTheme } from '../theme';
 import { Text } from './primitives';
+import { ariaOnWeb } from './web';
 
 export type StripDay = {
   key: string;
@@ -31,7 +32,7 @@ export function WeekStrip({ days, value, onChange }: { days: StripDay[]; value: 
         const on = d.key === value;
         const fg = on ? color.onPrimary : color.ink;
         return (
-          <Pressable key={d.key} onPress={() => onChange(d.key)} accessibilityRole="tab" accessibilityLabel={d.label} accessibilityState={{ selected: on }}
+          <Pressable key={d.key} onPress={() => onChange(d.key)} accessibilityRole="tab" accessibilityLabel={d.label} accessibilityState={{ selected: on }} {...ariaOnWeb({ selected: on })}
             style={{ flex: 1, minHeight: touch + space.sm, paddingHorizontal: space.xxs }}>
             <View testID={`day-${d.key}`} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxs, paddingVertical: space.xs, borderRadius: radius.sm,
               borderWidth: 1.5, borderColor: on ? color.primary : d.today ? color.accent : 'transparent', backgroundColor: on ? color.primary : 'transparent' }}>

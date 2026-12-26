@@ -10,6 +10,8 @@ export type AreaColours = {
   mark: string;
   /** A paler block, for a guess or a suggestion rather than a fact. Worked out from `block` when left out. */
   soft?: string;
+  /** The large shape in a block's corner. Worked out from the block when left out. */
+  shape?: string;
 };
 
 export type Swatch = { light: AreaColours; dark: AreaColours };

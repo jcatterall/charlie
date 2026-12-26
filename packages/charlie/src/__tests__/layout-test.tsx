@@ -106,6 +106,34 @@ describe('WarningBanner', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Not synced since 14:02' }));
     expect(onPress).toHaveBeenCalled();
   });
+  it('is at least 48 points to tap', async () => {
+    await render(<WarningBanner message="Backup is off" onPress={() => {}} />);
+    expect(tapHeight(screen.getByRole('button', { name: 'Backup is off' }))).toBeGreaterThanOrEqual(TOUCH);
+  });
+  it.each([['a notice', undefined], ['a button', () => {}]])('as %s, is spoken on iPhone when it appears and when it changes, and not again otherwise', async (_kind, onPress) => {
+    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions').mockImplementation(() => {});
+    say.mockClear();
+    const { rerender } = await render(<WarningBanner message="Offline" onPress={onPress} />);
+    await rerender(<WarningBanner message="Offline" onPress={onPress} />);
+    expect(say.mock.calls).toEqual([['Offline', { queue: true }]]);
+    await rerender(<WarningBanner message="Not synced since 14:02" onPress={onPress} />);
+    expect(say).toHaveBeenCalledTimes(2);
+    say.mockRestore();
+  });
+  it.each([['a notice', undefined, 'alert'], ['a button', () => {}, 'button']] as const)('as %s, is spoken on Android by its live region alone', async (_kind, onPress, role) => {
+    const os = Platform.OS;
+    Platform.OS = 'android';
+    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+    say.mockClear();
+    try {
+      await render(<WarningBanner message="Offline" onPress={onPress} />);
+      expect(screen.getByRole(role).props.accessibilityLiveRegion).toBe('polite');
+      expect(say).not.toHaveBeenCalled();
+    } finally {
+      Platform.OS = os;
+      say.mockRestore();
+    }
+  });
 });
 
 describe('BackButton and Pager', () => {

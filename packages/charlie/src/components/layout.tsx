@@ -3,7 +3,8 @@ import { AccessibilityInfo, Keyboard, LayoutAnimation, Platform, Pressable, Refr
 import Animated, { useAnimatedRef, useReducedMotion, type AnimatedRef } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { controlSize, pressFade, SheetArea, space, useColors, type Area, type Shape, useTheme } from '../theme';
+import { controlSize, pressFade, SheetArea, space, touch, useColors, type Area, type Shape, useTheme } from '../theme';
+import { announce } from './announce';
 import { Block } from './Block';
 import { Button, Chevron, Icon, IconButton, Row, Text, type IconName, type RichText } from './primitives';
 
@@ -134,7 +135,8 @@ export function UnderSheetHidden({ children }: { children: ReactNode }) {
 export function useSpokenTitle(open = true): RefObject<ComponentRef<typeof RNText> | null> {
   const title = useRef<ComponentRef<typeof RNText>>(null);
   useEffect(() => {
-    if (!open) return;
+    // The web cannot move a screen reader without moving the keyboard's focus and scrolling the page, so it is left alone there.
+    if (!open || Platform.OS === 'web') return;
     // After the sheet has slid in: a title still moving is not yet where the focus ring would be drawn.
     const timer = setTimeout(() => { if (title.current) AccessibilityInfo.sendAccessibilityEvent(title.current, 'focus'); }, SPOKEN_TITLE_MS);
     return () => clearTimeout(timer);
@@ -267,6 +269,10 @@ function Page({ children, scroll = true, tabs, modal, sheet, onRefresh, banner, 
 export function WarningBanner({ message, icon = 'offline', onPress, hint }: { message: string; icon?: IconName; onPress?: () => void; hint?: string }) {
   const { radius } = useTheme();
   const color = useColors();
+  // Android speaks it through the live region below. iPhone has no live regions, so there it is announced when it appears or changes.
+  useEffect(() => {
+    if (Platform.OS === 'ios') announce(message);
+  }, [message]);
   const pill = { flexDirection: 'row', alignItems: 'center', gap: space.xs, backgroundColor: color.fill, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.xs } as const;
   const inside = (
     <>
@@ -276,14 +282,15 @@ export function WarningBanner({ message, icon = 'offline', onPress, hint }: { me
   );
   return (
     // A solid strip with a hairline under it, so scrolled content passes under the pill rather than meeting it at its edge.
-    <View testID="banner-strip" style={{ alignItems: 'center', paddingTop: space.xs, paddingBottom: space.sm, backgroundColor: color.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line }}>
+    <View testID="banner-strip" style={{ alignItems: 'center', paddingTop: onPress ? 0 : space.xs, paddingBottom: onPress ? 0 : space.sm, backgroundColor: color.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line }}>
       {onPress ? (
-        <Pressable accessible accessibilityRole="button" accessibilityLabel={message} accessibilityHint={hint} onPress={onPress} hitSlop={8}
-          style={({ pressed }) => ({ ...pill, opacity: pressed ? pressFade.medium : 1 })}>
-          {inside}
+        // The strip itself is as tall as a finger needs: Android ignores a `hitSlop` that reaches past the parent.
+        <Pressable accessible accessibilityRole="button" accessibilityLiveRegion="polite" accessibilityLabel={message} accessibilityHint={hint} onPress={onPress}
+          style={({ pressed }) => ({ minHeight: touch, justifyContent: 'center', opacity: pressed ? pressFade.medium : 1 })}>
+          <View style={pill}>{inside}</View>
         </Pressable>
       ) : (
-        <View accessible accessibilityRole="alert" accessibilityLabel={message} style={pill}>{inside}</View>
+        <View accessible accessibilityRole="alert" accessibilityLiveRegion="polite" accessibilityLabel={message} style={pill}>{inside}</View>
       )}
     </View>
   );
