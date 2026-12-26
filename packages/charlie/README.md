@@ -5,13 +5,19 @@
 Charlie gives your app soft coloured blocks, one shape for each kind of thing, two typefaces, pill buttons and a dim dark mode. You name your app's **areas** (the kinds of thing it tracks, such as watering and pruning in a gardening app), and every component picks up their colours and shapes. Every component follows WCAG 2.2 AA and both platforms' guidelines by default.
 
 - **Docs**: https://jamescatterall.dev/charlie
+- **Every component, live**: https://jamescatterall.dev/charlie/components
+- **Make a theme**: https://jamescatterall.dev/charlie/make picks your colours and shapes and gives you the code.
 - **For AI agents**: every docs page ships in `docs/`, and `npx charlie skill` installs a Claude skill that matches your version.
 
 ## Install
 
 ```bash
+npx expo install react-native-reanimated react-native-worklets
+npx expo install react-native-gesture-handler expo-symbols
+npx expo install react-native-safe-area-context expo-font
+npx expo install @expo-google-fonts/bricolage-grotesque
+npx expo install @expo-google-fonts/figtree
 npm install @jcatterall/charlie react-native-sortables@^1.10
-npx expo install react-native-reanimated react-native-worklets react-native-gesture-handler react-native-safe-area-context expo-symbols expo-font @expo-google-fonts/bricolage-grotesque @expo-google-fonts/figtree
 ```
 
 This is version 0.4.0. It needs:

@@ -7,70 +7,110 @@
 
 Charlie is a design system for Expo and React Native apps, published as [`@jcatterall/charlie`](packages/charlie/README.md). Its look is called **Soft Blocks**: soft coloured blocks, one shape for each kind of thing, two typefaces, pill buttons and a dim dark mode. It is for developers who want an app that looks considered and passes accessibility checks, while they spend their time on what the app does.
 
-**[Read the docs and try every component live](https://jamescatterall.dev/charlie)**
+[![Soft blocks for phone apps: eight soft shapes in a pile beside the headline](apps/docs/public/social.png)](https://jamescatterall.dev/charlie)
+
+**[Read the docs](https://jamescatterall.dev/charlie)** · **[Press every component](https://jamescatterall.dev/charlie/components)** · **[Make a theme](https://jamescatterall.dev/charlie/make)**
 
 ## What you get
 
-- **More than 70 components**, from buttons, lists and sheets to bar charts, timelines and a card grid people arrange themselves.
-- **Your own areas.** Name the kinds of thing your app tracks (watering, pruning), give each a colour and a shape, and every component uses them. TypeScript rejects an area your theme does not have.
+- **75 components**, from buttons, lists and sheets to bar charts, timelines and a card grid people arrange themselves.
+- **Your own areas.** Name the kinds of thing your app tracks (watering, pruning), give each a colour and a shape, and every component uses them. [Pick yours on the site](https://jamescatterall.dev/charlie/make) and copy the code. TypeScript rejects an area your theme does not have.
 - **Accessibility built in.** 48-point touch targets, text that wraps instead of being cut off, a still version of every animation for Reduce Motion, and a contrast test for your theme.
 - **Guard rails.** A lint config fails any screen that styles things itself, so the look stays the same on every screen.
 - **Rules your AI agent can follow.** `npx charlie skill` installs a Claude skill with the design rules and every docs page, matched to your version.
 
 ## Quick start
 
+You need an app on Expo SDK 58 or later that uses Expo Router, with its screens in `src/app`.
+
+**1. Install**
+
 ```bash
+npx expo install react-native-reanimated react-native-worklets
+npx expo install react-native-gesture-handler expo-symbols
+npx expo install react-native-safe-area-context expo-font
+npx expo install @expo-google-fonts/bricolage-grotesque
+npx expo install @expo-google-fonts/figtree
 npm install @jcatterall/charlie react-native-sortables@^1.10
-npx expo install react-native-reanimated react-native-worklets react-native-gesture-handler react-native-safe-area-context expo-symbols expo-font @expo-google-fonts/bricolage-grotesque @expo-google-fonts/figtree
 ```
 
-Charlie needs Expo SDK 58 or later, and a `GestureHandlerRootView` at the app's root. Then define your areas and build a screen. This is a gardening app's Today page: a title with an Add button, one block for watering, and a button that waters everything due.
+**2. Name your things.** Each area is one kind of thing your app tracks, with its own colour and shape.
 
 ```tsx
-import { Block, BlockTitle, Button, createTheme, Header, Screen, swatches, Text, useToast } from '@jcatterall/charlie';
+// src/app/_layout.tsx
+import {
+  createTheme, swatches, ThemeProvider, ToastProvider,
+} from '@jcatterall/charlie';
+import { fontFiles } from '@jcatterall/charlie/fonts';
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import {
+  GestureHandlerRootView,
+} from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-export const theme = createTheme({
+const theme = createTheme({
+  name: 'Gardening',
   areas: {
-    water: { shape: 'drop', ...swatches.milk },
-    prune: { shape: 'leaf', ...swatches.pea },
+    water: { shape: 'drop', label: 'Watering', ...swatches.milk },
+    prune: { shape: 'leaf', label: 'Pruning', ...swatches.pea },
+    sow: {
+      shape: 'pebble', label: 'Sowing', ...swatches.marmalade,
+    },
   },
 });
 
 declare module '@jcatterall/charlie' {
-  interface Register { theme: typeof theme }
+  interface Register {
+    theme: typeof theme;
+  }
 }
 
-type TodayProps = {
-  due: number;
-  waterAll: () => Promise<void>;
-  undoWatering: () => void;
-  addPlant: () => void;
-  openWatering: () => void;
-};
+export default function Layout() {
+  const [loaded] = useFonts(fontFiles);
+  if (!loaded) return null;
+  return (
+    <GestureHandlerRootView>
+      <SafeAreaProvider>
+        <ThemeProvider theme={theme}>
+          <ToastProvider>
+            <Stack screenOptions={{ headerShown: false }} />
+          </ToastProvider>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+```
 
-export function Today({ due, waterAll, undoWatering, addPlant, openWatering }: TodayProps) {
+**3. Build a screen**
+
+```tsx
+// src/app/index.tsx
+import {
+  Block, BlockTitle, Header, Screen, Text, useToast,
+} from '@jcatterall/charlie';
+
+export default function Today() {
   const toast = useToast();
-
-  async function water() {
-    await waterAll();
-    toast({ message: `${due} plants watered`, area: 'water', undo: undoWatering });
-  }
-
+  const water = () =>
+    toast({
+      message: 'Basil watered', area: 'water', undo: () => {},
+    });
   return (
     <Screen tabs>
-      <Header title="Today" right={<Button label="Add" size="sm" onPress={addPlant} />} />
-      <Block area="water" label={`Watering, ${due} plants due`} onPress={openWatering}>
+      <Header title="Today" />
+      <Block area="water" label="Water the basil" onPress={water}>
         <BlockTitle area="water" title="Watering" />
-        <Text variant="number">{due}</Text>
-        <Text variant="secondary" tone="muted">Due today</Text>
+        <Text variant="number">2</Text>
+        <Text tone="muted">Due today</Text>
       </Block>
-      <Button label="Water all" onPress={water} />
     </Screen>
   );
 }
 ```
 
-Wrap the app in `<ThemeProvider theme={theme}>`. [Getting started](https://jamescatterall.dev/charlie/getting-started) covers fonts, toasts, the lint config and the contrast test.
+Start the app and tap the block. A toast says "Basil watered", with an Undo button. [Getting started](https://jamescatterall.dev/charlie/getting-started) goes on to the lint config, the contrast test and the AI rules.
 
 ## Why charlie
 
@@ -83,11 +123,13 @@ These come from the [design language](https://jamescatterall.dev/charlie/design-
 
 ## Docs
 
-| Start here | Then |
+| I want to | Go to |
 |---|---|
-| [Getting started](https://jamescatterall.dev/charlie/getting-started) | [Screen patterns](https://jamescatterall.dev/charlie/screen-patterns): a list with add, a form sheet, a details page, a dashboard |
-| [Design language](https://jamescatterall.dev/charlie/design-language) | [Forms](https://jamescatterall.dev/charlie/forms), [Empty states](https://jamescatterall.dev/charlie/empty-states), [Wording](https://jamescatterall.dev/charlie/wording) |
-| [Theming](https://jamescatterall.dev/charlie/theming) | [Migrating an existing app](https://jamescatterall.dev/charlie/migrating) |
+| Put a first screen in my app | [Getting started](https://jamescatterall.dev/charlie/getting-started) |
+| Find a component by looking | [Gallery](https://jamescatterall.dev/charlie/components) |
+| Choose colours and shapes | [Make a theme](https://jamescatterall.dev/charlie/make), [Colour](https://jamescatterall.dev/charlie/colour), [Theming](https://jamescatterall.dev/charlie/theming) |
+| Design a whole screen | [Screen patterns](https://jamescatterall.dev/charlie/screen-patterns), [Forms](https://jamescatterall.dev/charlie/forms), [Empty states](https://jamescatterall.dev/charlie/empty-states), [Wording](https://jamescatterall.dev/charlie/wording) |
+| Bring charlie to an existing app | [Migrating](https://jamescatterall.dev/charlie/migrating), or [Upgrading](https://jamescatterall.dev/charlie/upgrading) from an older version |
 
 The same pages are Markdown files in [`packages/charlie/docs`](packages/charlie/docs), and ship inside the npm package. AI agents can read them all at once from [llms-full.txt](https://jamescatterall.dev/charlie/llms-full.txt).
 
@@ -108,6 +150,7 @@ packages/charlie/      the published package
   type-tests/          compiled-only checks of the public types
 apps/docs/             the docs site: an Expo Router app exported as static web pages
   src/examples*.tsx    the live examples the docs pages show
+  src/site/            the site itself: home, gallery, theme maker, search and docs pages
 ```
 
 | Command | What it does |
