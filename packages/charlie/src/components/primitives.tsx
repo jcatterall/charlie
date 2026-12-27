@@ -322,9 +322,10 @@ export function IconButton({ icon, onPress, label }: { icon: IconName | Exclude<
  * The one look of a chosen chip, segment or weekday: filled in `primary` on a page, and on a sheet with an area filled in that
  * area's colour, outlined in ink and set bolder, so the choice is never shown by a tint alone.
  */
-export function useChosen(): { fill: string; line: string; text: string; onArea: boolean } {
+export function useChosen(area?: Area): { fill: string; line: string; text: string; onArea: boolean } {
   const color = useColors();
-  const look = useOptionalArea(useContext(SheetArea));
+  const sheet = useContext(SheetArea);
+  const look = useOptionalArea(area ?? sheet);
   return look ? { fill: look.block, line: color.ink, text: color.ink, onArea: true } : { fill: color.primary, line: color.primary, text: color.onPrimary, onArea: false };
 }
 
@@ -427,7 +428,11 @@ const SEGMENT_PAD = (touch - controlSize) / 2;
  * the fill slides from the last choice to the new one; with Reduce Motion on it is simply there.
  * At the largest text sizes the segments stack, each a full 48 points high.
  */
-export function Segmented<T extends string>({ options, value, onChange }: { options: [T, string][]; value: T; onChange: (v: T) => void }) {
+export function Segmented<T extends string>({ options, value, onChange, areas }: {
+  options: [T, string][]; value: T; onChange: (v: T) => void;
+  /** The area a view belongs to, whose colour it takes while chosen. A view with none keeps the usual look. */
+  areas?: Partial<Record<T, Area>>;
+}) {
   const { radius } = useTheme();
   const color = useColors();
   const stacked = useStacked();
@@ -439,9 +444,9 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
   return (
     <View testID={stacked ? 'segmented-stacked' : 'segmented'} accessibilityRole="tablist"
       style={{ flexDirection: stacked ? 'column' : 'row', backgroundColor: color.fill, borderRadius: stacked ? radius.lg : radius.pill, padding: SEGMENT_PAD }}>
-      {slides && box ? <SegmentFill box={box} value={value} /> : null}
+      {slides && box ? <SegmentFill box={box} value={value} area={areas?.[value]} /> : null}
       {options.map(([v, label]) => (
-        <Segment key={v} label={label} selected={v === value} filled={v === value && !slides} stacked={stacked} onPress={() => onChange(v)}
+        <Segment key={v} label={label} area={areas?.[v]} selected={v === value} filled={v === value && !slides} stacked={stacked} onPress={() => onChange(v)}
           onBox={(at) => setBoxes((all) => ({ ...all, [v]: at }))} />
       ))}
     </View>
@@ -449,9 +454,9 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
 }
 
 /** The chosen segment's fill, drawn behind the labels. It slides only when the choice changes, never when the track is laid out afresh. */
-function SegmentFill({ box, value }: { box: LayoutRectangle; value: string }) {
+function SegmentFill({ box, value, area }: { box: LayoutRectangle; value: string; area?: Area }) {
   const { radius } = useTheme();
-  const chosen = useChosen();
+  const chosen = useChosen(area);
   const x = useSharedValue(box.x);
   const y = useSharedValue(box.y);
   const last = useRef(value);
@@ -468,14 +473,14 @@ function SegmentFill({ box, value }: { box: LayoutRectangle; value: string }) {
   );
 }
 
-function Segment({ label, selected, filled, stacked, onPress, onBox }: {
-  label: string; selected: boolean; stacked: boolean; onPress: () => void; onBox: (box: LayoutRectangle) => void;
+function Segment({ label, area, selected, filled, stacked, onPress, onBox }: {
+  label: string; area?: Area; selected: boolean; stacked: boolean; onPress: () => void; onBox: (box: LayoutRectangle) => void;
   /** Draws its own fill, until the sliding one knows where to be. */
   filled: boolean;
 }) {
   const { radius } = useTheme();
   const color = useColors();
-  const chosen = useChosen();
+  const chosen = useChosen(area);
   const { style: pressed, ...press } = usePress({ fade: 'strong', shrink: false });
   return (
     // Side by side, a segment is drawn 40 high and tapped across the track's full 48. Stacked, each is 48 high itself, so no two tap areas overlap.

@@ -111,6 +111,19 @@ describe('Segmented', () => {
   const filled = (name: string) => styleOf(screen.getByRole('tab', { name })).backgroundColor === color.primary;
   const wait = (ms: number) => act(async () => { jest.advanceTimersByTime(ms); });
 
+  it('takes the colour of the area the chosen view belongs to, and the usual look with none', async () => {
+    const of = (value: 'day' | 'week') => <Segmented options={[['day', 'Day'], ['week', 'Week']]} areas={{ day: 'mint' }} value={value} onChange={() => {}} />;
+    const { rerender } = await render(of('day'));
+    const own = styleOf(screen.getByRole('tab', { name: 'Day' })).backgroundColor;
+    expect(own).not.toBe(color.primary);
+    expect(own).not.toBe('transparent');
+    await rerender(of('week'));
+    expect(filled('Week')).toBe(true);
+    for (const name of ['Day', 'Week']) await fireEvent(screen.getByRole('tab', { name }), 'layout', { nativeEvent: { layout: { x: 4, y: 4, width: 100, height: 40 } } });
+    await rerender(of('day'));
+    expect(styleOf(screen.getByTestId('segment-fill')).backgroundColor).toBe(own);
+  });
+
   it('shows the choice from the first frame, then slides its fill to a new one', async () => {
     const { rerender } = await render(segments('day'));
     expect(filled('Day')).toBe(true);

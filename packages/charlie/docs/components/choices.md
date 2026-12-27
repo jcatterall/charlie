@@ -121,6 +121,7 @@ A screen reader hears the track as a tab list, and each segment as a tab that sa
 | `options` | `[T, string][]` | required | Each option as a pair: its value, then the label shown. |
 | `value` | `T` | required | The chosen option's value. |
 | `onChange` | `(v: T) => void` | required | Runs with the value of the option that was tapped. |
+| `areas` | `Partial<Record<T, Area>>` | none | The area each view belongs to. The chosen segment takes its colour, as on a `Screen` with that `area`. |
 
 `T` is any string type, so TypeScript checks `value` and `onChange` against the options.
 
