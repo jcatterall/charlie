@@ -13,7 +13,8 @@ import { showClear } from './inSight';
 import { FootRoom, ScrollRefContext } from './layout';
 import { Fact } from './patterns';
 import { AnimatedPressable, Press, usePress } from './press';
-import { Button, Icon, Text, useOneLine, useStacked, type IconName } from './primitives';
+import { Button, Icon, Text, TurningChevron, useOneLine, useStacked, type IconName } from './primitives';
+import { Reveal } from './Reveal';
 import { useHoldTouches } from './DoubleTap';
 import { useSwapGuard } from './taps';
 
@@ -107,17 +108,21 @@ export function BlockCard({ size, title, area, shape, value, detail, facts, wide
 
 /**
  * A white card for a grid, for the one or two that are a short list. At full width it has a title, one link and its rows, and grows to
- * fit them. At half width it is a figure and a line at the grid's one card height, and the whole card is the link. While `editing`,
- * nothing on it can be pressed.
+ * fit them. At half width it is a figure and a line at the grid's one card height, and the whole card is the link. With `onCollapse`, a
+ * tap on the full card's title folds it to that figure and line, and another opens it. While `editing`, nothing on it can be pressed.
  */
-export function ListCard({ size, title, link, value, detail, label, editing, onLongPress, longPressLabel, minHeight = CARD_H, children }: {
+export function ListCard({ size, title, link, value, detail, label, collapsed = false, onCollapse, editing, onLongPress, longPressLabel, minHeight = CARD_H, children }: {
   size: CardSize; title: string;
   /** `spoken` says where it goes when its word alone does not: "All" is "All of this week's tasks". */
   link: { label: string; spoken?: string; onPress: () => void };
-  /** The half card's figure and the line under it. */
+  /** The figure of the half card, and of the full one while it is collapsed, and the line that goes with it. */
   value: ReactNode; detail?: string;
-  /** Read aloud for the half card in place of its title, figure and line, when the figure is not words. */
+  /** Read aloud for the half or collapsed card in place of its title, figure and line, when the figure is not words. */
   label?: string;
+  /** Whether the full card is folded to its title, figure and line. */
+  collapsed?: boolean;
+  /** Lets a tap on the full card's title fold and open it, with an arrow that turns. */
+  onCollapse?: (collapsed: boolean) => void;
   editing?: boolean;
   /** What a long press does. On a `BlockGrid` it starts editing without being given. */
   onLongPress?: () => void;
@@ -133,14 +138,17 @@ export function ListCard({ size, title, link, value, detail, label, editing, onL
   const fit = useOneLine();
   const startEditing = useContext(StartEditing);
   const longPress = onLongPress ?? startEditing;
-  const box = { flex: 1, minHeight, backgroundColor: color.surface, borderRadius: radius.lg, paddingHorizontal: space.lg } as const;
+  // What comes up under the finger as the card folds or opens takes no second tap.
+  const holdTouches = useHoldTouches();
+  const folded = size === 'full' && collapsed;
+  const spoken = label ?? [title, typeof value === 'string' ? value : null, detail].filter(Boolean).join(', ');
+  const box = { flex: 1, minHeight: folded ? undefined : minHeight, backgroundColor: color.surface, borderRadius: radius.lg, paddingHorizontal: space.lg } as const;
   const press = {
-    onPress: link.onPress, onLongPress: longPress, delayLongPress: LIFT_MS, accessibilityRole: 'button',
+    onLongPress: longPress, delayLongPress: LIFT_MS, accessibilityRole: 'button',
     ...spokenActions([longPress && longPressLabel ? { label: longPressLabel, onPress: longPress } : null]),
   } as const;
 
   if (size === 'half') {
-    const spoken = label ?? [title, typeof value === 'string' ? value : null, detail].filter(Boolean).join(', ');
     const look = { ...box, paddingVertical: space.md, gap: space.xs };
     const inside = (
       <>
@@ -150,21 +158,37 @@ export function ListCard({ size, title, link, value, detail, label, editing, onL
       </>
     );
     return editing ? <View accessible accessibilityLabel={spoken} style={look}>{inside}</View>
-      : <Press fade="slight" {...press} accessibilityLabel={spoken} accessibilityHint={link.spoken ?? link.label} style={look}>{inside}</Press>;
+      : <Press fade="slight" {...press} onPress={link.onPress} accessibilityLabel={spoken} accessibilityHint={link.spoken ?? link.label} style={look}>{inside}</Press>;
   }
   return (
     <View style={{ ...box, paddingVertical: space.sm }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: space.md, minHeight: touch }}>
-        <Text variant="bodyStrong" accessibilityRole="header">{title}</Text>
+        {onCollapse && !editing ? (
+          <Press fade="strong" {...press} onPress={() => { holdTouches(); onCollapse(!folded); }} accessibilityLabel={folded ? spoken : title} accessibilityState={{ expanded: !folded }}
+            style={{ flexGrow: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch }}>
+            <Text variant="bodyStrong" style={{ flexShrink: 1 }}>{title}</Text>
+            <TurningChevron open={!folded} />
+          </Press>
+        ) : <Text variant="bodyStrong" accessibilityRole="header">{title}</Text>}
         {editing ? null : (
-          <Press fade="strong" {...press} accessibilityLabel={link.spoken ?? link.label} style={{ minHeight: touch, minWidth: touch, alignItems: 'flex-end', justifyContent: 'center' }}>
+          <Press fade="strong" {...press} onPress={link.onPress} accessibilityLabel={link.spoken ?? link.label} style={{ minHeight: touch, minWidth: touch, alignItems: 'flex-end', justifyContent: 'center' }}>
             <Text variant="section" tone="accent">{link.label}</Text>
           </Press>
         )}
       </View>
-      <View testID="list-card-rows" pointerEvents={editing ? 'none' : 'auto'} accessibilityElementsHidden={editing} importantForAccessibility={editing ? 'no-hide-descendants' : 'auto'}>
-        {Children.toArray(children).map((row, i) => <View key={isValidElement(row) ? row.key : i} style={{ borderTopWidth: 1, borderTopColor: color.line }}>{row}</View>)}
-      </View>
+      {folded ? (
+        // The title above says it all to a screen reader.
+        <View testID="list-card-line" accessibilityElementsHidden={!editing} importantForAccessibility={editing ? 'auto' : 'no-hide-descendants'}
+          style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.sm, paddingBottom: space.sm }}>
+          {typeof value === 'string' ? <Text variant="secondary" weight="700">{value}</Text> : value}
+          {detail ? <Text variant="secondary" tone="muted" style={{ flexShrink: 1 }}>{detail}</Text> : null}
+        </View>
+      ) : null}
+      <Reveal open={!folded}>
+        <View testID="list-card-rows" pointerEvents={editing ? 'none' : 'auto'} accessibilityElementsHidden={editing} importantForAccessibility={editing ? 'no-hide-descendants' : 'auto'}>
+          {Children.toArray(children).map((row, i) => <View key={isValidElement(row) ? row.key : i} style={{ borderTopWidth: 1, borderTopColor: color.line }}>{row}</View>)}
+        </View>
+      </Reveal>
     </View>
   );
 }

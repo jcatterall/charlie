@@ -92,4 +92,34 @@ describe('ListCard', () => {
     await fireEvent(screen.getByRole('button'), 'accessibilityAction', { nativeEvent: { actionName: 'Edit' } });
     expect(onLongPress).toHaveBeenCalledTimes(1);
   });
+
+  it('folds to its figure and line from its title, and opens again', async () => {
+    const onCollapse = jest.fn();
+    const { rerender } = await render(card({ onCollapse }));
+    const title = screen.getByRole('button', { name: 'Tasks', expanded: true });
+    expect(tapHeight(title)).toBeGreaterThanOrEqual(TOUCH);
+    await fireEvent.press(title);
+    expect(onCollapse).toHaveBeenLastCalledWith(true);
+    await rerender(card({ onCollapse, collapsed: true, minHeight: 122 }));
+    expect(screen.queryByText('Water the basil')).toBeNull();
+    expect(screen.getByText('3 left', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'All of this week’s tasks' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Tasks, 3 left, Feed the tomatoes', expanded: false }));
+    expect(onCollapse).toHaveBeenLastCalledWith(false);
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('stays folded while cards are edited, and its title presses nothing', async () => {
+    await render(card({ onCollapse: jest.fn(), collapsed: true, editing: true }));
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(screen.getByText('3 left')).toBeTruthy();
+    expect(screen.queryByText('Water the basil')).toBeNull();
+  });
+
+  it('starts editing on a long press of its title', async () => {
+    const edit = jest.fn();
+    await render(card({ onCollapse: jest.fn(), onLongPress: edit, longPressLabel: 'Edit' }));
+    await fireEvent(screen.getByRole('button', { name: 'Tasks' }), 'longPress');
+    expect(edit).toHaveBeenCalledTimes(1);
+  });
 });
