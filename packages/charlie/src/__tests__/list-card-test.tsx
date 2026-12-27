@@ -123,3 +123,14 @@ describe('ListCard', () => {
     expect(edit).toHaveBeenCalledTimes(1);
   });
 });
+
+it('draws a picture before its title at every size, for the eye only', async () => {
+  const { rerender } = await render(card({ icon: 'checklist' }));
+  for (const props of [{ size: 'full' as const }, { size: 'half' as const }, { onCollapse: () => {} }, { onCollapse: () => {}, collapsed: true }]) {
+    await rerender(card({ icon: 'checklist', ...props }));
+    expect(screen.getByTestId('icon-checklist', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('Tasks')).toBeTruthy();
+  }
+  await rerender(card());
+  expect(screen.queryByTestId('icon-checklist', { includeHiddenElements: true })).toBeNull();
+});

@@ -16,6 +16,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 
 - `WarningBanner floating`: the pill alone, for one laid over a page, with no strip or line behind it.
 - `spring` (`press`, `move`, `arrive`), `duration.pressIn` and `duration.leave`: one shared set of speeds, so nothing writes its own.
+- `ListCard icon`: a picture before the title. Two new icons, `chart` and `checklist`.
 - `Segmented areas`: the area each view belongs to, whose colour it takes while chosen.
 - `useStill()`: whether Reduce Motion is on, kept up to date.
 - `usePress()` and `AnimatedPressable`: the shared answer to a finger, for a control of your own. `Press` is the two together.

@@ -111,8 +111,10 @@ export function BlockCard({ size, title, area, shape, value, detail, facts, wide
  * fit them. At half width it is a figure and a line at the grid's one card height, and the whole card is the link. With `onCollapse`, a
  * tap on the full card's title folds it to that figure and line, and another opens it. While `editing`, nothing on it can be pressed.
  */
-export function ListCard({ size, title, link, value, detail, label, collapsed = false, onCollapse, editing, onLongPress, longPressLabel, minHeight = CARD_H, children }: {
+export function ListCard({ size, title, icon, link, value, detail, label, collapsed = false, onCollapse, editing, onLongPress, longPressLabel, minHeight = CARD_H, children }: {
   size: CardSize; title: string;
+  /** A picture before the title, such as the one of the page the card's link opens. */
+  icon?: IconName;
   /** `spoken` says where it goes when its word alone does not: "All" is "All of this week's tasks". */
   link: { label: string; spoken?: string; onPress: () => void };
   /** The figure of the half card, and of the full one while it is collapsed, and the line that goes with it. */
@@ -143,6 +145,10 @@ export function ListCard({ size, title, link, value, detail, label, collapsed = 
   const folded = size === 'full' && collapsed;
   const spoken = label ?? [title, typeof value === 'string' ? value : null, detail].filter(Boolean).join(', ');
   const box = { flex: 1, minHeight: folded ? undefined : minHeight, backgroundColor: color.surface, borderRadius: radius.lg, paddingHorizontal: space.lg } as const;
+  const heading = (header?: boolean) => {
+    const words = <Text variant="bodyStrong" accessibilityRole={header ? 'header' : undefined} style={{ flexShrink: 1 }}>{title}</Text>;
+    return icon ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1 }}><Icon name={icon} />{words}</View> : words;
+  };
   const press = {
     onLongPress: longPress, delayLongPress: LIFT_MS, accessibilityRole: 'button',
     ...spokenActions([longPress && longPressLabel ? { label: longPressLabel, onPress: longPress } : null]),
@@ -152,7 +158,7 @@ export function ListCard({ size, title, link, value, detail, label, collapsed = 
     const look = { ...box, paddingVertical: space.md, gap: space.xs };
     const inside = (
       <>
-        <Text variant="bodyStrong">{title}</Text>
+        {heading()}
         {typeof value === 'string' ? <Text variant="heading" {...fit}>{value}</Text> : value}
         {detail ? <Text variant="secondary" tone="muted">{detail}</Text> : null}
       </>
@@ -166,10 +172,10 @@ export function ListCard({ size, title, link, value, detail, label, collapsed = 
         {onCollapse && !editing ? (
           <Press fade="strong" {...press} onPress={() => { holdTouches(); onCollapse(!folded); }} accessibilityLabel={folded ? spoken : title} accessibilityState={{ expanded: !folded }}
             style={{ flexGrow: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch }}>
-            <Text variant="bodyStrong" style={{ flexShrink: 1 }}>{title}</Text>
+            {heading()}
             <TurningChevron open={!folded} />
           </Press>
-        ) : <Text variant="bodyStrong" accessibilityRole="header">{title}</Text>}
+        ) : heading(true)}
         {editing ? null : (
           <Press fade="strong" {...press} onPress={link.onPress} accessibilityLabel={link.spoken ?? link.label} style={{ minHeight: touch, minWidth: touch, alignItems: 'flex-end', justifyContent: 'center' }}>
             <Text variant="section" tone="accent">{link.label}</Text>

@@ -252,6 +252,8 @@ export const ICONS = {
   timeline: { ios: 'clock', android: 'schedule' },
   timer: { ios: 'stopwatch', android: 'timer' },
   history: { ios: 'clock.arrow.circlepath', android: 'history' },
+  chart: { ios: 'chart.bar', android: 'bar_chart' },
+  checklist: { ios: 'checklist', android: 'checklist' },
   note: { ios: 'note.text', android: 'description' },
   /** On a row or card that can be dragged into order. */
   grip: { ios: 'line.3.horizontal', android: 'drag_handle' },

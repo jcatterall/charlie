@@ -133,6 +133,7 @@ A white card for the one or two cards on a grid that are a short list, such as t
 |---|---|---|---|
 | `size` | `'half' \| 'full'` | required | Its width on the grid. |
 | `title` | `string` | required | What the list is. |
+| `icon` | `IconName` | none | A picture before the title, such as the one of the page its link opens. |
 | `link` | `{ label: string; spoken?: string; onPress: () => void }` | required | Opens the whole list. `spoken` says where it goes when its word alone does not. |
 | `value` | `ReactNode` | required | The figure of the half card, and of a collapsed one. |
 | `detail` | `string` | none | The line under the figure. |
