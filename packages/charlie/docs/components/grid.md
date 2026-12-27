@@ -117,7 +117,7 @@ The `action` pill is drawn 30 points high, so it adds no height to the title row
 
 ## ListCard
 
-A white card for the one or two cards on a grid that are a short list, such as today's tasks. At full width it has a title, one link and its rows, and grows to fit them. At half width it is a figure and a line, and the whole card is the link. With `onCollapse`, a tap on the full card's title folds it to that figure and line.
+A white card for the one or two cards on a grid that are a short list, such as today's tasks. At full width it has a title, one link and its rows, and grows to fit them. At half width it is a figure and a line, and the whole card is the link. With `onCollapse`, a tap on the full card's title folds it to its title alone.
 
 <!-- example: list-card -->
 
@@ -135,10 +135,10 @@ A white card for the one or two cards on a grid that are a short list, such as t
 | `title` | `string` | required | What the list is. |
 | `icon` | `IconName` | none | A picture before the title, such as the one of the page its link opens. |
 | `link` | `{ label: string; spoken?: string; onPress: () => void }` | required | Opens the whole list. `spoken` says where it goes when its word alone does not. |
-| `value` | `ReactNode` | required | The figure of the half card, and of a collapsed one. |
+| `value` | `ReactNode` | required | The figure of the half card. |
 | `detail` | `string` | none | The line under the figure. |
 | `label` | `string` | title, value and detail | Read aloud for the half card, for a `value` that is not words. |
-| `collapsed` | `boolean` | `false` | Whether the full card is folded to its title, figure and line. |
+| `collapsed` | `boolean` | `false` | Whether the full card is folded to its title. |
 | `onCollapse` | `(collapsed: boolean) => void` | none | Lets a tap on the full card's title fold and open it. Save what it gives you and pass it back as `collapsed`. |
 | `editing` | `boolean` | none | While the grid is edited, nothing on the card can be pressed. |
 | `onLongPress` | `() => void` | the grid's editing | What a long press does. |

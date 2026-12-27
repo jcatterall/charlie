@@ -93,7 +93,7 @@ describe('ListCard', () => {
     expect(onLongPress).toHaveBeenCalledTimes(1);
   });
 
-  it('folds to its figure and line from its title, and opens again', async () => {
+  it('folds to its title alone, and opens again', async () => {
     const onCollapse = jest.fn();
     const { rerender } = await render(card({ onCollapse }));
     const title = screen.getByRole('button', { name: 'Tasks', expanded: true });
@@ -102,9 +102,9 @@ describe('ListCard', () => {
     expect(onCollapse).toHaveBeenLastCalledWith(true);
     await rerender(card({ onCollapse, collapsed: true, minHeight: 122 }));
     expect(screen.queryByText('Water the basil')).toBeNull();
-    expect(screen.getByText('3 left', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByText(/3 left|Feed the tomatoes/, { includeHiddenElements: true })).toBeNull();
     expect(screen.getByRole('button', { name: 'All of this week’s tasks' })).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Tasks, 3 left, Feed the tomatoes', expanded: false }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Tasks', expanded: false }));
     expect(onCollapse).toHaveBeenLastCalledWith(false);
     expect(open).not.toHaveBeenCalled();
   });
@@ -112,7 +112,7 @@ describe('ListCard', () => {
   it('stays folded while cards are edited, and its title presses nothing', async () => {
     await render(card({ onCollapse: jest.fn(), collapsed: true, editing: true }));
     expect(screen.queryAllByRole('button')).toHaveLength(0);
-    expect(screen.getByText('3 left')).toBeTruthy();
+    expect(screen.getByText('Tasks')).toBeTruthy();
     expect(screen.queryByText('Water the basil')).toBeNull();
   });
 

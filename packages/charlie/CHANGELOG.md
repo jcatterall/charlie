@@ -45,7 +45,7 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `EditBar onReset` and `resetLabel`: a quiet "Reset cards" in the bar, on a row with Done, where the bar can never cover it.
 - `BlockGrid`: `removable: false` on an item that is always there, and `cardHeight` for a grid of your own cards.
 - `ListCard`: a white card for a grid that is a short list at full width, and a figure and a line at half.
-- `ListCard onCollapse` and `collapsed`: a tap on the full card's title folds it to its figure and line, and another opens it.
+- `ListCard onCollapse` and `collapsed`: a tap on the full card's title folds it to its title alone, and another opens it.
 - `useCardHold()`: what holding a card does, for a row of your own inside a `ListCard`. `TimelineItem`, `ListRow` and `GroupRow` have it, so holding a row starts editing and no longer opens the row.
 - `GlidingRow`: goes round a row of a list that is sorted again while it is looked at. The row slides to its new place, or with `leaps` fades out and comes back in it. `useLeaping(rows)` says which rows should.
 - `FormError keepsRoom`: keeps the message's room once it has gone, so nothing in a sheet moves under a finger.

@@ -109,7 +109,7 @@ export function BlockCard({ size, title, area, shape, value, detail, facts, wide
 /**
  * A white card for a grid, for the one or two that are a short list. At full width it has a title, one link and its rows, and grows to
  * fit them. At half width it is a figure and a line at the grid's one card height, and the whole card is the link. With `onCollapse`, a
- * tap on the full card's title folds it to that figure and line, and another opens it. While `editing`, nothing on it can be pressed.
+ * tap on the full card's title folds it to its title alone, and another opens it. While `editing`, nothing on it can be pressed.
  */
 export function ListCard({ size, title, icon, link, value, detail, label, collapsed = false, onCollapse, editing, onLongPress, longPressLabel, minHeight = CARD_H, children }: {
   size: CardSize; title: string;
@@ -117,11 +117,11 @@ export function ListCard({ size, title, icon, link, value, detail, label, collap
   icon?: IconName;
   /** `spoken` says where it goes when its word alone does not: "All" is "All of this week's tasks". */
   link: { label: string; spoken?: string; onPress: () => void };
-  /** The figure of the half card, and of the full one while it is collapsed, and the line that goes with it. */
+  /** The figure of the half card, and the line that goes with it. */
   value: ReactNode; detail?: string;
-  /** Read aloud for the half or collapsed card in place of its title, figure and line, when the figure is not words. */
+  /** Read aloud for the half card in place of its title, figure and line, when the figure is not words. */
   label?: string;
-  /** Whether the full card is folded to its title, figure and line. */
+  /** Whether the full card is folded to its title. */
   collapsed?: boolean;
   /** Lets a tap on the full card's title fold and open it, with an arrow that turns. */
   onCollapse?: (collapsed: boolean) => void;
@@ -170,7 +170,7 @@ export function ListCard({ size, title, icon, link, value, detail, label, collap
     <View style={{ ...box, paddingVertical: space.sm }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: space.md, minHeight: touch }}>
         {onCollapse && !editing ? (
-          <Press fade="strong" {...press} onPress={() => { holdTouches(); onCollapse(!folded); }} accessibilityLabel={folded ? spoken : title} accessibilityState={{ expanded: !folded }}
+          <Press fade="strong" {...press} onPress={() => { holdTouches(); onCollapse(!folded); }} accessibilityLabel={title} accessibilityState={{ expanded: !folded }}
             style={{ flexGrow: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch }}>
             {heading()}
             <TurningChevron open={!folded} />
@@ -182,14 +182,6 @@ export function ListCard({ size, title, icon, link, value, detail, label, collap
           </Press>
         )}
       </View>
-      {folded ? (
-        // The title above says it all to a screen reader.
-        <View testID="list-card-line" accessibilityElementsHidden={!editing} importantForAccessibility={editing ? 'auto' : 'no-hide-descendants'}
-          style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.sm, paddingBottom: space.sm }}>
-          {typeof value === 'string' ? <Text variant="secondary" weight="700">{value}</Text> : value}
-          {detail ? <Text variant="secondary" tone="muted" style={{ flexShrink: 1 }}>{detail}</Text> : null}
-        </View>
-      ) : null}
       <Reveal open={!folded}>
         <View testID="list-card-rows" pointerEvents={editing ? 'none' : 'auto'} accessibilityElementsHidden={editing} importantForAccessibility={editing ? 'no-hide-descendants' : 'auto'}>
           {Children.toArray(children).map((row, i) => <View key={isValidElement(row) ? row.key : i} style={{ borderTopWidth: 1, borderTopColor: color.line }}>{row}</View>)}
