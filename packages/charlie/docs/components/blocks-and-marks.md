@@ -1,51 +1,24 @@
 # Blocks and marks
 
-Blocks, marks, tags and photo tiles show which area something belongs to, using the area's colour and shape.
+Blocks, marks, tags and photo tiles show which area something belongs to, using the area's colour and shape. An [area](../areas-and-shapes.md) is one kind of thing your app shows, such as watering.
 
 ## Block
 
-A `Block` is a card filled with its area's block colour. The area's shape sits large in the bottom-right corner, cut off by the edge. Use a block for something to tap or glance at: a summary card, one figure, or the top of a form.
+A `Block` is a card filled with its area's colour, with the area's shape large in the corner. Use it for something to tap or glance at, such as one figure.
 
 <!-- example: blocks -->
 
 ```tsx
-<Block area="water" label="Watering, 3 plants due today" hint="Opens watering" onPress={openWatering}>
-  <BlockTitle area="water" title="Watering" right={<Button label="Log" size="sm" onPress={logWatering} />} />
+<Block
+  area="water"
+  label="Watering, 3 plants due today"
+  hint="Opens watering"
+  onPress={openWatering}>
+  <BlockTitle area="water" title="Watering" />
   <Text variant="number">3</Text>
   <Text tone="muted">Due today</Text>
 </Block>
 ```
-
-Use a `Block` for a figure or a place to go. Use a plain `Card` for a chart, a form or mixed content.
-
-Muted text in a block uses the block's own muted colour (`onBlockMuted`), so it still reads on the block and on the corner shape. Text wraps rather than being cut short, and the block grows to fit it.
-
-### What a screen reader hears
-
-A block's role depends on which handlers it has:
-
-- **With `onPress`**, it is one button, named by `label`.
-- **With only `onLongPress`**, it can be pressed and held, but it is not called a button.
-- **With neither**, it is a plain view, never a disabled button, so a screen reader does not say "dimmed". With a `label`, it is one stop read by that label. The label can hold figures a narrow block leaves off screen: "Steps today: 4,200, goal 6,000". Without a `label`, each piece of text is read on its own.
-
-### Actions for a screen reader
-
-A screen reader cannot reach a button drawn inside a tappable block, and some people cannot long-press. `actions` lists those jobs in the VoiceOver and TalkBack actions menu, each named for what it does. Empty entries are skipped, so a job that only sometimes applies can be written inline:
-
-```tsx
-<Block area="water" label="Watering, 3 due today" onPress={openWatering} onLongPress={editCards}
-  actions={[timerRunning && { label: 'Stop timer', onPress: stopTimer }, { label: 'Edit cards', onPress: editCards }]}>
-  …
-</Block>
-```
-
-<!-- example: block-actions -->
-
-### A thing with no picture
-
-Use `shape="dot"` for something with no picture of its own, such as a task someone added without an icon. The block leaves its corner empty, and a `BlockTitle` with the same `shape` draws a plain dot before the name.
-
-<!-- example: block-dot -->
 
 ### Props
 
@@ -69,31 +42,51 @@ Use `shape="dot"` for something with no picture of its own, such as a task someo
 | `actions` | `(SpokenAction \| null \| undefined \| false)[]` | none | Jobs in the screen reader's actions menu, for a button inside the block or its long press. Each is `{ label, onPress }`. Empty entries are skipped. |
 
 **Do**
-- Use `ink` and `muted` text on a block. The corner shape is a deeper tone of the block, so text over it still reaches 4.5:1 contrast.
+- Use `ink` and `muted` text on a block. Both stay readable over the corner shape.
 - Give a tappable block a `label`, and a `hint` when it helps: "Opens watering".
 
 **Don't**
 - Write text in the mark colour.
-- Put a chart on a block. Charts go on a plain `Card`, with a `MarkBadge` beside the title.
+- Put a chart, a form or mixed content on a block. Those go on a plain `Card`.
 
-## spokenActions
+### Actions for a screen reader
 
-`spokenActions(actions)` gives your own view the same screen-reader actions as `Block actions`. It returns the `accessibilityActions` and `onAccessibilityAction` props to spread on the view, or `null` when every entry is empty. It skips `null`, `undefined` and `false`, so `[canEdit && { label: 'Edit', onPress: edit }]` works.
+A screen reader cannot reach a button inside a tappable block, and some people cannot long-press. List those jobs in `actions` too:
 
 ```tsx
-<Pressable onPress={openPlant} accessibilityRole="button" accessibilityLabel="Basil, watered 08:10"
-  {...spokenActions([{ label: 'Water now', onPress: waterBasil }, canEdit && { label: 'Edit', onPress: editBasil }])}>
+<Block
+  area="water"
+  label="Watering, 3 due today"
+  onPress={openWatering}
+  onLongPress={editCards}
+  actions={[
+    timerRunning && { label: 'Stop timer', onPress: stopTimer },
+    { label: 'Edit cards', onPress: editCards },
+  ]}>
   …
-</Pressable>
+</Block>
 ```
 
-Each action is found by its `label`, so give the actions on one view different labels.
+<!-- example: block-actions -->
 
-**Types:** `SpokenAction` is `{ label: string; onPress: () => void }`.
+### A thing with no picture
+
+Use `shape="dot"` for something with no picture of its own, such as a task added without an icon. Give the `BlockTitle` the same `shape`.
+
+<!-- example: block-dot -->
+
+### Good to know
+
+- **With `onPress`**, a block is one button, named by `label`.
+- **With only `onLongPress`**, it is not announced as a button.
+- **Without a handler**, a `label` makes it one stop read by that label. With no `label`, each piece of text is read on its own.
+- **Text wraps**, and the block grows to fit it.
 
 ## BlockTitle
 
-`BlockTitle` is a block's first row: the area's shape at 18 points, the name, and room on the right for a small button or an arrow.
+`BlockTitle` is a block's first row: the area's shape, the name, and room on the right for a small button or an arrow.
+
+<!-- example: block-title -->
 
 ```tsx
 <BlockTitle area="sun" title="Sunlight" right={<Chevron />} />
@@ -108,28 +101,21 @@ Each action is found by its `label`, so give the actions on one view different l
 | `shape` | `Shape` | the area's own | A different shape before the title. `'dot'` draws a plain dot. |
 | `right` | `ReactNode` | none | A small button or an arrow on the right. |
 
-**Do** name the block in words, with at most one small button or arrow on the right. **Don't** rely on the shape to name the block: it is decorative.
+**Do**
+- Name the block in words, with at most one small button or arrow on the right.
+
+**Don't**
+- Rely on the shape to name the block: it is decorative.
 
 ## Mark and MarkBadge
 
-`Mark` draws an area's shape on its own, in the colour that reads on its block. `MarkBadge` draws the shape on a small rounded square of the block colour. Use a badge to show the area in a list row, a card title or a toast. Both are decorative, so put the area's name in words beside them.
+`Mark` draws an area's shape on its own. `MarkBadge` draws it on a small rounded square of the area's colour, for a row or a card's title.
 
-<!-- example: marks -->
+<!-- example: mark -->
 
 ```tsx
 <Mark area="water" size={18} />
 <MarkBadge area="water" />
-```
-
-`shape="dot"` draws a plain dot, three fifths of the size across, for a thing with no picture of its own, such as a task added without an icon.
-
-`shape` also takes an app's own white-on-clear PNG, or the name of a shape in the theme's `shapes`. A name that is neither a theme shape nor a built-in one draws a `pebble`, with a warning in development, rather than crashing.
-
-`shapeImage(shape, shapes)` is the lookup `Mark` uses; call it to draw a shape yourself. It returns the image for a shape name, and a theme's own shape wins over a built-in one with the same name. An image source passed in comes back as it is.
-
-```tsx
-const { shapes } = useTheme();
-<Image source={shapeImage('leaf', shapes)} tintColor={tint} style={{ width: 24, height: 24 }} />
 ```
 
 ### Props
@@ -152,7 +138,27 @@ const { shapes } = useTheme();
 | `shape` | `Shape` | the area's own | A different shape. |
 | `size` | `number` | `32` | The badge's width and height, in points. The shape inside is a little over half that. |
 
-**Do** put the area's name in words beside a mark or badge. **Don't** use a shape alone to say which area something belongs to: a screen reader skips it.
+**Do**
+- Put the area's name in words beside a mark or badge.
+
+**Don't**
+- Use a shape alone to say which area something belongs to: a screen reader skips it.
+
+### Good to know
+
+- **`shape`** also takes your own white-on-clear PNG, or the name of a shape in the theme's `shapes`.
+- **An unknown name** draws a `pebble`, with a warning in development.
+- **`shapeImage(shape, shapes)`** returns the image for a shape name, to draw one yourself. A theme's shape wins over a built-in one with the same name.
+
+```tsx
+const { shapes } = useTheme();
+
+<Image
+  source={shapeImage('leaf', shapes)}
+  tintColor={tint}
+  style={{ width: 24, height: 24 }}
+/>
+```
 
 ## Tag
 
@@ -161,7 +167,13 @@ A `Tag` is a small word that marks something, such as "New" or "Due". With `area
 <!-- example: tags -->
 
 ```tsx
-<GroupRow area="water" title="Basil" subtitle="Kitchen window" trailing={<Tag label="Due" area="water" />} onPress={openBasil} />
+<GroupRow
+  area="water"
+  title="Basil"
+  subtitle="Kitchen window"
+  trailing={<Tag label="Due" area="water" />}
+  onPress={openBasil}
+/>
 <Tag label="New" />
 ```
 
@@ -172,26 +184,36 @@ A `Tag` is a small word that marks something, such as "New" or "Due". With `area
 | `label` | `string` | required | The word or two the tag shows. |
 | `area` | `Area` | none | Fills the tag with that area's block colour. |
 
-**Do** keep a tag to a word or two: "New", "Due". **Don't** mark something with a coloured dot alone.
+**Do**
+- Keep a tag to a word or two: "New", "Due".
+
+**Don't**
+- Mark something with a coloured dot alone.
 
 ## PhotoTile and PhotoGrid
 
-`PhotoTile` is a photo with its caption under it. `PhotoGrid` lays tiles out two to a row, and one to a row at very large text sizes. The frame takes its shape from `aspect` before the photo loads, so nothing moves when it arrives.
+`PhotoTile` is a photo with its caption under it. `PhotoGrid` lays tiles out two to a row, and one to a row at very large text sizes.
 
 <!-- example: photo-tiles -->
 
 ```tsx
 <PhotoGrid>
-  <PhotoTile source={{ uri: basil.photoUri }} title="Basil" subtitle="Sown 2 May" area="sow" onPress={() => openPlant(basil.id)} />
-  <PhotoTile source={null} title="Fern" subtitle="No photo yet" area="sow" onPress={() => openPlant(fern.id)} />
+  <PhotoTile
+    source={{ uri: basil.photoUri }}
+    title="Basil"
+    subtitle="Sown 2 May"
+    area="sow"
+    onPress={() => openPlant(basil.id)}
+  />
+  <PhotoTile
+    source={null}
+    title="Fern"
+    subtitle="No photo yet"
+    area="sow"
+    onPress={() => openPlant(fern.id)}
+  />
 </PhotoGrid>
 ```
-
-Use `PhotoTile` when the photo is the main way to recognise the thing, as in a gallery of plants. For a list where the name matters most, use `GroupRow` with `image`.
-
-A tile with `onPress` is a button at least 48 points tall. It is read by its `label`, or else its title and subtitle. Without `onPress`, it is a plain view read the same way, never a disabled button.
-
-A placeholder shows while the photo loads, if it fails, and when `source` is `null`. With `area`, the placeholder is that area's block with its shape in the corner, as on a `Block`; without it, the quiet fill colour. The caption is never laid over the photo, so it reads on any picture. Photos use React Native's own `Image`, so no native module is needed.
 
 ### Props
 
@@ -221,3 +243,30 @@ A placeholder shows while the photo loads, if it fails, and when `source` is `nu
 **Don't**
 - Lay words over a photo.
 - Use a photo as the only way to tell two things apart.
+
+### Good to know
+
+- **When the name matters most**, use a `GroupRow` with `image` instead.
+- **A placeholder** shows while the photo loads, if it fails, and when `source` is `null`. The frame keeps its size, so nothing moves.
+- **A screen reader** hears `label`, or else the title and subtitle.
+
+## spokenActions
+
+`spokenActions(actions)` gives your own view the same screen-reader actions as `Block`'s `actions`. Spread what it returns on the view.
+
+```tsx
+<Pressable
+  onPress={openPlant}
+  accessibilityRole="button"
+  accessibilityLabel="Basil, watered 08:10"
+  {...spokenActions([
+    { label: 'Water now', onPress: waterBasil },
+    canEdit && { label: 'Edit', onPress: editBasil },
+  ])}>
+  …
+</Pressable>
+```
+
+Give the actions on one view different labels. Empty entries are skipped, and it returns `null` when all are empty.
+
+**Types:** `SpokenAction` is `{ label: string; onPress: () => void }`.

@@ -1,6 +1,6 @@
 # AI agents
 
-This page shows how to give a coding agent charlie's design rules, so it builds screens the way charlie intends. Claude Code is the main target, and the same files work for any agent that reads Markdown.
+Give a coding agent charlie's design rules, so it builds screens the way charlie intends. Claude Code is the main target, and the same files work for any agent that reads Markdown.
 
 ## Give Claude the design skill
 
@@ -34,11 +34,11 @@ Start the file with a line that points to the shared skill: "Follow the charlie-
 
 - Every docs page ships inside the package, at `node_modules/@jcatterall/charlie/docs/`.
 - The docs site publishes `llms.txt` (an index) and `llms-full.txt` (every page in one file).
-- Every component file starts with a comment saying what it is for, and every prop has a one-line comment.
+- The TypeScript source ships too, in `src/`. Every component has a comment above it saying what it is for, and the Props tables in these docs describe every prop.
 
 ## What an agent should do
 
-1. Read the skill before changing any screen. Read the twelve rules of [the essence](design-language.md) before building one.
+1. Read the skill before changing any screen. Read the twelve rules of [the essence](design-language.md#the-essence) before building one.
 2. Decide what the screen holds before writing it: its title and one pill button, its few blocks, its one list, its one action. A screen made of the right components can still be cluttered.
 3. Build screens only from charlie components. Never style a screen.
 4. When nothing fits, add or extend a component in charlie, with a test and a docs page. Don't work around it in the app.

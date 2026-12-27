@@ -1,6 +1,6 @@
 # Linting and testing
 
-This page shows how to check an app built with charlie. Charlie gives two automated checks: a lint config that keeps screens built from components, and a contrast test for the app's own theme. Neither can see a cluttered screen or a title drawn twice, so the last section covers checking by eye on devices.
+Two automated checks for your app, a lint config and a contrast test, and how to check by eye what they cannot see.
 
 ## The screens lint config
 
@@ -34,10 +34,11 @@ A style also counts when it is passed as `contentContainerStyle`, `imageStyle` o
 |---|---|
 | `files` | Which files are screens. The default covers `app/`, `src/app/` and `src/screens/`. |
 | `ignores` | Files to leave out. |
-| `allow` | Primitives to permit, such as `['Image']` for photos until charlie has a photo component. |
+| `allow` | Primitives to permit, such as `['Image']` for a picture charlie has no component for. For photos, use `PhotoTile` or a row's `image` first. |
 | `designSystem` | The package name the messages tell people to use. The default is `@jcatterall/charlie`. |
 
-**Don't** add `eslint-disable` comments to get past it. If a screen needs a look that does not exist, add or extend a component in charlie, with a test.
+**Don't**
+- Add `eslint-disable` comments to get past it. If a screen needs a look that does not exist, add or extend a component in charlie, with a test.
 
 If an existing app has many screens that fail, turn the rule on for new folders first. Then move screens across one at a time.
 
@@ -49,7 +50,7 @@ Add one test that checks every colour pair in the app's theme:
 import { checkThemeContrast } from '@jcatterall/charlie';
 import { theme } from '../theme';
 
-test('every colour pair in the theme reads, in light and dark', () => {
+test('every colour pair reads, in light and dark', () => {
   expect(checkThemeContrast(theme)).toEqual([]);
 });
 ```
@@ -72,7 +73,8 @@ It checks these pairs, in light and dark:
 Each failure names the pair and the colours, so you know which colour to change:
 
 ```text
-dark: muted text on area "water" block is 4.12:1 (#B9B3CA on #3A4A80); needs 4.5:1
+dark: muted text on area "water" block is 4.12:1
+(#B9B3CA on #3A4A80); needs 4.5:1
 ```
 
 In development, `ThemeProvider` also logs the same list once.
@@ -96,16 +98,32 @@ Charlie's own tests use `jest-expo` and Testing Library. Its `__tests__` folder 
 ```js
 // jest.setup.js
 jest.mock('@testing-library/react-native', () => {
-  const actual = jest.requireActual('@testing-library/react-native');
+  const actual = jest.requireActual(
+    '@testing-library/react-native',
+  );
   const React = require('react');
-  const themed = (Outer) => function Themed({ children }) {
-    const { ThemeProvider } = require('@jcatterall/charlie');
-    const { theme } = require('./src/theme');
-    return React.createElement(ThemeProvider, { theme }, Outer ? React.createElement(Outer, null, children) : children);
-  };
-  const render = (ui, options = {}) => actual.render(ui, { ...options, wrapper: themed(options.wrapper) });
-  // A proxy, not a copy: `screen` and the other exports are getters that must stay live.
-  return new Proxy(actual, { get: (target, key) => (key === 'render' ? render : target[key]) });
+  const themed = (Outer) =>
+    function Themed({ children }) {
+      const { ThemeProvider } = require('@jcatterall/charlie');
+      const { theme } = require('./src/theme');
+      return React.createElement(
+        ThemeProvider,
+        { theme },
+        Outer
+          ? React.createElement(Outer, null, children)
+          : children,
+      );
+    };
+  const render = (ui, options = {}) =>
+    actual.render(ui, {
+      ...options,
+      wrapper: themed(options.wrapper),
+    });
+  // A proxy, not a copy: `screen` and the other exports are
+  // getters that must stay live.
+  return new Proxy(actual, {
+    get: (target, key) => (key === 'render' ? render : target[key]),
+  });
 });
 ```
 
@@ -137,11 +155,13 @@ A full-page capture lays out the whole scroll height at once. Anything that stic
 
 ```ts
 await page.setViewportSize({ width: 390, height: 844 });
-await page.screenshot({ path: 'week-390.png' });            // Do: what a person sees.
+// Do: what a person sees.
+await page.screenshot({ path: 'week-390.png' });
 await page.mouse.wheel(0, 700);
 await page.screenshot({ path: 'week-390-2.png' });
 
-await page.screenshot({ path: 'week.png', fullPage: true }); // Don't: sticky and fading parts are caught mid-way.
+// Don't: sticky and fading parts are caught mid-way.
+await page.screenshot({ path: 'week.png', fullPage: true });
 ```
 
 Take each screen at a phone's width (390) and a wide one (1280). Keep the "before" set from the start of the work beside the "after" set.
@@ -155,7 +175,8 @@ An app can build against unreleased changes to charlie by copying charlie's fold
 ```bash
 SRC=~/dev/charlie/packages/charlie
 DST=node_modules/@jcatterall/charlie
-rsync -a --delete --exclude node_modules --exclude __tests__ "$SRC/" "$DST.next/"
+rsync -a --delete --exclude node_modules --exclude __tests__ \
+  "$SRC/" "$DST.next/"
 mv "$DST" "$DST.old" && mv "$DST.next" "$DST" && rm -rf "$DST.old"
 ```
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { space, useArea, useColors, useTheme, type Area } from '../theme';
-import { forTheEye, pressedOnWeb } from './onWeb';
+import { ariaOnWeb, forTheEye } from './web';
 import { oneLine, Text, useTextScale } from './primitives';
 
 const CHART_H = 240;
@@ -123,7 +123,7 @@ export function LineChart({ points, area, xFrom, xTo, xTicks, yTicks, yLabel = S
             const target = column(lefts, i, width);
             return (
               <Pressable key={p.key} testID={`line-point-${p.key}`} onPress={() => setPicked(on ? null : p.key)}
-                accessibilityRole="button" accessibilityLabel={p.detail} accessibilityState={{ selected: on }} {...pressedOnWeb(on)}
+                accessibilityRole="button" accessibilityLabel={p.detail} accessibilityState={{ selected: on }} {...ariaOnWeb({ pressed: on })}
                 style={{ position: 'absolute', top: 0, bottom: 0, ...target }}>
                 <View testID={`line-dot-${p.key}`} style={{ position: 'absolute', left: p.left - target.left - DOT / 2, top: p.top - DOT / 2, width: DOT, height: DOT, borderRadius: DOT / 2,
                   backgroundColor: mark, borderWidth: on ? 3 : 2, borderColor: on ? color.ink : color.surface }} />

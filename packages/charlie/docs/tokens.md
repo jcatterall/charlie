@@ -1,8 +1,8 @@
 # Tokens
 
-Look up the named colours, spacing, corners, type sizes and timings that every charlie component uses.
+Look up the named colours, spacing, corners, type sizes and timings that every component uses.
 
-These named values are called tokens. Refer to them by name, such as `space.lg` or `color.muted`, because the values may change between versions.
+Refer to them by name, such as `space.lg` or `color.muted`, because the values may change between versions.
 
 ## Colours
 
@@ -30,7 +30,7 @@ Read colours with `const color = useColors()` inside a component. Each name has 
 | `scrim` | 35% black | 60% black | The dimmed page behind a sheet |
 | `shadow`, `press` | | | Shadows and Android press ripples |
 
-Each area adds two more names: its block (`water`) and its mark (`waterMark`). `useArea(area)` also gives two more colours: `shape`, the deeper tone of the corner shape, and `wash`, the block most of the way to the page colour.
+Each area adds two more names: its block (`water`) and its mark (`waterMark`). `useArea(area)` also gives two more colours: `shape`, the tone of the corner shape (the area's own, or one step deeper than the block), and `wash`, the block most of the way to the page colour.
 
 ## Spacing
 
@@ -98,7 +98,9 @@ For a component that cannot use `Text`:
 
 ```tsx
 <Text variant="heading">Tomatoes</Text>
-<Text variant="secondary" tone="muted">Greenhouse · Sown 4 Mar</Text>
+<Text variant="secondary" tone="muted">
+  Greenhouse · Sown 4 Mar
+</Text>
 <Text variant="number">12</Text>
 ```
 

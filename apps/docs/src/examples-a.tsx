@@ -110,13 +110,9 @@ function SegmentedArea() {
 }
 
 function ChoiceListTick() {
-  const [format, setFormat] = useState<'csv' | 'zip'>('zip');
-  const [who, setWho] = useState<'sam' | 'alex'>('sam');
+  const [bed, setBed] = useState<'front' | 'back'>('front');
   return (
-    <Stack>
-      <ChoiceList options={[['csv', 'Spreadsheet'], ['zip', 'Archive', 'Photos included']]} value={format} onChange={setFormat} />
-      <ChoiceList mark="tick" options={[['sam', 'Sam', 'Done 08:53'], ['alex', 'Alex', 'Not yet']]} value={who} onChange={setWho} />
-    </Stack>
+    <ChoiceList mark="tick" options={[['front', 'Front bed', 'Watered 08:53'], ['back', 'Back bed', 'Not yet']]} value={bed} onChange={setBed} />
   );
 }
 
@@ -132,13 +128,13 @@ function TextFieldUnit() {
 }
 
 function TextFieldNext() {
-  const [st, setSt] = useState('');
-  const [lb, setLb] = useState('');
-  const pounds = useFieldRef();
+  const [width, setWidth] = useState('');
+  const [depth, setDepth] = useState('');
+  const depthField = useFieldRef();
   return (
     <Row align="flex-start">
-      <View style={{ flex: 1 }}><TextField title="Stones" unit="st" keyboardType="number-pad" value={st} onChange={setSt} next={pounds} /></View>
-      <View style={{ flex: 1 }}><TextField ref={pounds} title="Pounds" unit="lb" keyboardType="number-pad" value={lb} onChange={setLb} /></View>
+      <View style={{ flex: 1 }}><TextField title="Width" unit="cm" keyboardType="number-pad" value={width} onChange={setWidth} next={depthField} /></View>
+      <View style={{ flex: 1 }}><TextField ref={depthField} title="Depth" unit="cm" keyboardType="number-pad" value={depth} onChange={setDepth} /></View>
     </Row>
   );
 }

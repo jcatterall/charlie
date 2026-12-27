@@ -8,7 +8,7 @@ All notable changes to `@jcatterall/charlie` are listed here. The format follows
 
 While the version is 0.x, a minor release may break things; each break is listed under **Changed** with what to do.
 
-## [0.5.0] - 2026-12-23
+## [0.5.0] - 2026-12-27
 
 Movement that answers the finger, panels that never cover the wrong page, taps, swipes and sheets that did the wrong thing, and small pieces an app had to write for itself.
 
@@ -62,6 +62,8 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `StepButton repeats`: goes on stepping while it is held.
 - `useTextScale(cap)`: the phone's text size as a multiple of the usual one, for a shape of your own that grows with the text inside it.
 - `Header hideRight`: keeps the room of the button on the right without drawing it, such as Edit while editing, so nothing under the header moves.
+- An area's colours take an optional `shape`: the large shape in a block's corner. It is worked out from the block when left out, as before.
+- `mix` accepts a CSS `var(...)` colour on the web and leaves the mixing to the browser, so a web page can switch between light and dark with CSS variables, before React has started.
 
 ### Changed
 
@@ -130,7 +132,6 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `BlockGrid`: at 1.6 times the text size every card takes a full row, as other side-by-side things do. Half a row was too narrow for a figure.
 - `BlockCard`: its pill is offered as a screen-reader action on the card, since VoiceOver cannot reach a button inside a button. A double tap on the pill no longer presses the one that takes its place, such as Stop after Start.
 - `BlockGrid`: holding a `BlockCard` with a still finger starts editing. It opened the card.
-- On the web, a toast no longer blanks the whole page, and `SheetHeader` no longer logs an error as it opens. react-native-web lacks three of the accessibility functions they called.
 - `Button`, and the return key of `TextField` and `SearchField`, wait for the page to be drawn with the last letters typed and the last choice tapped. On a busy phone they arrive together with a tap on Save, and the save used what was there before them: "6.25" was saved as 6. A test has to wait for the press (`await fireEvent.press(...)`) before it looks at what the press did.
 - `TextField multiline` on iPhone: its placeholder shows when the last such field had none. iPhone uses a closed box again, and the words had no height.
 - `Header`: a title of one word shrinks to stay whole in larger text, where it broke in the middle beside its buttons. At 1.6 times the text size the buttons go under the title.
@@ -142,6 +143,12 @@ Movement that answers the finger, panels that never cover the wrong page, taps, 
 - `ChipGroup scroll`: a chip takes the first tap while the keyboard is open. That tap only closed the keyboard.
 - `ListRow`: a label of two lines leaves a quarter of the row for its value. It took the whole row, and a short value such as a count was not drawn.
 - `Fact inline` on Android: the label is level with its figure at every text size. At 1.3 times the text size it sat about 5 points lower.
+- A `ThemeProvider` inside another keeps the outer one's scheme. Before, it went back to the phone's own, so a themed part of a page stayed light in an app set to dark.
+- On the web, a toast or a `SheetHeader` no longer crashes the page, and a toast goes away by itself. React Native on the web lacks several screen reader calls, and says a screen reader is on for everyone.
+- On the web, a switch, radio choice, segment, day, tile, chart bar and `Disclosure` tell a screen reader whether they are on, chosen or open.
+- `Spinner` with Reduce Motion on no longer makes React redraw a page that came as static HTML.
+- `WarningBanner` with `onPress` is 48 points to tap. It was about 42.
+- `WarningBanner` is announced when it appears and when its words change: on Android through a polite live region, on iPhone through `announce`. Before, iPhone said nothing until someone moved to it.
 
 ## [0.4.0] - 2026-12-22
 

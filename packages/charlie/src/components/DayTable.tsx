@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { pressFade, rowHeight, space, useColors, useTheme, type Area } from '../theme';
 import { Mark } from './Mark';
-import { forTheEye } from './onWeb';
+import { forTheEye } from './web';
 import { Chevron, oneLine, Text, useTextScale } from './primitives';
 
 /** `area` draws its shape over the heading; `wide` makes room for a length of time such as "13h 37m". */

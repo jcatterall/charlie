@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { controlSize, pressFade, space, touch, useColors, useTheme } from '../theme';
-import { forTheEye, pressedOnWeb } from './onWeb';
 import { AnimatedPressable, usePress } from './press';
 import { Card, Chevron, IconButton, Text, useChosen, useTextScale } from './primitives';
+import { ariaOnWeb, forTheEye } from './web';
 
 export type StripDay = {
   key: string;
@@ -34,7 +34,7 @@ export function WeekStrip({ days, value, onChange }: { days: StripDay[]; value: 
         const on = d.key === value;
         const fg = on ? color.onPrimary : color.ink;
         return (
-          <Pressable key={d.key} onPress={() => onChange(d.key)} accessibilityRole="tab" accessibilityLabel={d.label} accessibilityState={{ selected: on }}
+          <Pressable key={d.key} onPress={() => onChange(d.key)} accessibilityRole="tab" accessibilityLabel={d.label} accessibilityState={{ selected: on }} {...ariaOnWeb({ selected: on })}
             style={({ pressed }) => ({ flex: 1, minHeight: touch + space.sm, paddingHorizontal: space.xxs, opacity: pressed ? pressFade.strong : 1 })}>
             <View testID={`day-${d.key}`} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxs, paddingVertical: space.xs, borderRadius: radius.sm,
               borderWidth: 1.5, borderColor: on ? color.primary : d.today ? color.accent : 'transparent', backgroundColor: on ? color.primary : 'transparent' }}>
@@ -114,7 +114,7 @@ function MonthDate({ day, on, circle, onPress }: { day: MonthDay; on: boolean; c
   const color = useColors();
   const { style: pressed, ...press } = usePress({ fade: 'strong' });
   return (
-    <AnimatedPressable {...press} disabled={day.disabled} onPress={onPress} accessibilityRole="button" accessibilityLabel={day.label} accessibilityState={{ selected: on, disabled: day.disabled }} {...pressedOnWeb(on)}
+    <AnimatedPressable {...press} disabled={day.disabled} onPress={onPress} accessibilityRole="button" accessibilityLabel={day.label} accessibilityState={{ selected: on, disabled: day.disabled }} {...ariaOnWeb({ pressed: on })}
       style={[{ flex: 1, minHeight: Math.max(touch, circle + space.md), alignItems: 'center', justifyContent: 'center' }, pressed]}>
       <View testID={`date-${day.key}`} style={{ width: circle, height: circle, borderRadius: circle / 2, alignItems: 'center', justifyContent: 'center',
         backgroundColor: !on ? 'transparent' : day.today ? color.accent : color.ink }}>

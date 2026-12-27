@@ -1,6 +1,6 @@
 # Roadmap
 
-This page lists components that apps are likely to need and charlie does not have yet. Each will follow the same rules as the rest: built from tokens, tested for touch size and labels, with a still version for Reduce Motion, and with a docs page.
+What apps are likely to need and charlie does not have yet. Each will follow the same rules as the rest: built from tokens, tested for touch size and labels, with a still version for Reduce Motion, and with a docs page.
 
 If an app needs one of these now, build it in charlie rather than in the app.
 

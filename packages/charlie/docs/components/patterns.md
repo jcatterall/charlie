@@ -1,20 +1,21 @@
-# Patterns
+# Steps and facts
 
 These are small components for quiet lines, numbered steps and small figures that many screens need. `Tile` and `ChoiceList` are in [Choices](choices.md), `MoreButton` is in [Buttons](buttons.md) and `MenuTile` is in [Lists](lists.md).
 
 ## IconLine
 
-An `IconLine` is one line of small muted text with an icon in front, such as the next event on a page. With `area` it shows that area's shape instead of an icon. With `onPress` a tap goes to the thing it names.
+An `IconLine` is one line of small muted text with an icon in front, such as the next event on a page.
 
 <!-- example: icon-line -->
 
 ```tsx
-<IconLine icon="calendar" text="Seed swap, Sat 10:00" onPress={openCalendar} />
+<IconLine
+  icon="calendar"
+  text="Seed swap, Sat 10:00"
+  onPress={openCalendar}
+/>
 <IconLine area="water" text="3 plants due today" />
 ```
-
-- **A line you can tap** shows an arrow. It looks 32 points tall, but its tap area is 48.
-- **A line that goes nowhere** is one plain stop for a screen reader. It is never a disabled button, which a screen reader would call "dimmed".
 
 ### Props
 
@@ -26,16 +27,31 @@ An `IconLine` is one line of small muted text with an icon in front, such as the
 | `onPress` | `() => void` | none | Makes the line a button and shows an arrow. |
 | `label` | `string` | none | What a screen reader says instead of `text`. |
 
-**Do** keep it to one short line that names where a tap goes. **Don't** pass both `icon` and `area`: only the area's shape is drawn.
+**Do**
+- Keep it to one short line that names where a tap goes.
+
+**Don't**
+- Pass both `icon` and `area`: only the area's shape is drawn.
+
+### Good to know
+
+An [area](../areas-and-shapes.md) is one kind of thing your app shows, such as watering. A line you can tap looks 32 points tall and is 48 to tap.
 
 ## StepList
 
-A `StepList` is a card of numbered steps, one short line each. Use it to explain a task done somewhere else, such as how to export a reading list from another app. The numbers sit on circles in the area's block colour. Each step is one screen-reader stop, read with its number: "Step 1, Open Settings". `StepList` is unchanged in 0.3.0.
+A `StepList` is a card of numbered steps, one short line each. Use it to explain a task done somewhere else, such as exporting a reading list from another app.
 
 <!-- example: step-list -->
 
 ```tsx
-<StepList area="sow" steps={['Open Settings in the other app', 'Tap Export', 'Choose Spreadsheet']} />
+<StepList
+  area="sow"
+  steps={[
+    'Open Settings in the other app',
+    'Tap Export',
+    'Choose Spreadsheet',
+  ]}
+/>
 ```
 
 ### Props
@@ -45,11 +61,16 @@ A `StepList` is a card of numbered steps, one short line each. Use it to explain
 | `steps` | `string[]` | required | The steps in order, one short line each. No two steps can be the same. |
 | `area` | `Area` | required | The area whose block colour the number circles use. |
 
-**Do** use the other app's own button names, in its words.
+**Do**
+- Use the other app's own button names, in its words.
+
+### Good to know
+
+Each step is one screen-reader stop, read with its number: "Step 1, Open Settings".
 
 ## Fact and FactRow
 
-A `Fact` is a small label over a figure, with an optional line of context. A screen reader reads it as one sentence: "Longest gap: 6 days, In March". `FactRow` puts facts side by side, each an equal share of the row, and wraps them onto more lines at large text sizes.
+A `Fact` is a small label over a figure. `FactRow` puts facts side by side, each an equal share of the row.
 
 <!-- example: facts -->
 
@@ -60,13 +81,6 @@ A `Fact` is a small label over a figure, with an optional line of context. A scr
 </FactRow>
 <Fact inline label="Last watered" value="09:10" />
 ```
-
-**`inline`** puts the label and figure on one right-aligned line, for the side of a card:
-- At usual sizes the label shrinks to fit and never wraps.
-- At the largest text sizes (1.6 times the usual or more), the pair starts at the left and wraps instead, so nothing is cut off.
-- An inline fact draws no `detail` line, but a screen reader still reads it.
-
-Use `Fact` for a few small figures side by side. For one large figure, use a `FigureCard` (see [Figures and charts](figures-and-charts.md)).
 
 ### Props
 
@@ -85,4 +99,14 @@ Use `Fact` for a few small figures side by side. For one large figure, use a `Fi
 |---|---|---|---|
 | `children` | `ReactNode` | required | The facts to put side by side. |
 
-**Do** show the usual figure, or the period before, next to a figure in muted text: "Was 4 days". **Don't** colour a figure to say a change is good or bad; a change is neither by itself.
+**Do**
+- Show the usual figure, or the period before, next to a figure in muted text: "Was 4 days".
+
+**Don't**
+- Colour a figure to say a change is good or bad; a change is neither by itself.
+
+### Good to know
+
+- **A screen reader** hears one sentence: "Longest gap: 6 days, In March". It also hears the `detail` an inline fact does not draw.
+- **At large text sizes**, a `FactRow` wraps onto more lines.
+- **For one large figure**, use a `FigureCard` (see [Figures and charts](figures-and-charts.md)).

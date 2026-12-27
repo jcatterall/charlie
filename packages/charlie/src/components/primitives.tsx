@@ -5,10 +5,10 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } fr
 
 import { useAfterTyping } from './afterTyping';
 import { announce, useSayChange } from './announce';
-import { pressedOnWeb } from './onWeb';
 import { AnimatedPressable, usePress } from './press';
 import { Reveal } from './Reveal';
 import { unsplit } from './unsplit';
+import { ariaOnWeb, useHydrated } from './web';
 import { controlSize, duration, italicStyle, OnBlock, pressFade, rowHeight, SheetArea, space, spring, textStyle, touch, useColors, useOptionalArea, useRaised, useStill, useTheme, type Area, type Palette, type Space, type TextWeight, type Tone, type TypeVariant, type ElevationName } from '../theme';
 
 /**
@@ -149,7 +149,7 @@ export function Button({ label, onPress, onLongPress, kind = 'primary', size = '
     // At work it takes a tap and does nothing with it. Switched off, it would let the second tap of a double tap through to the row or card it is on.
     <AnimatedPressable {...press} onPress={loading ? noop : go} onLongPress={loading ? noop : onLongPress} disabled={disabled || undefined} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
       // Always both: Android goes on saying "busy" when a state it was given is taken away again.
-      accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }} hitSlop={small ? 6 : 0}
+      accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }} {...ariaOnWeb({ busy: !!loading })} hitSlop={small ? 6 : 0}
       style={[{
         // A quiet fill on a block of colour, or on a panel in the same fill, would not read as a button.
         backgroundColor: kind === 'secondary' && onBlock ? raised : bg, borderRadius: radius.pill, minHeight: small ? 40 : 54, minWidth: small ? 72 : undefined,
@@ -341,7 +341,7 @@ export function Chip({ label, selected, onPress, accessibilityLabel }: { label: 
   const chosen = useChosen();
   const { style: pressed, ...press } = usePress();
   return (
-    <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ selected: !!selected }} {...pressedOnWeb(!!selected)} hitSlop={(touch - controlSize) / 2}
+    <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ selected: !!selected }} {...ariaOnWeb({ pressed: !!selected })} hitSlop={(touch - controlSize) / 2}
       style={[{ minHeight: controlSize, paddingHorizontal: space.lg, borderRadius: radius.pill, justifyContent: 'center',
         borderWidth: 1.5, borderColor: selected ? chosen.line : color.outline, backgroundColor: selected ? chosen.fill : color.surface }, pressed]}>
       <Text variant="section" weight={selected && chosen.onArea ? '700' : undefined} style={{ color: selected ? chosen.text : color.ink }}>{label}</Text>
@@ -486,7 +486,7 @@ function Segment({ label, area, selected, filled, stacked, onPress, onBox }: {
   const { style: pressed, ...press } = usePress({ fade: 'strong', shrink: false });
   return (
     // Side by side, a segment is drawn 40 high and tapped across the track's full 48. Stacked, each is 48 high itself, so no two tap areas overlap.
-    <AnimatedPressable {...press} onLayout={(e) => onBox(e.nativeEvent.layout)} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected }} hitSlop={stacked ? undefined : { top: SEGMENT_PAD, bottom: SEGMENT_PAD }}
+    <AnimatedPressable {...press} onLayout={(e) => onBox(e.nativeEvent.layout)} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected }} {...ariaOnWeb({ selected })} hitSlop={stacked ? undefined : { top: SEGMENT_PAD, bottom: SEGMENT_PAD }}
       style={[{ flex: stacked ? undefined : 1, minHeight: stacked ? touch : controlSize, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm, borderRadius: radius.pill,
         borderWidth: 1.5, borderColor: filled ? chosen.line : 'transparent', backgroundColor: filled ? chosen.fill : 'transparent' }, pressed]}>
       <Text variant="secondary" align="center" weight={selected ? '700' : '500'} {...(stacked ? null : oneLine)} style={{ color: selected ? chosen.text : color.muted }}>{label}</Text>
@@ -881,7 +881,7 @@ export function SwitchRow({ label, detail, value, onChange, disabled }: { label:
   const look = switchLook(color, value);
   return (
     <Pressable onPress={() => onChange(!value)} disabled={disabled} accessibilityRole="switch" accessibilityLabel={label} accessibilityHint={detail}
-      accessibilityState={disabled ? { checked: value, disabled: true } : { checked: value }}
+      accessibilityState={disabled ? { checked: value, disabled: true } : { checked: value }} {...ariaOnWeb({ checked: value })}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, minHeight: rowHeight,
         paddingHorizontal: space.lg, paddingVertical: space.sm, backgroundColor: color.surface, borderRadius: radius.md, opacity: disabled ? 0.4 : pressed ? pressFade.light : 1 })}>
       {detail ? (
@@ -924,7 +924,9 @@ export function Spinner({ label = 'Loading', tint }: {
   tint?: string;
 }) {
   const color = useColors();
-  const still = useStill();
+  const hydrated = useHydrated();
+  // Server HTML is drawn with the moving spinner, so the still one waits until React has matched it.
+  const still = useStill() && hydrated;
   const shade = tint ?? color.muted;
   if (still) {
     return (

@@ -57,6 +57,22 @@ describe('a toast for a screen reader', () => {
     say.mockRestore();
   });
 
+  it.each(['android', 'web'] as const)('on %s is said the plain way: the queued call is iPhone\'s, and the web has no such function', async (os) => {
+    const was = Platform.OS;
+    const queued = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions').mockImplementation(() => { throw new Error('not a function'); });
+    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+    say.mockClear();
+    Platform.OS = os;
+    try {
+      await render(<ToastBar message="Basil watered" actions={actions()} />);
+      expect(say.mock.calls).toEqual([['Basil watered. Undo available']]);
+    } finally {
+      Platform.OS = was;
+      queued.mockRestore();
+      say.mockRestore();
+    }
+  });
+
   it('offers its buttons and Dismiss as actions on its message, and keeps the buttons as stops of their own', async () => {
     const undo = jest.fn();
     const note = jest.fn();
@@ -341,5 +357,27 @@ describe('ToastProvider', () => {
     lacks.forEach((name, i) => Object.assign(AccessibilityInfo, { [name]: had[i] }));
     expect(shown).toBeTruthy();
     expect(screen.queryByText('Basil watered')).toBeNull();
+  });
+});
+
+describe('on the web, where React Native has fewer screen reader calls', () => {
+  const was = Platform.OS;
+  beforeEach(() => { Platform.OS = 'web'; });
+  afterEach(() => { Platform.OS = was; });
+
+  it('shows a toast without asking for the longer time or whether a screen reader is on', async () => {
+    const timeout = jest.spyOn(AccessibilityInfo, 'getRecommendedTimeoutMillis').mockImplementation(() => { throw new Error('not a function'); });
+    const reader = jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true);
+    reader.mockClear();
+    const Show = () => {
+      const toast = useToast();
+      return <Text onPress={() => toast({ message: 'Basil watered' })}>Water</Text>;
+    };
+    await render(<SafeAreaProvider initialMetrics={METRICS}><GestureHandlerRootView><ToastProvider><Show /></ToastProvider></GestureHandlerRootView></SafeAreaProvider>);
+    await fireEvent.press(screen.getByText('Water'));
+    expect(screen.getByText('Basil watered')).toBeTruthy();
+    expect(reader).not.toHaveBeenCalled();
+    timeout.mockRestore();
+    reader.mockRestore();
   });
 });

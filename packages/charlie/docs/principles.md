@@ -1,55 +1,48 @@
 # Principles
 
-Use these rules to decide any case that a component or guide does not cover. Every screen built with charlie follows them. They are one part of the [design language](design-language.md).
+Decide any case that a component or guide does not cover.
 
-How much goes on a screen is not here. That is the twelve rules of [the essence](design-language.md), which come first when you build or review a screen.
+How much goes on a screen comes first: see the twelve rules of [the essence](design-language.md#the-essence).
 
 ## Mobile first
 
-Charlie is made for phone apps on iPhone and Android, held in one hand. Every size, gap and control starts from a phone screen:
+Charlie is for phone apps on iPhone and Android, held in one hand:
 
 - 48-point touch targets,
-- the main action at the bottom, within reach of a thumb,
+- the main action at the bottom, where a thumb can reach,
 - sheets that slide up,
 - swipe and pull gestures.
 
-The components also run on the web through React Native Web, which is how the docs site shows them. Web and tablet layouts come second. Check every change on a phone first.
+The components also run on the web, as on this site. Web and tablet layouts come second, so check every change on a phone first.
 
 ## The look: Soft Blocks
 
-- **Soft blocks of colour, one shape per kind of thing.** Each area has a block colour and a shape, so nothing is told apart by colour alone.
-- **Two typefaces.** Bricolage Grotesque for titles, headings and figures; Figtree for everything else. An app may swap both.
-- **One accent.** The accent colour is for links, quiet buttons and "now" markers. An area colour never stands in for it.
-- **Pill buttons and chips, round corners.** Cards and blocks have 28-point corners, sheets 34. An inner corner is the outer radius minus the gap, so a card with 28-point corners and 12 points of padding holds 16-point corners.
-- **Dim dark mode.** The dark page is a deep violet-grey, never pure black, so it does not glare in a dark room.
-- **Blocks are for things you tap or glance at.** Charts and dense content go on a plain `Card`, with the area's `MarkBadge` beside the title.
+- **Soft blocks of colour, one shape per kind of thing**, so nothing is told apart by colour alone.
+- **Two typefaces.** Bricolage Grotesque for titles, headings and figures; Figtree for the rest. An app may swap both.
+- **One accent**, for links, quiet buttons and "now" markers. An area colour never stands in for it.
+- **Pill buttons and chips, round corners.** Cards and blocks have 28-point corners, sheets 34. An inner corner is the outer one minus the gap: 28 with 12 of padding holds 16.
+- **Dim dark mode.** The page is a deep violet-grey, never pure black, so it does not glare in a dark room.
+- **Blocks are for tapping or glancing.** Charts and dense content go on a plain `Card`, with the area's `MarkBadge` beside the title.
 
 ## Behaviour
 
-- **No "Are you sure?" for everyday actions.** Save first, then offer Undo on a toast for at least 8 seconds. Only an action that Undo cannot reverse, such as a permanent delete, asks first. It asks in a `ChoiceSheet` from `useConfirm`, never the system dialog.
-- **Save is always enabled.** If Save is tapped with something missing, the form stays open and `FormError` above the button says what is missing, in a few words.
-- **The main action sits at the bottom, within reach of one thumb.** A long form pins it there with `Screen footer`.
-- **Choose sensible defaults.** The common case should be open, tap, save.
-- **Restyle, never rearrange.** People find controls by habit. A visual change may change colour, type and shape, but not where a control sits.
-- **Nothing draws its first frame from a guess.** A screen that mounts again starts from the last value it read, so it does not show a default and then jump.
-
-### Save first, offer Undo
-
-```tsx
-// Do: act, then say what happened and offer Undo.
-await archivePlant(plant.id);
-toast({ message: `${plant.name} removed`, area: 'sow', undo: () => restorePlant(plant.id) });
-
-// Don't: ask before an everyday action.
-Alert.alert('Are you sure?', 'Remove this plant?', [{ text: 'No' }, { text: 'Yes', onPress: remove }]);
-```
+- **No "Are you sure?" for everyday actions.** [Save first, then offer Undo](giving-feedback.md#save-first-offer-undo) for at least 8 seconds. Only what Undo cannot reverse asks first, in a `ChoiceSheet` from `useConfirm`, never the system dialog.
+- **The main action sits at the bottom.** A long form pins it there with `Screen footer`.
+- **Defaults do the work.** The common case is open, tap, save.
+- **Restyle, never rearrange.** People find controls by habit. Change colour, type and shape, but not where a control sits.
+- **Nothing draws its first frame from a guess.** Start from the last value read, so a screen never shows a default and then jumps.
 
 ### Save is always enabled
+
+If something is missing, the form stays open and `FormError` above the button says what.
 
 ```tsx
 // Do: check on Save and say what is missing.
 <FormError message={error} />
-<Button label="Save plant" onPress={() => (name ? save() : setError('Enter a name'))} />
+<Button
+  label="Save plant"
+  onPress={() => (name ? save() : setError('Enter a name'))}
+/>
 
 // Don't: grey the button out and leave people to guess why.
 <Button label="Save plant" disabled={!name} onPress={save} />
@@ -57,12 +50,12 @@ Alert.alert('Are you sure?', 'Remove this plant?', [{ text: 'No' }, { text: 'Yes
 
 ## One way to do each thing
 
-When the same job can be done two ways, people have to learn both, and one of them always behaves slightly differently. Decide once, write the decision down in one line, and use it everywhere.
+Two ways mean two things to learn, and one always behaves slightly differently. Decide once, write it down, and use it everywhere.
 
 | Job | The one way |
 |---|---|
-| Add a new thing on a page | One "Add" pill at the top right of the header; the empty state repeats it |
-| Add to one list among several on a page | A dashed `MoreButton` under that list, and no pill for the same thing |
+| Add a new thing on a page | One "Add" pill at the top right of the header (the empty state repeats it) |
+| Add to one list among several on a page | A dashed `MoreButton` under that list, not a pill too |
 | Do the one thing a screen or mode is for | The primary `Button`, even when its word is "Done" |
 | Close a sheet or form | `SheetHeader`'s round close button, through one `close()` helper |
 | Ask about scope, or before a permanent delete | `ChoiceSheet` or `useConfirm`, never the system dialog |
@@ -75,32 +68,42 @@ When the same job can be done two ways, people have to learn both, and one of th
 | Write a duration, a moment, an amount | One helper each, used everywhere (see [Data display](data-display.md)) |
 | Name a thing | One noun for it on every screen, button and toast |
 
-**Do** look for the existing way before adding a control. **Don't** add a second way to do the same job "for convenience". Examples: an Add button in the header and another at the foot of the page, or a swipe and a menu that ask different things.
+**Do**
+- Look for the existing way before adding a control.
+
+**Don't**
+- Add a second Add button at the foot of the page "for convenience".
 
 ## A figure never stands alone
 
-Beside every figure, show the person's usual figure or the period before, in muted text and never in colour. A change is not good or bad by itself. See [Data display](data-display.md).
+Show the person's usual figure, or the period before, beside it. Keep it muted: a change is not good or bad by itself. See [Data display](data-display.md).
 
 ```tsx
-<FigureCard title="Waterings" value="24" comparison="Was 19" direction="up" area="water" />
+<FigureCard
+  title="Waterings"
+  value="24"
+  comparison="Was 19"
+  direction="up"
+  area="water"
+/>
 ```
 
 ## Text is never cut off
 
-Running text wraps and its container grows. A short line on a card shrinks to fit with `useOneLine()`, and wraps at the largest text sizes. Nothing ends in an ellipsis. See [Layout](layout.md).
+Text wraps and its container grows. A short line on a card shrinks to fit with `useOneLine()`, then wraps at the largest sizes. Nothing ends in an ellipsis except a [`NoteRow`](components/notes.md#noterow), a glimpse of a note one tap away. See [Layout](layout.md#text-is-never-cut-off).
 
 ## Current platform practice
 
 Charlie follows Apple's Human Interface Guidelines, Material Design 3, and WCAG 2.2 at level AA:
 
 - **Touch targets of at least 48 points**, larger than Apple's 44 and WCAG 2.2's 24.
-- **Text that scales with the phone's text size**, in layouts that grow rather than cut text off.
-- **Colour is never the only signal**, and a test checks contrast for every theme.
-- **Motion is small, quick and optional.** Every animation has a complete still version for Reduce Motion.
-- **Feedback for every action**: a toast after a save, a pressed state on every control, an error that says what to do.
-- **Skeletons rather than spinners for a page's first load**, so the layout does not jump when content arrives.
-- **Platform conventions where they matter**: SF Symbols on iPhone and Material Symbols on Android, safe areas, the keyboard, swipe to remove, pull to refresh.
-- **Calm by default**: no streaks, scores or nagging, and nothing that makes a person feel judged.
+- **Text scales with the phone's text size**, and layouts grow to hold it.
+- **Colour is never the only signal**, and a test checks every theme's contrast.
+- **Motion is small, quick and optional**, with a complete still version for Reduce Motion.
+- **Every action gets feedback**: a toast after a save, a pressed state, an error that says what to do.
+- **A page first loads as a skeleton, not a spinner**, so nothing jumps.
+- **Platform conventions where they matter**: SF Symbols on iPhone, Material Symbols on Android, safe areas, the keyboard, swipe to remove, pull to refresh.
+- **Calm by default**: no streaks, scores or nagging, and no judging.
 
 ## How consistency is enforced
 
@@ -110,6 +113,6 @@ Screens never style anything themselves. The lint config fails a screen that:
 - passes a `style` prop,
 - writes a colour such as `'#FFAA00'` by hand.
 
-So when a screen needs a look that does not exist, add or extend a component in charlie, with a test. A change to a token or a component then reaches every screen of every app at once. This is also what makes dark mode work.
+Need a look that does not exist? Add it to charlie, with a test. Every screen of every app then gets it, dark mode included.
 
-Colours come from a hook, never an import. Call `useColors()` inside the component. A colour kept outside a component, such as a module-level constant, stays in its light value even in dark mode.
+Call `useColors()` inside the component. A colour kept outside it, such as a module-level constant, stays light even in dark mode.

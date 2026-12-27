@@ -1,8 +1,10 @@
 # Areas and shapes
 
-Add an area to your app's theme, choose its colours, and draw a shape of your own.
+An **area** is one kind of thing your app shows, such as watering or pruning in a gardening app.
 
-An **area** is one kind of thing your app tracks or shows, such as watering or pruning in a gardening app. Each area has exactly three parts:
+<!-- example: marks -->
+
+Each area has three parts:
 
 | Part | What it is | Example |
 |---|---|---|
@@ -12,8 +14,6 @@ An **area** is one kind of thing your app tracks or shows, such as watering or p
 
 Screens only name the area: `<Block area="water">`, `toast({ area: 'water' })`, `<GroupRow area="water">`. The components work out the colours and the shape. So when you change an area's colour, every screen changes with it.
 
-<!-- example: marks -->
-
 ## Adding an area
 
 1. Pick a swatch, or write your own light and dark colour pairs.
@@ -21,14 +21,19 @@ Screens only name the area: `<Block area="water">`, `toast({ area: 'water' })`, 
 3. Add the area to `createTheme`:
 
    ```ts
-   compost: { shape: 'scallop', label: 'Compost', ...swatches.sand },
+   createTheme({
+     areas: {
+       // …the areas you have
+       compost: {
+         shape: 'scallop',
+         label: 'Compost',
+         ...swatches.sand,
+       },
+     },
+   });
    ```
 
-4. Run your contrast test. `checkThemeContrast(theme)` checks the new area in light and dark:
-   - ink and muted text on its block, and over its corner shape,
-   - its paler `soft` block,
-   - its mark against the block,
-   - its mark on the page, cards and quiet fills, where charts and timelines draw it.
+4. Run [your contrast test](linting-and-testing.md#the-contrast-test). It checks the new area in light and dark: its text, its mark and its corner shape.
 
 Nothing else needs to change.
 
@@ -45,6 +50,7 @@ For your own pair:
 - **Dark block**: deep and muted, never saturated, so it sits quietly on the dim page.
 - **Dark mark**: the same hue, light and soft.
 - **`soft`** (optional): a paler block, for a guess or a suggestion rather than a fact. If you leave it out, it is the block half way to the page colour.
+- **`shape`** (optional): the large shape in the block's corner. If you leave it out, it is one step deeper than the block: towards the mark in light, towards the page in dark. The soft block uses the same one, and text has to read over it, so the contrast test checks it too.
 
 Then let the contrast test decide. Never judge contrast by eye.
 
@@ -75,8 +81,14 @@ Describe the shape as an SVG path in a 48 by 48 box, in a JSON file:
 
 ```json
 {
-  "basket": "M8 20h32l-4 20a4 4 0 0 1-4 3H16a4 4 0 0 1-4-3zM16 20a8 8 0 0 1 16 0",
-  "ring": { "add": ["M24 6a18 18 0 1 0 0.01 0z"], "cut": ["M24 16a8 8 0 1 0 0.01 0z"] }
+  "basket": [
+    "M8 20h32l-4 20a4 4 0 0 1-4 3H16a4 4 0 0 1-4-3z",
+    "M16 20a8 8 0 0 1 16 0"
+  ],
+  "ring": {
+    "add": ["M24 6a18 18 0 1 0 0.01 0z"],
+    "cut": ["M24 16a8 8 0 1 0 0.01 0z"]
+  }
 }
 ```
 

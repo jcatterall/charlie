@@ -1,6 +1,6 @@
 # Wording
 
-Use this page to write the words on buttons, toasts, errors, fields and empty pages. The rules hold for every app built with charlie, and an app may add its own on top.
+Write the words on buttons, toasts, errors, fields and empty pages. An app may add its own rules on top.
 
 ## Voice
 
@@ -40,16 +40,32 @@ Write plainly, calmly and briefly. State the fact and let the person judge it.
 ## In code
 
 ```tsx
-// A button says what it does; a toast says what happened. Both name the thing.
+// A button says what it does; a toast says what happened.
+// Both name the thing.
 <Button label="Save plant" onPress={save} />
 toast({ message: 'Basil saved', area: 'sow' });
 
-// A question names the action and says what happens. Its answer is the action.
-ask({ title: 'Delete this plant?', message: 'Its history is deleted too. This cannot be undone.', confirm: 'Delete plant' });
+// A question names the action and says what happens.
+// Its answer is the action.
+ask({
+  title: 'Delete this plant?',
+  message: 'Its history is deleted too. This cannot be undone.',
+  confirm: 'Delete plant',
+});
+```
 
-// A control that shows only a picture carries words for a screen reader.
+```tsx
+// A control that shows only a picture carries words for a
+// screen reader.
 <IconButton icon="plus" label="Add plant" onPress={add} />
-<StepperRow label="Every" value="3" unit="days" onMinus={less} onPlus={more} />   // reads "Every, less" and "Every, more"
+// Its buttons read "Every, less" and "Every, more".
+<StepperRow
+  label="Every"
+  value="3"
+  unit="days"
+  onMinus={less}
+  onPlus={more}
+/>
 ```
 
 ## Do and don't
@@ -74,7 +90,7 @@ Call each thing by one name on every screen. If the tab is "Plants", the button 
 
 ## Writing values
 
-Write each kind of value one way, from one helper: a duration as "2h 44m", a moment as "Today, 14:00", an average as "4.9 a day". The full table is in [Data display](data-display.md).
+Write each kind of value one way, from one helper: a duration as "2h 44m", a moment as "Today, 14:00", an average as "4.9 a day". The full table is in [Data display](data-display.md#one-way-to-write-each-value).
 
 ## Never
 
@@ -82,5 +98,5 @@ Write each kind of value one way, from one helper: a duration as "2h 44m", a mom
 - Show a raw error message or code.
 - Put an example value in a field: a grey "e.g. 250" reads as a real 250.
 - Use "OK", "Submit", "Yes" or "No" on a button.
-- Explain, sell or comment on the app in the middle of a page. See [the essence](design-language.md), rule 12.
+- Explain, sell or comment on the app in the middle of a page. See [the essence](design-language.md#the-essence), rule 12.
 - Repeat in a sheet's first row what its header already says.

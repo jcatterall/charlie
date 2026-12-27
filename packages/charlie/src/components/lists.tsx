@@ -11,6 +11,7 @@ import { Mark, MarkBadge } from './Mark';
 import { Chevron, Grow, Icon, plainText, Row, Text, TurningChevron, useStacked, type RichText } from './primitives';
 import { unsplit } from './unsplit';
 import { Reveal } from './Reveal';
+import { ariaOnWeb } from './web';
 
 /** The parts of a row as one spoken sentence, leaving out any it lacks: "Longest gap, 3h, Tue 00:53". */
 const said = (...parts: (RichText | undefined)[]) => parts.filter((p): p is RichText => !!p && p.length > 0).map(plainText).join(', ');
@@ -208,7 +209,7 @@ export function Disclosure({ title, detail, children, open, onChange, defaultOpe
   const toggle = () => { setOwn(!shown); onChange?.(!shown); };
   return (
     <View>
-      <Pressable onPress={toggle} accessibilityRole="button" accessibilityLabel={title} accessibilityHint={detail} accessibilityState={{ expanded: shown }}
+      <Pressable onPress={toggle} accessibilityRole="button" accessibilityLabel={title} accessibilityHint={detail} accessibilityState={{ expanded: shown }} {...ariaOnWeb({ expanded: shown })}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: rowHeight, paddingHorizontal: space.lg, paddingVertical: space.sm,
           backgroundColor: pressed ? color.fill : 'transparent' })}>
         <View style={{ flex: 1 }}>
