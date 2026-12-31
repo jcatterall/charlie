@@ -17,6 +17,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `skip` icon: past one time and on to the next.
 - `Avatar picture`: a photo or drawing in place of the initials.
 - `Button kind="remove"`: red words on a fill, for a page with no form above it.
+- `useConfirm` takes `harmless`, and a `ChoiceSheet` choice `main`: the answer is the main button instead of a red one, for a question that takes nothing away.
 - `Hint align`: a hint under centred content is centred too.
 
 ### Fixed

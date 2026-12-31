@@ -14,7 +14,11 @@ import { Button, Icon, Text, type IconName } from './primitives';
 import { SlideUp } from './SlideUp';
 import { thrown, throwMs } from './throw';
 
-export type Choice = { label: string; onPress: () => void; danger?: boolean };
+export type Choice = {
+  label: string; onPress: () => void; danger?: boolean;
+  /** The one most people will want, drawn as the page's main button. */
+  main?: boolean;
+};
 
 /**
  * A short question with a full-width button for each answer and Cancel last, in a panel that slides up from the bottom, drawn
@@ -49,7 +53,7 @@ export function ChoiceSheet({ title, message, area, choices, cancelLabel = 'Canc
     <SheetModal visible={visible} onCancel={cancel} cancelLabel={cancelLabel}>
       <View style={{ marginBottom: space.sm }}>{area ? <Block area={area} corner={false}>{heading}</Block> : heading}</View>
       {choices.map((c) => (
-        <Button key={c.label} label={c.label} kind={c.danger ? 'destructive' : 'secondary'} onPress={() => { onClose(); c.onPress(); }} />
+        <Button key={c.label} label={c.label} kind={c.danger ? 'destructive' : c.main ? 'primary' : 'secondary'} onPress={() => { onClose(); c.onPress(); }} />
       ))}
     </SheetModal>
   );
@@ -193,13 +197,17 @@ export function ActionSheet({ title, actions, cancelLabel = 'Cancel', visible, o
   );
 }
 
-export type Question = { title: string; message?: string; area?: Area; confirm: string; cancelLabel?: string };
+export type Question = {
+  title: string; message?: string; area?: Area; confirm: string; cancelLabel?: string;
+  /** A question about something that takes nothing away, such as turning reminders on. Its answer is the main button, not a red one. */
+  harmless?: boolean;
+};
 
 /** A question still unanswered this long after it was asked, when its page asks again, is one the phone never showed. */
 const NEVER_SHOWN_MS = 1000;
 
 /**
- * Asks before something is deleted for good. `ask` opens a `ChoiceSheet` with one red answer and resolves true for it, false
+ * Asks before something is deleted for good. `ask` opens a `ChoiceSheet` with one answer, red unless `harmless`, and resolves true for it, false
  * for Cancel, and when it is taken away unanswered: its page is covered or removed, or another is asked.
  * Render `sheet` once anywhere in the screen. The sheet keeps its words while it goes.
  *
@@ -230,7 +238,7 @@ export function useConfirm(): [(question: Question) => Promise<boolean>, ReactNo
   }, []);
   const sheet = shown ? (
     <ChoiceSheet key={tries} visible={shown.visible} title={shown.title} message={shown.message} area={shown.area} cancelLabel={shown.cancelLabel}
-      choices={[{ label: shown.confirm, danger: true, onPress: () => shown.answer(true) }]}
+      choices={[{ label: shown.confirm, danger: !shown.harmless, main: shown.harmless, onPress: () => shown.answer(true) }]}
       onClose={() => setShown((s) => (s?.answer === shown.answer ? { ...s, visible: false } : s))} onCancel={() => shown.answer(false)} />
   ) : null;
   return [ask, sheet];
