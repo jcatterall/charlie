@@ -112,14 +112,15 @@ export function Card({ children, onPress, style, label, hint, center, fill, padd
 
 /**
  * `primary` is the one main action on a screen; `secondary` sits beside it; `quiet` is a text button in the accent colour.
- * `danger` is a quiet red button at the foot of a form; `destructive` is the filled red answer to a question such as "Delete?".
+ * `danger` is a quiet red button at the foot of a form; `remove` is the same on a fill, where nothing else on the page looks like a button; `destructive` is the filled red answer to a question such as "Delete?".
  */
-export type ButtonKind = 'primary' | 'secondary' | 'quiet' | 'danger' | 'destructive' | 'ok' | 'warn';
+export type ButtonKind = 'primary' | 'secondary' | 'quiet' | 'danger' | 'remove' | 'destructive' | 'ok' | 'warn';
 const buttonColors = (color: Palette): Record<ButtonKind, { bg: string; fg: string }> => ({
   primary: { bg: color.primary, fg: color.onPrimary },
   secondary: { bg: color.fill, fg: color.ink },
   quiet: { bg: 'transparent', fg: color.accent },
   danger: { bg: 'transparent', fg: color.danger },
+  remove: { bg: color.fill, fg: color.danger },
   destructive: { bg: color.danger, fg: color.onPrimary },
   ok: { bg: color.okButton, fg: color.onOkButton },
   warn: { bg: color.warn, fg: color.onPrimary },
@@ -152,7 +153,7 @@ export function Button({ label, onPress, onLongPress, kind = 'primary', size = '
       accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }} {...ariaOnWeb({ busy: !!loading })} hitSlop={small ? 6 : 0}
       style={[{
         // A quiet fill on a block of colour, or on a panel in the same fill, would not read as a button.
-        backgroundColor: kind === 'secondary' && onBlock ? raised : bg, borderRadius: radius.pill, minHeight: small ? 40 : 54, minWidth: small ? 72 : undefined,
+        backgroundColor: (kind === 'secondary' || kind === 'remove') && onBlock ? raised : bg, borderRadius: radius.pill, minHeight: small ? 40 : 54, minWidth: small ? 72 : undefined,
         paddingHorizontal: small ? space.lg : space.xl, flexDirection: 'row', gap: space.xs, alignItems: 'center', justifyContent: 'center',
       }, pressed]}>
       {/* The icon and words stay in place, unseen, so the button keeps its width while the spinner stands in for them. */}

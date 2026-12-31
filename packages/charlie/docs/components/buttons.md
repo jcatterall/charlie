@@ -22,7 +22,7 @@ A pill button. A screen has one `primary` button, at the bottom where a thumb re
 | `label` | `string` | required | The words on the button. |
 | `onPress` | `() => void` | required | Runs when the button is tapped. |
 | `onLongPress` | `() => void` | none | Runs when the button is pressed and held. |
-| `kind` | `ButtonKind` | `'primary'` | One of the kinds below: `'primary' \| 'secondary' \| 'quiet' \| 'danger' \| 'destructive' \| 'ok' \| 'warn'`. |
+| `kind` | `ButtonKind` | `'primary'` | One of the kinds below: `'primary' \| 'secondary' \| 'quiet' \| 'danger' \| 'remove' \| 'destructive' \| 'ok' \| 'warn'`. |
 | `size` | `'md' \| 'sm'` | `'md'` | `sm` is a smaller button, for a title row or the side of a card. |
 | `disabled` | `boolean` | none | Fades the button, stops taps and tells a screen reader it is disabled. Never use it on Save. |
 | `loading` | `boolean` | none | Shows a spinner in place of the words, at the same size, and stops taps. Announced as busy. |
@@ -66,6 +66,7 @@ const settled = useSwapGuard(watering ? 'pause' : 'start');
 | `secondary` | A second action beside the main one: "Add photo". On a block or a notice it is raised, so it still reads as a button. |
 | `quiet` | A text button in the accent colour: "Cancel". |
 | `danger` | A quiet red button at the foot of a form: "Delete plant". |
+| `remove` | A red button on a fill, for a page with no form, where red words alone would not read as a button: "Remove Sam". |
 | `destructive` | The filled red answer to a question: "Delete note". |
 | `ok`, `warn` | An action that confirms, or one that needs care. |
 

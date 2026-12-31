@@ -98,7 +98,7 @@ An **area** is one kind of thing the app tracks or shows, such as watering in a 
 | A few places to go, on a menu sheet | `MenuTile` |
 | A photo with a caption | `PhotoTile`, in a `PhotoGrid` for several |
 | Events in order, past or to come | `Timeline` of `TimelineItem`, with `TimelineNow` between |
-| Actions | `Button` (`primary`, `secondary`, `quiet`, `danger`, `destructive`, `ok`, `warn`; `icon` for a symbol before the words; `loading` while its action is under way), `IconButton`; `ActionSheet` for the rest, from a "More" button |
+| Actions | `Button` (`primary`, `secondary`, `quiet`, `danger`, `remove`, `destructive`, `ok`, `warn`; `icon` for a symbol before the words; `loading` while its action is under way), `IconButton`; `ActionSheet` for the rest, from a "More" button |
 | Pick one of a few | `Chip` in `ChipGroup`, `Segmented`, `Tile` with `selected` (and `image` to choose by photo), `ChoiceList` |
 | A colour or a picture for something the person makes | `AreaPicker`, `ShapePicker` |
 | On or off | `SwitchRow`: a filled row on its own, never inside a `ListGroup` |

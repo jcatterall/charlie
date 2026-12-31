@@ -16,6 +16,7 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `CanList`: what somebody may and may not do, a tick or a cross beside each.
 - `skip` icon: past one time and on to the next.
 - `Avatar picture`: a photo or drawing in place of the initials.
+- `Button kind="remove"`: red words on a fill, for a page with no form above it.
 - `Hint align`: a hint under centred content is centred too.
 
 ### Fixed
