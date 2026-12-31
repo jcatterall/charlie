@@ -1,7 +1,7 @@
 import {
-  Avatar, AvatarStack, AutoSaveField, BackButton, BarChart, Block, BlockCard, BlockTitle, Button, Card, ChartLegend, Chevron, Chip, ChipGroup, ChoiceList, Disclosure, Divider,
+  Avatar, AvatarStack, AutoSaveField, BackButton, BarChart, Block, BlockCard, BlockTitle, Button, CanList, Card, ChartLegend, Chevron, Chip, ChipGroup, ChoiceList, Disclosure, Divider,
   EditBar, EmptyState, Fact, FactRow, FigureCard, FormError, GroupRow, Grow, Header, Hint, Icon, IconButton, IconLine, ListGroup, ListRow, Mark, MarkBadge, MenuTile, Meter,
-  MiniBars, MoreButton, NoteRow, Notice, Pager, PhotoGrid, PhotoTile, RangeBar, Row, SearchField, Section, Segmented, SettingRow, SheetArea, SheetHeader, Spinner, SplitBar,
+  MiniBars, MoreButton, NoteRow, Notice, Pager, PeopleCard, PhotoGrid, PhotoTile, RangeBar, Row, SearchField, Section, Segmented, SettingRow, SheetArea, SheetHeader, Spinner, SplitBar,
   Stack, StepButton, StepList, Stepper, StepperRow, SwitchRow, Tag, Text, TextField, Tile, Timeline, TimelineItem, TimelineNow, WarningBanner, WeekStrip, space,
   type Area,
 } from '@jcatterall/charlie';
@@ -111,6 +111,8 @@ export const previews: Record<string, () => ReactNode> = {
   PhotoGrid: () => <PhotoGrid><PhotoTile source={LEAVES} title="Basil" area="pea" /><PhotoTile source={null} title="Fern" area="mint" /><PhotoTile source={null} title="Dahlia" area="apricot" /><PhotoTile source={LEAVES} title="Mint" area="pea" /></PhotoGrid>,
   Avatar: () => <View style={centred}><Avatar name="Ada Okoro" area="marmalade" size={84} /></View>,
   AvatarStack: () => <View style={centred}><AvatarStack size={52} people={[{ name: 'Ada', area: 'pea' }, { name: 'Ben', area: 'milk' }, { name: 'Cleo', area: 'apricot' }]} /></View>,
+  PeopleCard: () => <PeopleCard onAdd={() => {}} people={[{ key: 'ada', name: 'Ada', line: 'Owner', area: 'pea' }, { key: 'ben', name: 'Ben', line: 'Asked on Monday', waiting: true }]} />,
+  CanList: () => <CanList items={[{ can: true, text: 'Water the plants' }, { can: false, text: 'Move them' }]} />,
   StepList: () => <StepList area="butter" steps={['Dig a hole', 'Drop in the bulb', 'Forget where it was']} />,
 
   Block: () => <Block area="marmalade"><BlockTitle area="marmalade" title="Sun today" /><Text variant="title">6h 20m</Text><Text variant="secondary" tone="muted">Was 4h</Text></Block>,
