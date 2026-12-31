@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import * as ReactNative from 'react-native';
 
 import { ChoiceList, Fact, FactRow, IconLine, MenuTile, MoreButton, StepList, Tile } from '../components/patterns';
+import { Mark } from '../components/Mark';
 import { createTheme, defaultTheme, rowHeight, swatches, ThemeProvider } from '../theme';
 import { styleOf, tapHeight, TOUCH } from './helpers';
 
@@ -80,6 +81,19 @@ describe('Tile', () => {
   it('edges a choice not chosen in the outline colour, and is read with its second line', async () => {
     await render(<Tile title="Morning" subtitle="06:00" area="milk" selected={false} onPress={() => {}} />);
     expect(styleOf(screen.getByRole('button', { name: 'Morning, 06:00' }))).toMatchObject({ borderColor: color.outline, borderWidth: 2 });
+  });
+  it('a quiet one has nothing behind it until it is chosen', async () => {
+    await render(<><Tile title="None" area="milk" quiet selected={false} height={48} onPress={() => {}} /><Tile title="Some" area="milk" quiet selected height={48} onPress={() => {}} /></>);
+    expect(styleOf(screen.getByRole('button', { name: 'None' })).backgroundColor).toBe('transparent');
+    expect(styleOf(screen.getByRole('button', { name: 'Some' })).backgroundColor).toBe(color.milk);
+    expect(tapHeight(screen.getByRole('button', { name: 'None' }))).toBeGreaterThanOrEqual(TOUCH);
+  });
+  it('with a drawing, shows it over a small title, and is read by its label', async () => {
+    await render(<Tile title="Small" label="Small box" art={<Mark area="milk" />} center selected={false} onPress={() => {}} />);
+    const tile = screen.getByRole('button', { name: 'Small box' });
+    expect(tapHeight(tile)).toBeGreaterThanOrEqual(TOUCH);
+    expect(within(tile).getByTestId(/^mark-/, { includeHiddenElements: true })).toBeTruthy();
+    expect(within(tile).getByText('Small')).toBeTruthy();
   });
   it('with an image, fills its top with the photo on a quiet fill, with the title under it', async () => {
     const photo = { uri: 'https://example.com/basil.jpg' };

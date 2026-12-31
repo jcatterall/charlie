@@ -99,7 +99,7 @@ const TILE_PHOTO_GAP = space.sm;
  * shown by colour alone. With `image` a photo fills the tile's top and the title sits under it, for a grid of things to
  * choose by sight.
  */
-export function Tile({ title, subtitle, area, onPress, height = 104, center, fill, selected, image }: {
+export function Tile({ title, subtitle, area, onPress, height = 104, center, fill, selected, image, art, label, quiet }: {
   title: string; subtitle?: string; area?: Area; onPress: () => void; height?: number; center?: boolean;
   /** Share a row's width equally with sibling tiles. */
   fill?: boolean;
@@ -109,6 +109,12 @@ export function Tile({ title, subtitle, area, onPress, height = 104, center, fil
    * space, filled quietly, so the tiles of a grid stay the same size.
    */
   image?: ImageSourcePropType | null;
+  /** A small drawing over the title, which is then in small type, for several short tiles in a row. */
+  art?: ReactNode;
+  /** What a screen reader says in place of the title, where the title alone does not say what it is of. */
+  label?: string;
+  /** The choice that is seldom made: small type, with nothing behind it until it is chosen. */
+  quiet?: boolean;
 }) {
   const color = useColors();
   const theme = useTheme();
@@ -116,12 +122,13 @@ export function Tile({ title, subtitle, area, onPress, height = 104, center, fil
   const { block } = useArea(area ?? theme.areaNames[0]!);
   const tint = area ? block : color.surface;
   const choice = selected !== undefined;
-  const fillColor = choice && !selected ? color.surface : tint;
+  const fillColor = choice && !selected ? (quiet ? 'transparent' : color.surface) : tint;
+  const small = !!art || !!quiet;
   const photo = image !== undefined;
   const { style: pressed, ...press } = usePress({ fade: 'slight' });
   return (
-    <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')} accessibilityState={choice ? { selected } : undefined} {...(choice ? ariaOnWeb({ pressed: !!selected }) : null)}
-      style={[{ flex: fill ? 1 : undefined, minHeight: height, backgroundColor: fillColor, borderRadius: radius.md, padding: photo ? TILE_PHOTO_GAP : space.lg, gap: photo ? space.sm : undefined,
+    <AnimatedPressable {...press} onPress={onPress} accessibilityRole="button" accessibilityLabel={label ?? [title, subtitle].filter(Boolean).join(', ')} accessibilityState={choice ? { selected } : undefined} {...(choice ? ariaOnWeb({ pressed: !!selected }) : null)}
+      style={[{ flex: fill ? 1 : undefined, minHeight: height, backgroundColor: fillColor, borderRadius: radius.md, padding: photo ? TILE_PHOTO_GAP : small ? space.sm : space.lg, gap: photo ? space.sm : art ? space.xxs : undefined,
         borderWidth: choice ? 2 : 3, borderColor: selected ? color.ink : choice ? color.outline : 'transparent',
         justifyContent: photo ? 'flex-start' : center ? 'center' : 'space-between', alignItems: center && !photo ? 'center' : 'stretch' }, pressed]}>
       {photo ? (
@@ -137,7 +144,8 @@ export function Tile({ title, subtitle, area, onPress, height = 104, center, fil
         </>
       ) : (
         <>
-          <Text variant="heading">{title}</Text>
+          {art}
+          <Text variant={small ? 'bodyStrong' : 'heading'} align={small ? 'center' : undefined}>{title}</Text>
           {subtitle ? <Text variant="secondary" tone="muted">{subtitle}</Text> : null}
         </>
       )}

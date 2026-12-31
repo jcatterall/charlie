@@ -17,6 +17,9 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `skip` icon: past one time and on to the next.
 - `Avatar picture`: a photo or drawing in place of the initials.
 - `Button kind="remove"`: red words on a fill, for a page with no form above it.
+- `Pager detail`: a quiet line close under the label.
+- `Tile quiet`: for the choice that is seldom made.
+- `Tile art` and `Tile label`: a small drawing over a short title, and other words for a screen reader.
 - `Button iconOnly`: a small round button with its icon alone, still read aloud by its label.
 - `ListCard foldedTag`: a small tag beside the title while it is folded, such as how many are due.
 - `useConfirm` takes `harmless`, and a `ChoiceSheet` choice `main`: the answer is the main button instead of a red one, for a question that takes nothing away.

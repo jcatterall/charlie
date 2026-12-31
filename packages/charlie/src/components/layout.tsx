@@ -462,9 +462,9 @@ export function BackButton({ label, onPress }: { label: string; onPress: () => v
   );
 }
 
-/** Previous and next arrows around a label, such as a day. Leave out a handler to hide that arrow. */
-export function Pager({ label, onPrevious, onNext, previousLabel = 'Previous', nextLabel = 'Next' }: {
-  label: string; onPrevious?: () => void; onNext?: () => void; previousLabel?: string; nextLabel?: string;
+/** Previous and next arrows around a label, such as a day, with a quiet `detail` close under it, such as its date. Leave out a handler to hide that arrow. */
+export function Pager({ label, detail, onPrevious, onNext, previousLabel = 'Previous', nextLabel = 'Next' }: {
+  label: string; detail?: string; onPrevious?: () => void; onNext?: () => void; previousLabel?: string; nextLabel?: string;
 }) {
   const color = useColors();
   const slot = (direction: 'left' | 'right', a11y: string, onPress?: () => void) =>
@@ -472,7 +472,10 @@ export function Pager({ label, onPrevious, onNext, previousLabel = 'Previous', n
   return (
     <Row>
       {slot('left', previousLabel, onPrevious)}
-      <Text variant="bodyStrong" align="center" style={{ flex: 1 }}>{label}</Text>
+      <View style={{ flex: 1 }}>
+        <Text variant="bodyStrong" align="center">{label}</Text>
+        {detail ? <Text variant="secondary" tone="muted" align="center">{detail}</Text> : null}
+      </View>
       {slot('right', nextLabel, onNext)}
     </Row>
   );
