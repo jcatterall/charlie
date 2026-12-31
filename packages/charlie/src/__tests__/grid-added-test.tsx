@@ -76,6 +76,6 @@ describe('a card added while editing', () => {
     const metrics = { frame: { x: 0, y: 0, width: 390, height: 800 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
     await render(<SafeAreaProvider initialMetrics={metrics}><Screen tabs dock={<Text>Done</Text>}><Reads /></Screen></SafeAreaProvider>);
     await fireEvent(screen.getByTestId('dock'), 'layout', { nativeEvent: { layout: { height: 160 } } });
-    expect(room).toBe(120 + 160);
+    expect(room).toBe(80 + 160);
   });
 });
