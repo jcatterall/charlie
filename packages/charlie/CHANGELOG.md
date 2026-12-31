@@ -14,7 +14,9 @@ While the version is 0.x, a minor release may break things; each break is listed
 
 - `PeopleCard`: everybody who shares something, as round faces, with a dashed circle for somebody still to come and one to add another.
 - `CanList`: what somebody may and may not do, a tick or a cross beside each.
+- `skip` icon: past one time and on to the next.
 - `Avatar picture`: a photo or drawing in place of the initials.
+- `Hint align`: a hint under centred content is centred too.
 
 ### Fixed
 

@@ -71,8 +71,8 @@ export function Grow({ children }: { children: ReactNode }) {
 }
 
 /** The quiet line under a control or in a section that says what it does or what follows from it: "Changes are kept on this phone." */
-export function Hint({ children }: { children: ReactNode }) {
-  return <Text variant="secondary" tone="muted">{children}</Text>;
+export function Hint({ children, align }: { children: ReactNode; align?: 'left' | 'center' }) {
+  return <Text variant="secondary" tone="muted" align={align}>{children}</Text>;
 }
 
 /**
@@ -264,6 +264,7 @@ export const ICONS = {
   pause: { ios: 'pause.fill', android: 'pause' },
   stop: { ios: 'stop.fill', android: 'stop' },
   sun: { ios: 'sun.max', android: 'sunny' },
+  skip: { ios: 'forward.end', android: 'skip_next' },
   undo: { ios: 'arrow.uturn.backward', android: 'undo' },
   offline: { ios: 'wifi.slash', android: 'wifi_off' },
   cloudOff: { ios: 'icloud.slash', android: 'cloud_off' },
