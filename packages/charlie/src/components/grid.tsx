@@ -111,7 +111,7 @@ export function BlockCard({ size, title, area, shape, value, detail, facts, wide
  * fit them. At half width it is a figure and a line at the grid's one card height, and the whole card is the link. With `onCollapse`, a
  * tap on the full card's title folds it to its title alone, and another opens it. While `editing`, nothing on it can be pressed.
  */
-export function ListCard({ size, title, icon, link, value, detail, label, collapsed = false, onCollapse, editing, onLongPress, longPressLabel, minHeight = CARD_H, children }: {
+export function ListCard({ size, title, icon, link, value, detail, label, collapsed = false, foldedNote, onCollapse, editing, onLongPress, longPressLabel, minHeight = CARD_H, children }: {
   size: CardSize; title: string;
   /** A picture before the title, such as the one of the page the card's link opens. */
   icon?: IconName;
@@ -123,6 +123,8 @@ export function ListCard({ size, title, icon, link, value, detail, label, collap
   label?: string;
   /** Whether the full card is folded to its title. */
   collapsed?: boolean;
+  /** A quiet word or two beside the title while folded, for what is now out of sight: "2 due". */
+  foldedNote?: string;
   /** Lets a tap on the full card's title fold and open it, with an arrow that turns. */
   onCollapse?: (collapsed: boolean) => void;
   editing?: boolean;
@@ -171,9 +173,11 @@ export function ListCard({ size, title, icon, link, value, detail, label, collap
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: space.md, minHeight: touch }}>
         {onCollapse && !editing ? (
           <Press fade="strong" {...press} onPress={() => { holdTouches(); onCollapse(!folded); }} accessibilityLabel={title} accessibilityState={{ expanded: !folded }}
+            accessibilityValue={folded && foldedNote ? { text: foldedNote } : undefined}
             style={{ flexGrow: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch }}>
             {heading()}
             <TurningChevron open={!folded} />
+            {folded && foldedNote ? <Text variant="secondary" tone="muted">{foldedNote}</Text> : null}
           </Press>
         ) : heading(true)}
         {editing ? null : (
