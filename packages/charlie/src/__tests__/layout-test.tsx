@@ -293,7 +293,12 @@ describe('Screen and what floats over the page', () => {
   );
   it('scrolls a tab page clear of the tab bar and the floating bar', async () => {
     await render(page({ tabs: true }));
-    expect(padding()).toBe(120 + 68);
+    expect(padding()).toBe(34 + 64 + 16 + 68);
+  });
+  it('leaves only the usual gap at the foot of an Android tab page, which ends above its tab bar', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    await render(page({ tabs: true }, 0));
+    expect(padding()).toBe(16);
   });
   it('scrolls a page with no tab bar clear of the floating bar and the home indicator under it, and keeps its usual foot when nothing floats', async () => {
     const { rerender } = await render(page({}));

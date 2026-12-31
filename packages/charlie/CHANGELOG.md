@@ -16,6 +16,10 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `CanList`: what somebody may and may not do, a tick or a cross beside each.
 - `Avatar picture`: a photo or drawing in place of the initials.
 
+### Fixed
+
+- `Screen tabs` ends one gap above the tab bar on each phone. It kept a fixed 120 points, nearly all of them empty on Android, whose page already ends above its tab bar. What an app reports to `BottomOverlay` has to include any gap under its floating bar.
+
 ## [0.5.0] - 2026-12-27
 
 Movement that answers the finger, panels that never cover the wrong page, taps, swipes and sheets that did the wrong thing, and small pieces an app had to write for itself.

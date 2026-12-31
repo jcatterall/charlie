@@ -257,7 +257,9 @@ function Page({ children, scroll = true, tabs, modal, sheet, onRefresh, banner, 
   // A page with no tab bar runs to the bottom of the screen, where a floating bar rests above the home indicator, so the page
   // clears that inset as well as the bar.
   const floating = footer ? 0 : overlay;
-  const content = { flexGrow: 1, paddingHorizontal: space.lg, paddingTop: (modal || sheet) && !header ? space.lg : 0, paddingBottom: (tabs ? 120 : space.xxl + (floating ? insets.bottom : 0)) + (dock ? dockHeight : 0) + floating, gap: space.lg };
+  // iPhone's tab bar floats over the page; Android's page ends above its own.
+  const tabBar = Platform.OS === 'android' ? 0 : aboveTabBar(insets.bottom);
+  const content = { flexGrow: 1, paddingHorizontal: space.lg, paddingTop: (modal || sheet) && !header ? space.lg : 0, paddingBottom: (tabs ? tabBar + space.lg : space.xxl + (floating ? insets.bottom : 0)) + (dock ? dockHeight : 0) + floating, gap: space.lg };
   if (sheet) {
     // No flex: 1 here, so a fit-to-contents sheet can measure its content. iOS adds the bottom inset to the sheet itself.
     const android = Platform.OS === 'android';
@@ -291,7 +293,7 @@ function Page({ children, scroll = true, tabs, modal, sheet, onRefresh, banner, 
         {/* A modal's safe area already clears the home indicator; on any other page the pinned footer clears it itself. */}
         {footer ? <View testID="footer" onStartShouldSetResponder={closeKeyboard} style={{ paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.md + (modal ? 0 : insets.bottom), gap: space.sm, borderTopWidth: 1, borderTopColor: color.line }}>{footer}</View> : null}
       </View>
-      {dock ? <View testID="dock" onLayout={(e) => setDockHeight(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 0, right: 0, bottom: (tabs ? (Platform.OS === 'android' ? 0 : aboveTabBar(insets.bottom)) : insets.bottom) + overlay }}>{dock}</View> : null}
+      {dock ? <View testID="dock" onLayout={(e) => setDockHeight(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 0, right: 0, bottom: (tabs ? tabBar : insets.bottom) + overlay }}>{dock}</View> : null}
     </SafeAreaView>
   );
 }
