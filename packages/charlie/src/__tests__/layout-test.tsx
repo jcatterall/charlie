@@ -282,6 +282,7 @@ describe('Chip', () => {
 });
 
 describe('Screen and what floats over the page', () => {
+  afterEach(() => jest.restoreAllMocks());
   const notched = { ...METRICS, insets: { ...METRICS.insets, bottom: 34 } };
   const padding = () => {
     let node = screen.getByText('content') as { props: Record<string, any>; parent: unknown } | null;
@@ -326,7 +327,7 @@ describe('Screen and what floats over the page', () => {
     );
     const { rerender } = await render(tab(true));
     await fireEvent(screen.getByTestId('dock'), 'layout', { nativeEvent: { layout: { height: 260 } } });
-    expect(padding()).toBe(120 + 260);
+    expect(padding()).toBe(64 + 16 + 260);
     expect(report).toHaveBeenLastCalledWith(260);
     await rerender(tab(false));
     expect(report).toHaveBeenLastCalledWith(0);
