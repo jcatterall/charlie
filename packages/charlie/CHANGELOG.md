@@ -8,7 +8,9 @@ All notable changes to `@jcatterall/charlie` are listed here. The format follows
 
 While the version is 0.x, a minor release may break things; each break is listed under **Changed** with what to do.
 
-## [0.6.0] - Unreleased
+## [0.6.0] - 2026-12-31
+
+People and what each may do, smaller buttons and tiles, and questions that match the sheet they are asked on.
 
 ### Added
 
@@ -24,6 +26,10 @@ While the version is 0.x, a minor release may break things; each break is listed
 - `ListCard foldedTag`: a small tag beside the title while it is folded, such as how many are due.
 - `useConfirm` takes `harmless`, and a `ChoiceSheet` choice `main`: the answer is the main button instead of a red one, for a question that takes nothing away.
 - `Hint align`: a hint under centred content is centred too.
+
+### Changed
+
+- `ChoiceSheet` and `useConfirm` asked on a sheet take that sheet's colour, and its shape when there is no `message`. Give `area` to choose another. The panel has a grabber at its top.
 
 ### Fixed
 

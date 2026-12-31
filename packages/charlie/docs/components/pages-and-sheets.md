@@ -356,7 +356,7 @@ A `ChoiceSheet` asks a short question from the bottom of the screen, with a butt
 | Prop | Type | Default | Use |
 |---|---|---|---|
 | `title` | `string` | required | The question. |
-| `choices` | `Choice[]` | required | The answers. Each has a `label`, an `onPress`, and an optional `danger` for a filled red button. Each label must be different. |
+| `choices` | `Choice[]` | required | The answers. Each has a `label`, an `onPress`, and an optional `danger` for a filled red button or `main` for the main button. Each label must be different. |
 | `visible` | `boolean` | required | Whether the sheet is shown. |
 | `onClose` | `() => void` | required | Hides the sheet. Called first however it closes, before a choice acts. |
 | `message` | `string` | none | What the choice does, in a sentence or two under the title. |
@@ -371,10 +371,11 @@ A `ChoiceSheet` asks a short question from the bottom of the screen, with a butt
 | Prop | Type | Default | Use |
 |---|---|---|---|
 | `title` | `string` | required | The question. |
-| `confirm` | `string` | required | The words on the red answer, such as "Delete plant". |
+| `confirm` | `string` | required | The words on the answer, red unless `harmless`, such as "Delete plant". |
 | `message` | `string` | none | What the action does, in a sentence or two under the title. |
 | `area` | `Area` | none | Puts the title and message on that area's block. Without it, the area of the sheet it is asked on. |
 | `cancelLabel` | `string` | `'Cancel'` | The words on the last button. |
+| `harmless` | `boolean` | `false` | The answer is the main button, not a red one, for a question that takes nothing away. |
 
 **Do**
 - Ask only before something Undo cannot reverse, or for a choice of scope ("Change which dates?").
