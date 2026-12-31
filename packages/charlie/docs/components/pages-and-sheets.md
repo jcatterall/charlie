@@ -360,7 +360,7 @@ A `ChoiceSheet` asks a short question from the bottom of the screen, with a butt
 | `visible` | `boolean` | required | Whether the sheet is shown. |
 | `onClose` | `() => void` | required | Hides the sheet. Called first however it closes, before a choice acts. |
 | `message` | `string` | none | What the choice does, in a sentence or two under the title. |
-| `area` | `Area` | none | Puts the title and message on that area's block, with no shape in its corner. |
+| `area` | `Area` | none | Puts the title and message on that area's block, as a sheet's own title is, with no shape in its corner when there is a message. Without it, the area of the sheet it is asked on. |
 | `cancelLabel` | `string` | `'Cancel'` | The words on the last button. |
 | `onCancel` | `() => void` | none | Called after `onClose` when the sheet is left without a choice. |
 
@@ -373,7 +373,7 @@ A `ChoiceSheet` asks a short question from the bottom of the screen, with a butt
 | `title` | `string` | required | The question. |
 | `confirm` | `string` | required | The words on the red answer, such as "Delete plant". |
 | `message` | `string` | none | What the action does, in a sentence or two under the title. |
-| `area` | `Area` | none | Puts the title and message on that area's block. |
+| `area` | `Area` | none | Puts the title and message on that area's block. Without it, the area of the sheet it is asked on. |
 | `cancelLabel` | `string` | `'Cancel'` | The words on the last button. |
 
 **Do**

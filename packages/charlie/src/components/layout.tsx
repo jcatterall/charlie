@@ -224,7 +224,7 @@ export function Screen({ area, shape, loading, children, ...props }: PageProps &
   );
 }
 
-const SheetShape = createContext<Shape | undefined>(undefined);
+export const SheetShape = createContext<Shape | undefined>(undefined);
 
 function Page({ children, scroll = true, tabs, modal, sheet, onRefresh, banner, header, footer, dock }: PageProps) {
   const color = useColors();

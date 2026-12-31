@@ -254,6 +254,12 @@ describe('a question on an area\'s block', () => {
     expect(screen.getByRole('header', { name: 'Delete this note?' })).toBeTruthy();
     expect(screen.queryByTestId(/^mark-/, { includeHiddenElements: true })).toBeNull();
   });
+
+  it('takes the colour and shape of the sheet it is asked on', async () => {
+    await render(<Safe><Screen sheet area="milk"><ChoiceSheet visible title="Close without saving?" choices={[]} onClose={() => {}} /></Screen></Safe>);
+    expect(screen.getByRole('header', { name: 'Close without saving?' })).toBeTruthy();
+    expect(screen.getAllByTestId(/^mark-/, { includeHiddenElements: true })).toHaveLength(1);
+  });
 });
 
 describe('the room under a panel', () => {

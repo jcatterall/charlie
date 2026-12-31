@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Keyboard, Modal, Platform, Pressable, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { duration, rowHeight, space, spring, useColors, useStill, type Area, useTheme } from '../theme';
+import { duration, rowHeight, SheetArea, space, spring, useColors, useStill, type Area, useTheme } from '../theme';
 import { Block } from './Block';
 import { useHoldAround } from './DoubleTap';
 import { PanelHost, useGivesWay } from './givesWay';
-import { useSpokenTitle } from './layout';
+import { SheetShape, useSpokenTitle } from './layout';
 import { ListGroup } from './lists';
 import { Button, Icon, Text, type IconName } from './primitives';
 import { SlideUp } from './SlideUp';
@@ -33,7 +33,7 @@ export function ChoiceSheet({ title, message, area, choices, cancelLabel = 'Canc
   title: string;
   /** What the choice does, in a sentence or two under the title. */
   message?: string;
-  /** Puts the title and message on that area's block. */
+  /** Puts the title and message on that area's block, as a sheet's own title is. Without it, that of the sheet it is asked on. */
   area?: Area;
   choices: Choice[]; cancelLabel?: string; visible: boolean;
   /** Hides the sheet. Called first whichever way it closes, before a choice acts. */
@@ -43,6 +43,8 @@ export function ChoiceSheet({ title, message, area, choices, cancelLabel = 'Canc
 }) {
   const cancel = () => { onClose(); onCancel?.(); };
   const spoken = useSpokenTitle(visible);
+  const on = { area: useContext(SheetArea), shape: useContext(SheetShape) };
+  const block = area ? { area } : on.area && { area: on.area, shape: on.shape };
   const heading = (
     <View style={{ gap: space.xs }}>
       <Text ref={spoken} variant="heading" accessibilityRole="header">{title}</Text>
@@ -51,7 +53,7 @@ export function ChoiceSheet({ title, message, area, choices, cancelLabel = 'Canc
   );
   return (
     <SheetModal visible={visible} onCancel={cancel} cancelLabel={cancelLabel}>
-      <View style={{ marginBottom: space.sm }}>{area ? <Block area={area} corner={false}>{heading}</Block> : heading}</View>
+      <View style={{ marginBottom: space.sm }}>{block ? <Block {...block} corner={!message}>{heading}</Block> : heading}</View>
       {choices.map((c) => (
         <Button key={c.label} label={c.label} kind={c.danger ? 'destructive' : c.main ? 'primary' : 'secondary'} onPress={() => { onClose(); c.onPress(); }} />
       ))}
@@ -144,6 +146,7 @@ function SheetModal({ visible, onCancel, cancelLabel, children }: { visible: boo
               <Animated.View testID="choice-panel" accessibilityViewIsModal={!going} onAccessibilityEscape={cancel} onLayout={(e) => height.set(e.nativeEvent.layout.height)}
                 pointerEvents={visible ? 'auto' : 'none'} accessibilityElementsHidden={going} importantForAccessibility={going ? 'no-hide-descendants' : 'auto'}
                 style={[{ backgroundColor: color.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.lg, gap: space.sm }, moved]}>
+                <View testID="choice-grabber" style={{ alignSelf: 'center', width: 36, height: 5, borderRadius: 2.5, marginTop: -space.sm, backgroundColor: color.subtle }} />
                 {children}
                 <Foot><Button label={cancelLabel} kind="quiet" onPress={cancel} /></Foot>
               </Animated.View>
