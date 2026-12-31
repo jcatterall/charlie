@@ -47,6 +47,13 @@ describe('Button', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
+  it('can be its icon alone, still named by its label and big enough to tap', async () => {
+    await render(<Button label="Done" icon="tick" iconOnly onPress={() => {}} />);
+    const button = screen.getByRole('button', { name: 'Done' });
+    expect(within(button).getByTestId('icon-tick', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByText('Done')).toBeNull();
+    expect(tapHeight(button)).toBeGreaterThanOrEqual(TOUCH);
+  });
   it('keeps a tap to itself while at work, so the row it is on is not opened', async () => {
     const onPress = jest.fn(), openRow = jest.fn();
     await render(<Pressable onPress={openRow}><Button label="Done" onPress={onPress} loading /></Pressable>);

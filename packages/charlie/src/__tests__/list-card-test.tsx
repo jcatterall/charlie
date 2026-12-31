@@ -95,14 +95,15 @@ describe('ListCard', () => {
 
   it('folds to its title alone, and opens again', async () => {
     const onCollapse = jest.fn();
-    const { rerender } = await render(card({ onCollapse, foldedNote: '2 due' }));
+    const { rerender } = await render(card({ onCollapse, foldedTag: { label: '2', spoken: '2 due', area: 'apricot' } }));
     const title = screen.getByRole('button', { name: 'Tasks', expanded: true });
     expect(tapHeight(title)).toBeGreaterThanOrEqual(TOUCH);
     await fireEvent.press(title);
     expect(onCollapse).toHaveBeenLastCalledWith(true);
-    expect(screen.queryByText('2 due')).toBeNull();
-    await rerender(card({ onCollapse, collapsed: true, foldedNote: '2 due', minHeight: 122 }));
-    expect(screen.getByText('2 due')).toBeTruthy();
+    expect(screen.queryByText('2')).toBeNull();
+    await rerender(card({ onCollapse, collapsed: true, foldedTag: { label: '2', spoken: '2 due', area: 'apricot' }, minHeight: 122 }));
+    expect(screen.getByText('2')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Tasks' }).props.accessibilityValue).toEqual({ text: '2 due' });
     expect(screen.queryByText('Water the basil')).toBeNull();
     expect(screen.queryByText(/3 left|Feed the tomatoes/, { includeHiddenElements: true })).toBeNull();
     expect(screen.getByRole('button', { name: 'All of this week’s tasks' })).toBeTruthy();
