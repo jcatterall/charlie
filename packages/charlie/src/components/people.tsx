@@ -37,6 +37,8 @@ export function Avatar({ name, area, size = 40, ringed, picture }: {
 const FACE = 56;
 /** Room for three across on the narrowest phone, and for most first names on one line. */
 const FACE_COLUMN = 92;
+/** A name may be wider than its face, so the row starts this far out for the first face to line up with the text in the cards around it. */
+const FACE_INSET = (FACE_COLUMN - FACE) / 2;
 
 export type PeopleCardPerson = {
   key: string; name: string;
@@ -81,7 +83,7 @@ function PersonFace({ name, line, face, onPress }: { name: string; line?: string
 export function PeopleCard({ people, onAdd, addLabel = 'Invite', children }: { people: PeopleCardPerson[]; onAdd?: () => void; addLabel?: string; children?: ReactNode }) {
   return (
     <Card style={{ gap: space.lg }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-evenly', rowGap: space.lg }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -FACE_INSET, rowGap: space.lg }}>
         {people.map(({ key, name, line, picture, area, waiting, onPress }) => (
           <PersonFace key={key} name={name} line={line} onPress={onPress} face={waiting ? <EmptyFace icon="timer" /> : <Avatar name={name} area={area} picture={picture} size={FACE} />} />
         ))}
