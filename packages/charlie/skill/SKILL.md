@@ -124,6 +124,8 @@ An **area** is one kind of thing the app tracks or shows, such as watering in a 
 | Several figures for each day | `DayTable` |
 | Spans along a day or other stretch | `RangeBar` |
 | A person | `Avatar`, `AvatarStack`, with the name in words nearby |
+| Everybody who shares something | `PeopleCard`; without `onPress` and `onAdd` it can only be read |
+| What somebody may and may not do | `CanList` |
 | A small label | `Tag` |
 
 ## Behaviour

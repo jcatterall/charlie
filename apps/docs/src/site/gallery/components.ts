@@ -73,6 +73,8 @@ export const components: Component[] = [
   { name: 'FactRow', slug: 'components-patterns', anchor: 'fact-and-factrow', line: 'Lays small facts out side by side', words: 'stats metrics figures columns' },
   { name: 'Avatar', slug: 'components-people-and-days', anchor: 'avatar-and-avatarstack', line: "A person's initials on a coloured patch", words: 'user profile person initials picture' },
   { name: 'AvatarStack', slug: 'components-people-and-days', anchor: 'avatar-and-avatarstack', line: 'Overlapping avatars for a group of people', words: 'users people facepile group profile' },
+  { name: 'PeopleCard', slug: 'components-people-and-days', anchor: 'peoplecard', line: 'Everybody who shares something, as round faces', words: 'members family team users invite faces' },
+  { name: 'CanList', slug: 'components-people-and-days', anchor: 'canlist', line: 'What somebody may and may not do', words: 'permissions access role tick cross' },
   { name: 'WeekStrip', slug: 'components-people-and-days', anchor: 'weekstrip', line: 'Picks one day from a week', words: 'calendar date picker day week' },
   { name: 'Text', slug: 'components-text-and-layout', anchor: 'text', line: 'Every word on screen, in the type scale', words: 'typography type font heading paragraph label' },
   { name: 'Stack', slug: 'components-text-and-layout', anchor: 'stack-row-and-grow', line: 'Stacks children in a column with even gaps', words: 'column vertical flex vstack spacing gap layout' },

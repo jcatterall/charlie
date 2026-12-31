@@ -31,7 +31,7 @@ export const groups: Group[] = [
     { name: 'Timeline', w: 4, h: 2, low: true, max: 340, zoom: 1.12 }, { name: 'ListGroup', w: 4, max: 320, low: true }, { name: 'PhotoTile', w: 4, ground: 'soft', max: 250, low: true },
     { name: 'GroupRow', w: 4, ground: 'soft', max: 330 }, { name: 'ListRow', w: 4, max: 320 }, { name: 'Disclosure', w: 4, ground: 'soft', max: 320 },
     { name: 'PhotoGrid', w: 4, h: 2, low: true, max: 330 }, { name: 'NoteRow', w: 5, ground: 'soft', max: 380, zoom: 1.1 }, { name: 'Avatar', w: 3, zoom: 1.2 },
-    { name: 'AvatarStack', w: 3, zoom: 1.1 }, { name: 'StepList', w: 5, t: 3, ground: 'soft', max: 280 },
+    { name: 'AvatarStack', w: 3, zoom: 1.1 }, { name: 'PeopleCard', w: 5, ground: 'soft', max: 340 }, { name: 'CanList', w: 4, max: 320 }, { name: 'StepList', w: 5, t: 3, ground: 'soft', max: 280 },
     { name: 'TimelineItem', w: 6, ground: 'soft', max: 380, zoom: 1.2 }, { name: 'TimelineNow', w: 6, max: 380, zoom: 1.2 },
   ] },
   { id: 'glance', title: 'See at a glance', words: 'show look dashboard', ...JOBS.glance, w: 5, spots: [

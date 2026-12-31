@@ -2,8 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as ReactNative from 'react-native';
 
 import { WeekStrip } from '../components/days';
-import { Avatar, AvatarStack, initials } from '../components/people';
-import { Button } from '../components/primitives';
+import { Avatar, AvatarStack, CanList, initials, PeopleCard } from '../components/people';
+import { Button, Text } from '../components/primitives';
 import { Timeline, TimelineItem, TimelineNow } from '../components/Timeline';
 import { defaultTheme } from '../theme';
 import { styleOf, tapHeight, TOUCH } from './helpers';
@@ -99,6 +99,42 @@ describe('Avatar and AvatarStack', () => {
     expect(screen.getByText('+2', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByText('Ada, Ben, Cleo and 2 more', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByRole('image', { name: 'Ada and Ben' })).toBeTruthy();
+  });
+  it('a picture takes the place of the initials and keeps to the round patch', async () => {
+    await render(<Avatar name="Ada" picture={<Text>face</Text>} size={56} />);
+    expect(screen.getByText('face', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByText('A', { includeHiddenElements: true })).toBeNull();
+    expect(styleOf(screen.getByRole('image', { name: 'Ada' }))).toMatchObject({ width: 56, height: 56, overflow: 'hidden' });
+  });
+});
+
+describe('PeopleCard', () => {
+  it('is only read without a way to change who is here', async () => {
+    await render(<PeopleCard people={[{ key: '1', name: 'Ada', line: 'Owner' }, { key: '2', name: 'Ben' }]} />);
+    expect(screen.getByLabelText('Ada, Owner')).toBeTruthy();
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+  });
+  it('opens a person, and has a dashed circle to add another', async () => {
+    const [onPress, onAdd] = [jest.fn(), jest.fn()];
+    await render(<PeopleCard people={[{ key: '1', name: 'Ada', onPress }]} onAdd={onAdd} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Ada' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Invite' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(onAdd).toHaveBeenCalledTimes(1);
+  });
+  it('draws somebody not here yet as an empty circle, with what to do about it under the faces', async () => {
+    await render(<PeopleCard people={[{ key: '1', name: 'Ben', line: 'Asked on Monday', waiting: true }]}><Text>Ask again</Text></PeopleCard>);
+    expect(screen.getByLabelText('Ben, Asked on Monday')).toBeTruthy();
+    expect(screen.queryByTestId('avatar-Ben', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByText('Ask again')).toBeTruthy();
+  });
+});
+
+describe('CanList', () => {
+  it('says in words what the tick and the cross show', async () => {
+    await render(<CanList items={[{ can: true, text: 'Water the plants' }, { can: false, text: 'Move them' }]} />);
+    expect(screen.getByLabelText('Can: Water the plants')).toBeTruthy();
+    expect(screen.getByLabelText('Cannot: Move them')).toBeTruthy();
   });
 });
 

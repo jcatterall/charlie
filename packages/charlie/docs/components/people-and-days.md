@@ -1,6 +1,6 @@
 # People and days
 
-These components show who shares something (`Avatar`, `AvatarStack`) and let people pick a day in a week (`WeekStrip`) or a month (`MonthGrid`), or the days of the week something happens on (`DayPicker`), with rules for choosing a date or time.
+These components show who shares something (`Avatar`, `AvatarStack`, `PeopleCard`), what somebody may do (`CanList`), and let people pick a day in a week (`WeekStrip`) or a month (`MonthGrid`), or the days of the week something happens on (`DayPicker`), with rules for choosing a date or time.
 
 ## Avatar and AvatarStack
 
@@ -31,6 +31,7 @@ An `Avatar` shows a person as their initials. An `AvatarStack` overlaps several 
 | `area` | `Area` | none | An [area](../areas-and-shapes.md), one kind of thing your app shows. Colours the patch with its block colour. Grey without it. |
 | `size` | `number` | `40` | The patch's smallest width and height, in points. Below 36 the letters are caption size. |
 | `ringed` | `boolean` | none | Draws a ring in the surface colour, for avatars that overlap. |
+| `picture` | `ReactNode` | none | Fills the patch in place of the initials: a photo or a drawing. |
 
 **AvatarStack**
 
@@ -56,6 +57,48 @@ An `Avatar` shows a person as their initials. An `AvatarStack` overlaps several 
 - **A screen reader** hears an `Avatar` as the whole name, and an `AvatarStack` as one sentence: "Ada, Ben and 2 more".
 - **The patch grows** with the phone's text size, so its letters are never cut off.
 - **`initials(name)`** returns the letters an avatar draws: "Ada Okoro" gives "AO" and "Ben" gives "B".
+
+## PeopleCard
+
+Everybody who shares something, as round faces with a name under each. It is the same card for a person who may change who is here and one who may not: leave out `onPress` and `onAdd`, and nothing on it can be tapped.
+
+<!-- example: people-card -->
+
+```tsx
+<PeopleCard
+  people={[
+    { key: 'ada', name: 'Ada', line: 'Owner', area: 'sow', onPress: openAda },
+    { key: 'ben', name: 'Ben', line: 'Asked on Monday', waiting: true },
+  ]}
+  onAdd={invite}
+/>
+```
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `people` | `PeopleCardPerson[]` | required | Each has a `key`, a `name`, and optionally a `line` under it, a `picture`, an `area` and `onPress`. `waiting` draws a dashed circle for somebody asked and not here yet. |
+| `onAdd` | `() => void` | none | Adds a dashed circle with a plus. |
+| `addLabel` | `string` | `'Invite'` | The words under that circle. |
+| `children` | `ReactNode` | none | Goes under the faces, such as buttons about somebody still waiting. |
+
+## CanList
+
+What somebody may and may not do, with a tick or a cross beside each. A screen reader hears "Can: Water the plants".
+
+<!-- example: can-list -->
+
+```tsx
+<CanList
+  items={[
+    { can: true, text: 'Water the plants' },
+    { can: false, text: 'Move them' },
+  ]}
+/>
+```
+
+| Prop | Type | Default | Use |
+|---|---|---|---|
+| `items` | `CanItem[]` | required | Each has `can` and a short `text`. |
 
 ## WeekStrip
 

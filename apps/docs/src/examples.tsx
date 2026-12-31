@@ -1,7 +1,7 @@
 import {
-  ActionSheet, AreaPicker, Avatar, AvatarStack, BackButton, BarChart, Block, BlockTitle, Button, Card, ChartLegend, ChoiceList, Chip, ChipGroup, createTheme, DayPicker, DayTable, defaultTheme,
+  ActionSheet, AreaPicker, Avatar, AvatarStack, BackButton, BarChart, Block, BlockTitle, Button, CanList, Card, ChartLegend, ChoiceList, Chip, ChipGroup, createTheme, DayPicker, DayTable, defaultTheme,
   Disclosure, EmptyState, Fact, FactRow, FigureCard, FormError, GroupRow, Header, ICONS, Icon, IconButton, IconLine, LineChart, ListGroup, ListRow, Mark, MarkBadge, MenuTile, Meter, MonthGrid,
-  MoreButton, Notice, Pager, PhotoGrid, PhotoTile, RangeBar, Row, SearchField, Segmented, SHAPE_NAMES, ShapePicker, SheetArea, SheetHeader, Skeleton, SplitBar, Stack, StepList, Stepper, StepperRow, SwitchRow,
+  MoreButton, Notice, Pager, PeopleCard, PhotoGrid, PhotoTile, RangeBar, Row, SearchField, Segmented, SHAPE_NAMES, ShapePicker, SheetArea, SheetHeader, Skeleton, SplitBar, Stack, StepList, Stepper, StepperRow, SwitchRow,
   swatches, Tag, Text, TextField, ThemeProvider, Tile, Timeline, TimelineItem, TimelineNow, ToastBar, useToast, WeekStrip, radius, space, useColors,
   type IconName, type SwatchName, type TypeVariant,
 } from '@jcatterall/charlie';
@@ -545,6 +545,20 @@ function TimelineExample() {
   );
 }
 
+function PeopleCards() {
+  const toast = useToast();
+  return (
+    <PeopleCard onAdd={() => toast({ message: 'Invite sent' })} people={[
+      { key: 'ada', name: 'Ada', line: 'Owner', area: 'pea', onPress: () => toast({ message: 'Ada' }) },
+      { key: 'ben', name: 'Ben', line: 'Asked on Monday', waiting: true },
+    ]} />
+  );
+}
+
+function CanLists() {
+  return <CanList items={[{ can: true, text: 'Water the plants' }, { can: false, text: 'Move them' }]} />;
+}
+
 function Avatars() {
   return (
     <Stack>
@@ -861,6 +875,8 @@ export const examples: Record<string, ComponentType> = {
   'range-bar': RangeBarExample,
   timeline: TimelineExample,
   avatars: Avatars,
+  'people-card': PeopleCards,
+  'can-list': CanLists,
   'week-strip': WeekStripExample,
   'month-grid': MonthGridExample,
   'day-picker': DayPickerExample,

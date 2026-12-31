@@ -8,6 +8,14 @@ All notable changes to `@jcatterall/charlie` are listed here. The format follows
 
 While the version is 0.x, a minor release may break things; each break is listed under **Changed** with what to do.
 
+## [0.6.0] - Unreleased
+
+### Added
+
+- `PeopleCard`: everybody who shares something, as round faces, with a dashed circle for somebody still to come and one to add another.
+- `CanList`: what somebody may and may not do, a tick or a cross beside each.
+- `Avatar picture`: a photo or drawing in place of the initials.
+
 ## [0.5.0] - 2026-12-27
 
 Movement that answers the finger, panels that never cover the wrong page, taps, swipes and sheets that did the wrong thing, and small pieces an app had to write for itself.
